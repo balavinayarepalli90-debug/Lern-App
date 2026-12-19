@@ -1,0 +1,126 @@
+import type { SubjectHub } from '../types';
+
+export const mathHub: SubjectHub = {
+  id: 'math',
+  name: 'Math',
+  nameDe: 'Mathematik',
+  accent: '#3A5F4C',
+  category: 'stem_calc',
+  hasNumericGrade: true,
+  unitTitle: 'Lineare Funktionen',
+  unitSubtitle: 'Vorzeichen, Rechenweg, Graph und Gleichung',
+  lekDate: '2026-12-20',
+  teacherRole: 'Math Teacher',
+  cards: [
+    {
+      id: 'ma-1',
+      prompt: 'h(t) falls. Why is a plus sign in h(t) = 12 + 3t a content miss?',
+      promptDe: 'h(t) fällt. Warum ist ein Plus in h(t) = 12 + 3t ein fachlicher Fehler?',
+      solution: 'A falling linear graph needs a minus. The later rearrangement can still earn Folgefehler credit.',
+      solutionDe: 'Ein fallender Graph braucht ein Minus. Der spätere Weg kann Folgefehler noch zählen.',
+      hints: [
+        { title: 'Hint 1 · Rule', body: 'Sign of the slope follows the story, not the first number you like.' },
+        { title: 'Hint 2 · Setup', body: 'Write “fällt → negatives m” before substituting.' },
+      ],
+      keywords: ['Vorzeichen', 'h(t)', 'Steigung'],
+      mastery: 'shaky',
+      citation: '[LEK 4 Lineare Funktionen]',
+    },
+    {
+      id: 'ma-2',
+      prompt: 'You read 9150 from a graph. Why is the bare number not full credit?',
+      promptDe: 'Du liest 9150 aus einem Graphen. Warum ist die nackte Zahl nicht voll?',
+      solution: 'Write the Rechenweg next to the reading. Graph point and calculation are two marks.',
+      solutionDe: 'Rechenweg neben das Ablesen. Graph und Rechnung sind zwei Wertungen.',
+      hints: [
+        { title: 'Hint 1 · Rule', body: 'Rechenweg? in the margin means the path is missing.' },
+        { title: 'Hint 2 · Setup', body: 'Even an abgelesen value wants a one-line check.' },
+      ],
+      keywords: ['Rechenweg', 'Ablesen'],
+      mastery: 'new',
+      citation: '[LEK 4 Lineare Funktionen]',
+    },
+  ],
+  sources: [
+    { id: 'ma-s1', filename: 'LEK4_Lineare_Funktionen.pdf', title: 'LEK 4 Lineare Funktionen', origin: 'teacher', pages: 2, citation: '[LEK 4]', excerpt: '10/16, Note 3−. Sign and Rechenweg.' },
+    { id: 'ma-s2', filename: 'AB_h_von_t_Graph.pdf', title: 'Worksheet h(t)', origin: 'teacher', pages: 1, citation: '[AB h(t)]', excerpt: 'Falling graph, labeled axes.' },
+  ],
+  weakSpots: [{ id: 'ma-ws-1', title: 'Plus on a falling graph', open: true, reason: 'Returned LEK struck the sign, kept the later path.' }],
+  sillyErrorDrill: {
+    title: 'Signs & Rechenweg Drill',
+    subtitle: '2 min negative signs on h(t), intermediate steps, rounding',
+    durationLabel: '2 min',
+    items: [
+      'Circle rising vs falling before writing m.',
+      'Show the substitution line, not only the result.',
+      'Round only in the last line.',
+    ],
+  },
+  teacherPenalties: [
+    { id: 'sign', label: 'Wrong sign on slope', maxDeduction: 1, description: 'Plus on a falling h(t).' },
+    { id: 'rechenweg', label: 'Missing Rechenweg', maxDeduction: 0.5, description: 'Bare result beside the graph.' },
+    { id: 'sentence', label: 'Missing Schlusssatz', maxDeduction: 0.5, description: 'Word problem without a closing sentence.' },
+  ],
+  teacherHabits: [
+    'Note 1 sits near 96 percent on the printed tables — 67,5/75 is still a 2.',
+    'Super! printed on a sheet does not raise the note.',
+    'Half points (8,5, 12,5) are normal.',
+  ],
+  gradesSeen: ['LEK 4 Lineare Funktionen 10/16, Note 3−', 'SOL 67,5 Punkte, Note 2,00'],
+  highLikelihood: [
+    { title: 'Sign, substitute, rearrange, graph, sentence', reason: 'The LEK graded the chain, not one lucky number.', citation: '[LEK 4]' },
+  ],
+  mediumLikelihood: [
+    { title: 'Mirror points one by one', reason: 'Each point was its own tick.', citation: '[AB h(t)]' },
+  ],
+  wildcard: [
+    { title: 'Graph and equation ask the same thing', reason: 'Reading without a path loses the Rechenweg point; calculating without a graph loses the drawing point.', citation: '[LEK 4]' },
+  ],
+  traps: [
+    { title: 'Plus instead of minus', detail: 'Falling quantity.' },
+    { title: 'Expecting a 1 at 90%', detail: 'Printed table is stricter.' },
+  ],
+  drills: [
+    { title: 'Sign first', focus: 'fällt → minus.' },
+    { title: 'Path beside the graph', focus: 'One line of Rechenweg.' },
+  ],
+  topicWeights: [
+    { topic: 'Lineare Funktionen', weight: 'High', reason: 'Current LEK.' },
+    { topic: 'Form/Sprache', weight: 'Medium', reason: 'Own 2-point line on older papers.' },
+  ],
+  probeTasks: [
+    {
+      id: 'ma-t1',
+      number: '1',
+      prompt: 'Die Höhe fällt gleichmäßig. Stelle h(t) auf und lies h(2) ab. Schreibe den Rechenweg.',
+      maxPoints: 4,
+      proposedPoints: 3,
+      studentAnswer: 'h(t) = 12 − 3t; h(2) = 6. Rechenweg: 12 − 3·2 = 6.',
+      solution: 'Minus sign, substitution line, value.',
+      operator: 'Stelle auf / Lies ab',
+    },
+  ],
+  strictnessTable: [
+    { note: 1, minPoints: 15.5 },
+    { note: 2, minPoints: 12 },
+    { note: 3, minPoints: 9 },
+    { note: 4, minPoints: 6.5 },
+    { note: 5, minPoints: 3 },
+    { note: 6, minPoints: 0 },
+  ],
+  activeLearning: {
+    playTeacher: { id: 'ma-play', title: 'Play the Teacher', prompt: 'Strike the plus on a falling h(t). Keep the later algebra if it follows the (wrong) sign — then show the corrected sign.', worked: 'Folgefehler: later path can still score after the sign is marked.', hint: 'Sign is its own judgement.' },
+    podcast: { id: 'ma-pod', title: 'Mistake Podcast', prompt: 'Rechenweg missing beside a correct reading.', worked: 'The number 9150 needed a path.', hint: 'Math drill, not Physics units.' },
+    feynman: { id: 'ma-fey', title: 'Feynman Box', prompt: 'Explain slope with a staircase that only goes down.', worked: 'Each hour, minus the same height.', hint: 'The minus is the story.' },
+    diagrams: { id: 'ma-drag', title: 'Drag Diagrams', prompt: 'Place m < 0 on the falling graph.', worked: 'Negative slope label on the line.', hint: 'Axes named.' },
+    formula: { id: 'ma-lab', title: 'Formula Lab', prompt: 'Change m from +3 to −3 and watch h(2).', worked: 'Same intercept, opposite story.', hint: 'Write the equation each time.' },
+    voice: { id: 'ma-voice', title: 'Voice Dump', prompt: 'Say: sign, substitute, rearrange, graph, sentence.', worked: 'Five beats, then stop.', hint: 'Mic after Record.' },
+    oral: { id: 'ma-oral', title: 'Oral Mitarbeit', prompt: 'Explain to the class why a falling graph cannot keep a plus.', worked: 'The story is decrease; m is negative.', hint: 'No student name in the prompt.' },
+    boss: { id: 'ma-boss', title: 'Mistake Boss', prompt: 'New numbers, same falling story.', worked: 'New minus, new substitution line.', hint: 'Rate only after writing.' },
+    silly: { id: 'ma-silly', title: 'Signs & Rechenweg Drill', prompt: 'Ten signs, ten intermediate lines.', worked: 'No unit conversions from Physics.', hint: 'Math schema only.' },
+    why: { id: 'ma-why', title: 'Why Should I Care?', prompt: 'Why does the closing sentence of a word problem have its own tick?', worked: 'The LEK treated it as a required part.', hint: 'Last part of the task.' },
+    timeline: { id: 'ma-time', title: 'Step Timeline', prompt: 'Order the linear-function chain.', worked: 'Sign → plug in → rearrange → graph → sentence.', hint: 'Skipping graph or path loses a separate point.' },
+    recall: { id: 'ma-rec', title: 'Retrieval Burst', prompt: 'Write h(t) for a falling 12 m height, 3 m per hour.', worked: 'h(t) = 12 − 3t.', hint: 'Check the sign before the number.' },
+  },
+  notebooklmPrompt: `Grade 8 linear functions. Negative slope when the story falls. Always show Rechenweg. Printed Note 1 is strict — do not treat 90% as a 1.`,
+};
