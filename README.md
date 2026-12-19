@@ -1,11 +1,11 @@
-<div align="center">
+# Lernheft — Study & Probe-LEK
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Grade 8 study workspace with grounded sources, F101 source-gap filler, F102 smart underline tutor, and printable Probe-LEK sheets.
 
-  <h1>Built with AI Studio</h2>
+Demo mode works with zero API key. Point math, source ranking, and underline validation stay in TypeScript.
 
-  <p>The fastest path from prompt to production with Gemini.</p>
-
-  <a href="https://aistudio.google.com/apps">Start building</a>
-
-</div>
+```bash
+npm install
+npm run dev
+npm run build
+```
