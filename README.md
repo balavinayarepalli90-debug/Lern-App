@@ -1,11 +1,20 @@
-<div align="center">
+# Lernheft — Study & Probe-LEK
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Privacy-safe Grade 8 study workspace, Probe-LEK grader, and release-readiness harness.
 
-  <h1>Built with AI Studio</h2>
+Demo data uses placeholders only: `<student>`, `<school>`, `<class>`. No API keys are committed.
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## Scripts
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+```bash
+npm install
+npm run scan:pii
+npx tsc --noEmit
+npm run build
+npm run check:bundle
+npx vitest run
+npx playwright install chromium
+npx playwright test
+```
 
-</div>
+`PII_DENY_PATTERNS` may be set locally or in CI as a pipe-separated deny list. Never commit real names.

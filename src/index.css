@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+:root {
+  --canvas: #f7f6f2;
+  --card: #ffffff;
+  --hairline: #e6e3dc;
+  --ink: #1c1b19;
+  --muted: #57534c;
+  --red: #c62828;
+  --pass: #3a5f4c;
+  --mistake: #b45309;
+}
+
+html.dark {
+  --canvas: #161513;
+  --card: #1f1e1b;
+  --hairline: #33302a;
+  --ink: #f0ede6;
+  --muted: #a39e93;
+  --red: #e05252;
+  --pass: #5b8a72;
+  --mistake: #d9822b;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root {
+  margin: 0;
+  min-height: 100%;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+}
+
+button, input, textarea, select { font: inherit; }
+
+.paper-card {
+  background: var(--card);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+}
+
+.btn {
+  border: 1px solid var(--hairline);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 0.5rem 0.8rem;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--ink);
+  color: var(--canvas);
+  border-color: var(--ink);
+}
+
+.exam-sheet {
+  font-family: "Palatino Linotype", Palatino, "Times New Roman", serif;
+  background: #f7f6f2;
+  color: #1c1b19;
+}
+
+.underline-must_know { color: var(--red); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; }
+.underline-mistake { color: var(--mistake); text-decoration: underline wavy; }
+.underline-key_term { text-decoration: underline; text-decoration-thickness: 1px; }
+.underline-correct { color: var(--pass); text-decoration: underline; text-decoration-thickness: 1.4px; }
+
+@media print {
+  html, body, #root, .exam-sheet, .print-world {
+    background: #f7f6f2 !important;
+    color: #1c1b19 !important;
+  }
+  .no-print { display: none !important; }
+  .print-world, .exam-sheet {
+    background: #ffffff !important;
+  }
+}
