@@ -26,6 +26,8 @@ dist-ssr
 # Tests / coverage
 coverage
 *.tsbuildinfo
+test-results
+playwright-report
 
 # Env
 .env

@@ -13,3 +13,5 @@ npm run dev
 ```
 
 Default profile fields (`displayName`, `initials`) stay empty and live only in `localStorage['lernheft_profile_v1']`. Probe-LEK prints `Name: ____________` until the student fills initials on this device.
+
+Tutor chat and the school timetable run in demo mode when `VITE_GEMINI_API_KEY` is absent. Teacher codes stay neutral (`T-MATH`, `T-DEU`, …). Timetable data persists under versioned `lh.v2.*` keys.
