@@ -7,7 +7,20 @@ const EMPTY_SENTINELS = new Set([
   '...',
   'n/a',
   'k.a.',
+  'leer',
+  '(leer)',
+  'blank',
+  '(blank)',
+  'unanswered',
+  '(unanswered)',
+  'no answer',
+  '(no answer)',
+  'no written answer yet',
+  '(no written answer yet)',
   'keine antwort',
+  '(keine antwort)',
+  '(noch keine antwort)',
+  'noch keine antwort',
   '(keine antwort eingetragen)',
   'keine antwort eingetragen',
 ]);
@@ -16,6 +29,9 @@ export function isEffectivelyEmptyAnswer(raw: string | null | undefined): boolea
   if (typeof raw !== 'string') return true;
   const cleaned = raw.trim().toLowerCase().replace(/\s+/g, ' ');
   if (EMPTY_SENTINELS.has(cleaned)) return true;
+  if (/^\(?\s*(no written answer|keine antwort|noch keine antwort|leer|unanswered)\b[^)]*\)?$/i.test(cleaned)) {
+    return true;
+  }
   const alnumCount = (cleaned.match(/[a-zäöüß0-9]/gi) ?? []).length;
   return alnumCount < 2;
 }

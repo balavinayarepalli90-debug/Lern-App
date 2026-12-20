@@ -1,4 +1,4 @@
-import type { Concept, CoverageState, Source } from "../types/sources";
+import type { Concept, ConceptSpec, CoverageState, Source } from "../types/sources";
 
 function normalize(text: string): string {
   return text
@@ -55,4 +55,26 @@ export function applyCoverage(
 
 export function isGap(coverage: CoverageState): coverage is "missing" | "mentioned" {
   return coverage === "missing" || coverage === "mentioned";
+}
+
+function normalizeNotes(text: string): string {
+  return text.normalize("NFKC").toLowerCase();
+}
+
+export function classifyCoverage(
+  notes: string,
+  concept: ConceptSpec,
+  practiced = false,
+): CoverageState {
+  const haystack = normalizeNotes(notes);
+  const name = normalizeNotes(concept.name);
+  if (!haystack.includes(name)) return "missing";
+  const hasRule = concept.ruleTokens.every((token) => haystack.includes(normalizeNotes(token)));
+  const hasExample = concept.exampleTokens.some((token) => haystack.includes(normalizeNotes(token)));
+  if (hasRule && hasExample) return practiced ? "practiced" : "explained";
+  return "mentioned";
+}
+
+export function shouldOfferGapCard(state: CoverageState): boolean {
+  return state === "missing" || state === "mentioned";
 }

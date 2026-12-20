@@ -8,13 +8,15 @@ import type {
   SubjectHub,
   TutorMessage,
 } from '../types/study';
-import type { ChatMessage, TutorMode, TutorTurnJson, UnderlineDeckDraft } from '../types/chat';
+import type { SpanChatMessage, TutorMode, TutorTurnJson, UnderlineDeckDraft } from '../types/chat';
 import { DEMO_CHATS } from '../data/demoSeeds/chats';
 import { demoTurn, studentMessage } from '../lib/demoTutor';
 import { parseTutorJson, validateMessageSpans } from '../lib/spanValidator';
 import { toF101Subject } from '../lib/hubSources';
 import { askGroundedTutor } from '../services/geminiService';
-import { TutorColumn } from './chat/TutorColumn';
+const TutorColumn = React.lazy(() =>
+  import('./chat/TutorColumn').then((m) => ({ default: m.TutorColumn }))
+);
 
 interface GroundedTutorDrawerProps {
   open: boolean;
@@ -33,7 +35,7 @@ interface GroundedTutorDrawerProps {
   onClose: () => void;
 }
 
-function stampTutor(rawText: string, spans: ChatMessage['spans'], citation?: string): ChatMessage {
+function stampTutor(rawText: string, spans: SpanChatMessage['spans'], citation?: string): SpanChatMessage {
   const checked = validateMessageSpans(rawText, spans);
   return {
     id: `tutor-${Date.now()}`,
@@ -48,7 +50,7 @@ function stampTutor(rawText: string, spans: ChatMessage['spans'], citation?: str
   };
 }
 
-function fromTutorJson(raw: string, fallbackCitation: string): ChatMessage | null {
+function fromTutorJson(raw: string, fallbackCitation: string): SpanChatMessage | null {
   const parsed = parseTutorJson(raw);
   if (!parsed || typeof parsed !== 'object') return null;
   const turn = parsed as TutorTurnJson;
@@ -73,7 +75,7 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
 }) => {
   const f101 = toF101Subject(subject.id);
   const seed = useMemo(() => DEMO_CHATS[f101] ?? [], [f101]);
-  const [chat, setChat] = useState<ChatMessage[]>(seed);
+  const [chat, setChat] = useState<SpanChatMessage[]>(seed);
   const [mode, setMode] = useState<TutorMode>('guide_me');
   const lang = languageMode === 'de_only' ? 'DE' : 'EN+DE';
   const isDe = languageMode === 'de_only';
@@ -81,6 +83,15 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
   useEffect(() => {
     setChat(seed);
   }, [seed]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
 
   const send = async (text: string) => {
     const trimmed = text.trim();
@@ -199,6 +210,7 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
         </button>
       </div>
       <div className="flex-1 overflow-y-auto p-4">
+        <React.Suspense fallback={null}>
         <TutorColumn
           messages={chat}
           lang={lang}
@@ -214,6 +226,7 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
           onSpickzettel={() => onOpenSpickzettel?.()}
           onAttachPdf={(text) => void send(`PDF candidate: ${text}`)}
         />
+        </React.Suspense>
       </div>
     </aside>
   );

@@ -40,9 +40,7 @@ import {
 import { generatePredictedProbeLek } from './services/geminiService';
 import { TopBar } from './components/TopBar';
 import { SubjectSidebar } from './components/SubjectSidebar';
-import { SourcesDrawer } from './components/SourcesDrawer';
 import { SimpleHomeView } from './components/SimpleHomeView';
-import { StudyWorkspaceView } from './components/StudyWorkspaceView';
 import { QuickJumpModal } from './components/QuickJumpModal';
 import { WordDefinitionPopover } from './components/WordDefinitionPopover';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
@@ -56,7 +54,12 @@ import {
 } from './lib/gapRules';
 import { gapToGroundedSource, hubGroundedToSources, toF101Subject } from './lib/hubSources';
 import { subjectById } from './types/subjects';
+import { readDsgvoConsent, type DsgvoConsentState } from './components/ConsentGateModal';
+import type { CreateAction } from './components/CreateLauncherModal';
 
+const StudyWorkspaceView = React.lazy(() =>
+  import('./components/StudyWorkspaceView').then((m) => ({ default: m.StudyWorkspaceView }))
+);
 const ProbeLekView = React.lazy(() =>
   import('./components/ProbeLekView').then((m) => ({ default: m.ProbeLekView }))
 );
@@ -71,6 +74,27 @@ const ActiveLearningView = React.lazy(() =>
 );
 const DailyFlowView = React.lazy(() =>
   import('./components/DailyFlowView').then((m) => ({ default: m.DailyFlowView }))
+);
+const WhiteboardView = React.lazy(() =>
+  import('./components/WhiteboardView').then((m) => ({ default: m.WhiteboardView }))
+);
+const StudyPlanWizardView = React.lazy(() =>
+  import('./components/StudyPlanWizardView').then((m) => ({ default: m.StudyPlanWizardView }))
+);
+const FocusedQuizRunner = React.lazy(() =>
+  import('./components/FocusedQuizRunner').then((m) => ({ default: m.FocusedQuizRunner }))
+);
+const LegalPagesView = React.lazy(() =>
+  import('./components/LegalPagesView').then((m) => ({ default: m.LegalPagesView }))
+);
+const ConsentGateModal = React.lazy(() =>
+  import('./components/ConsentGateModal').then((m) => ({ default: m.ConsentGateModal }))
+);
+const CreateLauncherModal = React.lazy(() =>
+  import('./components/CreateLauncherModal').then((m) => ({ default: m.CreateLauncherModal }))
+);
+const ChatHistoryDrawer = React.lazy(() =>
+  import('./components/ChatHistoryDrawer').then((m) => ({ default: m.ChatHistoryDrawer }))
 );
 const BoardScannerModal = React.lazy(() =>
   import('./components/BoardScannerModal').then((m) => ({ default: m.BoardScannerModal }))
@@ -92,6 +116,9 @@ const AccountAndPlansModal = React.lazy(() =>
 );
 const ShortcutsModal = React.lazy(() =>
   import('./components/ShortcutsModal').then((m) => ({ default: m.ShortcutsModal }))
+);
+const SourcesDrawer = React.lazy(() =>
+  import('./components/SourcesDrawer').then((m) => ({ default: m.SourcesDrawer }))
 );
 
 const PaperSkeleton: React.FC = () => (
@@ -303,6 +330,30 @@ export default function App() {
   // Distraction-Free Full-Screen (F87) & Reading Ruler (F86)
   const [distractionFree, setDistractionFree] = useState(false);
   const [rulerY, setRulerY] = useState<number>(300);
+  const [dsgvoConsent, setDsgvoConsent] = useState<DsgvoConsentState | null>(() => readDsgvoConsent());
+  const [consentOpen, setConsentOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [chatHistoryOpen, setChatHistoryOpen] = useState(false);
+
+  // Sync <html lang="de" | "en"> dynamically for WCAG 2.1 AA
+  useEffect(() => {
+    document.documentElement.lang = state.languageMode === 'de_only' ? 'de' : 'en';
+  }, [state.languageMode]);
+
+  // Support direct routes /impressum, #/impressum, /datenschutz, #/datenschutz
+  useEffect(() => {
+    const syncLegalRoute = () => {
+      const loc = `${window.location.pathname} ${window.location.hash}`.toLowerCase();
+      if (loc.includes('impressum')) {
+        setState((prev) => ({ ...prev, activeView: 'legal_impressum' }));
+      } else if (loc.includes('datenschutz')) {
+        setState((prev) => ({ ...prev, activeView: 'legal_datenschutz' }));
+      }
+    };
+    syncLegalRoute();
+    window.addEventListener('hashchange', syncLegalRoute);
+    return () => window.removeEventListener('hashchange', syncLegalRoute);
+  }, []);
 
   // Sync theme and accessibility classes on <html>
   useEffect(() => {
@@ -518,10 +569,10 @@ export default function App() {
     setState((prev) => ({ ...prev, activeView: view }));
   };
 
-  const handleToggleLanguage = () => {
+  const handleToggleLanguage = (mode?: LanguageMode) => {
     setState((prev) => ({
       ...prev,
-      languageMode: prev.languageMode === 'en_de' ? 'de_only' : 'en_de',
+      languageMode: mode ?? (prev.languageMode === 'en_de' ? 'de_only' : 'en_de'),
     }));
   };
 
@@ -735,11 +786,66 @@ export default function App() {
           sourceCitation: 'Heft S. 1',
         },
       ],
-      weakSpots: [],
-      playTeacherChallenges: [],
+      weakSpots: [
+        {
+          id: `ws-${id}-1`,
+          originExam: `Starter (${germanName})`,
+          aufgabeId: '1',
+          korrekturzeichen: 'f',
+          originalMistake: 'Begriff ohne Begründung genannt (−1,0 P.)',
+          variationPromptDe: `Erkläre den Kernbegriff aus "${unitName}" in zwei klaren Sätzen mit Fachbegriff.`,
+          variationPromptEn: `Explain the core concept of "${unitName}" in two clear sentences using exact terminology.`,
+          expectedAnswerKey: unitName,
+          hint: 'Bei „Erkläre“ immer Ursache und Wirkung mit einem konkreten Beispiel verknüpfen.',
+          cleared: false,
+          attempts: 0,
+        },
+      ],
+      playTeacherChallenges: [
+        {
+          id: `ptc-${id}-1`,
+          titleDe: `Starter Rotstift-Check: ${unitName}`,
+          titleEn: `Starter Red-Pen Check: ${unitName}`,
+          promptDe: `Finde den fehlenden Fachbegriff in dieser Schülerantwort zu ${unitName}.`,
+          workedLines: [
+            {
+              id: `ptc-${id}-l1`,
+              text: `${unitName} passiert einfach so, ohne dass man ein Gesetz braucht.`,
+              hasError: true,
+              errorType: 'f',
+              correctFix: `${unitName} folgt einer klaren Fachregel, die man mit einem Beispiel begründet.`,
+              explanation: 'Alltagssprache ohne Fachbegriff und Begründung kostet halbe bis volle Punkte.',
+            },
+            {
+              id: `ptc-${id}-l2`,
+              text: `Ein konkretes Beispiel aus [Heft S. 1] macht die Regel nachvollziehbar.`,
+              hasError: false,
+              correctFix: '',
+              explanation: 'Korrekter Verweis auf ein Beispiel aus dem Unterricht.',
+            },
+          ],
+          sourceCitation: 'Heft S. 1',
+        },
+      ],
       diagramExercises: [],
-      memoryHooks: [],
-      oralQuestions: [],
+      memoryHooks: [
+        {
+          id: `mh-${id}-1`,
+          term: unitName,
+          hook: `3-Schritt-Check: Definition → Fachbegriff → Beispiel (${unitName}).`,
+          sourceCitation: 'Heft S. 1',
+        },
+      ],
+      oralQuestions: [
+        {
+          id: `oq-${id}-1`,
+          promptDe: `Stell dir vor, du erklärst "${unitName}" in 30 Sekunden vor der Klasse. Wie startest du?`,
+          promptEn: `Imagine explaining "${unitName}" in 30 seconds in front of the class. How do you start?`,
+          expectedKeywords: [unitName, 'Beispiel'],
+          modelAnswerDe: `Zuerst nenne ich den Grundbegriff zu ${unitName}, erkläre die Hauptregel und gebe ein konkretes Beispiel aus dem Unterricht.`,
+          sourceCitation: 'Heft S. 1',
+        },
+      ],
       archive: [],
       catchUpPacks: [],
     };
@@ -1349,6 +1455,14 @@ export default function App() {
         </div>
       )}
 
+      {/* WCAG 2.1 AA Skip-to-Content Link */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded-[6px] focus:bg-[#1C1B19] focus:text-[#F7F6F2] dark:focus:bg-[#F0EDE6] dark:focus:text-[#161513] focus:text-xs focus:font-semibold"
+      >
+        {state.languageMode === 'de_only' ? 'Zum Hauptinhalt springen' : 'Skip to content'}
+      </a>
+
       {/* Top Bar */}
       {!distractionFree && (
         <TopBar
@@ -1380,6 +1494,7 @@ export default function App() {
           onToggleTutor={() => setTutorOpen((o) => !o)}
           onOpenShortcuts={() => setShortcutsOpen(true)}
           onOpenAccount={(tab = 'account') => setAccountModal({ open: true, tab })}
+          onOpenConsent={() => setConsentOpen(true)}
         />
       )}
 
@@ -1432,7 +1547,7 @@ export default function App() {
         )}
 
         {/* Center Main Content Area */}
-        <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-6 pb-20 md:pb-6 overflow-y-auto">
+        <main id="main-content" className="flex-1 min-w-0 px-3 sm:px-6 lg:px-8 py-5 pb-20 md:pb-6 overflow-y-auto overflow-x-clip">
           <ErrorBoundary
             resetKey={`${activeSubject.id}:${state.activeView}`}
             onResetToSafe={() =>
@@ -1480,6 +1595,12 @@ export default function App() {
                     setPendingTutorPrompt(prompt);
                     setTutorOpen(true);
                   }}
+                  onOpenLegal={(page) =>
+                    handleSelectView(page === 'impressum' ? 'legal_impressum' : 'legal_datenschutz')
+                  }
+                  onOpenConsent={() => setConsentOpen(true)}
+                  onOpenCreate={() => setCreateOpen(true)}
+                  onOpenChatHistory={() => setChatHistoryOpen(true)}
                 />
               )}
 
@@ -1633,6 +1754,68 @@ export default function App() {
                   onSelectSubject={handleSelectSubject}
                 />
               )}
+
+              {state.activeView === 'whiteboard' && (
+                <WhiteboardView
+                  subject={activeSubject}
+                  languageMode={state.languageMode}
+                  onExit={() => handleSelectView('home')}
+                />
+              )}
+
+              {state.activeView === 'study_plan' && (
+                <StudyPlanWizardView
+                  subjects={state.subjects}
+                  activeSubject={activeSubject}
+                  languageMode={state.languageMode}
+                  onStartSession={(subjId) => {
+                    handleSelectSubject(subjId);
+                    handleSelectView('quiz');
+                  }}
+                  onBack={() => handleSelectView('home')}
+                />
+              )}
+
+              {state.activeView === 'quiz' && (
+                <FocusedQuizRunner
+                  subject={activeSubject}
+                  languageMode={state.languageMode}
+                  onExportToFlashcards={(frontDe, backDe) => {
+                    handleAddFlashcardDirect({
+                      id: `fc-quiz-${Date.now()}`,
+                      topicId: activeSubject.predictorTopics[0]?.id || 'quiz',
+                      topicLabel: activeSubject.unitName,
+                      type: 'concept',
+                      frontDe,
+                      frontEn: frontDe,
+                      backDe,
+                      backEn: backDe,
+                      fachbegriffe: [activeSubject.germanName],
+                      hint1De: 'Aus dem Fokus-Quiz gespeichert.',
+                      hint1En: 'Saved from Focused Quiz.',
+                      hint2De: 'Achte auf genaue Fachbegriffe.',
+                      hint2En: 'Use exact terminology.',
+                      sourceId: activeSubject.sources[0]?.id || 'src-quiz',
+                      sourceCitation: activeSubject.sources[0]?.shortCitation || 'Heft S. 1',
+                      mastery: 'shaky',
+                      reviewCount: 0,
+                    });
+                  }}
+                  onExit={() => handleSelectView('home')}
+                />
+              )}
+
+              {(state.activeView === 'legal_impressum' || state.activeView === 'legal_datenschutz') && (
+                <LegalPagesView
+                  page={state.activeView === 'legal_impressum' ? 'impressum' : 'datenschutz'}
+                  languageMode={state.languageMode}
+                  onSwitchPage={(p) =>
+                    handleSelectView(p === 'impressum' ? 'legal_impressum' : 'legal_datenschutz')
+                  }
+                  onBack={() => handleSelectView('home')}
+                  onOpenConsent={() => setConsentOpen(true)}
+                />
+              )}
             </Suspense>
           </ErrorBoundary>
         </main>
@@ -1640,6 +1823,7 @@ export default function App() {
         {/* Right Grounded Sources Drawer (NotebookLM-style, now includes Copy NotebookLM Prompt) */}
         {showRightSourcesRail && (
           <div className="hidden xl:block no-print">
+            <Suspense fallback={null}>
             <SourcesDrawer
               subject={activeSubject}
               languageMode={state.languageMode}
@@ -1655,6 +1839,7 @@ export default function App() {
               onAddGap={handleAddGap}
               onSkipGap={handleSkipGap}
             />
+            </Suspense>
           </div>
         )}
       </div>
@@ -1741,6 +1926,7 @@ export default function App() {
             onClick={() => setMobileSourcesOpen(false)}
           />
           <div className="h-full w-[300px] max-w-[88vw] animate-drawer-right">
+            <Suspense fallback={null}>
             <SourcesDrawer
               subject={activeSubject}
               languageMode={state.languageMode}
@@ -1763,6 +1949,7 @@ export default function App() {
               onAddGap={handleAddGap}
               onSkipGap={handleSkipGap}
             />
+            </Suspense>
           </div>
         </div>
       )}
@@ -1817,7 +2004,7 @@ export default function App() {
           />
         )}
 
-        {/* F90–F97 Account Onboarding, Country Grading & Pricing Plans */}
+        {/* Guest Profile, Country Grading & Privacy */}
         {accountModal.open && (
           <AccountAndPlansModal
             userProfile={state.userProfile}
@@ -1827,7 +2014,57 @@ export default function App() {
             initialTab={accountModal.tab}
             onUpdateProfile={handleUpdateProfile}
             onSelectPlan={handleSelectPlan}
+            onOpenLegal={(page) =>
+              handleSelectView(page === 'impressum' ? 'legal_impressum' : 'legal_datenschutz')
+            }
+            onOpenConsent={() => setConsentOpen(true)}
             onClose={() => setAccountModal((prev) => ({ ...prev, open: false }))}
+          />
+        )}
+
+        {/* Art. 8 DSGVO Age / Parental Consent Gate */}
+        {consentOpen && (
+          <ConsentGateModal
+            open={consentOpen}
+            languageMode={state.languageMode}
+            currentConsent={dsgvoConsent}
+            onSaveConsent={(next) => setDsgvoConsent(next)}
+            onOpenLegal={(page) =>
+              handleSelectView(page === 'impressum' ? 'legal_impressum' : 'legal_datenschutz')
+            }
+            onClose={() => setConsentOpen(false)}
+          />
+        )}
+
+        {/* Single + Create Launcher Modal */}
+        {createOpen && (
+          <CreateLauncherModal
+            open={createOpen}
+            languageMode={state.languageMode}
+            onSelect={(action: CreateAction) => {
+              if (action === 'scan') setScannerOpen(true);
+              else if (action === 'study_plan') handleSelectView('study_plan');
+              else if (action === 'quiz') handleSelectView('quiz');
+              else if (action === 'probe_lek') handleSelectView('probe_lek');
+              else if (action === 'whiteboard') handleSelectView('whiteboard');
+              else if (action === 'new_subject') setMobileNavOpen(true);
+            }}
+            onClose={() => setCreateOpen(false)}
+          />
+        )}
+
+        {/* Slide-Over Chat History Drawer */}
+        {chatHistoryOpen && (
+          <ChatHistoryDrawer
+            open={chatHistoryOpen}
+            languageMode={state.languageMode}
+            subjects={state.subjects}
+            tutorHistoryBySubject={state.tutorHistoryBySubject}
+            onSelectSubjectChat={(subjectId) => {
+              handleSelectSubject(subjectId);
+              setTutorOpen(true);
+            }}
+            onClose={() => setChatHistoryOpen(false)}
           />
         )}
 

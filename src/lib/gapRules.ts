@@ -1,8 +1,17 @@
 import { CONCEPT_MAPS, mapForUnit } from "../data/conceptMaps";
-import { BLOCKED_PROVIDER_HINTS, findProvider, isAllowlistedProvider } from "../data/providers";
-import type { Concept, GapSuggestion, Source } from "../types/sources";
+import { ALLOWLIST, BLOCKED_PROVIDER_HINTS, findProvider, isAllowlistedProvider, UNTRUSTED_HOST_MARKERS } from "../data/providers";
+import type {
+  AllowlistDecision,
+  AllowlistedGapSuggestion,
+  Concept,
+  ConceptSpec,
+  CoverageState,
+  GapSuggestion,
+  Source,
+  SourceRecord,
+} from "../types/sources";
 import type { SubjectId } from "../types/subjects";
-import { applyCoverage, isGap } from "./coverage";
+import { applyCoverage, classifyCoverage, isGap, shouldOfferGapCard } from "./coverage";
 import { sortSourcesByWeight } from "./sourceRank";
 
 export interface GapContext {
@@ -76,7 +85,7 @@ export function shouldStayQuiet(ctx: GapContext): boolean {
 
 export function visiblePendingGaps(ctx: GapContext): GapSuggestion[] {
   if (shouldStayQuiet(ctx)) return [];
-  const detectedIds = new Set(detectGaps(ctx, ctx.gaps).map((gap) => gap.sourceId));
+  const detectedIds = new Set(detectCatalogGaps(ctx, ctx.gaps).map((gap) => gap.sourceId));
   const pending = ctx.gaps.filter((gap) => {
     if (gap.unitId !== ctx.unitId || gap.subject !== ctx.subject) return false;
     if (gap.status !== "pending_approval") return false;
@@ -116,7 +125,7 @@ export function markStaleIfCovered(
   });
 }
 
-export function detectGaps(ctx: GapContext, catalog: GapSuggestion[]): GapSuggestion[] {
+export function detectCatalogGaps(ctx: GapContext, catalog: GapSuggestion[]): GapSuggestion[] {
   if (shouldStayQuiet(ctx)) return [];
   const teacher = teacherSourcesForUnit(ctx.sources, ctx.unitId);
   const concepts = applyCoverage(conceptsForDetection(ctx), teacher, ctx.practicedIds);
@@ -150,4 +159,151 @@ export function resetSkipsAfterUpload(gaps: GapSuggestion[], unitId: string): Ga
       ? { ...gap, status: "pending_approval" }
       : gap,
   );
+}
+
+export const MAX_PENDING_GAPS = 3;
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.toLowerCase();
+  } catch {
+    return "";
+  }
+}
+
+export function evaluateAllowlist(input: {
+  url: string;
+  gradeBand: string;
+  hasAuthor?: boolean;
+}): AllowlistDecision {
+  const host = hostOf(input.url);
+  if (!host) {
+    return { allowed: false, status: "rejected_untrusted", tier: null, reason: "invalid_url" };
+  }
+  if (UNTRUSTED_HOST_MARKERS.some((marker) => host.includes(marker) || input.url.toLowerCase().includes(marker))) {
+    return { allowed: false, status: "rejected_untrusted", tier: null, reason: "untrusted_host" };
+  }
+  if (input.hasAuthor === false) {
+    return { allowed: false, status: "rejected_untrusted", tier: null, reason: "missing_author" };
+  }
+  if (input.gradeBand !== "8") {
+    return { allowed: false, status: "rejected_untrusted", tier: null, reason: "grade_band" };
+  }
+  const provider = ALLOWLIST.find((entry) => entry.hosts.includes(host));
+  if (!provider) {
+    return { allowed: false, status: "rejected_untrusted", tier: null, reason: "not_allowlisted" };
+  }
+  return { allowed: true, status: "pending_approval", tier: provider.tier, reason: "allowlisted" };
+}
+
+export interface GapDetectInput {
+  teacherSources: SourceRecord[];
+  notesText: string;
+  concept: ConceptSpec;
+  practiced?: boolean;
+  lockedTopics?: string[] | null;
+  examMode?: boolean;
+  skipCount?: number;
+  candidates: Array<{
+    sourceId: string;
+    title: string;
+    url: string;
+    provider: string;
+    gradeBand: string;
+    whyItHelpsGrade: string;
+    hasAuthor?: boolean;
+  }>;
+}
+
+export interface GapDetectResult {
+  coverage: CoverageState;
+  quietReason: string | null;
+  pending: AllowlistedGapSuggestion[];
+  visibleCard: AllowlistedGapSuggestion | null;
+  outsideLockedList: boolean;
+}
+
+export function detectGaps(input: GapDetectInput): GapDetectResult {
+  const coverage = classifyCoverage(input.notesText, input.concept, input.practiced);
+  if (input.examMode) {
+    return { coverage, quietReason: "strict_exam_mode", pending: [], visibleCard: null, outsideLockedList: false };
+  }
+  if (input.teacherSources.length === 0) {
+    return { coverage, quietReason: "empty_notebook", pending: [], visibleCard: null, outsideLockedList: false };
+  }
+  const locked = input.lockedTopics ?? null;
+  const outsideLockedList = Boolean(locked && locked.length > 0 && !locked.includes(input.concept.name));
+  if (outsideLockedList) {
+    return { coverage, quietReason: "not_on_teacher_list", pending: [], visibleCard: null, outsideLockedList: true };
+  }
+  if ((input.skipCount ?? 0) >= 2) {
+    return { coverage, quietReason: "double_skip", pending: [], visibleCard: null, outsideLockedList: false };
+  }
+  if (!shouldOfferGapCard(coverage)) {
+    return { coverage, quietReason: null, pending: [], visibleCard: null, outsideLockedList: false };
+  }
+
+  const pending: AllowlistedGapSuggestion[] = [];
+  for (const candidate of input.candidates) {
+    if (pending.length >= MAX_PENDING_GAPS) break;
+    const decision = evaluateAllowlist({
+      url: candidate.url,
+      gradeBand: candidate.gradeBand,
+      hasAuthor: candidate.hasAuthor,
+    });
+    if (!decision.allowed) continue;
+    pending.push({
+      sourceId: candidate.sourceId,
+      origin: "ai_added",
+      subject: input.teacherSources[0]?.subject ?? "Biology",
+      missingSubtopic: input.concept.name,
+      title: candidate.title,
+      url: candidate.url,
+      provider: candidate.provider,
+      gradeBand: candidate.gradeBand,
+      whyItHelpsGrade: candidate.whyItHelpsGrade,
+      status: "pending_approval",
+      trustTier: decision.tier ?? 4,
+    });
+  }
+
+  return {
+    coverage,
+    quietReason: pending.length === 0 ? "no_trusted_fill_in" : null,
+    pending,
+    visibleCard: pending[0] ?? null,
+    outsideLockedList: false,
+  };
+}
+
+export function previewGap(pending: AllowlistedGapSuggestion[]): { sourceCountDelta: 0; pending: AllowlistedGapSuggestion[] } {
+  return { sourceCountDelta: 0, pending };
+}
+
+export function addGap(pending: AllowlistedGapSuggestion[], sourceId: string): AllowlistedGapSuggestion[] {
+  return pending.map((gap) => (gap.sourceId === sourceId ? { ...gap, status: "added" } : gap));
+}
+
+export function skipGap(pending: AllowlistedGapSuggestion[], sourceId: string): AllowlistedGapSuggestion[] {
+  return pending.map((gap) => (gap.sourceId === sourceId ? { ...gap, status: "skipped" } : gap));
+}
+
+export function markStaleIfTeacherCovers(
+  gaps: AllowlistedGapSuggestion[],
+  teacherNotes: string,
+  concept: ConceptSpec,
+): AllowlistedGapSuggestion[] {
+  const coverage = classifyCoverage(teacherNotes, concept);
+  if (coverage === "explained" || coverage === "practiced") {
+    return gaps.map((gap) =>
+      gap.missingSubtopic === concept.name && (gap.status === "added" || gap.status === "pending_approval")
+        ? { ...gap, status: "stale" }
+        : gap,
+    );
+  }
+  return gaps;
+}
+
+export function autoAddSources(_pending: AllowlistedGapSuggestion[]): never[] {
+  return [];
 }

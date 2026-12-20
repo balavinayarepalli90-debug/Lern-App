@@ -501,7 +501,9 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                   className="w-full px-3 py-2 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] font-mono text-xs text-[#1C1B19] dark:text-[#F0EDE6]"
                 />
                 <div className="text-[11px] font-mono text-[#57534C] dark:text-[#A39E93]">
-                  {daysUntil >= 0 ? `${daysUntil} days remaining` : 'Date passed'} ·{' '}
+                  {daysUntil >= 0
+                    ? `${daysUntil} ${daysUntil === 1 ? 'day' : 'days'} remaining`
+                    : 'Date passed'} ·{' '}
                   {daysUntil >= 0 && daysUntil <= 3
                     ? 'Within 3-day auto-trigger window'
                     : 'Outside 3-day window'}
@@ -1359,176 +1361,66 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
             ))}
           </section>
 
-          {/* F78 Offline Bus-Ride Pack + F94 Private 2–4 Friend Study Rooms */}
+          {/* Honest Feature Roadmap: Offline Packs & Study Rooms (Coming soon) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            {/* F78 Offline Bus-Ride Pack */}
-            <section className="lg:col-span-5 rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-3.5">
-              <div>
+            <section className="lg:col-span-5 rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-3">
+              <div className="flex items-center justify-between gap-2">
                 <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6] flex items-center gap-1.5">
-                  <WifiOff className="w-4 h-4 text-[#3A5F4C] dark:text-[#86C79C]" />
-                  <span>Offline Bus-Ride Pack</span>
+                  <WifiOff className="w-4 h-4 text-[#57534C] dark:text-[#A39E93]" />
+                  <span>Offline Bus-Ride Packs</span>
                 </h2>
-                <p className="text-xs text-[#57534C] dark:text-[#A39E93] mt-0.5">
-                  Caches your upcoming {subject.name} flashcards, grounded notes, and A4 Spickzettel locally for zero-Wi-Fi review.
-                </p>
+                <span className="px-2 py-0.5 rounded border border-[#E6E3DC] dark:border-[#33302A] font-mono text-[10px] uppercase text-[#57534C] dark:text-[#A39E93]">
+                  Coming soon
+                </span>
               </div>
-
-              <div className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-3 text-xs space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-[#57534C] dark:text-[#A39E93]">Included in cache:</span>
-                  <span className="font-mono font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
-                    {subject.flashcards.length} cards · {subject.sources.length} sources
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-[#57534C] dark:text-[#A39E93]">Offline status:</span>
-                  <span className="font-mono text-[#3A5F4C] dark:text-[#86C79C] font-semibold">
-                    {offlinePackSavedAt ? `Cached ${offlinePackSavedAt}` : 'Ready to cache'}
-                  </span>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => onSaveOfflinePack?.()}
-                className="w-full py-2 px-3 rounded bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513] text-xs font-semibold"
-              >
-                Cache Offline Bus-Ride Pack Now
-              </button>
+              <p className="text-xs text-[#57534C] dark:text-[#A39E93] leading-relaxed">
+                Service-worker offline bundle caching for zero-Wi-Fi commutes is planned for a future release. Your flashcards and notes are already saved locally in this browser.
+              </p>
             </section>
 
-            {/* F94 Private 2–4 Friend Study Rooms */}
-            <section className="lg:col-span-7 rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-3.5">
-              <div>
+            <section className="lg:col-span-7 rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-3">
+              <div className="flex items-center justify-between gap-2">
                 <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6] flex items-center gap-1.5">
-                  <Users className="w-4 h-4 text-[#3B5B7A] dark:text-[#9BC2E6]" />
-                  <span>Private 2–4 Friend Study Rooms</span>
+                  <Users className="w-4 h-4 text-[#57534C] dark:text-[#A39E93]" />
+                  <span>Private Study Rooms</span>
                 </h2>
-                <p className="text-xs text-[#57534C] dark:text-[#A39E93] mt-0.5">
-                  Invite-only unit rooms for sharing clean flashcards and blank Probe-LEKs — strictly no public feed or leaderboards.
-                </p>
+                <span className="px-2 py-0.5 rounded border border-[#E6E3DC] dark:border-[#33302A] font-mono text-[10px] uppercase text-[#57534C] dark:text-[#A39E93]">
+                  Coming soon
+                </span>
               </div>
-
-              {roomNotice && (
-                <div className="rounded border border-[#3A5F4C]/40 bg-[#FDFCF9] dark:bg-[#262420] px-3 py-2 text-xs text-[#3A5F4C] dark:text-[#86C79C] flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 shrink-0" />
-                  <span>{roomNotice}</span>
-                </div>
-              )}
-
-              <div className="space-y-2">
-                {studyRooms.map((room) => (
-                  <div
-                    key={room.id}
-                    className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-3 flex flex-wrap items-center justify-between gap-2 text-xs"
-                  >
-                    <div>
-                      <div className="font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">{room.name}</div>
-                      <div className="text-[11px] text-[#57534C] dark:text-[#A39E93]">
-                        Members ({room.members.length}/4): {room.members.join(', ')} · {room.sharedCardsCount} clean packs shared
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => handleCopyInviteCode(room.inviteCode)}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] font-mono text-[11px] text-[#1C1B19] dark:text-[#F0EDE6]"
-                      >
-                        <Copy className="w-3 h-3" />
-                        <span>{room.inviteCode}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setRoomNotice(`Shared clean ${subject.name} flashcards & blank Probe-LEK to "${room.name}" (personal grades stripped).`)
-                        }
-                        className="px-2.5 py-1 rounded bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513] text-[11px] font-semibold"
-                      >
-                        Share Clean Pack
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                <div className="flex gap-1.5">
-                  <input
-                    type="text"
-                    value={newRoomName}
-                    onChange={(e) => setNewRoomName(e.target.value)}
-                    placeholder="New private room name…"
-                    className="flex-1 min-w-0 px-2.5 py-1.5 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] text-xs text-[#1C1B19] dark:text-[#F0EDE6]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!newRoomName.trim()) return;
-                      onCreateStudyRoom?.(newRoomName.trim());
-                      setRoomNotice(`Created private room "${newRoomName.trim()}".`);
-                      setNewRoomName('');
-                    }}
-                    className="px-3 py-1.5 rounded bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513] text-xs font-semibold shrink-0"
-                  >
-                    Create
-                  </button>
-                </div>
-
-                <div className="flex gap-1.5">
-                  <input
-                    type="text"
-                    value={joinCode}
-                    onChange={(e) => setJoinCode(e.target.value)}
-                    placeholder="Enter invite code (e.g. STUDY-8A)"
-                    className="flex-1 min-w-0 px-2.5 py-1.5 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] font-mono text-xs text-[#1C1B19] dark:text-[#F0EDE6]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!joinCode.trim()) return;
-                      onJoinStudyRoom?.(joinCode.trim().toUpperCase());
-                      setRoomNotice(`Joined private study room ${joinCode.trim().toUpperCase()}.`);
-                      setJoinCode('');
-                    }}
-                    className="px-3 py-1.5 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-xs font-semibold text-[#1C1B19] dark:text-[#F0EDE6] shrink-0"
-                  >
-                    Join
-                  </button>
-                </div>
-              </div>
+              <p className="text-xs text-[#57534C] dark:text-[#A39E93] leading-relaxed">
+                Invite-only study groups without public feeds or leaderboards are not active yet. Use Clean Share in Tutor Chat to export redacted study notes safely.
+              </p>
             </section>
           </div>
 
-          {/* Auto-Backup to Google Drive Mirror Architecture */}
+          {/* Local Backup & Export (Google Drive Sync gated as Coming soon) */}
           <section className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6] flex items-center gap-1.5">
-                  <FolderSync className="w-4 h-4 text-[#3A5F4C] dark:text-[#86C79C]" />
-                  <span>Auto-Backup to Google Drive (Organized Folder Mirror)</span>
-                </h2>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6] flex items-center gap-1.5">
+                    <FolderSync className="w-4 h-4 text-[#3A5F4C] dark:text-[#86C79C]" />
+                    <span>Local Backup & Export</span>
+                  </h2>
+                  <span className="px-2 py-0.5 rounded border border-[#E6E3DC] dark:border-[#33302A] font-mono text-[10px] uppercase text-[#57534C] dark:text-[#A39E93]">
+                    Drive Sync: Coming soon
+                  </span>
+                </div>
                 <p className="text-xs text-[#57534C] dark:text-[#A39E93] mt-0.5">
-                  Persists all Subject Hubs in localStorage and mirrors folders for Worksheets, Spickzettel, and Graded Probe-LEKs.
+                  All Subject Hubs persist locally in your browser. Export or restore a local JSON snapshot anytime.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  onClick={handleSyncDriveMirror}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513] text-xs font-semibold"
-                >
-                  <FolderSync className="w-3.5 h-3.5" />
-                  <span>Sync Folder Mirror</span>
-                </button>
-                <button
-                  type="button"
                   onClick={handleDownloadJsonBackup}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6]"
+                  className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6]"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Export JSON</span>
                 </button>
-                <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-xs font-medium text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6] cursor-pointer">
+                <label className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-xs font-medium text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6] cursor-pointer">
                   <Upload className="w-3.5 h-3.5" />
                   <span>Import JSON</span>
                   <input type="file" accept=".json" onChange={handleImportJson} className="hidden" />
@@ -1543,23 +1435,14 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
               </div>
             )}
 
-            {/* Folder Mirror Tree Preview */}
+            {/* Local Subject Archive Summary */}
             <div className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-4 font-mono text-xs space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E3DC] dark:border-[#33302A] pb-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
-                    {appState.driveBackup.rootFolderName?.startsWith('/')
-                      ? appState.driveBackup.rootFolderName
-                      : `/Lernheft_Backups/Demo_Workspace/`}
-                  </span>
-                  {!appState.driveBackup.connectedAccount && (
-                    <span className="rounded border border-[#E6E3DC] dark:border-[#33302A] px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#57534C] dark:text-[#A39E93]">
-                      SAMPLE DATA
-                    </span>
-                  )}
-                </div>
+                <span className="font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                  /Lernheft_Local/&lt;student&gt;/
+                </span>
                 <span className="text-[11px] text-[#57534C] dark:text-[#A39E93]">
-                  Last synced: {appState.driveBackup.lastSyncedAt || 'Local only'}
+                  Storage: Local Browser Only
                 </span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1">

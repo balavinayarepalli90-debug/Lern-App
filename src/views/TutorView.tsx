@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { TutorColumn } from "../components/chat/TutorColumn";
 import { DEMO_CHATS } from "../data/demoSeeds/chats";
 import { demoTurn, studentMessage } from "../lib/demoTutor";
-import type { ChatMessage, TutorMode, UnderlineDeckDraft } from "../types/chat";
+import type { SpanChatMessage, TutorMode, UnderlineDeckDraft } from "../types/chat";
 import type { AdaptiveMode, LangMode, SubjectId } from "../types/subjects";
 
 export function TutorView({
@@ -27,7 +27,7 @@ export function TutorView({
   onAttachPdf: (text: string) => void;
 }) {
   const seed = useMemo(() => DEMO_CHATS[subject] ?? [], [subject]);
-  const [messages, setMessages] = useState<ChatMessage[]>(seed);
+  const [messages, setMessages] = useState<SpanChatMessage[]>(seed);
   const [mode, setMode] = useState<TutorMode>("guide_me");
 
   useEffect(() => {

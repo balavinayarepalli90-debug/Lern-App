@@ -1,11 +1,11 @@
-import type { ChatMessage, TutorMode } from "../types/chat";
+import type { SpanChatMessage, TutorMode } from "../types/chat";
 import type { SubjectId } from "../types/subjects";
 import { DEMO_CHATS } from "../data/demoSeeds/chats";
 import { validateMessageSpans } from "./spanValidator";
 
 function stamp(
-  partial: Omit<ChatMessage, "createdAt" | "spans" | "fallbackPlain"> & { spans: ChatMessage["spans"] },
-): ChatMessage {
+  partial: Omit<SpanChatMessage, "createdAt" | "spans" | "fallbackPlain"> & { spans: SpanChatMessage["spans"] },
+): SpanChatMessage {
   const checked = validateMessageSpans(partial.rawText, partial.spans);
   return {
     ...partial,
@@ -15,7 +15,7 @@ function stamp(
   };
 }
 
-export function demoTurn(subject: SubjectId, studentText: string, mode: TutorMode): ChatMessage[] {
+export function demoTurn(subject: SubjectId, studentText: string, mode: TutorMode): SpanChatMessage[] {
   const seeded = DEMO_CHATS[subject] ?? [];
   const studentSeed = seeded.find((m) => m.role === "student");
   if (studentSeed && studentText.trim() === studentSeed.rawText.trim()) {
@@ -40,7 +40,7 @@ export function demoTurn(subject: SubjectId, studentText: string, mode: TutorMod
   ];
 }
 
-export function studentMessage(text: string): ChatMessage {
+export function studentMessage(text: string): SpanChatMessage {
   return stamp({
     id: `student-${Date.now()}`,
     role: "student",

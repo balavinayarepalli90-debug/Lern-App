@@ -45,7 +45,13 @@ export type MainView =
   | 'teacher_dna'
   | 'lek_predictor'
   | 'active_learning'
-  | 'daily_flow';
+  | 'daily_flow'
+  | 'whiteboard'
+  | 'study_plan'
+  | 'quiz'
+  | 'timetable'
+  | 'legal_impressum'
+  | 'legal_datenschutz';
 
 export type CountryCode = 'DE' | 'US' | 'UK' | 'FR' | 'CH' | 'IN';
 

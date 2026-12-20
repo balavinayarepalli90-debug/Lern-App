@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import type { ChatMessage, TutorMode, UnderlineDeckDraft } from "../../types/chat";
+import type { SpanChatMessage, TutorMode, UnderlineDeckDraft } from "../../types/chat";
 import type { AdaptiveMode, LangMode } from "../../types/subjects";
 import { t } from "../../data/copy";
-import { ChatComposer } from "./ChatComposer";
+import { StudyChatComposer } from "./StudyChatComposer";
 import { CleanShareSheet } from "./CleanShareSheet";
 import { MustKnowRecap } from "./MustKnowRecap";
 import { QuickReplyRow } from "./QuickReplyRow";
@@ -27,7 +27,7 @@ export function TutorColumn({
   onSpickzettel,
   onAttachPdf,
 }: {
-  messages: ChatMessage[];
+  messages: SpanChatMessage[];
   lang: LangMode;
   adaptive: AdaptiveMode;
   examLock: boolean;
@@ -173,7 +173,7 @@ export function TutorColumn({
         </button>
       ) : null}
 
-      <ChatComposer disabled={examLock} onSend={onSend} onAttachPdf={onAttachPdf} />
+      <StudyChatComposer disabled={examLock} onSend={onSend} onAttachPdf={onAttachPdf} />
 
       {share ? (
         <CleanShareSheet title="Tutor explanation" body={share} lang={lang} onClose={() => setShare(null)} />

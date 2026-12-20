@@ -282,7 +282,11 @@ export const QuickJumpModal: React.FC<QuickJumpModalProps> = ({
           </button>
         </div>
 
-        <div className="max-h-[340px] overflow-y-auto divide-y divide-[#E6E3DC]/60 dark:divide-[#33302A]">
+        <div
+          role="listbox"
+          aria-label="Quick jump results"
+          className="max-h-[340px] overflow-y-auto divide-y divide-[#E6E3DC]/60 dark:divide-[#33302A]"
+        >
           {filtered.length === 0 ? (
             <div className="px-4 py-8 text-center text-xs text-[#57534C] dark:text-[#A39E93]">
               No matching subjects, tools, or uploaded sources.
@@ -294,12 +298,14 @@ export const QuickJumpModal: React.FC<QuickJumpModalProps> = ({
                 <button
                   key={item.id}
                   type="button"
+                  role="option"
+                  aria-selected={active}
                   onMouseEnter={() => setSelectedIdx(idx)}
                   onClick={() => {
                     item.run();
                     onClose();
                   }}
-                  className={`w-full px-4 py-2.5 flex items-center justify-between gap-3 text-left transition-colors ${
+                  className={`w-full min-h-[44px] px-4 py-2.5 flex items-center justify-between gap-3 text-left transition-colors ${
                     active
                       ? 'bg-[#F7F6F2] dark:bg-[#262420]'
                       : 'bg-white dark:bg-[#1F1E1B]'

@@ -1,10 +1,10 @@
-import type { ChatMessage } from "../../types/chat";
+import type { SpanChatMessage } from "../../types/chat";
 import type { SubjectId } from "../../types/subjects";
 import { validateMessageSpans } from "../../lib/spanValidator";
 
 function msg(
-  partial: Omit<ChatMessage, "spans" | "createdAt"> & { spans: ChatMessage["spans"] },
-): ChatMessage {
+  partial: Omit<SpanChatMessage, "spans" | "createdAt"> & { spans: SpanChatMessage["spans"] },
+): SpanChatMessage {
   const checked = validateMessageSpans(partial.rawText, partial.spans);
   return {
     ...partial,
@@ -14,7 +14,7 @@ function msg(
   };
 }
 
-export const DEMO_CHATS: Record<SubjectId, ChatMessage[]> = {
+export const DEMO_CHATS: Record<SubjectId, SpanChatMessage[]> = {
   physics: [
     msg({
       id: "phys-student-1",

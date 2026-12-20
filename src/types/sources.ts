@@ -86,3 +86,40 @@ export const ORIGIN_LABEL: Record<SourceOrigin, { en: string; de: string }> = {
   student_note: { en: "Student note", de: "Eigene Notiz" },
   ai_added: { en: "AI-added", de: "KI-ergänzt" },
 };
+
+export interface SourceRecord {
+  id: string;
+  subject: string;
+  title: string;
+  origin: SourceOrigin;
+  excerpt: string;
+  url?: string;
+}
+
+export interface ConceptSpec {
+  id: string;
+  name: string;
+  ruleTokens: string[];
+  exampleTokens: string[];
+}
+
+export interface AllowlistedGapSuggestion {
+  sourceId: string;
+  origin: "ai_added";
+  subject: string;
+  missingSubtopic: string;
+  title: string;
+  url: string;
+  provider: string;
+  gradeBand: string;
+  whyItHelpsGrade: string;
+  status: GapStatus;
+  trustTier: number;
+}
+
+export interface AllowlistDecision {
+  allowed: boolean;
+  status: GapStatus | "pending_approval";
+  tier: number | null;
+  reason: string;
+}

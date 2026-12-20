@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { ChatSpan } from "../../types/chat";
 import type { AdaptiveMode } from "../../types/subjects";
-import { ReasonPopover } from "./ReasonPopover";
+import { SpanReasonPopover } from "./SpanReasonPopover";
 
 function visibleKind(span: ChatSpan, adaptive: AdaptiveMode, mustKnowUsed: { n: number }): ChatSpan["kind"] {
   if (adaptive !== "explorer" || span.kind === "plain") return span.kind;
@@ -42,7 +42,7 @@ export function SpanText({
               {span.text}
             </button>
             {open === index ? (
-              <ReasonPopover
+              <SpanReasonPopover
                 reason={span.reason ?? ""}
                 citationId={span.citationId}
                 onCite={onCite}

@@ -1,131 +1,72 @@
-import { useState } from "react";
+import { Mic, Plus, Send, Square } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import type { StreamState } from '../../types/chat';
 
 export function ChatComposer({
-  disabled,
+  value,
+  onChange,
   onSend,
-  onAttachPdf,
+  onStop,
+  streamState,
+  onAttach,
+  onMic,
 }: {
-  disabled: boolean;
-  onSend: (text: string) => void;
-  onAttachPdf?: (text: string) => void;
+  value: string;
+  onChange: (value: string) => void;
+  onSend: () => void;
+  onStop: () => void;
+  streamState: StreamState;
+  onAttach: () => void;
+  onMic: () => void;
 }) {
-  const [text, setText] = useState("");
-  const [confirm, setConfirm] = useState<{ kind: "photo" | "voice" | "pdf"; value: string } | null>(null);
+  const ref = useRef<HTMLTextAreaElement>(null);
 
-  if (disabled) {
-    return <p className="muted mt-3 text-sm">Hints stay closed until the paper is handed in.</p>;
-  }
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
+  }, [value]);
+
+  const streaming = streamState === 'streaming';
 
   return (
-    <div className="mt-4">
+    <div className="composer-bar no-print flex items-end gap-2 rounded-[26px] border px-2 py-1" style={{ borderColor: 'var(--ink)', background: 'var(--card)', minHeight: 52 }}>
+      <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center" aria-label="Add attachment" onClick={onAttach}>
+        <Plus size={18} />
+      </button>
       <textarea
-        className="paper-card min-h-[72px] w-full p-3"
-        placeholder="Ask about this unit..."
-        value={text}
-        onChange={(e) => setText(e.target.value)}
+        ref={ref}
+        rows={1}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder="Ask Tutor or attach a worksheet photo..."
+        className="max-h-[120px] min-h-11 flex-1 resize-none bg-transparent py-2 text-sm outline-none"
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault();
+            if (!streaming) onSend();
+          }
+        }}
       />
-      <div className="mt-2 flex flex-wrap gap-2">
+      {streaming ? (
+        <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full" style={{ background: 'var(--ink)', color: 'var(--bg)' }} aria-label="Stop" onClick={onStop}>
+          <Square size={14} />
+        </button>
+      ) : value.trim() ? (
+        <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center" aria-label="Send" onClick={onSend}>
+          <Send size={18} />
+        </button>
+      ) : (
         <button
           type="button"
-          className="tap rounded-md border px-3"
-          style={{ borderColor: "var(--hairline)" }}
-          onClick={() => setConfirm({ kind: "photo", value: "F = 25 * 4 = 100" })}
+          className="inline-flex min-h-11 min-w-11 items-center justify-center"
+          aria-label="Record voice transcript"
+          onClick={onMic}
         >
-          Photo
+          <Mic size={18} />
         </button>
-        <button
-          type="button"
-          className="tap rounded-md border px-3"
-          style={{ borderColor: "var(--hairline)" }}
-          onClick={() => setConfirm({ kind: "pdf", value: "Candidate PDF · Not yet in the notebook" })}
-        >
-          PDF
-        </button>
-        <button
-          type="button"
-          className="tap rounded-md border px-3"
-          style={{ borderColor: "var(--hairline)" }}
-          onClick={() => {
-            const SpeechCtor = (
-              window as Window & {
-                SpeechRecognition?: new () => {
-                  onresult: ((event: { results: Array<Array<{ transcript: string }>> }) => void) | null;
-                  start: () => void;
-                };
-                webkitSpeechRecognition?: new () => {
-                  onresult: ((event: { results: Array<Array<{ transcript: string }>> }) => void) | null;
-                  start: () => void;
-                };
-              }
-            ).SpeechRecognition ||
-              (
-                window as Window & {
-                  webkitSpeechRecognition?: new () => {
-                    onresult: ((event: { results: Array<Array<{ transcript: string }>> }) => void) | null;
-                    start: () => void;
-                  };
-                }
-              ).webkitSpeechRecognition;
-            if (!SpeechCtor) {
-              setConfirm({ kind: "voice", value: text || "Convert cm to m first." });
-              return;
-            }
-            const rec = new SpeechCtor();
-            rec.onresult = (event) => {
-              setConfirm({ kind: "voice", value: event.results[0]?.[0]?.transcript ?? "" });
-            };
-            rec.start();
-          }}
-        >
-          Mic
-        </button>
-        <button
-          type="button"
-          className="tap rounded-md border px-3"
-          style={{ borderColor: "var(--ink)", background: "var(--ink)", color: "var(--card)" }}
-          onClick={() => {
-            if (!text.trim()) return;
-            onSend(text.trim());
-            setText("");
-          }}
-        >
-          Send
-        </button>
-      </div>
-      {confirm ? (
-        <div className="paper-card mt-3 p-3">
-          <p className="text-sm">
-            {confirm.kind === "photo"
-              ? "Confirm extracted text before tutoring."
-              : confirm.kind === "voice"
-                ? "Edit the transcript before sending."
-                : "PDF attached as a candidate source."}
-          </p>
-          <textarea
-            className="mt-2 w-full rounded-md border p-2"
-            style={{ borderColor: "var(--hairline)", background: "var(--card)" }}
-            value={confirm.value}
-            onChange={(e) => setConfirm({ ...confirm, value: e.target.value })}
-          />
-          <div className="mt-2 flex gap-2">
-            <button
-              type="button"
-              className="tap rounded-md border px-3"
-              style={{ borderColor: "var(--ink)" }}
-              onClick={() => {
-                if (confirm.kind === "pdf") onAttachPdf?.(confirm.value);
-                else onSend(confirm.value);
-                setConfirm(null);
-              }}
-            >
-              Confirm
-            </button>
-            <button type="button" className="tap rounded-md border px-3" style={{ borderColor: "var(--hairline)" }} onClick={() => setConfirm(null)}>
-              Cancel
-            </button>
-          </div>
-        </div>
-      ) : null}
+      )}
     </div>
   );
 }

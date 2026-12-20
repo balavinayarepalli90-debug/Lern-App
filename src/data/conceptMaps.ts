@@ -1,4 +1,4 @@
-import type { Concept } from "../types/sources";
+import type { Concept, ConceptSpec } from "../types/sources";
 import type { SubjectId } from "../types/subjects";
 
 function concept(
@@ -215,3 +215,16 @@ export const CONCEPT_MAPS: Record<SubjectId, Concept[]> = {
 export function mapForUnit(subject: SubjectId, unitId: string): Concept[] {
   return (CONCEPT_MAPS[subject] ?? []).filter((c) => c.unitId === unitId);
 }
+
+export const ZELLATMUNG: ConceptSpec = {
+  id: "bio-zellatmung",
+  name: "Zellatmung",
+  ruleTokens: ["wortgleichung", "mitochond"],
+  exampleTokens: ["glucose", "atp"],
+};
+
+export const PHOTOSYNTHESE_NOTES =
+  "Photosynthese findet im Chloroplast statt. Wortgleichung: Kohlenstoffdioxid + Wasser -> Glucose + Sauerstoff. Beispiel: ein Blatt im Licht.";
+
+export const ZELLATMUNG_TEACHER_NOTES =
+  `${PHOTOSYNTHESE_NOTES} Zellatmung findet im Mitochondrium statt. Wortgleichung umgekehrt. Beispiel: Glucose wird zu ATP.`;

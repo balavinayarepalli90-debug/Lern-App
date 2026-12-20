@@ -1,4 +1,6 @@
-import { ORIGIN_WEIGHT, type Source, type SourceOrigin } from "../types/sources";
+import { ORIGIN_WEIGHT, type Source, type SourceOrigin, type SourceRecord } from "../types/sources";
+
+export { ORIGIN_WEIGHT };
 
 export function originWeight(origin: SourceOrigin): number {
   return ORIGIN_WEIGHT[origin];
@@ -23,4 +25,16 @@ export function teacherWordingWins(sources: Source[]): Source | undefined {
 
 export function canCreateTeacherDna(origin: SourceOrigin): boolean {
   return origin === "teacher";
+}
+
+export function rankSources(sources: SourceRecord[]): SourceRecord[] {
+  return [...sources].sort((a, b) => originWeight(b.origin) - originWeight(a.origin));
+}
+
+export function canMutateTeacherDna(origin: SourceOrigin): boolean {
+  return origin === "teacher";
+}
+
+export function preferredWording(teacherText: string, aiText: string): string {
+  return teacherText.trim() ? teacherText : aiText;
 }

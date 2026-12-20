@@ -1,4 +1,4 @@
-import type { ChatMessage } from "../../types/chat";
+import type { SpanChatMessage } from "../../types/chat";
 import type { AdaptiveMode, LangMode } from "../../types/subjects";
 import { t } from "../../data/copy";
 import { SpanText } from "./SpanText";
@@ -12,7 +12,7 @@ export function StudentEcho({
   showLegend,
   onCite,
 }: {
-  message: ChatMessage;
+  message: SpanChatMessage;
   lang: LangMode;
   adaptive: AdaptiveMode;
   showLegend?: boolean;
