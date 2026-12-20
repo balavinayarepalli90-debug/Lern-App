@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { biologyHub } from '../data/biology';
+import { createInitialAppState } from '../data/seedData';
 import { DEMO_GAPS } from '../data/demoSeeds/sources';
 import { currentGapCard } from './gapRules';
-import { hubDocsToSources } from './hubSources';
+import { hubGroundedToSources } from './hubSources';
+
+function biologySources() {
+  const biology = createInitialAppState().subjects.find((subject) => subject.id === 'biology');
+  return hubGroundedToSources(biology?.sources ?? [], 'biology');
+}
 
 describe('F101 biology demo', () => {
-  it('shows one pending Zellatmung card from the Photosynthese worksheet', () => {
-    const sources = hubDocsToSources(biologyHub.sources, 'biology');
+  it('shows one pending Vergleich card from the Photosynthese worksheet', () => {
+    const sources = biologySources();
     const card = currentGapCard({
       subject: 'biology',
       unitId: 'bio-8-cell-energy',
@@ -15,12 +20,12 @@ describe('F101 biology demo', () => {
       examLock: false,
       grade: 8,
     });
-    expect(card?.gap.missingSubtopic).toBe('Zellatmung');
+    expect(card?.gap.missingSubtopic).toBe('Vergleich Photosynthese und Zellatmung');
     expect(card?.total).toBe(1);
   });
 
   it('stays quiet in strict exam mode', () => {
-    const sources = hubDocsToSources(biologyHub.sources, 'biology');
+    const sources = biologySources();
     const card = currentGapCard({
       subject: 'biology',
       unitId: 'bio-8-cell-energy',

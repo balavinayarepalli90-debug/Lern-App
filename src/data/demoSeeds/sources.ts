@@ -166,23 +166,23 @@ export const DEMO_SOURCES: Source[] = [
 
 export const DEMO_GAPS: GapSuggestion[] = [
   {
-    sourceId: "gap-bio-zellatmung-01",
+    sourceId: "gap-bio-vergleich-01",
     origin: "ai_added",
     subject: "biology",
     unitId: "bio-8-cell-energy",
-    missingSubtopic: "Zellatmung",
+    missingSubtopic: "Vergleich Photosynthese und Zellatmung",
     coverageBefore: "missing",
-    title: "Zellatmung basics and word equation",
+    title: "Vergleich exam tasks: Photosynthese and Zellatmung",
     provider: "khan-academy-de",
     providerName: "Khan Academy",
     urlOrRefId: "khan-academy-de/biology/cellular-respiration-g8",
     gradeBand: "8",
     language: "de",
     whyItHelpsGrade:
-      "LEKs often pair this with Photosynthese for Vergleich tasks. Your teacher notes currently explain only one side.",
+      "Vergleich exam tasks ask for both equations, opposite direction, organelles, and that plants do both. Your Photosynthese worksheet covers only one side; Zellatmung is still missing.",
     trustTier: 2,
     previewExcerpt:
-      "Zellatmung Wortgleichung: Glucose + Sauerstoff → Kohlenstoffdioxid + Wasser + Energie (ATP store). Ort: Mitochondrium. Grade 8 summary, not a teacher sheet.",
+      "Vergleich: Photosynthese (Chloroplast) baut Glucose auf; Zellatmung (Mitochondrium) baut Glucose ab. Beide Gleichungen, entgegengesetzte Richtung, Organellen, Pflanzen beide. Grade 8 summary, not a teacher sheet.",
     status: "pending_approval",
     skipCount: 0,
     teacherWeight: 0.35,

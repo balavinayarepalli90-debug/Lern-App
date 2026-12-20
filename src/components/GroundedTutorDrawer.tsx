@@ -1,0 +1,220 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { X } from 'lucide-react';
+import type {
+  AdaptiveMode,
+  ComplexityOverride,
+  Flashcard,
+  LanguageMode,
+  SubjectHub,
+  TutorMessage,
+} from '../types/study';
+import type { ChatMessage, TutorMode, TutorTurnJson, UnderlineDeckDraft } from '../types/chat';
+import { DEMO_CHATS } from '../data/demoSeeds/chats';
+import { demoTurn, studentMessage } from '../lib/demoTutor';
+import { parseTutorJson, validateMessageSpans } from '../lib/spanValidator';
+import { toF101Subject } from '../lib/hubSources';
+import { askGroundedTutor } from '../services/geminiService';
+import { TutorColumn } from './chat/TutorColumn';
+
+interface GroundedTutorDrawerProps {
+  open: boolean;
+  subject: SubjectHub;
+  messages: TutorMessage[];
+  adaptiveMode: AdaptiveMode;
+  complexityOverride: ComplexityOverride;
+  languageMode: LanguageMode;
+  pendingPrompt?: string | null;
+  onConsumePendingPrompt?: () => void;
+  onAppendMessages: (newMessages: TutorMessage[]) => void;
+  onAddFlashcard: (card: Flashcard) => void;
+  onInspectCitation: (citation: string) => void;
+  onOpenSpickzettel?: () => void;
+  examLock?: boolean;
+  onClose: () => void;
+}
+
+function stampTutor(rawText: string, spans: ChatMessage['spans'], citation?: string): ChatMessage {
+  const checked = validateMessageSpans(rawText, spans);
+  return {
+    id: `tutor-${Date.now()}`,
+    role: 'tutor',
+    rawText,
+    spans: checked.spans,
+    fallbackPlain: checked.fallbackPlain,
+    citation,
+    sourceOrigin: 'teacher',
+    isDemo: true,
+    createdAt: new Date().toISOString(),
+  };
+}
+
+function fromTutorJson(raw: string, fallbackCitation: string): ChatMessage | null {
+  const parsed = parseTutorJson(raw);
+  if (!parsed || typeof parsed !== 'object') return null;
+  const turn = parsed as TutorTurnJson;
+  if (typeof turn.visibleText !== 'string' || !Array.isArray(turn.spans)) return null;
+  return stampTutor(turn.visibleText, turn.spans, turn.citation ?? fallbackCitation);
+}
+
+export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
+  open,
+  subject,
+  adaptiveMode,
+  complexityOverride,
+  languageMode,
+  pendingPrompt,
+  onConsumePendingPrompt,
+  onAppendMessages,
+  onAddFlashcard,
+  onInspectCitation,
+  onOpenSpickzettel,
+  examLock = false,
+  onClose,
+}) => {
+  const f101 = toF101Subject(subject.id);
+  const seed = useMemo(() => DEMO_CHATS[f101] ?? [], [f101]);
+  const [chat, setChat] = useState<ChatMessage[]>(seed);
+  const [mode, setMode] = useState<TutorMode>('guide_me');
+  const lang = languageMode === 'de_only' ? 'DE' : 'EN+DE';
+  const isDe = languageMode === 'de_only';
+
+  useEffect(() => {
+    setChat(seed);
+  }, [seed]);
+
+  const send = async (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    const student = studentMessage(trimmed);
+    const demo = demoTurn(f101, trimmed, mode);
+    setChat((current) => [...current, student, ...demo]);
+
+    const userMsg: TutorMessage = {
+      id: `tm-u-${Date.now()}`,
+      role: 'user',
+      text: trimmed,
+      mode: mode === 'quick_answer' ? 'quick_answer' : 'guide_me',
+      citations: [],
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+
+    try {
+      const res = await askGroundedTutor({
+        subject,
+        question: trimmed,
+        mode: mode === 'quick_answer' ? 'quick_answer' : 'guide_me',
+        adaptiveMode,
+        complexityOverride,
+        languageMode,
+      });
+      const citation = res.data.citations?.[0] || `[${subject.sources[0]?.shortCitation || 'AB S. 1'}]`;
+      const structured = fromTutorJson(res.data.reply, citation);
+      if (structured && res.engine === 'gemini') {
+        setChat((current) => [...current.filter((msg) => !demo.some((d) => d.id === msg.id)), structured]);
+      }
+      onAppendMessages([
+        userMsg,
+        {
+          id: `tm-t-${Date.now() + 1}`,
+          role: 'tutor',
+          text: structured?.rawText || demo[demo.length - 1]?.rawText || res.data.reply,
+          mode: mode === 'quick_answer' ? 'quick_answer' : 'guide_me',
+          citations: res.data.citations?.length ? res.data.citations : [citation],
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        },
+      ]);
+    } catch {
+      onAppendMessages([
+        userMsg,
+        {
+          id: `tm-t-${Date.now() + 1}`,
+          role: 'tutor',
+          text: demo[demo.length - 1]?.rawText || trimmed,
+          mode: mode === 'quick_answer' ? 'quick_answer' : 'guide_me',
+          citations: [`[${subject.sources[0]?.shortCitation || 'AB S. 1'}]`],
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        },
+      ]);
+    }
+  };
+
+  useEffect(() => {
+    if (!open || !pendingPrompt) return;
+    const text = pendingPrompt;
+    onConsumePendingPrompt?.();
+    void send(text);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, pendingPrompt]);
+
+  if (!open) return null;
+
+  const saveCards = (cards: UnderlineDeckDraft[]) => {
+    for (const card of cards) {
+      onAddFlashcard({
+        id: `fc-underline-${card.id}`,
+        topicId: subject.predictorTopics[0]?.id || 'tutor-note',
+        topicLabel: card.front.slice(0, 40),
+        type: 'concept',
+        frontDe: card.front,
+        frontEn: card.front,
+        backDe: card.back,
+        backEn: card.back,
+        fachbegriffe: [card.front],
+        hint1De: card.citation || 'Prüfe die Heftseite.',
+        hint1En: card.citation || 'Check the notebook page.',
+        hint2De: 'Formuliere einen vollständigen Antwortsatz.',
+        hint2En: 'Write one full sentence.',
+        sourceId: subject.sources[0]?.id || 'src-tutor',
+        sourceCitation: (card.citation || 'AB S. 1').replace(/^\[|\]$/g, ''),
+        mastery: 'new',
+        reviewCount: 0,
+        whyCare: 'Saved from underlined tutor spans.',
+      });
+    }
+  };
+
+  return (
+    <aside
+      className="fixed inset-y-0 right-0 z-40 w-full sm:w-[420px] border-l border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#161513] flex flex-col no-print"
+      aria-label="Grounded AI Tutor"
+    >
+      <div className="px-4 py-3 border-b border-[#E6E3DC] dark:border-[#33302A] bg-[#FFFFFF] dark:bg-[#1F1E1B] flex items-center justify-between">
+        <div>
+          <h2 className="font-serif text-base font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+            {isDe ? `Lern-Tutor · ${subject.germanName}` : `Grounded Tutor · ${subject.name}`}
+          </h2>
+          <p className="text-[11px] font-mono tabular-nums text-[#57534C] dark:text-[#A39E93]">
+            {isDe
+              ? `Quellengebunden · ${subject.sources.length} Unterlagen`
+              : `Grounded in ${subject.sources.length} uploaded sources`}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="p-1.5 rounded-[6px] text-[#57534C] dark:text-[#A39E93] hover:bg-[#F7F6F2] dark:hover:bg-[#262420]"
+          aria-label="Close Tutor"
+        >
+          <X className="w-4 h-4" strokeWidth={1.6} />
+        </button>
+      </div>
+      <div className="flex-1 overflow-y-auto p-4">
+        <TutorColumn
+          messages={chat}
+          lang={lang}
+          adaptive={adaptiveMode}
+          examLock={examLock}
+          mode={mode}
+          hasApiKey={false}
+          ungrounded={subject.sources.length === 0}
+          onMode={setMode}
+          onSend={(text) => void send(text)}
+          onCite={onInspectCitation}
+          onSaveCards={saveCards}
+          onSpickzettel={() => onOpenSpickzettel?.()}
+          onAttachPdf={(text) => void send(`PDF candidate: ${text}`)}
+        />
+      </div>
+    </aside>
+  );
+};

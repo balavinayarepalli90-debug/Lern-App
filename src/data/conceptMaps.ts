@@ -49,7 +49,7 @@ export const CONCEPT_MAPS: Record<SubjectId, Concept[]> = {
       subject: "biology",
       unitId: "bio-8-cell-energy",
       name: "Vergleich Photosynthese und Zellatmung",
-      aliases: ["vergleich", "comparison"],
+      aliases: ["vergleich photosynthese", "comparison of photosynthesis"],
       requiredPieces: [
         "beide gleichungen",
         "entgegengesetzte richtung",

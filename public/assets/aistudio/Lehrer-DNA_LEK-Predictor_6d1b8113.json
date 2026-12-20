@@ -1,0 +1,330 @@
+{
+  "schema": "lernheft-teacher-dna-v1",
+  "school": "Amy-Johnson-Gymnasium",
+  "class": "8c",
+  "student": "Vinay Arepalli",
+  "builtFrom": "29 readable returned-paper photos, December 2026",
+  "rule": "Teacher name is set only when it is printed or signed on the paper. Otherwise teacher is null and the card is the subject only.",
+  "emptyUploads": "HEIF Image-4EE4-A05E-DD-29 through 37 were empty Apple placeholders and were not graded.",
+  "top3Habits": [
+    "Den letzten Pflichtteil schreiben, bevor du abgibst.",
+    "Das Wort aus dem Unterricht benutzen, nicht den Satz von zu Hause.",
+    "Die kleine Kasse nicht hergeben: Einheit, Vorzeichen, Rundung, for/since, Rechtschreibung, Komma, genaue Zahl statt etwas."
+  ],
+  "doNotWeight": [
+    "Super!",
+    "Viel Erfolg printed on the sheet",
+    "a tick on one part does not raise the whole note"
+  ],
+  "profiles": [
+    {
+      "id": "titscher-biologie",
+      "teacher": "Frau Titscher",
+      "subject": "Biologie",
+      "nameOnPaper": true,
+      "gradesSeen": [
+        "Note 5 bei 8,5/20, nur 1 von 2 Protokollen",
+        "Note 2− bei 16,5/20, Skizze 0, Trennung 0"
+      ],
+      "highLikelihood": "Vollständiges Protokoll: sieben Überschriften, echte Frage, begründete Vermutung, Vergleichsproben, nummerierte Schritte mit Zahlen, beschriftete Bleistift-Skizze, Tabelle, Beobachtung ohne Deutung.",
+      "medium": "Nachweis-Sätze aus dem Bogen (Fett und Papierfasern, Iod und Stärkeschraube). Fehlerquelle plus Verbesserung. Leitfragen einzeln.",
+      "wildcard": "Ein zweites, gleich gebautes Protokoll. Das fehlende zweite Produkt hat die Note auf 5 gezogen.",
+      "traps": [
+        "Skizze ohne Lineal und Beschriftung ist 0, nicht 0,5",
+        "Beobachtung und Deutung in einem Satz: Trennung 0",
+        "etwas statt einer Zahl kostet Genauigkeit",
+        "Vermutung ohne Begründung ist nicht vollständig und damit 0",
+        "Ein fehlendes zweites Protokoll kippt die Note"
+      ],
+      "freePoints": [
+        "Name, Datum, Titel, sieben Überschriften in Reihenfolge",
+        "Präsens, sachlich, ohne ich",
+        "Vergleichsproben namentlich: Wasser, Stärkelösung, destilliertes Wasser"
+      ],
+      "operators": [
+        "Frage oder Auftrag",
+        "Vermutung begründen",
+        "Beobachtung von Deutung trennen",
+        "Ergebnis bestätigt oder widerlegt die Vermutung"
+      ],
+      "curve": "Kein gedruckter Spiegel. 8,5/20 plus fehlendes zweites Protokoll = 5. 16,5/20 mit zwei Nullen (Skizze, Trennung) = 2−.",
+      "halfPointHabit": "0,5 ist der Normalfall, sobald etwas dasteht. 0 nur, wenn die Zeile fehlt oder ausdrücklich nicht vollständig ist."
+    },
+    {
+      "id": "biologie",
+      "teacher": null,
+      "subject": "Biologie",
+      "nameOnPaper": false,
+      "gradesSeen": [
+        "29/30, Note 1, 30.11.2026, Nährstoffe, Verdauung, Energiebedarf"
+      ],
+      "highLikelihood": "Nährstoff-Baustein-Paare, Weg der Stärke Station für Station, drei Umsätze mit Additionsformel, Schlüssel-Schloss als Form, Galle als Fläche.",
+      "medium": "Eine Zahl zur Oberfläche, wenn der Unterricht eine genannt hat. Stoff, der ins Blut geht, mit Namen.",
+      "wildcard": "Alltagsbeispiel, das die Definition nicht ersetzt.",
+      "traps": [
+        "welche? an einem zu allgemeinen Wort",
+        "Kette abbrechen statt zu Ende führen (Tropfen, Fläche, Lipase, Energie)"
+      ],
+      "freePoints": [
+        "Jede Tabellenzelle einzeln",
+        "Jede Station des Diagramms",
+        "Definition fast wörtlich aus dem Heft"
+      ],
+      "operators": [
+        "Nenne",
+        "Vervollständige",
+        "Definiere",
+        "Erkläre",
+        "Begründe"
+      ],
+      "curve": "29/30 = Note 1 auf diesem Blatt.",
+      "halfPointHabit": "Fast nur Haken. Ein weiches Wort wird mit welche? markiert."
+    },
+    {
+      "id": "widera-weigand-deutsch",
+      "teacher": "Frau Widera / Frau Weigand",
+      "subject": "Deutsch",
+      "nameOnPaper": true,
+      "gradesSeen": [
+        "Fachlich 60 %, Teilnote 2",
+        "Ausdruck 11 Punkte, Teilnote 3",
+        "Korrektheit 7 Punkte, Teilnote 5",
+        "Gesamtnote 3+"
+      ],
+      "highLikelihood": "Argumentierender Brief, dessen Bausteine vollständig sind: Aufhänger, Leitfrage, Position, zwei Argumente, Gegenargument mit Entkräftung, M1 M2 und eine Zahl aus M3, Schluss mit Bitte.",
+      "medium": "Formulierungshilfen einmal benutzen. Gegenargument, das die stärkste Gegenposition aus M2 aufnimmt.",
+      "wildcard": "Eine Diagrammzahl im Argument, nicht nur im Heft.",
+      "traps": [
+        "Argument ohne Bezug oder Wertung",
+        "Wiederholter Satzanfang",
+        "Grammatik zieht die Korrektheit auf Teilnote 5, auch bei fachlicher 2",
+        "Grußformel ohne Bitte",
+        "ich ist im Brief richtig und darf nicht nach Protokoll-Regel gestrichen werden"
+      ],
+      "freePoints": [
+        "Einleitung mit Aufhänger, Leitfrage, Position, Überleitung war gut",
+        "Gliederung und Lesbarkeit waren volle Punkte"
+      ],
+      "operators": [
+        "argumentierender Brief",
+        "Behauptung",
+        "Begründung",
+        "Beispiel",
+        "Gegenargument",
+        "Entkräftung",
+        "Materialbezug"
+      ],
+      "curve": "Sprachbogen: 15/14=1, 13/12=2, 11–9=3, 8=4, 7–3=5, 2/1=6. Gesamt entsteht aus den Teilnoten, nicht aus dem Inhalt allein.",
+      "marginCodes": [
+        "R Rechtschreibung",
+        "G Grammatik",
+        "A Ausdruck",
+        "Baustein-Namen am Rand"
+      ],
+      "halfPointHabit": "Inhalt als Urteil pro Baustein (gut, noch gut, fehlt). Sprache in eigenen Tabellen."
+    },
+    {
+      "id": "deutsch-lektuere",
+      "teacher": null,
+      "subject": "Deutsch",
+      "nameOnPaper": false,
+      "context": "Lektüretest Unterm Birnbaum, 06.12.2026, Klasse 8c",
+      "gradesSeen": [
+        "Inhalt 4/5",
+        "Note 2",
+        "Weihnachten ebenfalls Note 2"
+      ],
+      "highLikelihood": "Zehn Fehlstellen, jede mit einem kompletten richtigen Satz darunter.",
+      "medium": "Nebenfiguren und das Geschäft: Angestellte, Laden, Gasthaus, Schulden, Möbel.",
+      "wildcard": "Ein Satz, der grammatisch richtig klingt und sachlich falsch ist.",
+      "traps": [
+        "Nur unterstreichen ohne Satz darunter",
+        "Ein falsches Nomen im sonst guten Satz",
+        "Unleserliche Schrift bis minus 2"
+      ],
+      "freePoints": [
+        "Kurze ganze Sätze, eine Verbesserung pro Kästchen, Namen am Ende prüfen"
+      ],
+      "operators": [
+        "markiere",
+        "notiere die richtige Fassung"
+      ],
+      "curve": "10 Inhaltspunkte, Sprache und Schrift als Abzug bis 2, nicht als eigene Note.",
+      "halfPointHabit": "Haken für die Fassung, die Inhalt trifft. Einzelne Wörter werden noch ersetzt."
+    },
+    {
+      "id": "sokolowski-physik",
+      "teacher": "Sokolowski",
+      "subject": "Physik",
+      "nameOnPaper": true,
+      "gradesSeen": [
+        "LEK 1 Mechanik 21/22, Note 2+",
+        "Test Kräfte 19/20, Note 2+"
+      ],
+      "highLikelihood": "Flaschenzug n, F, s. F = m·g mit richtiger Zehnerstelle. D = F/s aus der Tabelle. Kraftpfeile mit Namen. Resultierende als Satz.",
+      "medium": "Maßstab 1 N = 3 cm. Umrechnung N/g und N/kg. Zwei Kräfte: Betrag und Richtung.",
+      "wildcard": "Feste und lose Rolle im selben Bild, spart Kraft und lenkt um als zwei Eigenschaften.",
+      "traps": [
+        "19/20 für eine 1 halten",
+        "Faktor 10 oder 1000 daneben",
+        "Pfeil an die falsche Eigenschaft",
+        "60 kg als 60 N statt 600 N",
+        "Resultierende nicht beschriftet"
+      ],
+      "freePoints": [
+        "Erst die Zeichnung beschriften, dann rechnen",
+        "Zuordnung Feder-Sätze war voll",
+        "Benannte Alltags-Pfeile waren voll"
+      ],
+      "operators": [
+        "Berechne",
+        "Ordne zu",
+        "Zeichne",
+        "Begründe"
+      ],
+      "curve": "Auf dem Kräfte-Test: Note 1 ab 19,5/20, Note 2 ab 16, Note 3 ab 12, Note 4 ab 9, Note 5 ab 3,5.",
+      "halfPointHabit": "Haken pro Teilschritt. Falsche Zahl wird ersetzt, der Weg bleibt. Folgefehler danach noch anrechenbar."
+    },
+    {
+      "id": "wat",
+      "teacher": null,
+      "subject": "WAT",
+      "nameOnPaper": false,
+      "context": "LEK Währungen, Klasse 8",
+      "gradesSeen": [
+        "8,5/12",
+        "Ausdruck 1/1",
+        "Rechtschreibung 0/1",
+        "Note 3",
+        "17.12.2026"
+      ],
+      "highLikelihood": "Antwortsatz mit Ergebnis und weil. Zwei Rechnungen, die wirklich verglichen werden. Benanntes Runden.",
+      "medium": "Drei Jahreskurse als Richtung lesen: mehr oder weniger, und was das für die Person bedeutet.",
+      "wildcard": "Definition von Währung aus dem Unterricht, abgefragt an einem aktuellen Beispiel.",
+      "traps": [
+        "Alltagsmeinung statt Definitionsmerkmale ist 0",
+        "sehr hoch gerundet",
+        "Ja ohne weil",
+        "Rechtschreibung als eigene 0/1-Zeile",
+        "f nicht ignorieren, nur weil die Zahl darüber einen Haken hat"
+      ],
+      "freePoints": [
+        "Jede Nebenrechnung hinschreiben",
+        "Einheiten im Satz",
+        "Letzten Satz laut lesen: steht das Ergebnis drin, steht ein Weil-Grund aus der Rechnung drin?"
+      ],
+      "operators": [
+        "Erkläre nach der Definition aus dem Unterricht",
+        "Berechne",
+        "Begründe",
+        "Runde sinnvoll",
+        "Antwortsatz"
+      ],
+      "curve": "8,5/12 = Note 3 auf diesem Blatt.",
+      "marginCodes": [
+        "f fachlich falsch",
+        "R Sprache"
+      ],
+      "halfPointHabit": "Rechnung und Satz sind zwei Urteile. 8,5 zeigt halbe Punkte."
+    },
+    {
+      "id": "dwas-mathematik",
+      "teacher": "Dwas",
+      "subject": "Mathematik",
+      "nameOnPaper": true,
+      "gradesSeen": [
+        "LEK 4 Lineare Funktionen 10/16, Note 3−, 09.10.2026",
+        "SOL 67,5 Punkte, Note 2,00, 02.12.2026",
+        "Klasse 7c Rationale Zahlen 39,5/45, Form 1,5/2, Note 2, Super!, 03.04.2026"
+      ],
+      "highLikelihood": "Lineare Funktion als Kette: richtiges Vorzeichen, einsetzen, umstellen, beschrifteter Graph, Satz, Rechenweg auch beim Ablesen. Im Heft Überschrift mit Datum.",
+      "medium": "Punkte und Spiegelpunkte einzeln. Textaufgabe Zeile für Zeile plus Schlusssatz. Form und Sprache als eigene 2-Punkte-Zeile.",
+      "wildcard": "Graph und Rechnung fragen dasselbe. Nur ablesen verliert den Rechenpunkt, nur rechnen verliert den Graphpunkt.",
+      "traps": [
+        "Plus statt Minus bei einer sinkenden Größe",
+        "1 erst bei etwa 96 Prozent erwarten",
+        "Leere Kontrollkästchen auf dem Cornelsen-Bogen",
+        "Mitschrift ohne Überschrift, Datum und Stundennummer war 1 von 4"
+      ],
+      "freePoints": [
+        "Basisaufgaben waren 15/15",
+        "Schlusssatz einer Textaufgabe",
+        "Rechenweg neben jedes abgelesene Ergebnis schreiben"
+      ],
+      "operators": [
+        "Berechne",
+        "Zeichne",
+        "Lies ab",
+        "Begründe",
+        "Stelle die Gleichung auf"
+      ],
+      "curve": "Klasse 7c: Note 1 nur 45–43,5 von 45, Note 2 ab 36. SOL: Note 1 ab 72 von 75, Note 2 von 60 bis 71,5. 67,5 ist eine 2. Super! hebt die Note nicht an.",
+      "halfPointHabit": "8,5 und 12,5 und 4,5 und 66,5. Rechenweg? steht am Rand, wenn der Weg fehlt. Vorzeichen wird gestrichen, der folgende richtige Weg bleibt."
+    },
+    {
+      "id": "abert-politische-bildung",
+      "teacher": "L. Abert",
+      "subject": "Politische Bildung",
+      "nameOnPaper": true,
+      "gradesSeen": [
+        "23/27 Inhalt",
+        "Sprache 2,5/3",
+        "gesamt 25,5/30",
+        "Note 2",
+        "eine Teilaufgabe 8/8",
+        "18.10.2026"
+      ],
+      "highLikelihood": "Aufgabe zu Ende: Recht nennen, am Fall erklären, die verlangte Anzahl Folgen. Recht, Fall, Folge, zweite Folge.",
+      "medium": "Die Grenzformulierung: kulturelle oder religiöse Regeln gelten nicht, sobald sie Menschenrechte verletzen.",
+      "wildcard": "Zwei Rechte kollidieren, und du sagst, welches nachgibt.",
+      "traps": [
+        "Der letzte Teil der Aufgabe fehlt",
+        "Rechte aufzählen ohne den Fall",
+        "Alltagswort statt Rechtsname",
+        "Letzten Teil in einem Halbsatz verstecken"
+      ],
+      "freePoints": [
+        "Ein vollständig beantworteter Teil wird voll, auch wenn woanders etwas fehlt (8/8)",
+        "Klare Absätze pro Operator",
+        "Sprache war nur minus 0,5"
+      ],
+      "operators": [
+        "Nenne",
+        "Erkläre",
+        "Beschreibe zwei Folgen"
+      ],
+      "curve": "25,5/30 = Note 2. Inhalt und Sprache stehen getrennt.",
+      "halfPointHabit": "Fehlender Gedanken kostet stark, Sprache auf diesem Blatt mild. Die rote Modellfrage steht über der Lücke, die eigene Antwort bleibt stehen."
+    },
+    {
+      "id": "englisch",
+      "teacher": null,
+      "subject": "Englisch",
+      "nameOnPaper": false,
+      "gradesSeen": [
+        "Deutsche Begründung 2/2",
+        "Keine Gesamtnote auf den Seiten"
+      ],
+      "highLikelihood": "Jede Lücke zweimal: erst have/has/been und simple oder progressive, dann for oder since. Danach zwei deutsche Begründungen.",
+      "medium": "Progressive für eine Handlung, die noch läuft. Simple für Ergebnis oder Erfahrung.",
+      "wildcard": "Ein Satz, in dem beides möglich wirkt. Die Entscheidung hängt am Signalwort.",
+      "traps": [
+        "since bei einer Dauer",
+        "have/has am falschen Subjekt",
+        "progressive ohne been",
+        "Deutsche Begründung, die die Zeitform nicht nennt"
+      ],
+      "freePoints": [
+        "Beispielsätze auf dem Blatt als Schablone",
+        "Zwei feste deutsche Muster: angefangen und dauert noch; Ergebnis oder persönliches Erlebnis"
+      ],
+      "operators": [
+        "complete",
+        "for or since",
+        "explain in German"
+      ],
+      "curve": "Keine Note schätzen. Verbform-Fehler und for/since-Fehler getrennt zählen.",
+      "halfPointHabit": "Falsches Wort wird ersetzt, der Rest des Satzes bleibt. Verb und Präposition sind zwei Urteile."
+    }
+  ]
+}
