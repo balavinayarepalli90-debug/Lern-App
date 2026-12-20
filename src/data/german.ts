@@ -1,0 +1,126 @@
+import type { SubjectHub } from '../types';
+
+export const germanHub: SubjectHub = {
+  id: 'german',
+  name: 'German',
+  nameDe: 'Deutsch',
+  accent: '#8C5638',
+  category: 'language',
+  hasNumericGrade: true,
+  unitTitle: 'Argumentierender Brief',
+  unitSubtitle: 'M1–M3, Inhalt vs. Sprache, Bitte am Schluss',
+  lekDate: '2026-12-18',
+  teacherRole: 'German Teacher',
+  cards: [
+    {
+      id: 'de-1',
+      prompt: 'Which letter parts must appear before the first argument?',
+      promptDe: 'Welche Briefteile müssen vor dem ersten Argument stehen?',
+      solution: 'Aufhänger, Leitfrage, Position, Überleitung — then two arguments.',
+      solutionDe: 'Aufhänger, Leitfrage, Position, Überleitung — dann zwei Argumente.',
+      hints: [
+        { title: 'Hint 1 · Rule', body: 'Inhalt and Sprache are two tills. A good idea does not hide a grammar 5.' },
+        { title: 'Hint 2 · Setup', body: 'Tick the checklist in the margin before writing paragraph 2.' },
+      ],
+      keywords: ['Aufhänger', 'Position', 'Baustein'],
+      mastery: 'solid',
+      citation: '[Briefbogen]',
+    },
+    {
+      id: 'de-2',
+      prompt: 'Why does a fluent letter still lose Sprache points?',
+      promptDe: 'Warum verliert ein flüssiger Brief trotzdem Sprachepunkte?',
+      solution: 'Repeated sentence openers, missing Bitte, R/G/A codes. Fachlich 2 can still become Gesamt 3+.',
+      solutionDe: 'Wiederholte Anfänge, fehlende Bitte, R/G/A. Fachlich 2 kann Gesamt 3+ bleiben.',
+      hints: [
+        { title: 'Hint 1 · Rule', body: 'Korrektheit is its own table (15…1).' },
+        { title: 'Hint 2 · Setup', body: 'Read the last line aloud: is there a Bitte?' },
+      ],
+      keywords: ['Sprache', 'Bitte', 'R/G/A'],
+      mastery: 'shaky',
+      citation: '[Briefbogen]',
+    },
+  ],
+  sources: [
+    { id: 'de-s1', filename: 'AB_Argumentierender_Brief_M1M2M3.pdf', title: 'Brief with M1–M3', origin: 'teacher', pages: 3, citation: '[M1–M3]', excerpt: 'Materials named in the argument, not only in the heap.' },
+    { id: 'de-s2', filename: 'Sprachbogen_Korrektheit.pdf', title: 'Sprache tables', origin: 'teacher', pages: 1, citation: '[Sprachbogen]', excerpt: '15/14=1 … 7–3=5.' },
+  ],
+  weakSpots: [{ id: 'de-ws-1', title: 'Missing Bitte', open: true, reason: 'Closing greeting without a request.' }],
+  sillyErrorDrill: {
+    title: 'Material & Form Drill',
+    subtitle: '2 min M1–M3, sentence openers, letter closing Bitte',
+    durationLabel: '2 min',
+    items: [
+      'Name M1, M2, and one number from M3 in the argument.',
+      'Change three repeated sentence openers.',
+      'End with a Bitte, not only Mit freundlichen Grüßen.',
+    ],
+  },
+  teacherPenalties: [
+    { id: 'm1', label: 'Missing material reference', maxDeduction: 1, description: 'Argument without M1/M2/M3.' },
+    { id: 'openers', label: 'Repeated sentence openers', maxDeduction: 0.5, description: 'Ausdruck table.' },
+    { id: 'bitte', label: 'Missing Bitte', maxDeduction: 0.5, description: 'Grußformel ohne Bitte.' },
+  ],
+  teacherHabits: [
+    'Inhalt as a judgement per Baustein (gut / noch gut / fehlt).',
+    'Sprache in its own tables — a content 2 does not rescue Korrektheit 5.',
+    'ich is allowed in the letter; do not strike it with a protocol rule.',
+  ],
+  gradesSeen: ['Fachlich 60 %, Teilnote 2', 'Ausdruck Teilnote 3', 'Korrektheit Teilnote 5', 'Gesamtnote 3+'],
+  highLikelihood: [
+    { title: 'Complete letter skeleton', reason: 'Returned comments named every missing Baustein.', citation: '[Briefbogen]' },
+  ],
+  mediumLikelihood: [
+    { title: 'Gegenargument from M2', reason: 'The strongest counter-position sits in M2.', citation: '[M1–M3]' },
+  ],
+  wildcard: [
+    { title: 'A diagram number inside the argument', reason: 'M3 numbers were used in the Heft, not always in the letter.', citation: '[M1–M3]' },
+  ],
+  traps: [
+    { title: 'Argument without Wertung', detail: 'Example without a claim.' },
+    { title: 'Grammar till', detail: 'Korrektheit 5 beside Inhalt 2.' },
+  ],
+  drills: [
+    { title: 'Name the material', focus: 'M1 / M2 / Zahl aus M3.' },
+    { title: 'Bitte last', focus: 'Closing request.' },
+  ],
+  topicWeights: [
+    { topic: 'Briefbausteine', weight: 'High', reason: 'Marked one by one.' },
+    { topic: 'Sprache', weight: 'High', reason: 'Own note.' },
+  ],
+  probeTasks: [
+    {
+      id: 'de-t1',
+      number: '1',
+      prompt: 'Schreibe die Schlusszeile des Briefes mit einer klaren Bitte. Beziehe dich auf M1.',
+      maxPoints: 2,
+      proposedPoints: 1.5,
+      studentAnswer: 'Bitte nehmen Sie die Regelung aus M1 in die Schulordnung auf. Mit freundlichen Grüßen',
+      solution: 'Bitte + material + greeting.',
+      operator: 'Schreibe',
+    },
+  ],
+  strictnessTable: [
+    { note: 1, minPoints: 14 },
+    { note: 2, minPoints: 12 },
+    { note: 3, minPoints: 9 },
+    { note: 4, minPoints: 8 },
+    { note: 5, minPoints: 3 },
+    { note: 6, minPoints: 0 },
+  ],
+  activeLearning: {
+    playTeacher: { id: 'de-play', title: 'Play the Teacher', prompt: 'Mark missing M1 and a repeated “Ich denke”.', worked: 'Material name in red. New opener.', hint: 'Two tills: Inhalt / Sprache.' },
+    podcast: { id: 'de-pod', title: 'Mistake Podcast', prompt: 'Bitte and Gegenargument.', worked: 'Stay on the letter sheet.', hint: 'No Physics rearrangements.' },
+    feynman: { id: 'de-fey', title: 'Feynman Box', prompt: 'Explain the letter skeleton in six named parts.', worked: 'Aufhänger to Bitte.', hint: 'Use the Baustein names from the margin.' },
+    diagrams: { id: 'de-drag', title: 'Drag Diagrams', prompt: 'Drop M1, M2, M3 onto the argument boxes.', worked: 'Each argument cites a material.', hint: 'Empty citation = missing part.' },
+    formula: { id: 'de-lab', title: 'Baustein Lab', prompt: 'Claim, reason, example, Gegenargument, Entkräftung.', worked: 'Five lines, then Bitte.', hint: 'German form drill.' },
+    voice: { id: 'de-voice', title: 'Voice Dump', prompt: 'Read the last paragraph aloud and check the Bitte.', worked: 'If there is no request, add one.', hint: 'Mic after Record.' },
+    oral: { id: 'de-oral', title: 'Oral Mitarbeit', prompt: 'Explain to the class why Inhalt 2 can still be Gesamt 3+.', worked: 'Sprache tables are separate.', hint: 'No student name.' },
+    boss: { id: 'de-boss', title: 'Mistake Boss', prompt: 'Rewrite three openers without repeating Ich.', worked: 'New stems: Außerdem, Dagegen, Deshalb.', hint: 'Ausdruck line.' },
+    silly: { id: 'de-silly', title: 'Material & Form Drill', prompt: 'Rapid M1–M3 naming and Bitte check.', worked: 'Language/form only.', hint: 'Not units.' },
+    why: { id: 'de-why', title: 'Why Should I Care?', prompt: 'Why name M3’s number inside the letter?', worked: 'Materialbezug is a listed operator.', hint: 'From the sheet, not from home.' },
+    timeline: { id: 'de-time', title: 'Letter Timeline', prompt: 'Order the Bausteine.', worked: 'Same order as the returned comments.', hint: 'Bitte last.' },
+    recall: { id: 'de-rec', title: 'Retrieval Burst', prompt: 'Write the six Baustein names from memory.', worked: 'Check against the margin list.', hint: 'Names, not slogans.' },
+  },
+  notebooklmPrompt: `Argumentierender Brief. Cite M1 M2 M3. Keep Inhalt and Sprache as two tills. Closing must include a Bitte.`,
+};

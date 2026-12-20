@@ -3,16 +3,15 @@ import { enterStudy } from './helpers';
 
 test('N, H, and G shortcuts work in Study Workspace', async ({ page }) => {
   await enterStudy(page);
-  const first = await page.getByTestId('flashcard').innerText();
+  await expect(page.getByText('Card 1 /')).toBeVisible();
   await page.keyboard.press('h');
-  await expect(page.getByTestId('flashcard')).toContainText('Rule: F = D · s');
+  await expect(page.getByText('Hint 1 · Rule')).toBeVisible();
   await page.keyboard.press('h');
-  await expect(page.getByTestId('flashcard')).toContainText('Setup: convert cm to m first');
+  await expect(page.getByText('Hint 2 · Setup')).toBeVisible();
   await page.keyboard.press('g');
   await expect(page.getByRole('button', { name: 'DE', exact: true })).toBeVisible();
   await page.keyboard.press('n');
-  const second = await page.getByTestId('flashcard').innerText();
-  expect(second).not.toBe(first);
+  await expect(page.getByText('Card 2 /')).toBeVisible();
 });
 
 test('Ctrl+K Quick Jump stays centered in the viewport', async ({ page }) => {
@@ -34,6 +33,6 @@ test('Ctrl+K Quick Jump stays centered in the viewport', async ({ page }) => {
 test('single-letter shortcuts are suppressed while typing', async ({ page }) => {
   await enterStudy(page);
   await page.keyboard.press('Control+k');
-  await page.getByPlaceholder('Jump to subject or tool').fill('n');
-  await expect(page.getByTestId('flashcard')).toContainText("What is Hooke's law?");
+  await page.getByPlaceholder('Search notes, subjects, tools…').fill('n');
+  await expect(page.getByText('Card 1 /')).toBeVisible();
 });

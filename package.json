@@ -17,20 +17,22 @@
     "qa:all": "npm run scan:pii && npm run typecheck && npm run build && npm run check:bundle && npm run check:vite && npm test && npx playwright test"
   },
   "dependencies": {
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "lucide-react": "^0.511.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
-    "@tailwindcss/vite": "^4.3.5",
-    "@types/node": "^26.6.12",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
-    "jsdom": "^31.3.0",
-    "tailwindcss": "^4.3.5",
-    "typescript": "^7.1.2",
-    "vite": "^8.4.4",
-    "vitest": "^5.1.2"
+    "@types/node": "^22.15.21",
+    "@types/react": "^18.3.21",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.5.2",
+    "autoprefixer": "^10.4.21",
+    "jsdom": "^26.1.0",
+    "postcss": "^8.5.3",
+    "tailwindcss": "^3.4.17",
+    "typescript": "~5.7.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.1.4"
   }
 }

@@ -1,78 +1,61 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 :root {
-  --canvas: #f7f6f2;
-  --card: #ffffff;
-  --hairline: #e6e3dc;
-  --ink: #1c1b19;
-  --muted: #57534c;
-  --red: #c62828;
-  --pass: #3a5f4c;
-  --mistake: #b45309;
+  color-scheme: light;
 }
 
-html.dark {
-  --canvas: #161513;
-  --card: #1f1e1b;
-  --hairline: #33302a;
-  --ink: #f0ede6;
-  --muted: #a39e93;
-  --red: #e05252;
-  --pass: #5b8a72;
-  --mistake: #d9822b;
-}
-
-* { box-sizing: border-box; }
-
-html, body, #root {
-  margin: 0;
+html,
+body,
+#root {
   min-height: 100%;
-  background: var(--canvas);
-  color: var(--ink);
-  font-family: "Segoe UI", "Helvetica Neue", sans-serif;
 }
 
-button, input, textarea, select { font: inherit; }
-
-.paper-card {
-  background: var(--card);
-  border: 1px solid var(--hairline);
-  border-radius: 12px;
-}
-
-.btn {
-  border: 1px solid var(--hairline);
-  background: var(--card);
-  color: var(--ink);
-  border-radius: 8px;
-  padding: 0.5rem 0.8rem;
-  cursor: pointer;
-}
-
-.btn-primary {
-  background: var(--ink);
-  color: var(--canvas);
-  border-color: var(--ink);
-}
-
-.exam-sheet {
-  font-family: "Palatino Linotype", Palatino, "Times New Roman", serif;
+body {
+  margin: 0;
   background: #f7f6f2;
   color: #1c1b19;
+  font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif;
 }
 
-.underline-must_know { color: var(--red); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; }
-.underline-mistake { color: var(--mistake); text-decoration: underline wavy; }
-.underline-key_term { text-decoration: underline; text-decoration-thickness: 1px; }
-.underline-correct { color: var(--pass); text-decoration: underline; text-decoration-thickness: 1.4px; }
+html.dark body {
+  background: #161513;
+  color: #f0ede6;
+}
 
 @media print {
-  html, body, #root, .exam-sheet, .print-world {
+  html,
+  body {
     background: #f7f6f2 !important;
     color: #1c1b19 !important;
   }
-  .no-print { display: none !important; }
-  .print-world, .exam-sheet {
-    background: #ffffff !important;
+  .no-print {
+    display: none !important;
+  }
+}
+
+.exam-sheet {
+  font-family: 'Source Serif 4', Georgia, ui-serif, serif;
+}
+
+.underline-must_know { color: #c62828; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; }
+.underline-mistake { color: #b45309; text-decoration: underline wavy; }
+.underline-key_term { text-decoration: underline; text-decoration-thickness: 1px; }
+.underline-correct { color: #3a5f4c; text-decoration: underline; text-decoration-thickness: 1.4px; }
+
+@media print {
+  .exam-sheet,
+  .print-world {
+    background: #f7f6f2 !important;
+    color: #1c1b19 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

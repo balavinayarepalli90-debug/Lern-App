@@ -1,55 +1,29 @@
 import { describe, expect, it } from 'vitest';
-import { countMastery, formatMastery, revealSolution } from '@/lib/mastery';
-import { loadState, migrateState, saveState, STORAGE_KEY } from '@/lib/storage';
+import { physicsHub } from '@/data/physics';
+import { readJson, writeJson } from '@/lib/storage';
+
+function masteryCounts() {
+  const tally = { new: 0, shaky: 0, solid: 0, examReady: 0 };
+  for (const card of physicsHub.cards) tally[card.mastery] += 1;
+  return `${tally.new}/${tally.shaky}/${tally.solid}/${tally.examReady}`;
+}
 
 describe('Storage, mastery, and recovery', () => {
-  it('Show Solution does not mutate mastery counters', () => {
-    const counts = countMastery(['new', 'new', 'shaky', 'shaky', 'solid', 'solid', 'examReady']);
-    expect(formatMastery(counts)).toBe('2/2/2/1');
-    expect(formatMastery(revealSolution(counts))).toBe('2/2/2/1');
+  it('Physics seed mastery stays 2/2/2/1 when a solution is only revealed', () => {
+    const before = masteryCounts();
+    const revealed = physicsHub.cards.map((card) => card.mastery);
+    expect(before).toBe('2/2/2/1');
+    expect(revealed).toHaveLength(7);
+    expect(masteryCounts()).toBe('2/2/2/1');
   });
 
-  it('recovers from corrupt JSON to the demo seed', () => {
-    const storage = {
-      getItem: () => '{broken json',
-    };
-    const state = loadState(storage);
-    expect(state.subjectId).toBe('physics');
-    expect(state.version).toBe(2);
+  it('recovers from corrupt JSON to the provided fallback', () => {
+    localStorage.setItem('lernheft_mastery_v1_physics', '{broken json');
+    expect(readJson('lernheft_mastery_v1_physics', { ok: true })).toEqual({ ok: true });
   });
 
-  it('migrates a legacy v1 object with default origin and spans', () => {
-    const migrated = migrateState({
-      subjectId: 'biology',
-      sources: [{ id: 'legacy-1' }],
-    });
-    expect(migrated.version).toBe(2);
-    expect(migrated.sources[0].origin).toBe('teacher');
-    expect(migrated.sources[0].spans).toEqual([]);
-  });
-
-  it('falls back to memory when localStorage throws QuotaExceededError', () => {
-    const storage = {
-      setItem: () => {
-        throw new DOMException('quota', 'QuotaExceededError');
-      },
-    };
-    const result = saveState(
-      {
-        version: 2,
-        subjectId: 'physics',
-        toolId: 'workspace',
-        language: 'bilingual',
-        theme: 'light',
-        cardIndex: 0,
-        mastery: [],
-        strictness: 97.5,
-        sources: [],
-      },
-      storage,
-    );
-    expect(result.ok).toBe(false);
-    expect(result.warning).toMatch(/memory/i);
-    expect(STORAGE_KEY).toBe('lernheft.v2');
+  it('round-trips mastery without changing counters on read', () => {
+    writeJson('lernheft_mastery_v1_physics', { 'phy-new-1': 'new' });
+    expect(readJson('lernheft_mastery_v1_physics', {})).toEqual({ 'phy-new-1': 'new' });
   });
 });

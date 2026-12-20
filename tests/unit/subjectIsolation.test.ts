@@ -1,54 +1,59 @@
 import { describe, expect, it } from 'vitest';
-import { PHYSICS_ONLY_DRILL, PHYSICS_PENALTIES, SUBJECTS } from '@/data/subjects';
-import { normalizeCards, normalizeSubject } from '@/lib/normalizeWorkspace';
-import { pluralizeCard } from '@/lib/pluralize';
-import { safeArray } from '@/lib/safeArray';
-import { SUBJECTS as HUBS } from '@/data/subjects';
+import { biologyHub } from '@/data/biology';
+import { englishHub } from '@/data/english';
+import { germanHub } from '@/data/german';
+import { historyHub } from '@/data/history';
+import { mathHub } from '@/data/math';
+import { physicsHub } from '@/data/physics';
+import { politicsHub } from '@/data/politics';
+import { watHub } from '@/data/wat';
+import { formatOpenBossCards } from '@/lib/formatters';
+import { normalizeWorkspace, safeArray } from '@/lib/safeArray';
+import type { SubjectHub } from '@/types';
+
+const HUBS: SubjectHub[] = [
+  physicsHub,
+  mathHub,
+  germanHub,
+  biologyHub,
+  politicsHub,
+  watHub,
+  englishHub,
+  historyHub,
+];
+
+const PHYSICS_MARKERS = ['missing unit', 'cm → m', 'g → kg', 'units & formula'];
 
 describe('Subject isolation and utilities', () => {
-  it('keeps Silly-Error Drill and Teacher DNA schemas inside each subject category', () => {
-    for (const subject of SUBJECTS) {
-      const drillText = subject.drills.map((drill) => `${drill.title} ${drill.body}`).join(' ');
-      if (subject.id !== 'physics') {
-        expect(drillText.toLowerCase()).not.toContain(PHYSICS_ONLY_DRILL);
-        expect(subject.drills.every((drill) => drill.category === subject.category || subject.category === 'stem')).toBe(true);
+  it('keeps Silly-Error Drill and Teacher DNA schemas inside each subject', () => {
+    for (const hub of HUBS) {
+      const drillText = `${hub.sillyErrorDrill.title} ${hub.sillyErrorDrill.subtitle} ${hub.sillyErrorDrill.items.join(' ')}`.toLowerCase();
+      const labels = hub.teacherPenalties.map((rule) => rule.label.toLowerCase()).join(' ');
+      if (hub.id === 'physics') {
+        expect(drillText).toMatch(/unit|formel|formula|cm/);
+        expect(labels).toContain('missing unit');
       } else {
-        expect(drillText.toLowerCase()).toContain(PHYSICS_ONLY_DRILL);
-      }
-      const labels = subject.penalties.map((rule) => rule.label);
-      if (subject.id === 'english') {
-        for (const banned of PHYSICS_PENALTIES) {
-          expect(labels).not.toContain(banned);
+        for (const marker of PHYSICS_MARKERS) {
+          expect(drillText).not.toContain(marker);
         }
+        expect(labels).not.toContain('missing unit');
       }
-      if (subject.category !== 'stem') {
-        expect(labels).not.toContain('Missing Unit');
-        expect(labels).not.toContain('Sketch');
+      if (hub.category === 'language') {
+        expect(hub.sillyErrorDrill.title.toLowerCase()).not.toContain('units & formula');
       }
     }
   });
 
-  it('English workspace survives undefined cards, hints, and sources', () => {
-    const english = HUBS.find((subject) => subject.id === 'english')!;
-    expect(() => normalizeCards(undefined)).not.toThrow();
-    expect(normalizeCards(undefined)).toEqual([]);
-    const normalized = normalizeSubject(
-      { ...english, cards: undefined as never, sources: undefined as never, drills: undefined as never },
-      english,
-    );
-    expect(normalized.cards.length).toBeGreaterThan(0);
-    expect(() => normalized.cards.flatMap((card) => card.hints)).not.toThrow();
-  });
-
-  it('safeArray handles undefined and null', () => {
-    expect(safeArray(undefined)).toEqual([]);
+  it('normalizes a missing English workspace without throwing', () => {
+    const normalized = normalizeWorkspace({ cards: undefined as never, sources: undefined as never });
+    expect(normalized.cards).toEqual([]);
+    expect(safeArray(undefined).map((card) => card)).toEqual([]);
     expect(safeArray(null)).toEqual([]);
-    expect(safeArray([1, 2])).toEqual([1, 2]);
   });
 
-  it('formats Weak Spots singular and plural', () => {
-    expect(pluralizeCard(0)).toBe('0 Mistake Boss cards open');
-    expect(pluralizeCard(1)).toBe('1 Mistake Boss card open');
-    expect(pluralizeCard(2)).toBe('2 Mistake Boss cards open');
+  it('formats Weak Spots with singular and plural grammar', () => {
+    expect(formatOpenBossCards(0)).toBe('0 Mistake Boss cards open');
+    expect(formatOpenBossCards(1)).toBe('1 Mistake Boss card open');
+    expect(formatOpenBossCards(2)).toBe('2 Mistake Boss cards open');
   });
 });

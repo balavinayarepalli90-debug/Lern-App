@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectPageErrors, enterStudy, openSubject, SUBJECTS } from './helpers';
+import { collectPageErrors, enterStudy, openSubject, openTool, SUBJECTS } from './helpers';
 
 test('all 8 subjects load Study Workspace without crashes or blank screens', async ({ page }) => {
   const errors = collectPageErrors(page);
@@ -8,10 +8,11 @@ test('all 8 subjects load Study Workspace without crashes or blank screens', asy
     await openSubject(page, subject);
     await expect(page.getByTestId('study-workspace')).toBeVisible();
     await expect(page.locator('body')).not.toBeEmpty();
-    await expect(page.getByRole('heading', { name: 'Study Workspace' })).toBeVisible();
+    await expect(page.getByText(/Card \d+ \//)).toBeVisible();
   }
   await openSubject(page, 'English');
   await expect(page.getByTestId('study-workspace')).toBeVisible();
+  await expect(page.getByRole('heading', { name: /I have lived here/ })).toBeVisible();
   expect(errors.filter((text) => /reading 'map'|Cannot read properties of undefined/i.test(text))).toEqual([]);
   expect(errors.filter((text) => !/favicon/i.test(text))).toEqual([]);
 });
@@ -19,9 +20,9 @@ test('all 8 subjects load Study Workspace without crashes or blank screens', asy
 test('History empty answer never awards 6.0 / 6.0', async ({ page }) => {
   await enterStudy(page);
   await openSubject(page, 'History');
-  const width = page.viewportSize()?.width ?? 1365;
-  if (width < 1024) await page.getByRole('button', { name: 'Menu' }).click();
-  await page.getByRole('button', { name: 'Probe-LEK & Grader', exact: true }).click();
-  await expect(page.getByTestId('history-score')).toContainText('0.0 / 6.0');
-  await expect(page.getByTestId('history-score')).not.toContainText('Top German Note 1');
+  await openTool(page, 'Probe-LEK & Grader');
+  await expect(page.getByTestId('probe-lek')).toContainText('0,0 / 6,0');
+  await expect(page.getByTestId('probe-lek')).toContainText('Keine Antwort');
+  await expect(page.getByTestId('probe-lek')).toContainText('No Note 1 banner on an unanswered paper');
+  await expect(page.getByText('Full marks on this printed table.')).toHaveCount(0);
 });

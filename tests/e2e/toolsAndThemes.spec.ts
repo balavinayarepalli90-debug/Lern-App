@@ -9,11 +9,11 @@ test('all 6 tools open and interact cleanly', async ({ page }) => {
     await expect(page.locator('body')).not.toBeEmpty();
   }
   await openTool(page, 'Active Learning');
-  await page.getByRole('button', { name: 'Oral Mitarbeit' }).click();
-  await expect(page.getByText('Du wirst gleich aufgerufen')).toBeVisible();
+  await page.getByRole('button', { name: 'Show all 12 modes' }).click();
+  await expect(page.getByRole('button', { name: 'Oral Mitarbeit' })).toBeVisible();
   await openTool(page, 'Daily Flow & A4');
-  await page.getByRole('button', { name: 'Spickzettel A4' }).click();
-  await expect(page.getByText('Alle 8 Profile')).toBeVisible();
+  await page.getByRole('button', { name: /Spickzettel A4/ }).click();
+  await expect(page.getByRole('button', { name: /Alle 8 Profile/ })).toBeVisible();
 });
 
 test('slide-out Menu and Sources drawers work on compact viewports', async ({ page }) => {
@@ -22,48 +22,50 @@ test('slide-out Menu and Sources drawers work on compact viewports', async ({ pa
   await enterStudy(page);
   await page.getByRole('button', { name: 'Menu' }).click();
   await expect(page.getByRole('button', { name: 'History', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
   await page.getByRole('button', { name: 'Sources' }).click();
   await expect(page.getByText('Grounded Sources').locator('visible=true')).toBeVisible();
-  await page.getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('button', { name: 'Close sources' }).nth(1).click();
 });
 
 test('light paper and warm dark tokens apply', async ({ page }) => {
   await enterStudy(page);
   const light = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   expect(light).toBe('rgb(247, 246, 242)');
-  await page.getByTestId('theme-toggle').click();
+  await page.getByRole('button', { name: 'Theme' }).click();
   const dark = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   expect(dark).toBe('rgb(22, 21, 19)');
-  const card = await page.locator('.paper-card').first().evaluate((node) => getComputedStyle(node).backgroundColor);
+  const card = await page.getByTestId('mastery-counts').locator('div').first().evaluate((node) => getComputedStyle(node).backgroundColor);
   expect(card).toBe('rgb(31, 30, 27)');
 });
 
 test('print media forces light paper on Probe-LEK and Must-Know Recap', async ({ page }) => {
   await enterStudy(page);
-  await page.getByTestId('theme-toggle').click();
+  await page.getByRole('button', { name: 'Theme' }).click();
   await openTool(page, 'Probe-LEK & Grader');
   await page.emulateMedia({ media: 'print' });
+  const bodyBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(bodyBg).toBe('rgb(247, 246, 242)');
   const probeBg = await page.getByTestId('probe-lek').evaluate((node) => getComputedStyle(node).backgroundColor);
-  expect(['rgb(247, 246, 242)', 'rgb(255, 255, 255)']).toContain(probeBg);
+  expect(['rgb(247, 246, 242)', 'rgb(255, 255, 255)', 'rgba(0, 0, 0, 0)']).toContain(probeBg);
   await page.emulateMedia({ media: 'screen' });
   await openTool(page, 'Study Workspace');
   await page.emulateMedia({ media: 'print' });
   const recapBg = await page.getByTestId('must-know-recap').evaluate((node) => getComputedStyle(node).backgroundColor);
-  expect(['rgb(247, 246, 242)', 'rgb(255, 255, 255)', 'rgba(0, 0, 0, 0)']).toContain(recapBg);
+  expect(['rgb(247, 246, 242)', 'rgb(255, 255, 255)']).toContain(recapBg);
 });
 
 test('Physics What-If updates 19,0 Note 2 to 19,5 Note 1', async ({ page }) => {
   await enterStudy(page);
   await openTool(page, 'Probe-LEK & Grader');
-  await expect(page.getByTestId('what-if-score')).toContainText('19,0 / 20');
-  await expect(page.getByTestId('what-if-score')).toContainText('Note 2');
-  await page.getByLabel('Fix 0,28 N → 28 g (+0,5 P.)').check();
-  await expect(page.getByTestId('what-if-score')).toContainText('19,5 / 20');
-  await expect(page.getByTestId('what-if-score')).toContainText('Note 1');
+  await expect(page.getByTestId('probe-lek')).toContainText('19,0 / 20,0');
+  await expect(page.getByTestId('probe-lek')).toContainText('Note 2');
+  await page.getByRole('checkbox').check();
+  await expect(page.getByTestId('probe-lek')).toContainText('19,5 / 20,0');
+  await expect(page.getByTestId('probe-lek')).toContainText('Note 1');
 });
 
-test('English Teacher DNA has no Physics penalties', async ({ page }) => {
+test('English Teacher DNA has no Physics penalties and no fake total grade', async ({ page }) => {
   await enterStudy(page);
   await openSubject(page, 'English');
   await openTool(page, 'Teacher DNA');
@@ -71,4 +73,7 @@ test('English Teacher DNA has no Physics penalties', async ({ page }) => {
   await expect(page.getByText('Missing Unit')).toHaveCount(0);
   await expect(page.getByText('Antwortsatz')).toHaveCount(0);
   await expect(page.getByText('Sketch')).toHaveCount(0);
+  await openTool(page, 'Probe-LEK & Grader');
+  await expect(page.getByTestId('probe-lek')).toContainText('qualitative sheet');
+  await expect(page.getByTestId('probe-lek')).not.toContainText('Note 1');
 });

@@ -15,7 +15,7 @@ const BUILTIN_RULES = [
   { name: 'GOOGLE_API_KEY', re: /AIza[0-9A-Za-z\-_]{30,}/g },
   { name: 'HARDCODED_BEARER', re: /Bearer\s+[A-Za-z0-9\-_.]{25,}/g },
   { name: 'VITE_SECRET_KEY', re: /VITE_(?:GEMINI|API|GOOGLE|OPENAI)_KEY\s*[:=]\s*['"][^'"]+['"]/g },
-  { name: 'DRIVE_REAL_PATH', re: /Lernheft[^"'`]*\/[A-Z][a-z]+_[A-Z][a-z]+/g },
+  { name: 'DRIVE_REAL_PATH', re: /Lernheft[^"'`]*\/(?!Demo_Workspace|<class>|<student>)[A-Z][a-z]+_[A-Z][a-z]+/g },
   { name: 'HARDCODED_EXAM_NAME', re: /Name:\s*(?!<student>|\{|\$|\[|\s*$)[A-ZÄÖÜ][a-zäöüß]+\s+[A-ZÄÖÜ][a-zäöüß]+/g },
   { name: 'CLASS_SECTION_LITERAL', re: /\bKlasse\s+\d{1,2}[a-f]\b/gi },
   { name: 'AUTO_GET_USER_MEDIA', re: /useEffect\([^)]*getUserMedia/gs },
