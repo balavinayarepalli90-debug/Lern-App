@@ -1,48 +1,520 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-paper: #F7F6F2;
+  --color-sheet: #FDFCF9;
+  --color-stone-border: #E6E3DC;
+  --color-ink: #1C1B19;
+  --color-ink-muted: #57534C;
+  --color-red-pen: #C62828;
+}
 
 :root {
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.32, 0, 0.67, 0);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #F7F6F2;
+    color: #1C1B19;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  html.dark,
+  html.dark body {
+    background-color: #161513;
+    color: #F0EDE6;
+    color-scheme: dark;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Crisp color/border/opacity response without subpixel text-scaling blur */
+  button:not(:disabled) {
+    transition:
+      background-color 140ms var(--ease-standard),
+      border-color 140ms var(--ease-standard),
+      color 140ms var(--ease-standard),
+      opacity 140ms var(--ease-standard);
+  }
+
+  /* Calm editorial keyboard focus rings (no harsh default browser blue outline) */
+  :is(button, a, input, textarea, select, [tabindex]):focus {
+    outline: none;
+  }
+
+  :is(button, a, input, textarea, select, [tabindex]):focus-visible {
+    outline: 1.5px solid rgba(28, 27, 25, 0.45);
+    outline-offset: 2px;
+  }
+
+  html.dark :is(button, a, input, textarea, select, [tabindex]):focus-visible {
+    outline: 1.5px solid rgba(240, 237, 230, 0.42);
+    outline-offset: 2px;
+  }
+}
+
+/* Accessibility Presets (F88) */
+html.a11y-dyslexia body {
+  letter-spacing: 0.035em;
+  word-spacing: 0.14em;
+  line-height: 1.75;
+}
+
+html.a11y-high-contrast body {
+  color: #000000;
+}
+
+html.dark.a11y-high-contrast body {
+  background-color: #0D0C0B;
+  color: #FFFFFF;
+}
+
+html.a11y-high-contrast .border-\[\#E6E3DC\] {
+  border-color: #8C887F;
+}
+
+html.dark.a11y-high-contrast .dark\:border-\[\#33302A\] {
+  border-color: #6B655A;
+}
+
+html.a11y-large-buttons button {
+  min-height: 44px;
+  font-size: max(0.875rem, 1em);
+}
+
+html.a11y-reduced-motion *,
+html.a11y-reduced-motion *::before,
+html.a11y-reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+}
+
+/* Reading Ruler Spotlight (F86) */
+.reading-ruler-dim {
+  background-color: rgba(28, 27, 25, 0.42);
+  pointer-events: none;
+  transition: height 50ms linear;
+}
+
+.dark .reading-ruler-dim {
+  background-color: rgba(10, 9, 8, 0.62);
+}
+
+/* World B: Authentic light-paper A4 exam sheet (preserved in Light and Warm Dark modes) */
+.exam-paper-surface {
+  background-color: #FDFCF9;
+  color: #1C1B19;
   color-scheme: light;
+  background-image: radial-gradient(#E6E3DC 0.5px, transparent 0.5px);
+  background-size: 24px 24px;
 }
 
-html,
-body,
-#root {
-  min-height: 100%;
+.dark .exam-paper-surface {
+  background-color: #FDFCF9;
+  color: #1C1B19;
+  color-scheme: light;
+  background-image: radial-gradient(#E6E3DC 0.5px, transparent 0.5px);
+  border-color: #33302A;
 }
 
-body {
-  margin: 0;
-  background: #f7f6f2;
-  color: #1c1b19;
-  font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif;
+/* Ruled notebook lines for World B answer areas (always light paper ink) */
+.exam-ruled-lines {
+  background-color: #FFFFFF;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 27px,
+    #E6E3DC 27px,
+    #E6E3DC 28px
+  );
+  line-height: 28px;
 }
 
-html.dark body {
-  background: #161513;
-  color: #f0ede6;
+.dark .exam-ruled-lines {
+  background-color: #FFFFFF;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 27px,
+    #E6E3DC 27px,
+    #E6E3DC 28px
+  );
+}
+
+/* Grid (Karo) paper for math/physics calculation boxes (always light paper ink) */
+.exam-grid-paper {
+  background-color: #FFFFFF;
+  background-size: 20px 20px;
+  background-image:
+    linear-gradient(to right, #ECE9E2 1px, transparent 1px),
+    linear-gradient(to bottom, #ECE9E2 1px, transparent 1px);
+}
+
+.dark .exam-grid-paper {
+  background-color: #FFFFFF;
+  background-image:
+    linear-gradient(to right, #ECE9E2 1px, transparent 1px),
+    linear-gradient(to bottom, #ECE9E2 1px, transparent 1px);
+}
+
+/* ============================================================================
+   Editorial Stationery & Red-Pen Motion System
+   Unified exponential ease-out, compositor-only transforms, zero bounce/blur
+   ============================================================================ */
+
+@keyframes quiet-check-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-quiet-check {
+  animation: quiet-check-in 170ms var(--ease-editorial) both;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-page-enter {
+  animation: page-enter 200ms var(--ease-editorial) both;
+}
+
+@keyframes ink-reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 3px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-ink-reveal {
+  animation: ink-reveal 175ms var(--ease-editorial) both;
+}
+
+@keyframes red-pen-note-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -3px, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-red-pen-note {
+  animation: red-pen-note-in 160ms var(--ease-editorial) both;
+  transform-origin: top right;
+}
+
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-popover-in {
+  animation: popover-in 150ms var(--ease-editorial) both;
+  transform-origin: top left;
+}
+
+@keyframes grade-pop {
+  0% {
+    opacity: 0.72;
+    transform: translate3d(0, -1px, 0) scale(1.018);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-grade-pop {
+  animation: grade-pop 210ms var(--ease-editorial) both;
+}
+
+@keyframes card-flip-settle {
+  from {
+    opacity: 0.55;
+    transform: translate3d(0, 3px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-card-flip {
+  animation: card-flip-settle 185ms var(--ease-editorial) both;
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-backdrop-in {
+  animation: backdrop-in 160ms ease-out both;
+}
+
+@keyframes modal-sheet-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-modal-in {
+  animation: modal-sheet-in 190ms var(--ease-editorial) both;
+}
+
+@keyframes drawer-left-in {
+  from {
+    opacity: 0.4;
+    transform: translate3d(-18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-drawer-left {
+  animation: drawer-left-in 210ms var(--ease-editorial) both;
+  will-change: transform, opacity;
+}
+
+@keyframes drawer-right-in {
+  from {
+    opacity: 0.4;
+    transform: translate3d(18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-drawer-right {
+  animation: drawer-right-in 210ms var(--ease-editorial) both;
+  will-change: transform, opacity;
+}
+
+@keyframes ink-caret-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.animate-ink-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background-color: #1C1B19;
+  vertical-align: -2px;
+  margin-left: 2px;
+  animation: ink-caret-blink 850ms steps(1) infinite;
+}
+
+.dark .animate-ink-caret {
+  background-color: #F0EDE6;
+}
+
+/* Asymmetric desktop hover-to-expand sidebar overlay: crisp open, quiet delayed-visibility close */
+.sidebar-hover-overlay {
+  visibility: hidden;
+  opacity: 0;
+  transform: translate3d(-8px, 0, 0);
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition:
+    transform 150ms var(--ease-exit),
+    opacity 130ms var(--ease-exit),
+    visibility 0s linear 150ms;
+}
+
+.sidebar-hover-overlay[data-open="true"] {
+  visibility: visible;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+  transition:
+    transform 200ms var(--ease-editorial),
+    opacity 175ms var(--ease-editorial),
+    visibility 0s linear 0s;
+}
+
+.sidebar-hover-overlay .sidebar-overlay-body {
+  opacity: 0;
+  transform: translate3d(-3px, 0, 0);
+  transition:
+    opacity 110ms var(--ease-exit),
+    transform 120ms var(--ease-exit);
+}
+
+.sidebar-hover-overlay[data-open="true"] .sidebar-overlay-body {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 180ms var(--ease-editorial) 25ms,
+    transform 190ms var(--ease-editorial) 20ms;
+}
+
+/* Smooth CSS-Grid height & opacity accordion */
+.accordion-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 190ms var(--ease-editorial),
+    opacity 160ms var(--ease-standard);
+}
+
+.accordion-grid[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.accordion-grid > .accordion-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.stationery-card {
+  transition:
+    border-color 160ms var(--ease-standard),
+    background-color 160ms var(--ease-standard);
+}
+
+.mastery-ring-arc {
+  transition: stroke-dashoffset 460ms var(--ease-editorial);
+}
+
+/* Subtle inline wavy red-pen underline for Probe-LEK weak phrases */
+.red-pen-wavy {
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: #C62828;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  background-color: rgba(198, 40, 40, 0.06);
+  border-radius: 2px;
+  padding: 0 2px;
+}
+
+.dark .red-pen-wavy {
+  text-decoration-color: #E05252;
+  background-color: rgba(224, 82, 82, 0.14);
+}
+
+/* Print-First A4 CSS: ALWAYS force light ink-friendly paper even in Dark Mode (F83) */
+@page {
+  size: A4;
+  margin: 14mm;
 }
 
 @media print {
   html,
-  body {
-    background: #f7f6f2 !important;
-    color: #1c1b19 !important;
+  body,
+  html.dark,
+  html.dark body,
+  html.dark .exam-paper-surface {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    color: #1C1B19 !important;
+    color-scheme: light !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
+
+  .dark *,
+  .dark .print-container * {
+    color: #1C1B19 !important;
+    border-color: #D6D3CB !important;
+  }
+
   .no-print {
     display: none !important;
   }
-}
 
-.exam-sheet {
-  font-family: 'Source Serif 4', Georgia, ui-serif, serif;
+  .print-only {
+    display: block !important;
+  }
+
+  .print-container {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    background: #FFFFFF !important;
+    color: #1C1B19 !important;
+  }
+
+  .aufgabe-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .spickzettel-page {
+    break-after: page;
+    page-break-after: always;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
   }
 }

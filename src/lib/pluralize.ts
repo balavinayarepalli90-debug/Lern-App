@@ -1,0 +1,9 @@
+export function pluralize(count: number, singular: string, plural?: string): string {
+  const pluralForm = plural ?? `${singular}s`;
+  return `${count} ${count === 1 ? singular : pluralForm}`;
+}
+
+export function pluralWord(count: number, singular: string, plural?: string): string {
+  const pluralForm = plural ?? `${singular}s`;
+  return count === 1 ? singular : pluralForm;
+}

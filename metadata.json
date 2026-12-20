@@ -1,0 +1,6 @@
+{
+  "name": "Lernheft — Study & Probe-LEK",
+  "description": "Editorial German Gymnasium study workspace, grounded source notebook, Teacher DNA calibration, LEK predictor, and printable A4 Probe-LEK red-pen grader.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

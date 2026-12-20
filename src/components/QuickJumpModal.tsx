@@ -1,123 +1,315 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type { SubjectMeta, ToolId } from '../types';
+import {
+  Search,
+  Home,
+  BookOpen,
+  FileCheck2,
+  UserCheck,
+  TrendingUp,
+  Layers,
+  CalendarClock,
+  FileText,
+  CornerDownLeft,
+  X,
+} from 'lucide-react';
+import type { GroundedSource, MainView, SubjectHub } from '../types/study';
+import type { ActiveModeId } from './ActiveLearningView';
+import { safeArray } from '../lib/safeArray';
 
-const TOOLS: { id: ToolId; label: string }[] = [
-  { id: 'home', label: 'Home' },
-  { id: 'workspace', label: 'Study Workspace' },
-  { id: 'probe', label: 'Probe-LEK & Grader' },
-  { id: 'dna', label: 'Teacher DNA' },
-  { id: 'predictor', label: 'LEK Predictor' },
-  { id: 'active', label: 'Active Learning' },
-  { id: 'flow', label: 'Daily Flow & A4' },
-];
-
-export function QuickJumpModal({
-  open,
-  onClose,
-  subjects,
-  onJump,
-}: {
-  open: boolean;
+interface QuickJumpModalProps {
+  subjects: SubjectHub[];
+  activeSubject: SubjectHub;
   onClose: () => void;
-  subjects: SubjectMeta[];
-  onJump: (subjectId: string, tool: ToolId) => void;
-}) {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [query, setQuery] = useState('');
-  const [active, setActive] = useState(0);
+  onSelectSubject: (id: string) => void;
+  onSelectView: (view: MainView) => void;
+  onJumpToActiveMode: (modeId: ActiveModeId) => void;
+  onInspectSource: (source: GroundedSource, pageNumber?: number) => void;
+}
 
-  const items = useMemo(() => {
-    const rows = [
-      ...subjects.map((subject) => ({
-        key: `s-${subject.id}`,
-        label: `${subject.name} · Study Workspace`,
-        run: () => onJump(subject.id, 'workspace'),
-      })),
-      ...TOOLS.map((tool) => ({
-        key: `t-${tool.id}`,
-        label: tool.label,
-        run: () => onJump('', tool.id),
-      })),
-    ];
-    const q = query.trim().toLowerCase();
-    return q ? rows.filter((row) => row.label.toLowerCase().includes(q)) : rows;
-  }, [onJump, query, subjects]);
+interface JumpEntry {
+  id: string;
+  group: string;
+  label: string;
+  meta: string;
+  icon: React.ReactNode;
+  run: () => void;
+}
+
+export const QuickJumpModal: React.FC<QuickJumpModalProps> = ({
+  subjects,
+  activeSubject,
+  onClose,
+  onSelectSubject,
+  onSelectView,
+  onJumpToActiveMode,
+  onInspectSource,
+}) => {
+  const [query, setQuery] = useState('');
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    if (!open) return;
-    setQuery('');
-    setActive(0);
-    const id = window.setTimeout(() => inputRef.current?.focus(), 0);
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    inputRef.current?.focus();
+    const onGlobalKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
     };
-    window.addEventListener('keydown', onKey);
+    window.addEventListener('keydown', onGlobalKey);
     return () => {
-      window.clearTimeout(id);
-      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keydown', onGlobalKey);
+      previouslyFocused?.focus?.();
     };
-  }, [open, onClose]);
+  }, [onClose]);
 
-  if (!open) return null;
+  const entries = useMemo<JumpEntry[]>(() => {
+    const list: JumpEntry[] = [
+      {
+        id: 'view-home',
+        group: 'Views',
+        label: 'Simple Home (3-Button Entry)',
+        meta: 'Drop Notes, Practice Today, Check My Test',
+        icon: <Home className="w-3.5 h-3.5" />,
+        run: () => onSelectView('home'),
+      },
+      {
+        id: 'view-workspace',
+        group: 'Views',
+        label: 'Study Workspace',
+        meta: 'Mastery rings, cards & Grounded Coach',
+        icon: <BookOpen className="w-3.5 h-3.5" />,
+        run: () => onSelectView('workspace'),
+      },
+      {
+        id: 'view-probe-lek',
+        group: 'Views',
+        label: 'Probe-LEK & Red-Pen Grader',
+        meta: 'World B exam sheet, simulator & A4 PDF',
+        icon: <FileCheck2 className="w-3.5 h-3.5 text-[#C62828] dark:text-[#E05252]" />,
+        run: () => onSelectView('probe_lek'),
+      },
+      {
+        id: 'view-teacher-dna',
+        group: 'Views',
+        label: 'Teacher DNA & Point-Check Audit',
+        meta: activeSubject.teacherDna.teacherName,
+        icon: <UserCheck className="w-3.5 h-3.5" />,
+        run: () => onSelectView('teacher_dna'),
+      },
+      {
+        id: 'view-predictor',
+        group: 'Views',
+        label: 'LEK Predictor & Trap Alerts',
+        meta: '3-layer forecast board',
+        icon: <TrendingUp className="w-3.5 h-3.5" />,
+        run: () => onSelectView('lek_predictor'),
+      },
+      {
+        id: 'view-daily',
+        group: 'Views',
+        label: 'Daily Flow, Survival Mode & Spickzettel A4',
+        meta: '15/30/15 timer, map, grade climb & Drive',
+        icon: <CalendarClock className="w-3.5 h-3.5" />,
+        run: () => onSelectView('daily_flow'),
+      },
+      {
+        id: 'mode-play',
+        group: 'Active Learning',
+        label: 'Play the Teacher (Spot Hidden Errors)',
+        meta: 'Red-pen drill',
+        icon: <Layers className="w-3.5 h-3.5" />,
+        run: () => onJumpToActiveMode('play_teacher'),
+      },
+      {
+        id: 'mode-podcast',
+        group: 'Active Learning',
+        label: 'Mistake-to-Podcast Studio Audio',
+        meta: 'Two-host audio recap',
+        icon: <Layers className="w-3.5 h-3.5" />,
+        run: () => onJumpToActiveMode('podcast'),
+      },
+      {
+        id: 'mode-feynman',
+        group: 'Active Learning',
+        label: 'Feynman Explain-It-Back Box',
+        meta: 'Keyword verification',
+        icon: <Layers className="w-3.5 h-3.5" />,
+        run: () => onJumpToActiveMode('feynman'),
+      },
+      {
+        id: 'mode-boss',
+        group: 'Active Learning',
+        label: 'Mistake Boss Loop (Weak Spots)',
+        meta: `${safeArray(activeSubject?.weakSpots).filter((w) => !w.cleared).length} open`,
+        icon: <Layers className="w-3.5 h-3.5 text-[#C62828] dark:text-[#E05252]" />,
+        run: () => onJumpToActiveMode('weak_spots'),
+      },
+      {
+        id: 'mode-lab',
+        group: 'Active Learning',
+        label: 'Interactive Formula Playground',
+        meta: 'Live Hooke, Lever & Pulley SVG sliders',
+        icon: <Layers className="w-3.5 h-3.5" />,
+        run: () => onJumpToActiveMode('formula_playground'),
+      },
+      {
+        id: 'mode-oral',
+        group: 'Active Learning',
+        label: 'Oral Exam / Mitarbeit Simulator',
+        meta: '3-min cold-call trainer',
+        icon: <Layers className="w-3.5 h-3.5" />,
+        run: () => onJumpToActiveMode('oral_exam'),
+      },
+    ];
 
-  return createPortal(
+    for (const s of safeArray(subjects)) {
+      list.push({
+        id: `sub-${s.id}`,
+        group: 'Subject Hubs',
+        label: `${s.name} (${s.germanName})`,
+        meta: s.unitName,
+        icon: (
+          <span
+            className="w-2.5 h-2.5 rounded-full inline-block"
+            style={{ backgroundColor: s.accentColor }}
+          />
+        ),
+        run: () => onSelectSubject(s.id),
+      });
+    }
+
+    for (const src of safeArray(activeSubject?.sources)) {
+      list.push({
+        id: `src-${src.id}`,
+        group: 'Grounded Sources',
+        label: src.fileName,
+        meta: src.shortCitation,
+        icon: <FileText className="w-3.5 h-3.5" />,
+        run: () => onInspectSource(src, 1),
+      });
+    }
+
+    return list;
+  }, [subjects, activeSubject, onSelectSubject, onSelectView, onJumpToActiveMode, onInspectSource]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return entries.slice(0, 10);
+    return entries
+      .filter((e) => `${e.label} ${e.meta} ${e.group}`.toLowerCase().includes(q))
+      .slice(0, 12);
+  }, [entries, query]);
+
+  useEffect(() => {
+    setSelectedIdx(0);
+  }, [query]);
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      onClose();
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setSelectedIdx((i) => Math.min(filtered.length - 1, i + 1));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setSelectedIdx((i) => Math.max(0, i - 1));
+    } else if (e.key === 'Enter' && filtered[selectedIdx]) {
+      e.preventDefault();
+      filtered[selectedIdx].run();
+      onClose();
+    }
+  };
+
+  const modalContent = (
     <div
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/40 dark:bg-black/70 p-4 animate-backdrop-in"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Quick Jump Palette"
     >
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Quick Jump"
-        onClick={(event) => event.stopPropagation()}
-        className="w-full max-w-lg rounded-md border border-[#E6E3DC] bg-white p-4 shadow-xl dark:border-[#33302A] dark:bg-[#1F1E1B]"
+        onClick={(e) => e.stopPropagation()}
+        onKeyDown={handleKeyDown}
+        className="w-full max-w-lg rounded-[8px] border border-[#1C1B19]/25 dark:border-[#F0EDE6]/25 bg-[#FFFFFF] dark:bg-[#1F1E1B] overflow-hidden shadow-[0_18px_48px_rgba(28,27,25,0.16)] dark:shadow-[0_20px_56px_rgba(0,0,0,0.48)] animate-modal-in"
       >
-        <p className="text-xs font-semibold uppercase tracking-wide text-[#57534C] dark:text-[#A39E93]">Quick Jump</p>
-        <input
-          ref={inputRef}
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setActive(0);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === 'ArrowDown') {
-              event.preventDefault();
-              setActive((index) => Math.min(items.length - 1, index + 1));
-            } else if (event.key === 'ArrowUp') {
-              event.preventDefault();
-              setActive((index) => Math.max(0, index - 1));
-            } else if (event.key === 'Enter') {
-              event.preventDefault();
-              items[active]?.run();
-              onClose();
-            }
-          }}
-          placeholder="Search notes, subjects, tools…"
-          className="mt-2 w-full rounded border border-[#E6E3DC] bg-[#F7F6F2] px-3 py-2 text-sm outline-none focus:border-[#1C1B19] dark:border-[#33302A] dark:bg-[#161513] dark:text-[#F0EDE6]"
-        />
-        <ul className="mt-3 max-h-64 overflow-auto text-sm">
-          {items.map((item, index) => (
-            <li key={item.key}>
-              <button
-                type="button"
-                onClick={() => {
-                  item.run();
-                  onClose();
-                }}
-                className={`flex min-h-11 w-full items-center px-3 text-left ${
-                  index === active ? 'bg-[#F7F6F2] dark:bg-[#161513]' : ''
-                }`}
-              >
-                {item.label}
-              </button>
-            </li>
-          ))}
-          {items.length === 0 && <li className="px-3 py-2 text-[#57534C]">Nothing in your notes yet.</li>}
-        </ul>
+        <div className="flex items-center gap-2.5 px-4 py-3 border-b border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420]">
+          <Search className="w-4 h-4 text-[#57534C] dark:text-[#A39E93] shrink-0" />
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Jump to subject, Probe-LEK, active drill, or source..."
+            aria-label="Quick jump search"
+            className="flex-1 bg-transparent text-sm text-[#1C1B19] dark:text-[#F0EDE6] placeholder:text-[#57534C] dark:placeholder:text-[#A39E93] focus:outline-none"
+          />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close Quick Jump"
+            className="text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="max-h-[340px] overflow-y-auto divide-y divide-[#E6E3DC]/60 dark:divide-[#33302A]">
+          {filtered.length === 0 ? (
+            <div className="px-4 py-8 text-center text-xs text-[#57534C] dark:text-[#A39E93]">
+              No matching subjects, tools, or uploaded sources.
+            </div>
+          ) : (
+            filtered.map((item, idx) => {
+              const active = idx === selectedIdx;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onMouseEnter={() => setSelectedIdx(idx)}
+                  onClick={() => {
+                    item.run();
+                    onClose();
+                  }}
+                  className={`w-full px-4 py-2.5 flex items-center justify-between gap-3 text-left transition-colors ${
+                    active
+                      ? 'bg-[#F7F6F2] dark:bg-[#262420]'
+                      : 'bg-white dark:bg-[#1F1E1B]'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="text-[#57534C] dark:text-[#A39E93] shrink-0">{item.icon}</span>
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-[#1C1B19] dark:text-[#F0EDE6] truncate">
+                        {item.label}
+                      </div>
+                      <div className="text-[11px] text-[#57534C] dark:text-[#A39E93] truncate">{item.meta}</div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="font-mono text-[10px] text-[#57534C] dark:text-[#A39E93] uppercase">
+                      {item.group}
+                    </span>
+                    {active && <CornerDownLeft className="w-3 h-3 text-[#1C1B19] dark:text-[#F0EDE6]" />}
+                  </div>
+                </button>
+              );
+            })
+          )}
+        </div>
+
+        <div className="px-4 py-2 border-t border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] flex items-center justify-between text-[10px] font-mono text-[#57534C] dark:text-[#A39E93]">
+          <span>↑↓ Navigate · Enter Open · Esc Close</span>
+          <span>⌘K Quick Jump</span>
+        </div>
       </div>
-    </div>,
-    document.body,
+    </div>
   );
-}
+
+  if (typeof document === 'undefined') return modalContent;
+  return createPortal(modalContent, document.body);
+};
