@@ -3,9 +3,11 @@ import { useState } from "react";
 export function ChatComposer({
   disabled,
   onSend,
+  onAttachPdf,
 }: {
   disabled: boolean;
   onSend: (text: string) => void;
+  onAttachPdf?: (text: string) => void;
 }) {
   const [text, setText] = useState("");
   const [confirm, setConfirm] = useState<{ kind: "photo" | "voice" | "pdf"; value: string } | null>(null);
@@ -111,7 +113,8 @@ export function ChatComposer({
               className="tap rounded-md border px-3"
               style={{ borderColor: "var(--ink)" }}
               onClick={() => {
-                if (confirm.kind !== "pdf") onSend(confirm.value);
+                if (confirm.kind === "pdf") onAttachPdf?.(confirm.value);
+                else onSend(confirm.value);
                 setConfirm(null);
               }}
             >

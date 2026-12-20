@@ -3,7 +3,7 @@ export type SubjectId =
   | "math"
   | "german"
   | "biology"
-  | "politische_bildung"
+  | "politics"
   | "wat"
   | "english"
   | "history";
@@ -90,7 +90,7 @@ export const SUBJECTS: SubjectMeta[] = [
     unitTitle: "Energy in the Cell",
   },
   {
-    id: "politische_bildung",
+    id: "politics",
     name: "Politische Bildung",
     nameDe: "Politische Bildung",
     short: "PB",

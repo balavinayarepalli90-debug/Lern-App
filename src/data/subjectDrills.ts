@@ -43,8 +43,8 @@ export const SUBJECT_DRILLS: Record<SubjectId, SillyErrorDrillSpec> = {
     description: "Cite the source and answer both required parts.",
     checks: ["author/year", "Ursache vs Folge", "exact dates", "both parts"],
   },
-  politische_bildung: {
-    subject: "politische_bildung",
+  politics: {
+    subject: "politics",
     title: "Perspective & Criterion",
     durationMin: 2,
     description: "Name a criterion and keep civic Fachbegriffe exact.",

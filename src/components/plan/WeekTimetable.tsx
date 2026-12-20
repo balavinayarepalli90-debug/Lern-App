@@ -43,7 +43,11 @@ export function WeekTimetable({
               .map((block) => {
                 const subject = subjectById(block.subject);
                 return (
-                  <div key={block.id} className="mt-2 rounded-sm p-2 text-[12px] text-white" style={{ background: subject.accent }}>
+                  <div
+                    key={block.id}
+                    className="mt-2 rounded-sm border p-2 text-[12px]"
+                    style={{ borderColor: "var(--hairline)", borderLeft: `3px solid ${subject.accent}`, background: "var(--card)" }}
+                  >
                     <p>
                       {subject.short} · {block.room}
                     </p>

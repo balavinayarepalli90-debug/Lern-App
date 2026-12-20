@@ -101,7 +101,7 @@ export const PREDICTOR: Record<
     medium: ["Beobachtung vs Deutung"],
     wildcard: ["ATP store wording"],
   },
-  politische_bildung: {
+  politics: {
     high: ["Bundesrat Zustimmung"],
     medium: ["Gesetzesinitiative"],
     wildcard: ["Beurteilungskriterium"],
@@ -134,7 +134,7 @@ export const FLASHCARDS: Record<SubjectId, Array<{ id: string; front: string; ba
     { id: "fc-b1", front: "Photosynthese Ort", back: "Chloroplast" },
     { id: "fc-b2", front: "Zellatmung Ort", back: "Mitochondrium (after fill-in)" },
   ],
-  politische_bildung: [{ id: "fc-pb1", front: "Zustimmungsgesetz", back: "Bundesrat must agree" }],
+  politics: [{ id: "fc-pb1", front: "Zustimmungsgesetz", back: "Bundesrat must agree" }],
   wat: [{ id: "fc-w1", front: "Währung", back: "Gesetzliches Zahlungsmittel" }],
   english: [
     { id: "fc-e1", front: "for", back: "duration: for 40 years" },

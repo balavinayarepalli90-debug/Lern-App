@@ -140,7 +140,7 @@ export const DEMO_SOURCES: Source[] = [
   },
   {
     id: "src-pb-1",
-    subject: "politische_bildung",
+    subject: "politics",
     unitId: "pb-8-institutions",
     title: "Bundestag lawmaking steps",
     origin: "teacher",
@@ -275,7 +275,7 @@ export const DEMO_GAPS: GapSuggestion[] = [
   {
     sourceId: "gap-pb-bundesrat-01",
     origin: "ai_added",
-    subject: "politische_bildung",
+    subject: "politics",
     unitId: "pb-8-institutions",
     missingSubtopic: "Bundesrat Zustimmung",
     coverageBefore: "missing",

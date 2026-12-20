@@ -249,7 +249,7 @@ export const DEMO_CHATS: Record<SubjectId, ChatMessage[]> = {
       isDemo: true,
     }),
   ],
-  politische_bildung: [
+  politics: [
     msg({
       id: "pb-student-1",
       role: "student",
@@ -337,6 +337,6 @@ export const MUST_KNOW_SEED: Record<SubjectId, string[]> = {
   german: ["Begründe with claim + weil + M1.", "Close a formal letter with Bitte and Grußformel."],
   english: ["Use for with a duration.", "Use since with a start point."],
   history: ["Cite M1 author and year.", "Name both required Folgen."],
-  politische_bildung: ["On Zustimmungsgesetze name Bundestag and Bundesrat."],
+  politics: ["On Zustimmungsgesetze name Bundestag and Bundesrat."],
   wat: ["Use the lesson definition of Währung.", "Match the Antwortsatz currency to the question."],
 };

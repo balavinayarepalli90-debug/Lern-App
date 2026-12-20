@@ -171,10 +171,10 @@ export const CONCEPT_MAPS: Record<SubjectId, Concept[]> = {
       isLastPart: true,
     }),
   ],
-  politische_bildung: [
+  politics: [
     concept({
       id: "pb-bundestag",
-      subject: "politische_bildung",
+      subject: "politics",
       unitId: "pb-8-institutions",
       name: "Bundestag lawmaking",
       aliases: ["bundestag", "gesetzgebung"],
@@ -182,7 +182,7 @@ export const CONCEPT_MAPS: Record<SubjectId, Concept[]> = {
     }),
     concept({
       id: "pb-bundesrat",
-      subject: "politische_bildung",
+      subject: "politics",
       unitId: "pb-8-institutions",
       name: "Bundesrat Zustimmung",
       aliases: ["bundesrat", "zustimmungsgesetz"],

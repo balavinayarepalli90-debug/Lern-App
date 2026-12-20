@@ -76,10 +76,12 @@ export function shouldStayQuiet(ctx: GapContext): boolean {
 
 export function visiblePendingGaps(ctx: GapContext): GapSuggestion[] {
   if (shouldStayQuiet(ctx)) return [];
+  const detectedIds = new Set(detectGaps(ctx, ctx.gaps).map((gap) => gap.sourceId));
   const pending = ctx.gaps.filter((gap) => {
     if (gap.unitId !== ctx.unitId || gap.subject !== ctx.subject) return false;
     if (gap.status !== "pending_approval") return false;
     if (gap.skipCount >= 2) return false;
+    if (!detectedIds.has(gap.sourceId)) return false;
     return filterTrustedSuggestion(gap, ctx.grade);
   });
   return pending.slice(0, 3);
@@ -87,8 +89,9 @@ export function visiblePendingGaps(ctx: GapContext): GapSuggestion[] {
 
 export function currentGapCard(ctx: GapContext): { gap: GapSuggestion; index: number; total: number } | null {
   const visible = visiblePendingGaps(ctx);
-  if (visible.length === 0) return null;
-  return { gap: visible[0], index: 1, total: visible.length };
+  const gap = visible[0];
+  if (!gap) return null;
+  return { gap, index: 1, total: visible.length };
 }
 
 export function markStaleIfCovered(
@@ -121,7 +124,7 @@ export function detectGaps(ctx: GapContext, catalog: GapSuggestion[]): GapSugges
   const names = new Set(gapped.map((c) => c.name));
   return catalog
     .filter((gap) => gap.subject === ctx.subject && gap.unitId === ctx.unitId)
-    .filter((gap) => names.has(gap.missingSubtopic) || names.has(gap.title) || gap.missingSubtopic.length > 0)
+    .filter((gap) => names.has(gap.missingSubtopic) || names.has(gap.title))
     .filter((gap) => filterTrustedSuggestion(gap, ctx.grade))
     .slice(0, 3);
 }

@@ -2,6 +2,7 @@ import type { TimetableWeek } from "../../types/timetable";
 
 export const DEMO_TIMETABLE: TimetableWeek = {
   showWeekend: false,
+  holidayLabel: "Holiday · 24–31 Dec",
   blocks: [
     {
       id: "mon-1",

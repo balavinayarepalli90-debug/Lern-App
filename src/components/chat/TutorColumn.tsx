@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ChatMessage, TutorMode, UnderlineDeckDraft } from "../../types/chat";
-import type { AdaptiveMode, LangMode, SubjectId } from "../../types/subjects";
-import { MUST_KNOW_SEED } from "../../data/demoSeeds/chats";
+import type { AdaptiveMode, LangMode } from "../../types/subjects";
 import { t } from "../../data/copy";
 import { ChatComposer } from "./ChatComposer";
 import { CleanShareSheet } from "./CleanShareSheet";
@@ -14,7 +13,6 @@ import { UnderlineDeckConfirm } from "./UnderlineDeckConfirm";
 import { UnderlineLegend } from "./UnderlineLegend";
 
 export function TutorColumn({
-  subject,
   messages,
   lang,
   adaptive,
@@ -27,8 +25,8 @@ export function TutorColumn({
   onCite,
   onSaveCards,
   onSpickzettel,
+  onAttachPdf,
 }: {
-  subject: SubjectId;
   messages: ChatMessage[];
   lang: LangMode;
   adaptive: AdaptiveMode;
@@ -41,22 +39,23 @@ export function TutorColumn({
   onCite?: (citationId: string) => void;
   onSaveCards: (cards: UnderlineDeckDraft[]) => void;
   onSpickzettel: (lines: string[]) => void;
+  onAttachPdf?: (text: string) => void;
 }) {
   const [legendSeen, setLegendSeen] = useState(false);
   const [share, setShare] = useState<string | null>(null);
   const [deck, setDeck] = useState<UnderlineDeckDraft[] | null>(null);
 
   const recapLines = useMemo(() => {
-    const stored = messages
+    return messages
       .filter((m) => m.role === "tutor")
       .flatMap((m) => m.spans)
       .filter((s) => s.kind === "must_know")
       .map((s) => s.text);
-    return stored.length > 0 ? stored : MUST_KNOW_SEED[subject] ?? [];
-  }, [messages, subject]);
+  }, [messages]);
 
   const markedTurns = messages.filter((m) => m.spans.some((s) => s.kind !== "plain")).length;
-  const hasMarkedReply = messages.some((m) => m.role === "tutor" && m.spans.some((s) => s.kind !== "plain"));
+  const firstMarkedId = messages.find((m) => m.spans.some((s) => s.kind !== "plain"))?.id;
+  const hasMarkedReply = Boolean(firstMarkedId);
 
   useEffect(() => {
     if (hasMarkedReply) setLegendSeen(true);
@@ -116,6 +115,7 @@ export function TutorColumn({
                 message={message}
                 lang={lang}
                 adaptive={adaptive}
+                showLegend={legendSeen && firstMarkedId === message.id}
                 onCite={onCite}
               />
             );
@@ -148,8 +148,9 @@ export function TutorColumn({
                   {message.sourceOrigin === "ai_added" ? ` · ${t("aiCitation", lang)}` : ""}
                 </p>
               ) : null}
-              {marked && legendSeen ? <UnderlineLegend compact={adaptive === "focus"} /> : null}
-              <QuickReplyRow hidden={examLock} onPick={onSend} />
+              {marked && legendSeen && firstMarkedId === message.id ? (
+                <UnderlineLegend compact={adaptive === "focus"} />
+              ) : null}
               <button type="button" className="mt-2 text-[12px] underline" onClick={() => setShare(message.rawText)}>
                 Share explanation
               </button>
@@ -157,6 +158,8 @@ export function TutorColumn({
           );
         })}
       </div>
+
+      <QuickReplyRow hidden={examLock} onPick={onSend} />
 
       <MustKnowRecap
         lines={recapLines}
@@ -170,7 +173,7 @@ export function TutorColumn({
         </button>
       ) : null}
 
-      <ChatComposer disabled={examLock} onSend={onSend} />
+      <ChatComposer disabled={examLock} onSend={onSend} onAttachPdf={onAttachPdf} />
 
       {share ? (
         <CleanShareSheet title="Tutor explanation" body={share} lang={lang} onClose={() => setShare(null)} />
