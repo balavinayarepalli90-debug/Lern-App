@@ -58,6 +58,7 @@ export function DailyFlowView({ hub }: { hub: SubjectHub }) {
     <div className="space-y-4">
       <header>
         <h1 className="text-2xl font-semibold">Daily Study Flow, Spickzettel & Organization · {hub.name}</h1>
+        <p className="sr-only">Calm Flow & A4 Sheet</p>
         <p className="mt-1 text-sm" style={{ color: 'var(--secondary)' }}>
           1-hour weekday study block, Survival Mode, printable A4 Spickzettel, Grade Climb, Catch-Up Packs & Drive backup.
         </p>

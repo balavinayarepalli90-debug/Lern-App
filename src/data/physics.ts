@@ -14,15 +14,15 @@ export const physicsHub: SubjectHub = {
   cards: [
     {
       id: 'phy-new-1',
-      prompt: 'A 400 g mass hangs still. What is its weight force, with unit?',
-      promptDe: 'Eine Masse 400 g hängt ruhig. Wie groß ist die Gewichtskraft, mit Einheit?',
-      solution: '400 g = 0,4 kg → F = m · g = 0,4 · 10 = 4 N. Arrow points down, labeled F_G.',
-      solutionDe: '400 g = 0,4 kg → F = m · g = 0,4 · 10 = 4 N. Pfeil nach unten, beschriftet F_G.',
+      prompt: 'Convert 60 kg and 2.58 kg into weight force F_G (g = 10 N/kg) — what are the two traps?',
+      promptDe: 'Wandle 60 kg und 2,58 kg in die Gewichtskraft F_G um (g = 10 N/kg) — welche zwei Fallen gibt es?',
+      solution: 'F_G = m · g. 60 kg → 600 N, not 60 N. 2,58 kg → 25,8 N, not 35,8 N. Mass stays in kg; the force gets the unit N.',
+      solutionDe: 'F_G = m · g. 60 kg → 600 N, nicht 60 N. 2,58 kg → 25,8 N, nicht 35,8 N. Die Masse bleibt in kg; die Kraft bekommt die Einheit N.',
       hints: [
-        { title: 'Hint 1 · Rule', body: 'Always convert g → kg before F = m · g. Grade-8 g ≈ 10 N/kg.' },
-        { title: 'Hint 2 · Setup', body: '400 g = 0,4 kg. Then F = 0,4 · 10.' },
+        { title: 'Hint 1 · Rule', body: 'kg is mass. N is force. Multiply by g ≈ 10 N/kg. Do not copy the kilogram number into the Newton line.' },
+        { title: 'Hint 2 · Setup', body: 'Write F_G = 60 kg · 10 N/kg and F_G = 2,58 kg · 10 N/kg before the numbers.' },
       ],
-      keywords: ['Gewichtskraft', 'Einheit', 'N'],
+      keywords: ['Gewichtskraft', 'Masse', 'Einheit'],
       mastery: 'new',
       citation: '[AB S. 1]',
     },

@@ -14,7 +14,7 @@ for (const viewport of viewports) {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(1);
     if (viewport.width < 1024) await page.getByRole('button', { name: 'Menu' }).click();
-    await page.getByRole('button', { name: 'Timetable' }).first().click();
+    await page.getByRole('button', { name: 'Timetable' }).last().click();
     await expect(page.getByRole('grid', { name: 'School timetable' })).toBeVisible();
     const overflowGrid = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflowGrid).toBeLessThanOrEqual(8);

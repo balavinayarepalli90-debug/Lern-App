@@ -22,7 +22,7 @@ export const historyHub: SubjectHub = {
         { title: 'Hint 1 · Rule', body: 'Stay with the worksheet definition, not a general documentary.' },
         { title: 'Hint 2 · Setup', body: 'Name the living and working conditions the sheet ties to the Soziale Frage.' },
       ],
-      keywords: ['Fachbegriffe', 'Soziale Frage', 'Proteste', 'Kinderarbeit'],
+      keywords: ['Soziale Frage', 'Proletariat', 'Kinderarbeit'],
       mastery: 'new',
       citation: '[AB S. 2]',
     },
@@ -58,8 +58,8 @@ export const historyHub: SubjectHub = {
   sources: [
     {
       id: 'hi-src-1',
-      filename: 'AB_Industrielle_Revolution_S2.pdf',
-      title: 'Arbeitsblatt Industrielle Revolution',
+      filename: 'AB_Industrialisierung.pdf',
+      title: 'Arbeitsblatt Industrialisierung',
       origin: 'teacher',
       pages: 1,
       citation: '[AB S. 2]',
@@ -124,9 +124,9 @@ export const historyHub: SubjectHub = {
     { title: 'Quote + two Folgen', focus: 'One short quote, then two distinct consequences.' },
   ],
   topicWeights: [
-    { topic: 'Soziale Frage', weight: 'High', reason: 'Core of [AB S. 2].' },
-    { topic: 'Quellenarbeit', weight: 'High', reason: 'Every task starts from the text.' },
-    { topic: 'Technikgeschichte', weight: 'Wildcard', reason: 'Named around the unit, thin on this single sheet.' },
+    { topic: 'Dampfmaschine (1769) & Eisenbahn (1835)', weight: 'High', reason: 'Named on the unit list.' },
+    { topic: 'Urbanisierung & Soziale Frage', weight: 'High', reason: 'Core of [AB S. 2].' },
+    { topic: 'Quellenanalyse (W-Fragen)', weight: 'High', reason: 'Every task starts from the text.' },
   ],
   probeTasks: [
     {

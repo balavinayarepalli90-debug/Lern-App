@@ -9,7 +9,7 @@ const TOOLS: { id: ToolId; label: string }[] = [
   { id: 'dna', label: 'Teacher DNA' },
   { id: 'predictor', label: 'LEK Predictor' },
   { id: 'active', label: 'Active Learning' },
-  { id: 'flow', label: 'Daily Flow & A4' },
+  { id: 'flow', label: 'Calm Flow & A4 Sheet' },
 ];
 
 export function QuickJumpModal({
