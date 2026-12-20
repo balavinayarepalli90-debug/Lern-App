@@ -46,7 +46,6 @@ const POWER_TOOLS: Array<{ id: ShellView; label: string }> = [
   { id: 'dna', label: 'Teacher DNA' },
   { id: 'predictor', label: 'LEK Predictor' },
   { id: 'active', label: 'Active Learning' },
-  { id: 'timetable', label: 'Timetable' },
   { id: 'library', label: 'Library' },
 ];
 
@@ -203,6 +202,8 @@ export default function App() {
         Study flow
       </p>
       {navButton('home', 'Simple Home')}
+      {navButton('tutor', 'Tutor')}
+      {navButton('timetable', 'Timetable')}
       {navButton('workspace', 'Study Workspace')}
       {navButton('practice', 'Practice & Drills')}
       {navButton('probe', 'Check My Test')}
@@ -258,6 +259,9 @@ export default function App() {
         <div className="ml-auto flex items-center gap-1">
           <button type="button" className="min-h-11 px-2 text-sm" onClick={() => openView('tutor')}>
             Tutor
+          </button>
+          <button type="button" className="hidden min-h-11 px-2 text-sm sm:inline" onClick={() => openView('timetable')}>
+            Timetable
           </button>
           <button
             type="button"

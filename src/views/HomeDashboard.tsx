@@ -1,6 +1,11 @@
 import { useMemo, useState } from 'react';
+import { DEMO_SLOTS } from '../data/demoFixtures';
+import { subjectByCode } from '../data/subjects';
+import { nextSchoolSlot } from '../lib/homeDecision';
 import type { Mastery, SubjectHub, ToolId } from '../types';
 import { LH_KEYS, readVersioned, writeVersioned } from '../lib/lhStorage';
+
+export type HomeDestination = ToolId | 'tutor' | 'timetable';
 
 type Energy = 'fresh' | 'normal' | 'fried';
 type Density = 'simpler' | 'grades' | 'deeper';
@@ -37,7 +42,7 @@ export function HomeDashboard({
 }: {
   hub: SubjectHub;
   displayName: string;
-  onGo: (tool: ToolId) => void;
+  onGo: (tool: HomeDestination) => void;
 }) {
   const [energy, setEnergy] = useState<Energy>(() => readVersioned(ENERGY_KEY, 'normal'));
   const [density, setDensity] = useState<Density>(() => readVersioned(DENSITY_KEY, 'grades'));
@@ -46,6 +51,12 @@ export function HomeDashboard({
   const cards = hub.cards;
   const ready = cards.filter((card) => card.mastery === 'solid' || card.mastery === 'examReady').length;
   const greeting = displayName.trim() ? `Hi ${displayName.trim()} — what do you want to do?` : 'Hi — what do you want to do?';
+  const slots = readVersioned(LH_KEYS.slots, DEMO_SLOTS);
+  const nextLesson = nextSchoolSlot(slots);
+  const nextMeta = nextLesson ? subjectByCode(nextLesson.subject) : null;
+  const nextTime = nextLesson
+    ? `${String(Math.floor(nextLesson.startMin / 60)).padStart(2, '0')}:${String(nextLesson.startMin % 60).padStart(2, '0')}`
+    : '';
 
   const masteryGroups = useMemo(() => {
     const groups: Record<Mastery, number> = { new: 0, shaky: 0, solid: 0, examReady: 0 };
@@ -105,6 +116,35 @@ export function HomeDashboard({
           ))}
         </div>
       </div>
+
+      {nextLesson && nextMeta && (
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4" style={{ borderColor: 'var(--hairline)', background: 'var(--card)' }}>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--secondary)' }}>
+              Next lesson
+            </p>
+            <p className="mt-1 text-lg font-semibold">
+              {nextMeta.name} · {nextLesson.room}
+            </p>
+            <p className="text-sm" style={{ color: 'var(--secondary)' }}>
+              {nextLesson.teacherCode} · {nextTime}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="min-h-11 rounded px-3 text-sm"
+              style={{ background: 'var(--ink)', color: 'var(--bg)' }}
+              onClick={() => onGo('timetable')}
+            >
+              Open timetable
+            </button>
+            <button type="button" className="min-h-11 rounded border px-3 text-sm" style={{ borderColor: 'var(--hairline)' }} onClick={() => onGo('tutor')}>
+              Ask Tutor
+            </button>
+          </div>
+        </section>
+      )}
 
       <div className="grid gap-3 md:grid-cols-3">
         <button

@@ -10,10 +10,11 @@ for (const viewport of viewports) {
   test(`layout ${viewport.name} has no horizontal overflow`, async ({ page }) => {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await page.goto('/');
-    await expect(page.getByText('Lernheft Tutor')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Lernheft' })).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(1);
-    await page.getByRole('button', { name: 'Timetable' }).click();
+    if (viewport.width < 1024) await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('button', { name: 'Timetable' }).first().click();
     await expect(page.getByRole('grid', { name: 'School timetable' })).toBeVisible();
     const overflowGrid = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflowGrid).toBeLessThanOrEqual(8);
@@ -23,7 +24,7 @@ for (const viewport of viewports) {
 test('keyboard send, underline popover, and escape', async ({ page }) => {
   await page.setViewportSize({ width: 1365, height: 850 });
   await page.goto('/');
-  await page.keyboard.press('Control+K');
+  await page.getByRole('button', { name: 'Tutor' }).first().click();
   const box = page.getByPlaceholder('Ask Tutor or attach a worksheet photo...');
   await box.fill('Explain the Zellatmung');
   await box.press('Enter');
