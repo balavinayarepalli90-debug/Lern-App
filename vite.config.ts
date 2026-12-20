@@ -77,6 +77,24 @@ export default defineConfig(() => {
             if (id.includes('/src/components/TeacherDnaView')) {
               return 'tool-teacher-dna';
             }
+            if (id.includes('/src/components/timetable/') || id.includes('/src/components/TimetableTab')) {
+              return 'tool-timetable';
+            }
+            if (id.includes('/src/components/chat/')) {
+              return 'tool-tutor-chat';
+            }
+            if (id.includes('/src/components/WhiteboardView')) {
+              return 'tool-whiteboard';
+            }
+            if (id.includes('/src/components/StudyPlanWizardView')) {
+              return 'tool-study-plan';
+            }
+            if (id.includes('/src/components/FocusedQuizRunner')) {
+              return 'tool-quiz-runner';
+            }
+            if (id.includes('/src/components/LegalPagesView')) {
+              return 'tool-legal';
+            }
             return undefined;
           },
         },
@@ -88,6 +106,28 @@ export default defineConfig(() => {
       hmr: process.env.DISABLE_HMR !== 'true',
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
+      headers: {
+        'Content-Security-Policy':
+          "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' ws: wss:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
+        'X-Frame-Options': 'DENY',
+        'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
+        'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=(), payment=(), usb=()',
+        'Cross-Origin-Opener-Policy': 'same-origin',
+      },
+    },
+    preview: {
+      headers: {
+        'Content-Security-Policy':
+          "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
+        'X-Frame-Options': 'DENY',
+        'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
+        'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=(), payment=(), usb=()',
+        'Cross-Origin-Opener-Policy': 'same-origin',
+      },
     },
   };
 });

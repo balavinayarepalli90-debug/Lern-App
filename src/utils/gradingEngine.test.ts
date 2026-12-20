@@ -35,7 +35,7 @@ const sampleExam: ProbeLEKExam = {
   title: 'Probe-LEK Nr. 2 · Physik 8. Klasse',
   date: '2026-12-15',
   klasse: '8a',
-  studentName: 'Max M.',
+  studentName: '<student>',
   durationMinutes: 25,
   gradingMode: 'my_teacher',
   curveStrictness: 88, // 88% = Note 1 (17.6 / 20 -> 18.0 P. = Note 1)

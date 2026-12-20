@@ -1,7 +1,7 @@
 {
   "schema": "lernheft-teacher-dna-v1",
   "school": "Amy-Johnson-Gymnasium",
-  "class": "8c",
+  "class": "<class>",
   "student": "Vinay Arepalli",
   "builtFrom": "29 readable returned-paper photos, December 2026",
   "rule": "Teacher name is set only when it is printed or signed on the paper. Otherwise teacher is null and the card is the subject only.",
@@ -19,7 +19,7 @@
   "profiles": [
     {
       "id": "titscher-biologie",
-      "teacher": "Frau Titscher",
+      "teacher": "T-PHY",
       "subject": "Biologie",
       "nameOnPaper": true,
       "gradesSeen": [
@@ -82,7 +82,7 @@
     },
     {
       "id": "widera-weigand-deutsch",
-      "teacher": "Frau Widera / Frau Weigand",
+      "teacher": "T-BIO",
       "subject": "Deutsch",
       "nameOnPaper": true,
       "gradesSeen": [
@@ -128,7 +128,7 @@
       "teacher": null,
       "subject": "Deutsch",
       "nameOnPaper": false,
-      "context": "Lektüretest Unterm Birnbaum, 06.12.2026, Klasse 8c",
+      "context": "Lektüretest Unterm Birnbaum, 06.12.2026, <class>",
       "gradesSeen": [
         "Inhalt 4/5",
         "Note 2",
@@ -235,7 +235,7 @@
       "gradesSeen": [
         "LEK 4 Lineare Funktionen 10/16, Note 3−, 09.10.2026",
         "SOL 67,5 Punkte, Note 2,00, 02.12.2026",
-        "Klasse 7c Rationale Zahlen 39,5/45, Form 1,5/2, Note 2, Super!, 03.04.2026"
+        "<class> Rationale Zahlen 39,5/45, Form 1,5/2, Note 2, Super!, 03.04.2026"
       ],
       "highLikelihood": "Lineare Funktion als Kette: richtiges Vorzeichen, einsetzen, umstellen, beschrifteter Graph, Satz, Rechenweg auch beim Ablesen. Im Heft Überschrift mit Datum.",
       "medium": "Punkte und Spiegelpunkte einzeln. Textaufgabe Zeile für Zeile plus Schlusssatz. Form und Sprache als eigene 2-Punkte-Zeile.",
@@ -258,7 +258,7 @@
         "Begründe",
         "Stelle die Gleichung auf"
       ],
-      "curve": "Klasse 7c: Note 1 nur 45–43,5 von 45, Note 2 ab 36. SOL: Note 1 ab 72 von 75, Note 2 von 60 bis 71,5. 67,5 ist eine 2. Super! hebt die Note nicht an.",
+      "curve": "<class>: Note 1 nur 45–43,5 von 45, Note 2 ab 36. SOL: Note 1 ab 72 von 75, Note 2 von 60 bis 71,5. 67,5 ist eine 2. Super! hebt die Note nicht an.",
       "halfPointHabit": "8,5 und 12,5 und 4,5 und 66,5. Rechenweg? steht am Rand, wenn der Weg fehlt. Vorzeichen wird gestrichen, der folgende richtige Weg bleibt."
     },
     {
