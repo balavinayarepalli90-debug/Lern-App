@@ -1,4 +1,4 @@
-import type { ConceptSpec } from '@/types/sources';
+import type { ConceptSpec } from '../types/sources';
 
 export const ZELLATMUNG: ConceptSpec = {
   id: 'bio-zellatmung',

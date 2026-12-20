@@ -18,6 +18,8 @@ const BUILTIN_RULES = [
   { name: 'DRIVE_REAL_PATH', re: /Lernheft[^"'`]*\/(?!Demo_Workspace|<class>|<student>)[A-Z][a-z]+_[A-Z][a-z]+/g },
   { name: 'HARDCODED_EXAM_NAME', re: /Name:\s*(?!<student>|\{|\$|\[|\s*$)[A-ZÄÖÜ][a-zäöüß]+\s+[A-ZÄÖÜ][a-zäöüß]+/g },
   { name: 'CLASS_SECTION_LITERAL', re: /\bKlasse\s+\d{1,2}[a-f]\b/gi },
+  { name: 'CLASS_SECTION_JSON', re: /"class"\s*:\s*"\d{1,2}[a-f]"/gi },
+  { name: 'CLASS_SECTION_FILE', re: /\b(?:KA_|AB_)\d{1,2}[a-f]_/gi },
   { name: 'AUTO_GET_USER_MEDIA', re: /useEffect\([^)]*getUserMedia/gs },
 ];
 

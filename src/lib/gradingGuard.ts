@@ -2,6 +2,7 @@ const EMPTY_SENTINELS = new Set([
   '',
   '-',
   '—',
+  '–',
   '?',
   '...',
   'n/a',
@@ -42,7 +43,8 @@ export function gradeTaskDeterministic(input: TaskGradeInput): TaskGradeResult {
       feedbackTag: 'unanswered',
     };
   }
-  const clamped = Math.min(safeMax, Math.max(0, Number.isFinite(input.proposedPoints) ? input.proposedPoints : 0));
+  const safeProposed = Number.isFinite(input.proposedPoints) ? input.proposedPoints : 0;
+  const clamped = Math.min(safeMax, Math.max(0, safeProposed));
   const halfStep = Math.round(clamped * 2) / 2;
   return {
     awardedPoints: halfStep,
@@ -52,23 +54,31 @@ export function gradeTaskDeterministic(input: TaskGradeInput): TaskGradeResult {
   };
 }
 
-export function getExamBanner(tasks: TaskGradeResult[]): { label: string; tone: 'neutral' | 'pass' | 'warn' } {
-  const answered = tasks.filter((task) => !task.isUnanswered);
+export function getExamBanner(tasks: TaskGradeResult[]): {
+  label: string;
+  labelDe: string;
+  tone: 'neutral' | 'pass' | 'warn';
+} {
+  const answered = tasks.filter((t) => !t.isUnanswered);
   if (answered.length === 0) {
-    return { label: 'Not yet answered — 0.0 points awarded.', tone: 'neutral' };
+    return {
+      label: 'Not yet answered — 0.0 points awarded.',
+      labelDe: 'Noch nicht beantwortet — 0,0 Punkte vergeben.',
+      tone: 'neutral',
+    };
   }
-  const total = tasks.reduce((sum, task) => sum + task.awardedPoints, 0);
-  const max = tasks.reduce((sum, task) => sum + task.maxPoints, 0);
+  const total = tasks.reduce((sum, t) => sum + t.awardedPoints, 0);
+  const max = tasks.reduce((sum, t) => sum + t.maxPoints, 0);
   if (max > 0 && total === max && answered.length === tasks.length) {
-    return { label: 'Full marks achieved across all answered tasks.', tone: 'pass' };
+    return {
+      label: 'Full marks achieved across all answered tasks.',
+      labelDe: 'Volle Punktzahl in allen beantworteten Aufgaben erreicht.',
+      tone: 'pass',
+    };
   }
-  return { label: `${total.toFixed(1)} / ${max.toFixed(1)} P. recorded.`, tone: 'warn' };
-}
-
-export function mayShowNoteOneBanner(tasks: TaskGradeResult[]): boolean {
-  if (tasks.length === 0) return false;
-  if (tasks.some((task) => task.isUnanswered)) return false;
-  const total = tasks.reduce((sum, task) => sum + task.awardedPoints, 0);
-  const max = tasks.reduce((sum, task) => sum + task.maxPoints, 0);
-  return max > 0 && total === max;
+  return {
+    label: `${total.toFixed(1)} / ${max.toFixed(1)} P. recorded.`,
+    labelDe: `${total.toFixed(1).replace('.', ',')} / ${max.toFixed(1).replace('.', ',')} P. erfasst.`,
+    tone: 'warn',
+  };
 }

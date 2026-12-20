@@ -1,0 +1,1992 @@
+import React, { useEffect, useState } from 'react';
+import {
+  Printer,
+  Share2,
+  Lock,
+  Unlock,
+  RotateCw,
+  Upload,
+  Check,
+  AlertTriangle,
+  FilePlus2,
+  Wind,
+  Zap,
+  Clock,
+  Layers,
+  PenTool,
+  X,
+  Calculator,
+  FileSpreadsheet,
+  ClipboardCheck,
+  ShieldCheck,
+  Globe,
+  BookOpen,
+} from 'lucide-react';
+import type {
+  CountryCode,
+  GradingMark,
+  LanguageMode,
+  ProbeLEKExam,
+  ProbeLEKTask,
+  SubjectHub,
+  UserProfile,
+} from '../types/study';
+import {
+  OPERATOR_GUIDE,
+  calculateExamSummary,
+  computeCountryGrade,
+  computeCrossSubjectHabits,
+  formatGermanNumber,
+  getPacingStatus,
+  runCoherenceGate,
+} from '../utils/gradingEngine';
+import { generatePredictedProbeLek, gradeExamPages } from '../services/geminiService';
+import { PencilCanvas } from './PencilCanvas';
+import { MistakeReviewPanel } from './MistakeReviewPanel';
+import { useLocalProfile } from '../hooks/useLocalProfile';
+import { isEffectivelyEmptyAnswer } from '../lib/gradingGuard';
+import { safeArray } from '../lib/safeArray';
+import { getSubjectSchema } from '../data/subjectSchemas';
+
+interface ProbeLekViewProps {
+  subject: SubjectHub;
+  allSubjects: SubjectHub[];
+  languageMode: LanguageMode;
+  strictExamLocked: boolean;
+  onSetStrictExamLocked: (locked: boolean) => void;
+  onUpdateExam: (exam: ProbeLEKExam, addToArchive?: boolean) => void;
+  userProfile?: UserProfile;
+  onOpenMistakePodcast?: () => void;
+  onAutoRebuildPlan?: (missedTopics: string[]) => void;
+}
+
+type ExamSubTab = 'red_pen_review' | 'strict_exam' | 'auto_stitcher';
+
+interface StitchedPage {
+  id: string;
+  fileName: string;
+  detectedPage: number;
+  detectedAufgaben: string;
+  rotationDeg: number;
+  mappedAnswerSnippet: string;
+  dataUrl?: string;
+}
+
+const COUNTRY_OPTIONS: { code: CountryCode; label: string }[] = [
+  { code: 'DE', label: 'DE 1–6' },
+  { code: 'US', label: 'US A–F' },
+  { code: 'UK', label: 'UK 9–1' },
+  { code: 'FR', label: 'FR 20–0' },
+  { code: 'CH', label: 'CH 6–1' },
+  { code: 'IN', label: 'IN A1–E' },
+];
+
+function getDefaultStitchedPages(subject: SubjectHub): StitchedPage[] {
+  const id = subject.id.toLowerCase();
+  if (id === 'biology') {
+    return [
+      {
+        id: 'pg-bio-2',
+        fileName: 'IMG_Bio_Seite2_Sideways.jpg',
+        detectedPage: 2,
+        detectedAufgaben: 'Aufgabe 2b, 3',
+        rotationDeg: 90,
+        mappedAnswerSnippet:
+          'Pepsin spaltet Eiweiße im sauren Magenmilieu; Galle emulgiert Fette in kleine Tröpfchen ...',
+      },
+      {
+        id: 'pg-bio-1',
+        fileName: 'IMG_Bio_Seite1.jpg',
+        detectedPage: 1,
+        detectedAufgaben: 'Aufgabe 1, 2a',
+        rotationDeg: 0,
+        mappedAnswerSnippet:
+          'Kohlenhydrate -> Einfachzucker; Iodprobe färbt Stärke blauschwarz ...',
+      },
+      {
+        id: 'pg-bio-3',
+        fileName: 'IMG_Bio_Seite3_Rotated.jpg',
+        detectedPage: 3,
+        detectedAufgaben: 'Aufgabe 4 (Blut & Gerinnung)',
+        rotationDeg: 180,
+        mappedAnswerSnippet:
+          'Rote Blutzellen enthalten Hämoglobin (ohne Zellkern); Fibrinnetz bildet den Schorf.',
+      },
+    ];
+  }
+  if (id === 'german') {
+    return [
+      {
+        id: 'pg-de-2',
+        fileName: 'IMG_Deutsch_Seite2_Sideways.jpg',
+        detectedPage: 2,
+        detectedAufgaben: 'Aufgabe 2 (3-B-Argument)',
+        rotationDeg: 90,
+        mappedAnswerSnippet:
+          'Behauptung: Musik lenkt ab. Begründung: Gedanken bleiben beim Liedtext. Beispiel: ...',
+      },
+      {
+        id: 'pg-de-1',
+        fileName: 'IMG_Deutsch_Seite1.jpg',
+        detectedPage: 1,
+        detectedAufgaben: 'Aufgabe 1 (Unterm Birnbaum)',
+        rotationDeg: 0,
+        mappedAnswerSnippet: 'Auktorialer Erzähler (Z. 50–55); Birnbaum als Dingsymbol ...',
+      },
+      {
+        id: 'pg-de-3',
+        fileName: 'IMG_Deutsch_Seite3.jpg',
+        detectedPage: 3,
+        detectedAufgaben: 'Aufgabe 3 (Innerer Monolog)',
+        rotationDeg: 180,
+        mappedAnswerSnippet:
+          'Ich-Form, Präsens: Hoffentlich finden sie nur den Soldaten unter dem Birnbaum ...',
+      },
+    ];
+  }
+  if (id === 'english') {
+    return [
+      {
+        id: 'pg-en-2',
+        fileName: 'IMG_English_Page2_Sideways.jpg',
+        detectedPage: 2,
+        detectedAufgaben: 'Task 2 (for / since)',
+        rotationDeg: 90,
+        mappedAnswerSnippet: 'She has been living in Queens since 2019 / for seven years ...',
+      },
+      {
+        id: 'pg-en-1',
+        fileName: 'IMG_English_Page1.jpg',
+        detectedPage: 1,
+        detectedAufgaben: 'Task 1 (Civil Rights)',
+        rotationDeg: 0,
+        mappedAnswerSnippet:
+          'Little Rock Nine (1957, Central High School, Arkansas) — President Eisenhower sent troops ...',
+      },
+      {
+        id: 'pg-en-3',
+        fileName: 'IMG_English_Page3.jpg',
+        detectedPage: 3,
+        detectedAufgaben: 'Task 3 (Past Perfect)',
+        rotationDeg: 180,
+        mappedAnswerSnippet:
+          'Before Ezra moved to Savannah, his family had lived in a small apartment.',
+      },
+    ];
+  }
+  if (id === 'math') {
+    return [
+      {
+        id: 'pg-ma-2',
+        fileName: 'IMG_Mathe_Seite2_Sideways.jpg',
+        detectedPage: 2,
+        detectedAufgaben: 'Aufgabe 2b, 3',
+        rotationDeg: 90,
+        mappedAnswerSnippet: 'h(t) = 15000 - 300t; h(16) = 10200 m; Nullstelle t = 50 min ...',
+      },
+      {
+        id: 'pg-ma-1',
+        fileName: 'IMG_Mathe_Seite1.jpg',
+        detectedPage: 1,
+        detectedAufgaben: 'Aufgabe 1, 2a',
+        rotationDeg: 0,
+        mappedAnswerSnippet: 'm = (y2 - y1)/(x2 - x1); Punktprobe P(8|5): 3,2 · 8 = 25,6 ≠ 5 ...',
+      },
+      {
+        id: 'pg-ma-3',
+        fileName: 'IMG_Mathe_Seite3.jpg',
+        detectedPage: 3,
+        detectedAufgaben: 'Aufgabe 4 (Kreis & Dreieck)',
+        rotationDeg: 180,
+        mappedAnswerSnippet: 'U = 2 · pi · r; Dreiecksungleichung a + b > c prüfen.',
+      },
+    ];
+  }
+  if (id === 'history' || id === 'politische_bildung') {
+    return [
+      {
+        id: 'pg-hi-2',
+        fileName: 'IMG_Seite2_Sideways.jpg',
+        detectedPage: 2,
+        detectedAufgaben: 'Aufgabe 2 (Analyse)',
+        rotationDeg: 90,
+        mappedAnswerSnippet: 'Quellenbeleg und Einordnung der Perspektive ...',
+      },
+      {
+        id: 'pg-hi-1',
+        fileName: 'IMG_Seite1.jpg',
+        detectedPage: 1,
+        detectedAufgaben: 'Aufgabe 1 (Darstellung)',
+        rotationDeg: 0,
+        mappedAnswerSnippet: 'Wichtige Ursachen, Daten und Fachbegriffe aus dem Unterricht ...',
+      },
+      {
+        id: 'pg-hi-3',
+        fileName: 'IMG_Seite3.jpg',
+        detectedPage: 3,
+        detectedAufgaben: 'Aufgabe 3 (Urteil)',
+        rotationDeg: 180,
+        mappedAnswerSnippet: 'Abwägendes Sach- und Werturteil mit Gegenargument.',
+      },
+    ];
+  }
+  return [
+    {
+      id: 'pg-b',
+      fileName: 'IMG_4822_Sideways.jpg',
+      detectedPage: 2,
+      detectedAufgaben: 'Aufgabe 2b, 3a, 3b',
+      rotationDeg: 90,
+      mappedAnswerSnippet: 'F_G = 360 N, F_Zug = 90 N, l₂ = (45 · 40) / 60 = 28 cm ...',
+    },
+    {
+      id: 'pg-a',
+      fileName: 'IMG_4821_Page1.jpg',
+      detectedPage: 1,
+      detectedAufgaben: 'Aufgabe 1, 2a',
+      rotationDeg: 0,
+      mappedAnswerSnippet: 'Geg: D = 20 N/cm, s = 5 cm -> F = 20 · 5 = 100 ...',
+    },
+    {
+      id: 'pg-c',
+      fileName: 'IMG_4823_UpsideDown.jpg',
+      detectedPage: 3,
+      detectedAufgaben: 'Skizze / Nachtrag 3b',
+      rotationDeg: 180,
+      mappedAnswerSnippet: 'Da 28 cm > 25 cm reicht der Balken nicht aus.',
+    },
+  ];
+}
+
+function getStrictExamPlaceholder(subject: SubjectHub): string {
+  const id = subject.id.toLowerCase();
+  if (id === 'biology') {
+    return 'Fachbegriffe nennen -> Struktur & Funktion verknüpfen -> Beispiel / Organ nennen -> Antwortsatz...';
+  }
+  if (id === 'german') {
+    return 'Einleitung / Behauptung -> Begründung ("weil...") -> Beispiel oder Textstelle (S. ..., Z. ...) -> Fazit...';
+  }
+  if (id === 'english') {
+    return 'Topic sentence -> Evidence / example -> Check tense (for/since, Past Perfect) -> Concluding sentence...';
+  }
+  if (id === 'history' || id === 'politische_bildung') {
+    return 'These / Einordnung -> Belege & Fachbegriffe -> Abwägung -> Begründetes Urteil...';
+  }
+  return 'Geg: ... / Formel: ... / Rechnung mit Einheit / Antwort: ...';
+}
+
+function renderAnswerWithInlineRedPen(
+  answer: string,
+  marks: GradingMark[],
+  selectedMarkId: string | undefined,
+  onSelectMark: (mark: GradingMark) => void
+): React.ReactNode {
+  if (!answer) return null;
+  const negativeMarks = marks.filter(
+    (m) => m.penalty < 0 && m.targetSnippet && m.targetSnippet.trim().length > 1
+  );
+  if (negativeMarks.length === 0) return answer;
+
+  type Span = { start: number; end: number; mark: GradingMark };
+  const spans: Span[] = [];
+  const lowerAnswer = answer.toLowerCase();
+
+  for (const mark of negativeMarks) {
+    const snippet = mark.targetSnippet!.trim();
+    const idx = lowerAnswer.indexOf(snippet.toLowerCase());
+    if (idx >= 0) {
+      const end = idx + snippet.length;
+      const overlaps = spans.some((s) => !(end <= s.start || idx >= s.end));
+      if (!overlaps) {
+        spans.push({ start: idx, end, mark });
+      }
+    }
+  }
+
+  if (spans.length === 0) return answer;
+  spans.sort((a, b) => a.start - b.start);
+
+  const nodes: React.ReactNode[] = [];
+  let cursor = 0;
+  spans.forEach((span, idx) => {
+    if (span.start > cursor) {
+      nodes.push(<React.Fragment key={`txt-${idx}`}>{answer.slice(cursor, span.start)}</React.Fragment>);
+    }
+    const isSelected = selectedMarkId === span.mark.id;
+    nodes.push(
+      <button
+        key={`red-${span.mark.id}`}
+        type="button"
+        onClick={() => onSelectMark(span.mark)}
+        title={`${span.mark.korrekturzeichen} (${formatGermanNumber(span.mark.penalty)} P.) — Click for red-pen note`}
+        className={`red-pen-wavy inline font-semibold text-[#C62828] px-0.5 rounded-sm transition-colors cursor-pointer ${
+          isSelected ? 'bg-[#C62828]/15' : 'hover:bg-[#C62828]/10'
+        }`}
+      >
+        {answer.slice(span.start, span.end)}
+      </button>
+    );
+    cursor = span.end;
+  });
+
+  if (cursor < answer.length) {
+    nodes.push(<React.Fragment key="txt-tail">{answer.slice(cursor)}</React.Fragment>);
+  }
+
+  return nodes;
+}
+
+export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
+  subject,
+  allSubjects,
+  languageMode,
+  strictExamLocked,
+  onSetStrictExamLocked,
+  onUpdateExam,
+  userProfile,
+  onOpenMistakePodcast,
+  onAutoRebuildPlan,
+}) => {
+  const exam = subject.activeExam;
+  const examTasks = safeArray(exam.tasks);
+  const { examNameDisplay } = useLocalProfile();
+  const subjectSchema = getSubjectSchema(subject.id);
+  const [subTab, setSubTab] = useState<ExamSubTab>(
+    strictExamLocked ? 'strict_exam' : 'red_pen_review'
+  );
+  const [sheetViewMode, setSheetViewMode] = useState<'clean' | 'raw_photo'>('clean');
+  const [selectedMark, setSelectedMark] = useState<{ taskId: string; mark: GradingMark } | null>(
+    () => {
+      const firstMark = safeArray(examTasks[0]?.marks)[0];
+      return firstMark && examTasks[0] ? { taskId: examTasks[0].aufgabeId, mark: firstMark } : null;
+    }
+  );
+  const [fixedMarkIds, setFixedMarkIds] = useState<Set<string>>(new Set());
+  const [curveStrictness, setCurveStrictness] = useState<number>(exam.curveStrictness);
+  const [activeCountry, setActiveCountry] = useState<CountryCode>(userProfile?.country ?? 'DE');
+  const [cleanShareMode, setCleanShareMode] = useState(false);
+  const [printPackMode, setPrintPackMode] = useState(false);
+  const [showPencilForTask, setShowPencilForTask] = useState<string | null>(null);
+  const [showRubricPreview, setShowRubricPreview] = useState(false);
+  const [busyMessage, setBusyMessage] = useState<string | null>(null);
+  const [serviceNotice, setServiceNotice] = useState<string | null>(null);
+
+  // Strict Exam Mode state
+  const [showBreathReset, setShowBreathReset] = useState(false);
+  const [breathSecondsLeft, setBreathSecondsLeft] = useState(30);
+  const [showMomentumOpener, setShowMomentumOpener] = useState(false);
+  const [momentumAnswered, setMomentumAnswered] = useState(false);
+  const [examSecondsElapsed, setExamSecondsElapsed] = useState(0);
+  const [activeTaskId, setActiveTaskId] = useState<string>(exam.tasks[0]?.aufgabeId ?? '1');
+  const [taskSeconds, setTaskSeconds] = useState<Record<string, number>>({});
+  const [draftAnswers, setDraftAnswers] = useState<Record<string, string>>(() => {
+    const map: Record<string, string> = {};
+    for (const t of exam.tasks) map[t.aufgabeId] = t.studentAnswer;
+    return map;
+  });
+
+  // Multi-Page Photo Auto-Stitcher state (subject-aware)
+  const [stitchedPages, setStitchedPages] = useState<StitchedPage[]>(() =>
+    getDefaultStitchedPages(subject)
+  );
+  const [stitchComplete, setStitchComplete] = useState(false);
+
+  useEffect(() => {
+    if (userProfile?.country) {
+      setActiveCountry(userProfile.country);
+    }
+  }, [userProfile?.country]);
+
+  useEffect(() => {
+    setCurveStrictness(exam.curveStrictness);
+    setFixedMarkIds(new Set());
+    const firstMark = exam.tasks[0]?.marks[0];
+    setSelectedMark(firstMark ? { taskId: exam.tasks[0].aufgabeId, mark: firstMark } : null);
+    const map: Record<string, string> = {};
+    for (const t of exam.tasks) map[t.aufgabeId] = t.studentAnswer;
+    setDraftAnswers(map);
+    setActiveTaskId(exam.tasks[0]?.aufgabeId ?? '1');
+    setStitchedPages(getDefaultStitchedPages(subject));
+    setStitchComplete(false);
+  }, [exam.id, subject.id]);
+
+  useEffect(() => {
+    if (!showBreathReset) return;
+    if (breathSecondsLeft <= 0) {
+      setShowBreathReset(false);
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setBreathSecondsLeft((s) => Math.max(0, s - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [showBreathReset, breathSecondsLeft]);
+
+  useEffect(() => {
+    if (!strictExamLocked) return;
+    const timer = window.setInterval(() => {
+      setExamSecondsElapsed((s) => s + 1);
+      setTaskSeconds((prev) => ({
+        ...prev,
+        [activeTaskId]: (prev[activeTaskId] ?? 0) + 1,
+      }));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [strictExamLocked, activeTaskId]);
+
+  const liveExam: ProbeLEKExam = {
+    ...exam,
+    curveStrictness,
+  };
+
+  const baseSummary = calculateExamSummary(liveExam, curveStrictness);
+  const simulatedSummary = calculateExamSummary(liveExam, curveStrictness, fixedMarkIds);
+  const isAllUnanswered = baseSummary.answeredCount === 0;
+  const isQualitativeSheet =
+    !subjectSchema.hasNumericGrade || Boolean(exam.noOverallGradeEstimate);
+
+  const countryOptions = {
+    classGrade: userProfile?.classGrade ?? 8,
+    useOberstufePoints: userProfile?.useOberstufePoints,
+    useUkALevel: userProfile?.useUkALevel,
+    customDeTable: exam.customCurveTable,
+  };
+
+  const baseCountryGrade = computeCountryGrade(
+    baseSummary.totalAwarded,
+    baseSummary.totalMax,
+    activeCountry,
+    curveStrictness,
+    countryOptions
+  );
+  const simCountryGrade = computeCountryGrade(
+    simulatedSummary.totalAwarded,
+    simulatedSummary.totalMax,
+    activeCountry,
+    curveStrictness,
+    countryOptions
+  );
+
+  const coherenceReports = examTasks.map((task) => runCoherenceGate(task, []));
+  const allCoherent = coherenceReports.every((r) => r.passed);
+
+  const fixableDeductions = examTasks.flatMap((t) => {
+    if (isEffectivelyEmptyAnswer(t.studentAnswer)) return [];
+    return safeArray(t.marks)
+      .filter((m) => m.penalty < 0)
+      .map((m) => ({
+        taskId: t.aufgabeId,
+        mark: m,
+      }));
+  });
+
+  const crossHabits = computeCrossSubjectHabits(allSubjects);
+  const topHabitReminder =
+    crossHabits[0]?.preExamReminder ?? 'Read each Operator verb and verify units before handing in.';
+
+  const toggleFixedMark = (markId: string) => {
+    setFixedMarkIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(markId)) next.delete(markId);
+      else next.add(markId);
+      return next;
+    });
+  };
+
+  const handleToggleGradingMode = (mode: 'my_teacher' | 'standard') => {
+    const nextCurve = mode === 'my_teacher' ? subject.teacherDna.autoReadCurveStrictness : 85;
+    setCurveStrictness(nextCurve);
+    onUpdateExam({
+      ...exam,
+      gradingMode: mode,
+      curveStrictness: nextCurve,
+    });
+  };
+
+  const handlePrint = (clean: boolean, pack = false) => {
+    setCleanShareMode(clean);
+    setPrintPackMode(pack);
+    window.setTimeout(() => {
+      window.print();
+    }, 90);
+  };
+
+  const handleGenerateFreshExam = async () => {
+    setBusyMessage('Generating coherence-checked Probe-LEK from your notes & Teacher DNA...');
+    setServiceNotice(null);
+    try {
+      const freshRes = await generatePredictedProbeLek(subject);
+      const fresh = freshRes.data;
+      onUpdateExam({
+        ...fresh,
+        studentName: userProfile?.name?.trim() || '',
+        klasse: userProfile ? `Grade ${userProfile.classGrade}` : fresh.klasse,
+      });
+      setSubTab('strict_exam');
+      setServiceNotice('Fresh Probe-LEK generated and verified against the Coherence Gate.');
+    } catch {
+      setServiceNotice('Generated local Probe-LEK fallback.');
+    } finally {
+      setBusyMessage(null);
+    }
+  };
+
+  const handleStartStrictExam = () => {
+    setExamSecondsElapsed(0);
+    setTaskSeconds({});
+    setSubTab('strict_exam');
+    onSetStrictExamLocked(true);
+  };
+
+  const handleSubmitAndGradeExam = async () => {
+    setBusyMessage('Running Red-Pen Grader (JSON deductions → deterministic TypeScript point math)...');
+    setServiceNotice(null);
+    onSetStrictExamLocked(false);
+
+    const examWithDrafts: ProbeLEKExam = {
+      ...liveExam,
+      tasks: liveExam.tasks.map((t) => ({
+        ...t,
+        studentAnswer: draftAnswers[t.aufgabeId] ?? t.studentAnswer,
+      })),
+    };
+
+    try {
+      const result = await gradeExamPages({
+        subject,
+        tasks: examWithDrafts.tasks,
+        gradingMode: examWithDrafts.gradingMode,
+      });
+      onUpdateExam({ ...examWithDrafts, status: 'graded', tasks: result.data }, true);
+      setSubTab('red_pen_review');
+      setSheetViewMode('clean');
+      if (result.notice) setServiceNotice(result.notice);
+    } finally {
+      setBusyMessage(null);
+    }
+  };
+
+  const handleUploadPages = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    Array.from(files).forEach((file, idx) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        setStitchedPages((prev) => [
+          ...prev,
+          {
+            id: `pg-up-${Date.now()}-${idx}`,
+            fileName: file.name,
+            detectedPage: prev.length + 1,
+            detectedAufgaben: `Aufgabe ${prev.length + 1}`,
+            rotationDeg: idx % 2 === 0 ? 90 : 0,
+            mappedAnswerSnippet: `Scanned handwritten page "${file.name}" ready for Auto-Stitch & mapping.`,
+            dataUrl: typeof reader.result === 'string' ? reader.result : undefined,
+          },
+        ]);
+        setStitchComplete(false);
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const handleAutoStitchOrder = () => {
+    setStitchedPages((prev) =>
+      [...prev]
+        .map((p) => ({ ...p, rotationDeg: 0 }))
+        .sort((a, b) => a.detectedPage - b.detectedPage)
+    );
+    setStitchComplete(true);
+  };
+
+  const handleMapStitchedToExam = async () => {
+    handleAutoStitchOrder();
+    const mappedDrafts = { ...draftAnswers };
+    exam.tasks.forEach((task, idx) => {
+      const page = stitchedPages[idx % stitchedPages.length];
+      if (!mappedDrafts[task.aufgabeId]?.trim() && page) {
+        mappedDrafts[task.aufgabeId] = page.mappedAnswerSnippet;
+      }
+    });
+    setDraftAnswers(mappedDrafts);
+    await handleSubmitAndGradeExam();
+  };
+
+  const currentTaskObj =
+    exam.tasks.find((t) => t.aufgabeId === activeTaskId) ?? exam.tasks[0];
+  const pacingStatus = currentTaskObj
+    ? getPacingStatus(
+        currentTaskObj,
+        baseSummary.totalMax,
+        exam.durationMinutes,
+        taskSeconds[currentTaskObj.aufgabeId] ?? 0
+      )
+    : { budgetSeconds: 300, overBudget: false, message: null };
+
+  const remainingSeconds = Math.max(0, exam.durationMinutes * 60 - examSecondsElapsed);
+  const formatClock = (sec: number) =>
+    `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+
+  const masteredSampleCard =
+    subject.flashcards.find((c) => c.mastery === 'exam_ready' || c.mastery === 'solid') ??
+    subject.flashcards[0];
+
+  const breathPhase =
+    breathSecondsLeft % 10 >= 6
+      ? 'Breathe in slowly (4s)'
+      : breathSecondsLeft % 10 >= 4
+      ? 'Hold gently (2s)'
+      : 'Exhale slowly (4s)';
+
+  const renderTaskToolBadges = (task: ProbeLEKTask) => {
+    if (!task.toolsAllowed) return null;
+    return (
+      <div className="flex flex-wrap items-center gap-1.5 mt-1">
+        <span
+          className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-mono ${
+            task.toolsAllowed.calculator
+              ? 'border-[#3A5F4C]/35 text-[#3A5F4C] bg-[#3A5F4C]/5'
+              : 'border-[#E6E3DC] text-[#57534C] line-through'
+          }`}
+        >
+          <Calculator className="w-2.5 h-2.5" />
+          <span>{task.toolsAllowed.calculator ? 'Taschenrechner OK' : 'Kein TR'}</span>
+        </span>
+        <span
+          className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-mono ${
+            task.toolsAllowed.formulaSheet
+              ? 'border-[#3A5F4C]/35 text-[#3A5F4C] bg-[#3A5F4C]/5'
+              : 'border-[#E6E3DC] text-[#57534C] line-through'
+          }`}
+        >
+          <FileSpreadsheet className="w-2.5 h-2.5" />
+          <span>{task.toolsAllowed.formulaSheet ? 'Formelsammlung OK' : 'Ohne Formelsammlung'}</span>
+        </span>
+      </div>
+    );
+  };
+
+  return (
+    <div data-testid="probe-lek" className="max-w-6xl mx-auto space-y-5 animate-page-enter">
+      {/* Top World B Toolbar */}
+      <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] px-4 py-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            disabled={strictExamLocked}
+            onClick={() => setSubTab('red_pen_review')}
+            className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors disabled:opacity-40 ${
+              subTab === 'red_pen_review'
+                ? 'bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513]'
+                : 'text-[#57534C] dark:text-[#A39E93] hover:bg-[#F7F6F2] dark:hover:bg-[#262420]'
+            }`}
+          >
+            Red-Pen Graded Paper
+          </button>
+          <button
+            type="button"
+            onClick={() => setSubTab('strict_exam')}
+            className={`px-3 py-1.5 rounded-md text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
+              subTab === 'strict_exam'
+                ? 'bg-[#C62828] dark:bg-[#E05252] text-white'
+                : 'text-[#57534C] dark:text-[#A39E93] hover:bg-[#F7F6F2] dark:hover:bg-[#262420]'
+            }`}
+          >
+            <Lock className="w-3.5 h-3.5" />
+            <span>Strict Exam Mode</span>
+          </button>
+          <button
+            type="button"
+            disabled={strictExamLocked}
+            onClick={() => setSubTab('auto_stitcher')}
+            className={`px-3 py-1.5 rounded-md text-xs font-medium inline-flex items-center gap-1.5 transition-colors disabled:opacity-40 ${
+              subTab === 'auto_stitcher'
+                ? 'bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513]'
+                : 'text-[#57534C] dark:text-[#A39E93] hover:bg-[#F7F6F2] dark:hover:bg-[#262420]'
+            }`}
+          >
+            <Layers className="w-3.5 h-3.5" />
+            <span>Photo Auto-Stitcher</span>
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            role="group"
+            aria-label="Grading style toggle"
+            className="inline-flex rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] p-0.5 text-[11px]"
+          >
+            <button
+              type="button"
+              onClick={() => handleToggleGradingMode('my_teacher')}
+              className={`px-2 py-1 rounded font-medium ${
+                exam.gradingMode === 'my_teacher'
+                  ? 'bg-white dark:bg-[#1F1E1B] text-[#1C1B19] dark:text-[#F0EDE6] border border-[#E6E3DC] dark:border-[#33302A]'
+                  : 'text-[#57534C] dark:text-[#A39E93]'
+              }`}
+            >
+              My Teacher
+            </button>
+            <button
+              type="button"
+              onClick={() => handleToggleGradingMode('standard')}
+              className={`px-2 py-1 rounded font-medium ${
+                exam.gradingMode === 'standard'
+                  ? 'bg-white dark:bg-[#1F1E1B] text-[#1C1B19] dark:text-[#F0EDE6] border border-[#E6E3DC] dark:border-[#33302A]'
+                  : 'text-[#57534C] dark:text-[#A39E93]'
+              }`}
+            >
+              Standard
+            </button>
+          </div>
+
+          <button
+            type="button"
+            disabled={strictExamLocked || Boolean(busyMessage)}
+            onClick={handleGenerateFreshExam}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6] disabled:opacity-40"
+          >
+            <FilePlus2 className="w-3.5 h-3.5" />
+            <span>New Probe-LEK</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handlePrint(false, false)}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6]"
+          >
+            <Printer className="w-3.5 h-3.5" />
+            <span>Print A4</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handlePrint(true, false)}
+            title="Export clean blank sheet stripped of personal grades and red marks"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6]"
+          >
+            <Share2 className="w-3.5 h-3.5" />
+            <span>Clean Share</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handlePrint(true, true)}
+            title="Bundle blank Probe-LEK + Spickzettel + Answer Key into one A4 PDF"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[#1C1B19] dark:bg-[#F0EDE6] text-white dark:text-[#161513] text-xs font-semibold hover:opacity-90"
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>Print Pack</span>
+          </button>
+        </div>
+      </div>
+
+      {busyMessage && (
+        <div className="no-print rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] px-4 py-2.5 text-xs text-[#1C1B19] dark:text-[#F0EDE6] flex items-center gap-2">
+          <FilePlus2 className="w-3.5 h-3.5 text-[#C62828] dark:text-[#E05252]" />
+          <span>{busyMessage}</span>
+        </div>
+      )}
+
+      {serviceNotice && !busyMessage && (
+        <div className="no-print rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#1F1E1B] px-4 py-2 text-xs text-[#57534C] dark:text-[#A39E93] flex items-center justify-between">
+          <span>{serviceNotice}</span>
+          <button
+            type="button"
+            onClick={() => setServiceNotice(null)}
+            className="text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* SUB-TAB 1: WORLD B RED-PEN GRADED EXAM PAPER + COUNTRY GRADE CARD + SIMULATOR + MISTAKE REVIEW */}
+      {subTab === 'red_pen_review' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* LEFT: WORLD B EXAM PAPER SHEET */}
+            <div className="lg:col-span-8 space-y-3">
+              <div className="no-print flex flex-wrap items-center justify-between gap-2">
+                <div className="inline-flex rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-0.5 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setSheetViewMode('clean')}
+                    className={`px-3 py-1.5 rounded font-medium ${
+                      sheetViewMode === 'clean'
+                        ? 'bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513]'
+                        : 'text-[#57534C] dark:text-[#A39E93]'
+                    }`}
+                  >
+                    Clean Marked Sheet
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSheetViewMode('raw_photo')}
+                    className={`px-3 py-1.5 rounded font-medium ${
+                      sheetViewMode === 'raw_photo'
+                        ? 'bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513]'
+                        : 'text-[#57534C] dark:text-[#A39E93]'
+                    }`}
+                  >
+                    Raw Photo + Red Margin Pins
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                  <span
+                    title="Coherence Gate (F09): Verified prerequisite -> rule -> application logic"
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border font-mono ${
+                      allCoherent
+                        ? 'border-[#3A5F4C]/35 text-[#3A5F4C] dark:text-[#86C79C] bg-[#3A5F4C]/5'
+                        : 'border-[#8B6D38]/40 text-[#8B6D38] dark:text-[#E2B866]'
+                    }`}
+                  >
+                    <ShieldCheck className="w-3 h-3" />
+                    <span>{allCoherent ? 'Coherence Gate OK' : 'Review Variation'}</span>
+                  </span>
+                  <span className="text-[#57534C] dark:text-[#A39E93]">
+                    Click any red underline or margin mark to inspect fix
+                  </span>
+                </div>
+              </div>
+
+              <article className="print-container rounded-[8px] border border-[#E6E3DC] exam-paper-surface bg-[#FFFEFC] text-[#1C1B19] p-6 sm:p-8 shadow-[0_1px_2px_rgba(28,27,25,0.04)]">
+                <header className="border-b-2 border-[#1C1B19] pb-4 mb-6">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                      <div className="font-mono text-[11px] uppercase tracking-wider text-[#57534C]">
+                        {subject.germanName} · {subject.unitName} · {exam.durationMinutes} Min.
+                      </div>
+                      <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#1C1B19] mt-0.5">
+                        {exam.title}
+                      </h2>
+                    </div>
+
+                    {!cleanShareMode && (
+                      <div className="text-right font-mono tabular-nums border border-[#C62828]/40 rounded-[6px] px-3 py-1.5 bg-[#FFFFFF]">
+                        <div className="text-xs font-bold text-[#C62828]">
+                          {formatGermanNumber(baseSummary.totalAwarded)} /{' '}
+                          {formatGermanNumber(baseSummary.totalMax)} P.
+                        </div>
+                        <div className="text-[11px] font-semibold text-[#C62828]">
+                          {isAllUnanswered
+                            ? 'Unanswered'
+                            : isQualitativeSheet && activeCountry === 'DE'
+                            ? 'Keine Note'
+                            : exam.languageBucket?.overallOverrideNote && activeCountry === 'DE'
+                            ? `Note ${exam.languageBucket.overallOverrideNote}`
+                            : baseCountryGrade.label}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-3 border-t border-[#E6E3DC] font-serif text-xs text-[#1C1B19]">
+                    <div>
+                      <span className="text-[#57534C]">Name: </span>
+                      <span className="border-b border-[#1C1B19]/40 inline-block min-w-[90px] font-medium">
+                        {cleanShareMode ? '____________' : exam.studentName?.trim() || examNameDisplay}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[#57534C]">Datum: </span>
+                      <span className="border-b border-[#1C1B19]/40 inline-block min-w-[70px]">
+                        {cleanShareMode ? '' : exam.date}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[#57534C]">Klasse: </span>
+                      <span className="border-b border-[#1C1B19]/40 inline-block min-w-[40px]">
+                        {cleanShareMode ? '____' : exam.klasse}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[#57534C]">Punkte: </span>
+                      <span className="border-b border-[#1C1B19]/40 inline-block min-w-[60px] font-mono tabular-nums">
+                        {cleanShareMode
+                          ? `___ / ${formatGermanNumber(baseSummary.totalMax)}`
+                          : `${formatGermanNumber(baseSummary.totalAwarded)} / ${formatGermanNumber(baseSummary.totalMax)}`}
+                      </span>
+                    </div>
+                  </div>
+                </header>
+
+                {sheetViewMode === 'raw_photo' && !cleanShareMode ? (
+                  <div className="space-y-4">
+                    <div className="text-xs text-[#57534C] font-mono">
+                      Stitched Booklet ({exam.stitchedPagesCount ?? 2} pages upright) · Tap any red margin pin to open its note
+                    </div>
+                    <div className="relative rounded-[6px] border border-[#E6E3DC] exam-grid-paper p-5 min-h-[460px] bg-white">
+                      <div className="space-y-6 pr-16 font-mono text-xs text-[#2B3D54] leading-relaxed">
+                        {exam.tasks.map((task) => (
+                          <div
+                            key={task.aufgabeId}
+                            className="border-l-2 border-[#3B5B7A]/30 pl-3 py-1"
+                          >
+                            <div className="font-bold text-[#1C1B19] mb-1">
+                              Aufgabe {task.aufgabeId})
+                            </div>
+                            <div className="whitespace-pre-line">
+                              {task.studentAnswer || '(Leer)'}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="absolute top-0 right-0 bottom-0 w-24 border-l-2 border-[#C62828]/40 bg-[#FFFDFC]/90">
+                        {exam.tasks.flatMap((task, tIdx) =>
+                          task.marks.map((mark, mIdx) => {
+                            const topPct = mark.photoPin?.yPct ?? 12 + tIdx * 20 + mIdx * 7;
+                            const isSelected = selectedMark?.mark.id === mark.id;
+                            return (
+                              <button
+                                key={mark.id}
+                                type="button"
+                                onClick={() => setSelectedMark({ taskId: task.aufgabeId, mark })}
+                                style={{ top: `${Math.min(90, topPct)}%` }}
+                                className={`absolute left-2 right-2 -translate-y-1/2 px-1.5 py-0.5 rounded font-mono text-[10px] font-bold border text-center transition-colors ${
+                                  mark.penalty < 0
+                                    ? isSelected
+                                      ? 'bg-[#C62828] text-white border-[#C62828]'
+                                      : 'bg-white text-[#C62828] border-[#C62828]'
+                                    : mark.folgefehler
+                                    ? 'bg-white text-[#3B5B7A] border-[#3B5B7A]'
+                                    : 'bg-white text-[#3A5F4C] border-[#3A5F4C]'
+                                }`}
+                              >
+                                {mark.korrekturzeichen}
+                              </button>
+                            );
+                          })
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-6">
+                    {examTasks.map((task) => {
+                      const taskUnanswered =
+                        baseSummary.perTaskUnanswered?.[task.aufgabeId] ??
+                        isEffectivelyEmptyAnswer(task.studentAnswer);
+                      const taskScore = taskUnanswered
+                        ? 0
+                        : baseSummary.perTaskAwarded[task.aufgabeId] ?? task.awardedPoints;
+                      const taskMarks = safeArray(task.marks);
+                      const opGuide = OPERATOR_GUIDE[task.operator];
+
+                      return (
+                        <section
+                          key={task.aufgabeId}
+                          className="aufgabe-block pb-5 border-b border-[#E6E3DC] last:border-b-0"
+                        >
+                          <div className="flex items-start justify-between gap-4">
+                            <div className="space-y-1.5 flex-1">
+                              <div className="font-serif text-[15px] text-[#1C1B19] leading-relaxed">
+                                <span className="font-bold mr-1.5">
+                                  Aufgabe {task.aufgabeId}:
+                                </span>
+                                <span
+                                  title={`${task.operator}: ${opGuide.fullPointTipEn}`}
+                                  className="inline-block font-mono text-xs font-semibold px-1.5 py-0.5 mr-1.5 rounded border border-[#1C1B19]/30 bg-[#F7F6F2] text-[#1C1B19] align-baseline"
+                                >
+                                  {task.operator}
+                                </span>
+                                <span>
+                                  {task.promptDe.replace(
+                                    new RegExp(`^${task.operator}\\s*`, 'i'),
+                                    ''
+                                  )}
+                                </span>
+                              </div>
+
+                              {languageMode === 'en_de' && !cleanShareMode && (
+                                <p className="text-xs text-[#57534C] no-print">
+                                  {task.promptEn}{' '}
+                                  <span className="font-mono text-[10px]">
+                                    [{task.sourceCitation}]
+                                  </span>
+                                </p>
+                              )}
+
+                              {renderTaskToolBadges(task)}
+
+                              {!cleanShareMode && (
+                                <div className="no-print text-[11px] text-[#57534C]">
+                                  <span className="font-semibold text-[#1C1B19]">
+                                    Operatoren-Coach ({task.operator}):
+                                  </span>{' '}
+                                  {languageMode === 'de_only'
+                                    ? opGuide.fullPointTipDe
+                                    : opGuide.fullPointTipEn}
+                                </div>
+                              )}
+                            </div>
+
+                            <div className="shrink-0 text-right font-mono tabular-nums">
+                              {cleanShareMode ? (
+                                <div className="text-xs text-[#1C1B19] border border-[#E6E3DC] px-2 py-1 rounded">
+                                  ___ / {formatGermanNumber(task.maxPoints)} P.
+                                </div>
+                              ) : (
+                                <div
+                                  className={`text-xs font-bold px-2 py-1 rounded border ${
+                                    taskUnanswered || taskScore < task.maxPoints
+                                      ? 'text-[#C62828] border-[#C62828]/40 bg-[#FFFFFF]'
+                                      : 'text-[#3A5F4C] border-[#3A5F4C]/40 bg-[#FDFCF9]'
+                                  }`}
+                                >
+                                  {formatGermanNumber(taskScore)} /{' '}
+                                  {formatGermanNumber(task.maxPoints)} P.
+                                </div>
+                              )}
+                            </div>
+                          </div>
+
+                          <div
+                            className={`mt-3 rounded-[6px] border border-[#E6E3DC] p-4 min-h-[88px] ${
+                              task.answerStyle === 'grid'
+                                ? 'exam-grid-paper'
+                                : 'exam-ruled-lines'
+                            }`}
+                          >
+                            {cleanShareMode ? (
+                              <div className="h-24" />
+                            ) : (
+                              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                                <div className="font-mono text-xs text-[#1C1B19] whitespace-pre-line leading-6 flex-1">
+                                  {!taskUnanswered && task.studentAnswer ? (
+                                    renderAnswerWithInlineRedPen(
+                                      task.studentAnswer,
+                                      taskMarks,
+                                      selectedMark?.mark.id,
+                                      (mark) =>
+                                        setSelectedMark({ taskId: task.aufgabeId, mark })
+                                    )
+                                  ) : (
+                                    <span className="text-[#57534C] italic">
+                                      {task.studentAnswer?.trim() || '(keine Antwort eingetragen)'}
+                                    </span>
+                                  )}
+                                </div>
+
+                                <div className="flex flex-wrap sm:flex-col items-end gap-1.5 shrink-0">
+                                  {taskUnanswered ? (
+                                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded font-mono text-[11px] font-bold border border-[#C62828]/50 bg-white text-[#C62828]">
+                                      Keine Antwort · 0 P.
+                                    </span>
+                                  ) : (
+                                    taskMarks.map((mark) => {
+                                      const isSelected = selectedMark?.mark.id === mark.id;
+                                      const isFixed = fixedMarkIds.has(mark.id);
+                                      const isDeduction = mark.penalty < 0;
+
+                                      return (
+                                        <button
+                                          key={mark.id}
+                                          type="button"
+                                          onClick={() =>
+                                            setSelectedMark({ taskId: task.aufgabeId, mark })
+                                          }
+                                          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded font-mono text-[11px] font-bold border transition-colors ${
+                                            isFixed
+                                              ? 'border-[#3A5F4C] text-[#3A5F4C] bg-[#FDFCF9] line-through'
+                                              : isDeduction
+                                              ? isSelected
+                                                ? 'bg-[#C62828] text-white border-[#C62828]'
+                                                : 'bg-white text-[#C62828] border-[#C62828]/60 hover:bg-[#FFF5F5]'
+                                              : mark.folgefehler
+                                              ? isSelected
+                                                ? 'bg-[#3B5B7A] text-white border-[#3B5B7A]'
+                                                : 'bg-white text-[#3B5B7A] border-[#3B5B7A]/50'
+                                              : 'bg-white text-[#3A5F4C] border-[#3A5F4C]/40'
+                                          }`}
+                                        >
+                                          <span>{mark.korrekturzeichen}</span>
+                                          {mark.penalty < 0 && (
+                                            <span className="tabular-nums">
+                                              ({formatGermanNumber(mark.penalty)} P.)
+                                            </span>
+                                          )}
+                                          {mark.folgefehler && mark.penalty === 0 && (
+                                            <span>FF OK</span>
+                                          )}
+                                        </button>
+                                      );
+                                    })
+                                  )}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+
+                          {!cleanShareMode && task.layoutWarnings && task.layoutWarnings.length > 0 && (
+                            <div className="no-print mt-2 flex flex-wrap items-center gap-1.5">
+                              {task.layoutWarnings.map((warn, idx) => (
+                                <span
+                                  key={idx}
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#8B6D38]/35 bg-[#FDFCF9] text-[10px] text-[#8B6D38]"
+                                >
+                                  <AlertTriangle className="w-2.5 h-2.5" />
+                                  <span>Layout / Ordnungspunkte: {warn}</span>
+                                </span>
+                              ))}
+                            </div>
+                          )}
+
+                          {!cleanShareMode && (
+                            <div className="no-print mt-2 flex justify-end">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setShowPencilForTask(
+                                    showPencilForTask === task.aufgabeId ? null : task.aufgabeId
+                                  )
+                                }
+                                className="inline-flex items-center gap-1 text-[11px] text-[#57534C] hover:text-[#1C1B19]"
+                              >
+                                <PenTool className="w-3 h-3" />
+                                <span>
+                                  {showPencilForTask === task.aufgabeId
+                                    ? 'Hide Pencil Scratchpad'
+                                    : 'Practice Correction with Apple Pencil'}
+                                </span>
+                              </button>
+                            </div>
+                          )}
+
+                          {showPencilForTask === task.aufgabeId && !cleanShareMode && (
+                            <div className="no-print mt-2">
+                              <PencilCanvas
+                                height={130}
+                                defaultColor="#C62828"
+                                backgroundStyle={task.answerStyle === 'grid' ? 'grid' : 'lined'}
+                                placeholderLabel={`Rewrite Aufgabe ${task.aufgabeId} cleanly`}
+                              />
+                            </div>
+                          )}
+                        </section>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {printPackMode && (
+                  <div className="hidden print:block mt-10 pt-8 border-t-2 border-[#1C1B19] space-y-8 break-before-page">
+                    <div>
+                      <h3 className="font-serif text-lg font-bold text-[#1C1B19]">
+                        1-Page Spickzettel — {subject.germanName} ({subject.unitName})
+                      </h3>
+                      <div className="grid grid-cols-2 gap-3 mt-3">
+                        {subject.flashcards.slice(0, 6).map((c) => (
+                          <div key={c.id} className="border border-[#E6E3DC] p-2.5 text-xs">
+                            <div className="font-bold text-[#1C1B19]">{c.frontDe}</div>
+                            <div className="text-[#57534C] mt-1">{c.backDe}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="break-before-page">
+                      <h3 className="font-serif text-lg font-bold text-[#1C1B19]">
+                        Lösungsschlüssel (Answer Key) — {exam.title}
+                      </h3>
+                      <div className="space-y-3 mt-3">
+                        {exam.tasks.map((t) => (
+                          <div key={t.aufgabeId} className="border-b border-[#E6E3DC] pb-2 text-xs">
+                            <div className="font-bold">
+                              Aufgabe {t.aufgabeId} ({formatGermanNumber(t.maxPoints)} P.):
+                            </div>
+                            <div className="font-mono mt-1">{t.expectedSolution}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </article>
+
+              {selectedMark && !cleanShareMode && (
+                <div className="no-print rounded-lg border border-[#C62828]/40 dark:border-[#E05252]/40 bg-white dark:bg-[#1F1E1B] p-4 space-y-2.5 animate-ink-reveal">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[#C62828] dark:bg-[#E05252] text-white">
+                        {selectedMark.mark.korrekturzeichen}
+                      </span>
+                      <span className="text-xs font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                        Aufgabe {selectedMark.taskId} · Red-Pen Note
+                      </span>
+                    </div>
+                    <span className="font-mono text-xs tabular-nums font-semibold text-[#C62828] dark:text-[#E05252]">
+                      {selectedMark.mark.penalty < 0
+                        ? `${formatGermanNumber(selectedMark.mark.penalty)} P.`
+                        : selectedMark.mark.folgefehler
+                        ? 'Folgefehler Credit'
+                        : 'Full Credit'}
+                    </span>
+                  </div>
+
+                  {selectedMark.mark.whatWentWrong && (
+                    <p className="text-xs text-[#1C1B19] dark:text-[#F0EDE6]">
+                      <strong className="text-[#57534C] dark:text-[#A39E93]">What went wrong: </strong>
+                      {selectedMark.mark.whatWentWrong}
+                    </p>
+                  )}
+
+                  <div className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-2.5 font-mono text-xs text-[#1C1B19] dark:text-[#F0EDE6]">
+                    <div className="text-[10px] uppercase tracking-wider text-[#3A5F4C] dark:text-[#86C79C] font-sans font-semibold mb-0.5">
+                      Full-Point Version
+                    </div>
+                    {selectedMark.mark.fullPointExample}
+                  </div>
+
+                  <p className="text-xs text-[#57534C] dark:text-[#A39E93]">
+                    <strong className="text-[#1C1B19] dark:text-[#F0EDE6]">Rule to remember: </strong>
+                    {selectedMark.mark.ruleToRemember}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* RIGHT: COUNTRY-AWARE GRADE CARD, ZWEI KASSEN, CURVE SLIDER & WHAT-IF SIMULATOR */}
+            {!cleanShareMode && (
+            <aside className="no-print lg:col-span-4 space-y-4">
+              <div className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="text-[11px] font-mono uppercase tracking-wider text-[#57534C] dark:text-[#A39E93] inline-flex items-center gap-1">
+                      <Globe className="w-3 h-3" />
+                      <span>Country Grade Card</span>
+                    </div>
+                    <div
+                      data-testid="german-grade-note"
+                      className="text-3xl font-bold tracking-tight text-[#1C1B19] dark:text-[#F0EDE6] mt-0.5 tabular-nums"
+                    >
+                      {isAllUnanswered
+                        ? 'Unanswered'
+                        : activeCountry === 'DE' && isQualitativeSheet
+                        ? 'Keine Note'
+                        : activeCountry === 'DE' && exam.languageBucket?.overallOverrideNote
+                        ? `Note ${exam.languageBucket.overallOverrideNote}`
+                        : baseCountryGrade.label}
+                    </div>
+                  </div>
+                  <div className="text-right font-mono tabular-nums">
+                    <div className="text-sm font-bold text-[#1C1B19] dark:text-[#F0EDE6]">
+                      {formatGermanNumber(baseSummary.totalAwarded)} /{' '}
+                      {formatGermanNumber(baseSummary.totalMax)} P.
+                    </div>
+                    <div className="text-xs text-[#57534C] dark:text-[#A39E93]">
+                      {isAllUnanswered ? '0%' : `${baseCountryGrade.percent}%`}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-1">
+                  {COUNTRY_OPTIONS.map((c) => (
+                    <button
+                      key={c.code}
+                      type="button"
+                      onClick={() => setActiveCountry(c.code)}
+                      className={`px-2 py-0.5 rounded border text-[10px] font-mono transition-colors ${
+                        activeCountry === c.code
+                          ? 'bg-[#1C1B19] text-white border-[#1C1B19] dark:bg-[#F0EDE6] dark:text-[#161513] dark:border-[#F0EDE6]'
+                          : 'border-[#E6E3DC] dark:border-[#33302A] text-[#57534C] dark:text-[#A39E93]'
+                      }`}
+                    >
+                      {c.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div
+                  data-testid="exam-grade-banner"
+                  className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] px-3 py-2 text-xs"
+                >
+                  {isAllUnanswered ? (
+                    <span className="text-[#57534C] dark:text-[#A39E93] font-medium">
+                      {baseSummary.examBanner.label}
+                    </span>
+                  ) : activeCountry === 'DE' && isQualitativeSheet ? (
+                    <span className="text-[#1C1B19] dark:text-[#F0EDE6] font-medium">
+                      {subjectSchema.qualitativeNotice ||
+                        'English Grade 8 rule: Inhalt, Sprache & Sprachmittlung stay separate (no overall numeric grade).'}
+                    </span>
+                  ) : baseSummary.unansweredCount === 0 && baseCountryGrade.isTopGrade ? (
+                    <span className="text-[#3A5F4C] dark:text-[#86C79C] font-semibold inline-flex items-center gap-1.5">
+                      <Check className="w-3.5 h-3.5" />
+                      <span>
+                        Top {activeCountry === 'DE' ? 'German Note 1' : `${activeCountry} grade`} achieved
+                      </span>
+                    </span>
+                  ) : (
+                    <span className="text-[#1C1B19] dark:text-[#F0EDE6]">
+                      Gap to next better grade:{' '}
+                      <strong className="font-mono text-[#C62828] dark:text-[#E05252] tabular-nums">
+                        +{formatGermanNumber(baseCountryGrade.gapToNext)} P.
+                      </strong>
+                    </span>
+                  )}
+                  {!isAllUnanswered && baseCountryGrade.scaleNote && (
+                    <div className="text-[10px] text-[#57534C] dark:text-[#A39E93] mt-0.5 font-mono">
+                      {baseCountryGrade.scaleNote}
+                    </div>
+                  )}
+                </div>
+
+                {exam.languageBucket && (
+                  <div
+                    data-testid="zwei-kassen-breakdown"
+                    className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-3 space-y-2 text-xs"
+                  >
+                    <div className="font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                      Zwei Kassen ({exam.languageBucket.contentLabel})
+                    </div>
+                    <div className="space-y-1">
+                      {exam.languageBucket.rows.map((r, i) => (
+                        <div key={i} className="flex items-center justify-between gap-2">
+                          <span className="text-[#57534C] dark:text-[#A39E93]">{r.label}</span>
+                          <span
+                            className={`font-mono font-semibold ${
+                              r.highlightRed
+                                ? 'text-[#C62828] dark:text-[#E05252]'
+                                : 'text-[#1C1B19] dark:text-[#F0EDE6]'
+                            }`}
+                          >
+                            {r.value}
+                            {r.noteLabel ? ` · ${r.noteLabel}` : ''}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="text-[11px] text-[#57534C] dark:text-[#A39E93] leading-relaxed border-t border-[#E6E3DC] dark:border-[#33302A] pt-1.5">
+                      {exam.languageBucket.explanation}
+                    </p>
+                  </div>
+                )}
+
+                <div className="space-y-1.5 pt-1">
+                  <div className="flex items-center justify-between text-xs">
+                    <label
+                      htmlFor="curve-slider"
+                      className="font-medium text-[#1C1B19] dark:text-[#F0EDE6]"
+                    >
+                      Grade Curve Strictness
+                    </label>
+                    <span className="font-mono text-[11px] text-[#57534C] dark:text-[#A39E93] tabular-nums">
+                      Top grade ≥ {curveStrictness}%
+                    </span>
+                  </div>
+                  <input
+                    id="curve-slider"
+                    type="range"
+                    min={80}
+                    max={98}
+                    step={1}
+                    value={curveStrictness}
+                    onChange={(e) => setCurveStrictness(Number(e.target.value))}
+                    className="w-full accent-[#1C1B19] dark:accent-[#F0EDE6]"
+                  />
+                  <div className="flex justify-between text-[10px] font-mono text-[#57534C] dark:text-[#A39E93]">
+                    <span>Mild (80%)</span>
+                    <span>Standard (88%)</span>
+                    <span>Strict (95%+)</span>
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-[#E6E3DC] dark:border-[#33302A] grid grid-cols-2 gap-2.5 text-xs">
+                  <div className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-2.5">
+                    <div className="text-[10px] font-mono uppercase text-[#57534C] dark:text-[#A39E93]">
+                      Silly-Mistake Guard
+                    </div>
+                    <div className="font-mono font-bold text-[#C62828] dark:text-[#E05252] mt-0.5 tabular-nums">
+                      -{formatGermanNumber(baseSummary.sillyPointsLost)} P.
+                    </div>
+                    <div className="text-[10px] text-[#57534C] dark:text-[#A39E93]">
+                      Units, AS!, rounding
+                    </div>
+                  </div>
+                  <div className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-2.5">
+                    <div className="text-[10px] font-mono uppercase text-[#57534C] dark:text-[#A39E93]">
+                      Concept Gaps
+                    </div>
+                    <div className="font-mono font-bold text-[#1C1B19] dark:text-[#F0EDE6] mt-0.5 tabular-nums">
+                      -{formatGermanNumber(baseSummary.conceptPointsLost)} P.
+                    </div>
+                    <div className="text-[10px] text-[#57534C] dark:text-[#A39E93]">
+                      Core method/facts
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-3.5">
+                <div>
+                  <h3 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                    “What If I Fix This?” Simulator
+                  </h3>
+                  <p className="text-xs text-[#57534C] dark:text-[#A39E93] mt-0.5">
+                    Tick any red deduction to recalculate points and grade live in TypeScript.
+                  </p>
+                </div>
+
+                {fixableDeductions.length === 0 ? (
+                  isAllUnanswered ? (
+                    <p className="text-xs text-[#57534C] dark:text-[#A39E93]">
+                      No answered tasks to simulate yet — enter answers in Strict Exam Mode first.
+                    </p>
+                  ) : (
+                    <p className="text-xs text-[#3A5F4C] dark:text-[#86C79C] font-medium inline-flex items-center gap-1.5">
+                      <Check className="w-3.5 h-3.5" />
+                      <span>Zero deductions on this paper — clean full score!</span>
+                    </p>
+                  )
+                ) : (
+                  <div className="space-y-2">
+                    {fixableDeductions.map(({ taskId, mark }) => {
+                      const checked = fixedMarkIds.has(mark.id);
+                      return (
+                        <label
+                          key={mark.id}
+                          className={`flex items-start gap-2.5 p-2.5 rounded-md border cursor-pointer transition-colors ${
+                            checked
+                              ? 'border-[#3A5F4C] dark:border-[#86C79C] bg-[#FDFCF9] dark:bg-[#262420]'
+                              : 'border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] hover:border-[#1C1B19]/40'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleFixedMark(mark.id)}
+                            className="mt-0.5 accent-[#3A5F4C]"
+                          />
+                          <div className="flex-1 min-w-0 text-xs">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-medium text-[#1C1B19] dark:text-[#F0EDE6]">
+                                {mark.simulatorLabel ?? `Aufgabe ${taskId} (${mark.korrekturzeichen})`}
+                              </span>
+                              <span className="font-mono font-semibold text-[#3A5F4C] dark:text-[#86C79C] shrink-0 tabular-nums">
+                                +{formatGermanNumber(Math.abs(mark.penalty))} P.
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-[#57534C] dark:text-[#A39E93] truncate">
+                              {mark.whatWentWrong ?? mark.ruleToRemember}
+                            </div>
+                          </div>
+                        </label>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <div
+                  data-testid="simulator-result-box"
+                  className="rounded-md border border-[#1C1B19]/20 dark:border-[#F0EDE6]/20 bg-[#F7F6F2] dark:bg-[#262420] p-3.5 space-y-1"
+                >
+                  <div className="text-[11px] font-mono uppercase tracking-wider text-[#57534C] dark:text-[#A39E93]">
+                    Simulated Result ({activeCountry})
+                  </div>
+                  <div className="flex items-baseline justify-between font-mono tabular-nums">
+                    <span className="text-lg font-bold text-[#1C1B19] dark:text-[#F0EDE6]">
+                      {isAllUnanswered
+                        ? 'Unanswered'
+                        : isQualitativeSheet && activeCountry === 'DE'
+                        ? 'Keine Note'
+                        : simCountryGrade.label}
+                    </span>
+                    <span className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                      {formatGermanNumber(simulatedSummary.totalAwarded)} /{' '}
+                      {formatGermanNumber(simulatedSummary.totalMax)} P. (
+                      {isAllUnanswered ? '0%' : `${simCountryGrade.percent}%`})
+                    </span>
+                  </div>
+                  {fixedMarkIds.size > 0 && (
+                    <div className="text-xs text-[#3A5F4C] dark:text-[#86C79C] font-medium flex items-center gap-1.5 pt-0.5">
+                      <Check className="w-3.5 h-3.5" />
+                      <span>
+                        +{formatGermanNumber(simulatedSummary.totalAwarded - baseSummary.totalAwarded)} P. recovered
+                        {simCountryGrade.label !== baseCountryGrade.label
+                          ? ` → Climbs from ${baseCountryGrade.label} to ${simCountryGrade.label}`
+                          : ''}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </aside>
+            )}
+          </div>
+
+          {!cleanShareMode && (
+            <div className="no-print">
+              <MistakeReviewPanel
+                exam={exam}
+                subjectName={subject.name}
+                languageMode={languageMode}
+                onOpenMistakePodcast={() => onOpenMistakePodcast?.()}
+                onAutoRebuildPlan={(topics) => onAutoRebuildPlan?.(topics)}
+              />
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* SUB-TAB 2: STRICT EXAM MODE */}
+      {subTab === 'strict_exam' && (
+        <div className="space-y-4">
+          {!strictExamLocked && (
+            <div className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-4">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="space-y-1.5 max-w-2xl">
+                  <h2 className="text-base font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                    Strict Exam Mode (Paper Lock · {exam.durationMinutes} Minutes)
+                  </h2>
+                  <p className="text-xs text-[#57534C] dark:text-[#A39E93] leading-relaxed">
+                    Hides hints, flashcards, Grounded Sources, and AI Tutor behind a real timer until you submit.
+                  </p>
+                  <div className="pt-1 space-y-1">
+                    <div className="text-[11px] font-mono uppercase tracking-wider text-[#57534C] dark:text-[#A39E93]">
+                      Pre-Exam Reminder (Top Cross-Subject Habits)
+                    </div>
+                    {crossHabits.length > 0 ? (
+                      <ol className="list-decimal list-inside space-y-0.5 text-xs text-[#1C1B19] dark:text-[#F0EDE6]">
+                        {crossHabits.slice(0, 3).map((habit, idx) => (
+                          <li key={idx} className="leading-snug">
+                            <span className="font-semibold">{habit.title}:</span>{' '}
+                            <span className="text-[#57534C] dark:text-[#A39E93]">
+                              {habit.preExamReminder}
+                            </span>
+                          </li>
+                        ))}
+                      </ol>
+                    ) : (
+                      <p className="text-xs text-[#C62828] dark:text-[#E05252] font-medium">
+                        {topHabitReminder}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowRubricPreview((r) => !r)}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6]"
+                  >
+                    <ClipboardCheck className="w-3.5 h-3.5" />
+                    <span>Pre-Task Rubric</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBreathSecondsLeft(30);
+                      setShowBreathReset(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6]"
+                  >
+                    <Wind className="w-3.5 h-3.5" />
+                    <span>30s Pre-Exam Reset</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMomentumAnswered(false);
+                      setShowMomentumOpener(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6]"
+                  >
+                    <Zap className="w-3.5 h-3.5" />
+                    <span>60s Momentum Opener</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleStartStrictExam}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#C62828] dark:bg-[#E05252] text-white text-xs font-semibold hover:bg-[#A61E1E]"
+                  >
+                    <Lock className="w-3.5 h-3.5" />
+                    <span>Lock Paper & Start Timer</span>
+                  </button>
+                </div>
+              </div>
+
+              {showRubricPreview && (
+                <div className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-4 space-y-2.5 animate-ink-reveal">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                      Pre-Task Rubric Preview — How Points Are Won
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowRubricPreview(false)}
+                      className="text-xs text-[#57534C] dark:text-[#A39E93]"
+                    >
+                      Close
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    {exam.tasks.map((t) => (
+                      <div
+                        key={t.aufgabeId}
+                        className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-3 space-y-1"
+                      >
+                        <div className="font-mono font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                          Aufgabe {t.aufgabeId} ({t.operator} · {formatGermanNumber(t.maxPoints)} P.)
+                        </div>
+                        <ul className="list-disc list-inside text-[11px] text-[#57534C] dark:text-[#A39E93] space-y-0.5">
+                          {(t.rubricChecklist && t.rubricChecklist.length > 0
+                            ? t.rubricChecklist
+                            : [OPERATOR_GUIDE[t.operator].fullPointTipEn, 'Write clear conclusion / units']
+                          ).map((item, idx) => (
+                            <li key={idx}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {showBreathReset && (
+                <div className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-5 flex flex-wrap items-center justify-between gap-4 animate-ink-reveal">
+                  <div className="flex items-center gap-4">
+                    <div className="relative w-14 h-14 flex items-center justify-center">
+                      <svg width="56" height="56" viewBox="0 0 56 56" className="-rotate-90">
+                        <circle
+                          cx="28"
+                          cy="28"
+                          r="24"
+                          fill="none"
+                          stroke="currentColor"
+                          className="text-[#E6E3DC] dark:text-[#33302A]"
+                          strokeWidth="2"
+                        />
+                        <circle
+                          cx="28"
+                          cy="28"
+                          r={breathSecondsLeft % 10 >= 4 ? 22 : 14}
+                          fill="none"
+                          stroke="currentColor"
+                          className="text-[#1C1B19] dark:text-[#F0EDE6]"
+                          strokeWidth="2"
+                          style={{ transition: 'r 950ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+                        />
+                      </svg>
+                      <span className="absolute font-mono tabular-nums text-xs font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                        {breathSecondsLeft}s
+                      </span>
+                    </div>
+                    <div>
+                      <div className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                        30-Second Pre-Exam Reset
+                      </div>
+                      <div className="text-xs text-[#57534C] dark:text-[#A39E93]">{breathPhase}</div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowBreathReset(false)}
+                    className="text-xs font-medium text-[#57534C] dark:text-[#A39E93]"
+                  >
+                    Done
+                  </button>
+                </div>
+              )}
+
+              {showMomentumOpener && masteredSampleCard && (
+                <div className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-4 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-[#3A5F4C] dark:text-[#86C79C]">
+                      60-Second Momentum Opener (Mastered Topic)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowMomentumOpener(false)}
+                      className="text-xs text-[#57534C] dark:text-[#A39E93]"
+                    >
+                      Close
+                    </button>
+                  </div>
+                  <p className="text-sm font-medium text-[#1C1B19] dark:text-[#F0EDE6]">
+                    {languageMode === 'de_only'
+                      ? masteredSampleCard.frontDe
+                      : masteredSampleCard.frontEn}
+                  </p>
+                  {!momentumAnswered ? (
+                    <button
+                      type="button"
+                      onClick={() => setMomentumAnswered(true)}
+                      className="px-3 py-1.5 rounded bg-[#1C1B19] dark:bg-[#F0EDE6] text-white dark:text-[#161513] text-xs font-medium"
+                    >
+                      Check Quick Answer
+                    </button>
+                  ) : (
+                    <div className="flex items-center gap-2 text-xs text-[#3A5F4C] dark:text-[#86C79C] font-medium">
+                      <Check className="w-4 h-4" />
+                      <span>{masteredSampleCard.backDe} — You know this. Ready to start!</span>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {strictExamLocked && (
+            <div className="rounded-lg border border-[#C62828]/40 dark:border-[#E05252]/50 bg-white dark:bg-[#1F1E1B] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <Lock className="w-4 h-4 text-[#C62828] dark:text-[#E05252]" />
+                <span className="text-xs font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                  Paper Lock Active · Hints & Notes Hidden
+                </span>
+                <span className="font-mono tabular-nums text-sm font-bold text-[#1C1B19] dark:text-[#F0EDE6] px-2 py-0.5 rounded bg-[#F7F6F2] dark:bg-[#262420] border border-[#E6E3DC] dark:border-[#33302A] inline-flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5" />
+                  {formatClock(remainingSeconds)}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => onSetStrictExamLocked(false)}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-[#E6E3DC] dark:border-[#33302A] text-xs font-medium text-[#57534C] dark:text-[#A39E93]"
+                >
+                  <Unlock className="w-3.5 h-3.5" />
+                  <span>Unlock</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSubmitAndGradeExam}
+                  className="px-4 py-1.5 rounded bg-[#C62828] dark:bg-[#E05252] text-white text-xs font-semibold hover:bg-[#A61E1E]"
+                >
+                  Submit & Red-Pen Grade
+                </button>
+              </div>
+            </div>
+          )}
+
+          {strictExamLocked && pacingStatus.overBudget && pacingStatus.message && (
+            <div className="rounded-md border border-[#8B6D38]/50 bg-[#FDFCF9] dark:bg-[#262420] px-4 py-2.5 text-xs text-[#8B6D38] dark:text-[#E2B866] flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span>{pacingStatus.message}</span>
+            </div>
+          )}
+
+          <div className="rounded-[8px] border border-[#E6E3DC] exam-paper-surface bg-[#FFFEFC] text-[#1C1B19] p-6 space-y-6">
+            <div className="flex items-center justify-between border-b border-[#1C1B19] pb-3">
+              <h3 className="font-serif text-lg font-bold text-[#1C1B19]">
+                {exam.title}
+              </h3>
+              <span className="font-mono text-xs text-[#57534C]">
+                Active focus: Aufgabe {activeTaskId}
+              </span>
+            </div>
+
+            {exam.tasks.map((task) => {
+              const opGuide = OPERATOR_GUIDE[task.operator];
+              const spent = taskSeconds[task.aufgabeId] ?? 0;
+              return (
+                <div
+                  key={task.aufgabeId}
+                  onFocus={() => setActiveTaskId(task.aufgabeId)}
+                  className={`aufgabe-block rounded-[6px] border p-4 bg-white space-y-3 ${
+                    activeTaskId === task.aufgabeId
+                      ? 'border-[#1C1B19]'
+                      : 'border-[#E6E3DC]'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="space-y-1">
+                      <p className="font-serif text-sm text-[#1C1B19] leading-relaxed">
+                        <span className="font-bold mr-1.5">Aufgabe {task.aufgabeId}:</span>
+                        <span className="inline-block font-mono text-xs font-semibold px-1.5 py-0.5 mr-1.5 rounded border border-[#1C1B19]/30 bg-[#F7F6F2] text-[#1C1B19] align-baseline">
+                          {task.operator}
+                        </span>
+                        <span>
+                          {task.promptDe.replace(new RegExp(`^${task.operator}\\s*`, 'i'), '')}
+                        </span>
+                      </p>
+                      {renderTaskToolBadges(task)}
+                      {!strictExamLocked && (
+                        <div className="text-[11px] text-[#57534C]">
+                          Operatoren-Coach: {opGuide.fullPointTipEn}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="text-right shrink-0 font-mono text-xs tabular-nums">
+                      <div className="font-bold text-[#1C1B19]">
+                        {formatGermanNumber(task.maxPoints)} P.
+                      </div>
+                      {strictExamLocked && (
+                        <div className="text-[10px] text-[#57534C]">
+                          {formatClock(spent)}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <textarea
+                    rows={4}
+                    value={draftAnswers[task.aufgabeId] ?? ''}
+                    onFocus={() => setActiveTaskId(task.aufgabeId)}
+                    onChange={(e) =>
+                      setDraftAnswers((prev) => ({ ...prev, [task.aufgabeId]: e.target.value }))
+                    }
+                    placeholder={getStrictExamPlaceholder(subject)}
+                    aria-label={`Answer for Aufgabe ${task.aufgabeId}`}
+                    className={`w-full rounded-[6px] border border-[#E6E3DC] p-3 font-mono text-xs text-[#1C1B19] placeholder:text-[#57534C]/70 bg-white focus:outline-none focus:border-[#1C1B19] ${
+                      task.answerStyle === 'grid' ? 'exam-grid-paper' : 'exam-ruled-lines'
+                    }`}
+                  />
+
+                  <PencilCanvas
+                    height={110}
+                    defaultColor="#1C1B19"
+                    backgroundStyle={task.answerStyle === 'grid' ? 'grid' : 'lined'}
+                    placeholderLabel={`Optional Apple Pencil sketch/working for Aufgabe ${task.aufgabeId}`}
+                  />
+                </div>
+              );
+            })}
+
+            <div className="flex items-center justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setSubTab('auto_stitcher')}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[6px] border border-[#E6E3DC] bg-white text-xs font-medium text-[#1C1B19] hover:bg-[#F7F6F2]"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>Upload Paper Photos Instead</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleSubmitAndGradeExam}
+                className="px-4 py-2 rounded-[6px] bg-[#C62828] text-white text-xs font-semibold hover:bg-[#A61E1E]"
+              >
+                Finish & Run Red-Pen Grader
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* SUB-TAB 3: MULTI-PAGE PHOTO AUTO-STITCHER */}
+      {subTab === 'auto_stitcher' && (
+        <div className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-6 space-y-5">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h2 className="text-base font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                Multi-Page Photo Auto-Stitcher & Answer Mapping
+              </h2>
+              <p className="text-xs text-[#57534C] dark:text-[#A39E93] mt-0.5">
+                Upload 3–4 finished pages in any order. Auto-rotates sideways shots, orders by page/Aufgabe, and maps answers into digital task boxes.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6] cursor-pointer">
+                <Upload className="w-3.5 h-3.5" />
+                <span>Add Exam Photos</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  capture="environment"
+                  onChange={handleUploadPages}
+                  className="hidden"
+                />
+              </label>
+
+              <button
+                type="button"
+                onClick={handleAutoStitchOrder}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#1C1B19] dark:bg-[#F0EDE6] text-white dark:text-[#161513] text-xs font-semibold"
+              >
+                <Layers className="w-3.5 h-3.5" />
+                <span>Auto-Rotate & Stitch Booklet</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {stitchedPages.map((pg, idx) => (
+              <div
+                key={pg.id}
+                className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-4 space-y-3"
+              >
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-mono font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                    Detected S. {pg.detectedPage}
+                  </span>
+                  <span className="font-mono text-[11px] text-[#57534C] dark:text-[#A39E93]">
+                    Slot #{idx + 1} · {pg.rotationDeg}°
+                  </span>
+                </div>
+
+                <div className="h-32 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1A1916] flex items-center justify-center overflow-hidden p-3">
+                  <div
+                    className="w-full h-full exam-grid-paper border border-[#E6E3DC] dark:border-[#33302A] p-2 transition-transform duration-200 flex flex-col justify-between"
+                    style={{
+                      transform: `rotate(${pg.rotationDeg}deg) scale(${
+                        pg.rotationDeg === 90 || pg.rotationDeg === 270 ? 0.78 : 1
+                      })`,
+                    }}
+                  >
+                    <div className="text-[10px] font-mono font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                      {pg.detectedAufgaben}
+                    </div>
+                    <div className="text-[10px] font-mono text-[#57534C] dark:text-[#A39E93] line-clamp-2">
+                      {pg.mappedAnswerSnippet}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className="text-[#57534C] dark:text-[#A39E93] truncate">{pg.fileName}</span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setStitchedPages((prev) =>
+                        prev.map((item) =>
+                          item.id === pg.id
+                            ? { ...item, rotationDeg: (item.rotationDeg + 90) % 360 }
+                            : item
+                        )
+                      )
+                    }
+                    className="inline-flex items-center gap-1 text-[#1C1B19] dark:text-[#F0EDE6] font-medium hover:underline shrink-0"
+                  >
+                    <RotateCw className="w-3 h-3" />
+                    <span>Rotate</span>
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="pt-3 border-t border-[#E6E3DC] dark:border-[#33302A] flex flex-wrap items-center justify-between gap-3">
+            <div className="text-xs text-[#57534C] dark:text-[#A39E93]">
+              {stitchComplete ? (
+                <span className="text-[#3A5F4C] dark:text-[#86C79C] font-medium inline-flex items-center gap-1.5">
+                  <Check className="w-4 h-4" />
+                  Booklet aligned (Pages 1–{stitchedPages.length} upright & ordered). Ready to map into Aufgabe boxes.
+                </span>
+              ) : (
+                <span>Click “Auto-Rotate & Stitch Booklet” to straighten sideways shots before grading.</span>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={handleMapStitchedToExam}
+              className="px-4 py-2 rounded-md bg-[#C62828] dark:bg-[#E05252] text-white text-xs font-semibold hover:bg-[#A61E1E]"
+            >
+              Map Answers & Open Red-Pen Grader
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

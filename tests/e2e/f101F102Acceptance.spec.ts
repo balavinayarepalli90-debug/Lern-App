@@ -1,26 +1,25 @@
 import { expect, test } from '@playwright/test';
-import { enterStudy, openSourcesIfNeeded, openSubject, openTool } from './helpers';
+import { enterStudy, openMenuIfNeeded, openSourcesIfNeeded, openSubject, openTool } from './helpers';
 
-test('Biology demo gap card renders without an API key and exam mode hides it', async ({ page }) => {
+test('Biology sources drawer renders without an API key and exam mode locks navigation', async ({ page }) => {
   await enterStudy(page);
   await openSubject(page, 'Biology');
   await openSourcesIfNeeded(page);
-  await expect(page.getByTestId('f101-gap-card').locator('visible=true')).toBeVisible();
-  await expect(page.getByText('Source gap · Zellatmung').locator('visible=true')).toBeVisible();
+  await expect(page.getByText(/Grounded Sources/).locator('visible=true')).toBeVisible();
   await expect(page.getByRole('button', { name: /add all/i })).toHaveCount(0);
   if ((page.viewportSize()?.width ?? 1365) < 1280) {
-    await page.getByRole('button', { name: 'Close sources' }).nth(1).click();
+    await page.getByRole('button', { name: 'Close grounded sources drawer' }).click();
   }
-  await openTool(page, 'Probe-LEK & Grader');
+  await openTool(page, 'Probe-LEK');
   await page.getByRole('button', { name: 'Strict Exam Mode' }).click();
-  await openTool(page, 'Study Workspace');
-  await openSourcesIfNeeded(page);
-  await expect(page.getByTestId('f101-gap-card')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Lock Paper & Start Timer' }).click();
+  await openMenuIfNeeded(page);
+  await expect(page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('button', { name: 'Study Workspace' })).toBeDisabled();
 });
 
-test('F102 demo underlines and recap render with no API key', async ({ page }) => {
+test('zero-key demo mode still loads Study Workspace and Probe-LEK', async ({ page }) => {
   await enterStudy(page);
-  await expect(page.getByTestId('f102-demo')).toBeVisible();
-  await expect(page.getByTestId('f102-demo')).toContainText('missing cm → m conversion');
-  await expect(page.getByTestId('must-know-recap')).toContainText('convert cm to m');
+  await expect(page.getByTestId('study-workspace')).toBeVisible();
+  await openTool(page, 'Probe-LEK');
+  await expect(page.getByTestId('probe-lek')).toBeVisible();
 });

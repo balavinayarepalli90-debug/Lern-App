@@ -1,4 +1,4 @@
-import type { SourceOrigin, SourceRecord } from '@/types/sources';
+import type { SourceOrigin, SourceRecord } from '../types/sources';
 
 export const ORIGIN_WEIGHT: Record<SourceOrigin, number> = {
   teacher: 1.0,

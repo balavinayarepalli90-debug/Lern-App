@@ -18,6 +18,6 @@ npx playwright install chromium
 npx playwright test
 ```
 
-Default profile fields (`displayName`, `initials`) stay empty and live only in `localStorage['lernheft_profile_v1']`. Probe-LEK prints `Name: ____________` until the student fills initials on this device.
+Default profile fields stay empty and live only in local storage on this device. Probe-LEK prints `Name: ____________` until the student fills a display name.
 
 `PII_DENY_PATTERNS` may be set locally or in CI as a pipe-separated deny list. Never commit real names.

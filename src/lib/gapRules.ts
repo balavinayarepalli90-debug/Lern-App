@@ -1,7 +1,7 @@
-import { ALLOWLIST, UNTRUSTED_HOST_MARKERS } from '@/data/providers';
-import type { AllowlistDecision, CoverageState, GapSuggestion, SourceRecord } from '@/types/sources';
-import { classifyCoverage, shouldOfferGapCard } from '@/lib/coverage';
-import type { ConceptSpec } from '@/types/sources';
+import { ALLOWLIST, UNTRUSTED_HOST_MARKERS } from '../data/providers';
+import type { AllowlistDecision, CoverageState, GapSuggestion, SourceRecord } from '../types/sources';
+import { classifyCoverage, shouldOfferGapCard } from './coverage';
+import type { ConceptSpec } from '../types/sources';
 
 export const MAX_PENDING_GAPS = 3;
 

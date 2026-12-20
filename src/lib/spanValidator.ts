@@ -1,4 +1,4 @@
-import type { ChatMessage, ChatSpan, SpanKind, SpanValidationResult, ValidatedSpan } from '@/types/chat';
+import type { ChatMessage, ChatSpan, SpanKind, SpanValidationResult, ValidatedSpan } from '../types/chat';
 
 const KINDS = new Set<SpanKind>(['plain', 'must_know', 'mistake', 'key_term', 'correct']);
 const MARKED = new Set<SpanKind>(['must_know', 'mistake', 'key_term', 'correct']);

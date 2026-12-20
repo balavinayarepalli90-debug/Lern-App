@@ -21,10 +21,10 @@ test('getUserMedia stays silent until Voice Dump or Scan Board', async ({ page }
   }
   const before = await page.evaluate(() => (window as unknown as { __gumCalls: number }).__gumCalls);
   expect(before).toBe(0);
-  await openTool(page, 'Active Learning');
+  await openTool(page, 'Practice');
   await page.getByRole('button', { name: 'Show all 12 modes' }).click();
-  await page.getByRole('button', { name: 'Voice Dump' }).click();
-  await page.getByTestId('voice-dump').click();
+  await page.getByRole('button', { name: /Voice Dump/ }).click();
+  await page.getByRole('button', { name: 'Record Voice Note' }).click();
   const after = await page.evaluate(() => (window as unknown as { __gumCalls: number }).__gumCalls);
   expect(after).toBeGreaterThan(0);
 });
@@ -32,11 +32,10 @@ test('getUserMedia stays silent until Voice Dump or Scan Board', async ({ page }
 test('Show Solution leaves Physics mastery at 2/2/2/1', async ({ page }) => {
   await enterStudy(page);
   const counts = page.getByTestId('mastery-counts');
-  await expect(counts).toContainText('2');
   const before = (await counts.innerText()).replace(/\s+/g, '');
-  await page.getByTestId('show-solution').click();
-  await page.getByTestId('show-solution').click();
-  await page.getByTestId('show-solution').click();
+  await page.getByRole('button', { name: 'Show Solution' }).click();
+  await page.getByRole('button', { name: 'Hide Solution' }).click();
+  await page.getByRole('button', { name: 'Show Solution' }).click();
   const after = (await counts.innerText()).replace(/\s+/g, '');
   expect(after).toBe(before);
   expect(before.toUpperCase()).toContain('2NEW2SHAKY2SOLID1EXAM-READY');
@@ -44,22 +43,28 @@ test('Show Solution leaves Physics mastery at 2/2/2/1', async ({ page }) => {
 
 test('Clean Study Share strips grades, DNA, and later messages', async ({ page }) => {
   await enterStudy(page);
-  await page.getByRole('button', { name: 'Clean Study Share' }).click();
-  const preview = page.getByTestId('share-preview');
-  await expect(preview).toBeVisible();
-  await expect(preview).toContainText('Messages after this share are not included. Grades are not included.');
+  await page.evaluate(() => {
+    window.print = () => undefined;
+  });
+  await openTool(page, 'Probe-LEK');
+  await expect(page.getByTestId('probe-lek')).toContainText('19,0 / 20,0');
+  await page.getByRole('button', { name: 'Clean Share' }).click();
+  const preview = page.getByTestId('probe-lek');
+  await expect(preview).toContainText('____________');
+  await expect(preview).toContainText('___ /');
+  await expect(preview).not.toContainText('19,0 / 20,0');
   await expect(preview).not.toContainText('Note 2');
-  await expect(preview).not.toContainText('Missing Unit');
-  await expect(preview).not.toContainText('later private note');
-  await expect(preview).not.toContainText('19,0');
+  await expect(preview.getByText('Einheit!')).toHaveCount(0);
+  await expect(page.getByText('What If I Fix This?')).toHaveCount(0);
 });
 
 test('visible surfaces use placeholders instead of personal identifiers', async ({ page }) => {
   await enterStudy(page);
-  await openTool(page, 'Probe-LEK & Grader');
-  await expect(page.getByText('Name: ____________')).toBeVisible();
-  await expect(page.getByText('Klasse: ____________')).toBeVisible();
-  await openTool(page, 'Daily Flow & A4');
-  await page.getByRole('button', { name: 'Catch-Up & Drive' }).click();
+  await openTool(page, 'Probe-LEK');
+  await expect(page.getByText('Name:')).toBeVisible();
+  await expect(page.getByText('____________')).toBeVisible();
+  await expect(page.getByText('Klasse:')).toBeVisible();
+  await openTool(page, 'Daily Flow');
+  await page.getByRole('button', { name: /Catch-Up, Offline & Rooms/ }).click();
   await expect(page.getByText('/Lernheft_Backups/Demo_Workspace/')).toBeVisible();
 });

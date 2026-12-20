@@ -1,4 +1,4 @@
-import type { ChatSpan } from '@/types/chat';
+import type { ChatSpan } from '../types/chat';
 
 export const HOOKE_DEMO_RAW =
   'Nice setup with F = D · s! Watch the missing cm → m conversion — always convert cm to m and attach unit N.';

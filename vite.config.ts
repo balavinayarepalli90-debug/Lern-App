@@ -1,43 +1,93 @@
-/// <reference types="vitest/config" />
-import { defineConfig } from 'vite';
+import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import path from 'node:path';
+import fs from 'fs';
+import path from 'path';
+import {defineConfig} from 'vite';
 
-export default defineConfig({
-  plugins: [react()],
-  resolve: {
-    alias: {
-      '@': path.resolve(import.meta.dirname, './src'),
-    },
-  },
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (id.includes('node_modules/react-dom') || id.includes('node_modules/react/')) {
-            return 'vendor-react';
+export default defineConfig(() => {
+  return {
+    plugins: [
+      react(),
+      tailwindcss(),
+      // Copies src/assets into dist/ so root-relative URLs like
+      // "/src/assets/images/..." (e.g. generate_image output) still resolve
+      // in production builds. Do not remove.
+      {
+        name: 'copy-unbundled-src-assets',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
           }
-          if (id.includes('node_modules/lucide-react')) {
-            return 'vendor-icons';
-          }
-          if (id.includes('/views/ProbeLekView')) return 'tool-probe-lek';
-          if (id.includes('/views/ActiveLearningView')) return 'tool-active-learning';
-          if (id.includes('/views/LekPredictorView')) return 'tool-predictor';
-          if (id.includes('/views/DailyFlowView')) return 'tool-daily-flow';
-          if (id.includes('/views/TeacherDnaView')) return 'tool-teacher-dna';
-          if (id.includes('/data/physics')) return 'data-physics';
-          if (id.includes('/data/biology')) return 'data-biology';
-          if (id.includes('/data/english')) return 'data-english';
-          if (id.includes('/data/history')) return 'data-history';
-          if (id.includes('/data/math') || id.includes('/data/german') || id.includes('/data/politics') || id.includes('/data/wat')) {
-            return 'data-subjects';
+          const distDir = path.resolve(import.meta.dirname, 'dist');
+          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
+          const distAssets = path.resolve(distDir, 'src/assets');
+          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
+            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
         },
       },
+    ],
+    // Pre-bundle pre-installed React hook libraries at boot so lazy discovery
+    // with HMR disabled cannot split React across mismatched .vite/deps hashes.
+    optimizeDeps: {
+      include: ['react', 'react-dom', 'react-dom/client', 'lucide-react'],
     },
-  },
-  test: {
-    environment: 'node',
-    include: ['src/**/*.test.ts'],
-  },
+    resolve: {
+      dedupe: ['react', 'react-dom'],
+      alias: {
+        '@': path.resolve(import.meta.dirname, '.'),
+      },
+    },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (
+              id.includes('node_modules/react/') ||
+              id.includes('node_modules/react-dom/') ||
+              id.includes('node_modules/scheduler/')
+            ) {
+              return 'vendor-react';
+            }
+            if (id.includes('node_modules/lucide-react')) {
+              return 'vendor-icons';
+            }
+            if (id.includes('node_modules/@google/genai')) {
+              return 'vendor-genai';
+            }
+            if (id.includes('/src/data/teacherDnaProfiles')) {
+              return 'data-teacher-dna';
+            }
+            if (id.includes('/src/data/seedData')) {
+              return 'data-seed';
+            }
+            if (id.includes('/src/components/ProbeLekView')) {
+              return 'tool-probe-lek';
+            }
+            if (id.includes('/src/components/ActiveLearningView')) {
+              return 'tool-active-learning';
+            }
+            if (id.includes('/src/components/LekPredictorView')) {
+              return 'tool-predictor';
+            }
+            if (id.includes('/src/components/DailyFlowView')) {
+              return 'tool-daily-flow';
+            }
+            if (id.includes('/src/components/TeacherDnaView')) {
+              return 'tool-teacher-dna';
+            }
+            return undefined;
+          },
+        },
+      },
+    },
+    server: {
+      // HMR is disabled in AI Studio via DISABLE_HMR env var.
+      // Do not modify—file watching is disabled to prevent flickering during agent edits.
+      hmr: process.env.DISABLE_HMR !== 'true',
+      // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
+      watch: process.env.DISABLE_HMR === 'true' ? null : {},
+    },
+  };
 });

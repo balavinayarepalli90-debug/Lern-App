@@ -1,4 +1,4 @@
-import type { ConceptSpec, CoverageState } from '@/types/sources';
+import type { ConceptSpec, CoverageState } from '../types/sources';
 
 function normalize(text: string): string {
   return text.normalize('NFKC').toLowerCase();

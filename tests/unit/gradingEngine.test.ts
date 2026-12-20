@@ -1,36 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { biologyHub } from '@/data/biology';
-import { englishHub } from '@/data/english';
-import { germanHub } from '@/data/german';
-import { historyHub } from '@/data/history';
-import { mathHub } from '@/data/math';
-import { physicsHub } from '@/data/physics';
-import { politicsHub } from '@/data/politics';
-import { watHub } from '@/data/wat';
-import { germanNoteFromPoints } from '@/lib/grades';
-import {
-  applyFolgefehler,
-  resolveGermanNoteFromSlider,
-  thresholdsForSlider,
-} from '@/lib/gradingEngine';
+import { createInitialAppState } from '@/data/seedData';
+import { getSubjectSchema, SUBJECT_SCHEMAS } from '@/data/subjectSchemas';
+import { PHYSICS_CURVE_TABLE } from '@/data/teacherDnaProfiles';
 import {
   getExamBanner,
   gradeTaskDeterministic,
   isEffectivelyEmptyAnswer,
-  mayShowNoteOneBanner,
 } from '@/lib/gradingGuard';
-import type { SubjectHub } from '@/types';
-
-const HUBS: SubjectHub[] = [
-  physicsHub,
-  mathHub,
-  germanHub,
-  biologyHub,
-  politicsHub,
-  watHub,
-  englishHub,
-  historyHub,
-];
+import {
+  auditReturnedTest,
+  calculateExamSummary,
+  calculateTaskAwardedPoints,
+  getGermanNoteFromPercentage,
+  getGradeCurveThresholds,
+} from '@/utils/gradingEngine';
+import type { ProbeLEKExam } from '@/types/study';
 
 const EMPTY_INPUTS: Array<string | null | undefined> = [
   '',
@@ -40,14 +24,16 @@ const EMPTY_INPUTS: Array<string | null | undefined> = [
   undefined,
 ];
 
-function gradeHub(hub: SubjectHub, raw: string | null | undefined) {
-  return hub.probeTasks.map((task) =>
-    gradeTaskDeterministic({
+function emptyExamFrom(exam: ProbeLEKExam, raw: string): ProbeLEKExam {
+  return {
+    ...exam,
+    tasks: exam.tasks.map((task) => ({
+      ...task,
       studentAnswer: raw,
-      proposedPoints: task.maxPoints,
-      maxPoints: task.maxPoints,
-    }),
-  );
+      marks: [],
+      awardedPoints: task.maxPoints,
+    })),
+  };
 }
 
 describe('Empty-answer invariants on the production grader', () => {
@@ -60,94 +46,181 @@ describe('Empty-answer invariants on the production grader', () => {
     });
     expect(result.awardedPoints).toBe(0);
     expect(result.isUnanswered).toBe(true);
-    expect(mayShowNoteOneBanner([result])).toBe(false);
     expect(getExamBanner([result]).label).not.toMatch(/Note 1|Top German Note/i);
   });
 
   it('covers empty-answer invariants across all 8 subjects', () => {
-    for (const hub of HUBS) {
+    const subjects = createInitialAppState().subjects;
+    expect(subjects).toHaveLength(8);
+    for (const subject of subjects) {
       for (const raw of ['', '   ', '(keine Antwort eingetragen)']) {
-        const results = gradeHub(hub, raw);
-        expect(results.length).toBeGreaterThan(0);
-        for (const result of results) {
-          expect(result.awardedPoints).toBe(0);
-          expect(result.maxPoints).toBeGreaterThan(0);
-        }
-        expect(mayShowNoteOneBanner(results)).toBe(false);
-        expect(getExamBanner(results).label).toMatch(/Not yet answered/i);
-        expect(getExamBanner(results).label).not.toMatch(/Note 1|Top German Note/i);
+        const summary = calculateExamSummary(emptyExamFrom(subject.activeExam, raw));
+        expect(summary.totalAwarded).toBe(0);
+        expect(summary.totalMax).toBeGreaterThan(0);
+        expect(summary.answeredCount).toBe(0);
+        expect(summary.note).not.toBe(1);
+        expect(summary.examBanner.label).not.toMatch(/Note 1|Top German Note/i);
+        expect(summary.examBanner.tone).toBe('neutral');
       }
     }
   });
 
-  it('History sample paper with the empty sentinel stays 0.0 / 6.0', () => {
-    const task = historyHub.probeTasks[0]!;
-    const result = gradeTaskDeterministic({
-      studentAnswer: task.studentAnswer,
-      proposedPoints: task.proposedPoints,
-      maxPoints: task.maxPoints,
-    });
-    expect(task.studentAnswer).toBe('(keine Antwort eingetragen)');
-    expect(result.awardedPoints).toBe(0);
-    expect(`${result.awardedPoints.toFixed(1)} / ${result.maxPoints.toFixed(1)}`).toBe('0.0 / 6.0');
-    expect(mayShowNoteOneBanner([result])).toBe(false);
+  it('History sample paper with an empty answer stays 0.0 / 6.0', () => {
+    const history = createInitialAppState().subjects.find((subject) => subject.id === 'history');
+    expect(history).toBeTruthy();
+    const summary = calculateExamSummary(history!.activeExam);
+    expect(summary.totalAwarded).toBe(0);
+    expect(summary.totalMax).toBe(6);
+    expect(summary.note).not.toBe(1);
+    expect(`${summary.totalAwarded.toFixed(1)} / ${summary.totalMax.toFixed(1)}`).toBe('0.0 / 6.0');
   });
 });
 
 describe('Physics What-If, Folgefehler, and Notenspiegel', () => {
   it('0,28 N → 28 g lifts 19.0/20 Note 2 to 19.5/20 Note 1', () => {
-    const before = physicsHub.probeTasks.reduce((sum, task) => sum + task.proposedPoints, 0);
-    const max = physicsHub.probeTasks.reduce((sum, task) => sum + task.maxPoints, 0);
-    const slip = physicsHub.probeTasks.find((task) => task.whatIf?.label === '0,28 N → 28 g');
-    expect(before).toBe(19);
-    expect(max).toBe(20);
-    expect(germanNoteFromPoints(before, physicsHub.strictnessTable)).toBe(2);
-    expect(slip?.proposedPoints).toBe(1.5);
-    expect(slip?.whatIf?.pointsIfFixed).toBe(2);
+    const physics = createInitialAppState().subjects.find((subject) => subject.id === 'physics')!;
+    const exam = physics.activeExam;
+    const before = calculateExamSummary(exam);
+    expect(before.totalAwarded).toBe(19);
+    expect(before.totalMax).toBe(20);
+    expect(getGermanNoteFromPercentage(before.percentage, exam.curveStrictness, PHYSICS_CURVE_TABLE).note).toBe(2);
 
-    const after = before - (slip?.proposedPoints ?? 0) + (slip?.whatIf?.pointsIfFixed ?? 0);
-    expect(after).toBe(19.5);
-    expect(germanNoteFromPoints(after, physicsHub.strictnessTable)).toBe(1);
+    const slip = exam.tasks
+      .flatMap((task) => task.marks)
+      .find((mark) => mark.simulatorLabel?.includes('0,28 N'));
+    expect(slip?.id).toBe('m-sok-1');
+    expect(slip?.penalty).toBe(-0.5);
+
+    const after = calculateExamSummary(exam, exam.curveStrictness, new Set([slip!.id]));
+    expect(after.totalAwarded).toBe(19.5);
+    expect(getGermanNoteFromPercentage(after.percentage, exam.curveStrictness, PHYSICS_CURVE_TABLE).note).toBe(1);
   });
 
   it('Folgefehler flags the original slip and keeps valid follow-through credit', () => {
-    const result = applyFolgefehler([
-      { id: 'slip', awarded: 0, maxPoints: 1, isOriginalSlip: true, followThroughValid: false },
-      { id: 'path', awarded: 1, maxPoints: 2, isOriginalSlip: false, followThroughValid: true },
-    ]);
-    expect(result.steps[0]?.flaggedOriginalSlip).toBe(true);
-    expect(result.steps[0]?.awarded).toBe(0);
-    expect(result.steps[1]?.creditedFollowThrough).toBe(true);
-    expect(result.steps[1]?.awarded).toBe(2);
-    expect(result.total).toBe(2);
+    const exam: ProbeLEKExam = {
+      id: 'folgefehler-demo',
+      title: 'Folgefehler demo',
+      date: '2026-12-19',
+      klasse: 'Grade 8',
+      studentName: '',
+      durationMinutes: 20,
+      gradingMode: 'standard',
+      curveStrictness: 90,
+      status: 'graded',
+      tasks: [
+        {
+          aufgabeId: '1',
+          operator: 'Berechne',
+          promptDe: 'Berechne den Zwischenwert.',
+          promptEn: 'Calculate the intermediate value.',
+          maxPoints: 1,
+          awardedPoints: 0,
+          answerStyle: 'grid',
+          sourceCitation: 'Demo',
+          studentAnswer: 'F = 12 N',
+          expectedSolution: 'F = 10 N',
+          estimatedMinutes: 4,
+          marks: [
+            {
+              id: 'slip',
+              korrekturzeichen: 'f',
+              penalty: -1,
+              category: 'concept_gap',
+              folgefehler: false,
+              fullPointExample: 'F = 10 N',
+              ruleToRemember: 'Use the class conversion.',
+            },
+          ],
+        },
+        {
+          aufgabeId: '2',
+          operator: 'Berechne',
+          promptDe: 'Rechne mit dem Ergebnis aus Aufgabe 1 weiter.',
+          promptEn: 'Continue with the result from task 1.',
+          maxPoints: 2,
+          awardedPoints: 2,
+          answerStyle: 'grid',
+          sourceCitation: 'Demo',
+          studentAnswer: 'Weiter mit 12 N, Methode korrekt.',
+          expectedSolution: 'Weiter mit 10 N, Methode korrekt.',
+          estimatedMinutes: 4,
+          marks: [
+            {
+              id: 'follow',
+              korrekturzeichen: 'F',
+              penalty: 0,
+              category: 'correct',
+              folgefehler: true,
+              fullPointExample: 'Methode bleibt gültig.',
+              ruleToRemember: 'Folgefehler keeps follow-through credit.',
+            },
+          ],
+        },
+      ],
+    };
+
+    const summary = calculateExamSummary(exam);
+    expect(summary.perTaskAwarded['1']).toBe(0);
+    expect(summary.perTaskAwarded['2']).toBe(2);
+    expect(summary.folgefehlerCount).toBe(1);
+    expect(summary.totalAwarded).toBe(2);
+
+    const audit = auditReturnedTest(
+      [
+        {
+          aufgabeId: '1',
+          maxPoints: 1,
+          teacherAwarded: 0,
+          hasValidRechenweg: true,
+          dependsOnPreviousWrongResult: false,
+          methodCorrectAfterPreviousError: false,
+          note: 'original slip',
+        },
+        {
+          aufgabeId: '2',
+          maxPoints: 2,
+          teacherAwarded: 0.5,
+          hasValidRechenweg: true,
+          dependsOnPreviousWrongResult: true,
+          methodCorrectAfterPreviousError: true,
+          note: 'follow-through',
+        },
+      ],
+      0.5,
+    );
+    expect(audit.folgefehlerFlags).toHaveLength(1);
+    expect(audit.folgefehlerFlags[0]?.aufgabeId).toBe('2');
+    expect(audit.folgefehlerFlags[0]?.suggestedGain).toBeGreaterThan(0);
   });
 
   it('Notenspiegel strictness slider shifts thresholds monotonically', () => {
-    const samples = [80, 88, 92, 97.5, 100];
-    const tables = samples.map((value) => thresholdsForSlider(value));
+    const samples = [80, 88, 92, 97.5, 98];
+    const tables = samples.map((value) => getGradeCurveThresholds(value));
     for (let i = 1; i < tables.length; i += 1) {
       const prev = tables[i - 1]!;
       const next = tables[i]!;
-      expect(next.note1).toBeGreaterThanOrEqual(prev.note1);
-      expect(next.note2).toBeGreaterThanOrEqual(prev.note2);
-      expect(next.note3).toBeGreaterThanOrEqual(prev.note3);
-      expect(next.note4).toBeGreaterThanOrEqual(prev.note4);
-      expect(next.note5).toBeGreaterThanOrEqual(prev.note5);
+      for (let note = 0; note < 5; note += 1) {
+        expect(next[note]!.minPercent).toBeGreaterThanOrEqual(prev[note]!.minPercent);
+      }
     }
-    expect(resolveGermanNoteFromSlider(97.5, 80)).toBe(1);
-    expect(resolveGermanNoteFromSlider(97.5, 100)).not.toBe(1);
+    expect(getGermanNoteFromPercentage(97.5, 80).note).toBe(1);
+    expect(getGermanNoteFromPercentage(97.5, 98).note).not.toBe(1);
   });
 });
 
 describe('English qualitative worksheet', () => {
   it('does not fabricate a numerical total or Note', () => {
-    expect(englishHub.hasNumericGrade).toBe(false);
-    expect(englishHub.strictnessTable).toEqual([]);
-    expect(englishHub.qualitativeNote).toMatch(/no total numerical grade/i);
+    const schema = getSubjectSchema('english');
+    const english = createInitialAppState().subjects.find((subject) => subject.id === 'english')!;
+    expect(schema.hasNumericGrade).toBe(false);
+    expect(english.activeExam.noOverallGradeEstimate).toBe(true);
+    expect(schema.qualitativeNotice).toMatch(/no total numerical grade/i);
   });
 
   it('keeps Physics penalties out of English Teacher DNA', () => {
-    const labels = englishHub.teacherPenalties.map((rule) => rule.label).join(' ');
+    const labels = getSubjectSchema('english')
+      .teacherPenalties.map((rule) => rule.label)
+      .join(' ');
     for (const banned of ['Missing Unit', 'Antwortsatz', 'Sketch', 'Rechenweg']) {
       expect(labels).not.toContain(banned);
     }
@@ -156,12 +229,21 @@ describe('English qualitative worksheet', () => {
 
 describe('LLM math cannot override the deterministic guard', () => {
   it('ignores a proposed full-mark score when the answer is empty', () => {
+    const awarded = calculateTaskAwardedPoints(20, [], new Set(), '');
+    expect(awarded).toBe(0);
     const result = gradeTaskDeterministic({
       studentAnswer: '',
       proposedPoints: 20,
       maxPoints: 20,
     });
     expect(result.awardedPoints).toBe(0);
-    expect(mayShowNoteOneBanner([result])).toBe(false);
+  });
+});
+
+describe('Subject schema catalog', () => {
+  it('exposes a schema for every seeded subject', () => {
+    for (const subject of createInitialAppState().subjects) {
+      expect(SUBJECT_SCHEMAS[subject.id as keyof typeof SUBJECT_SCHEMAS]).toBeTruthy();
+    }
   });
 });
