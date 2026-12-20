@@ -190,5 +190,5 @@ export function useChatStream(subject: SubjectCode) {
     [state.thread],
   );
 
-  return { ...state, send, stop, newThread, setFeedback, demoMode: !import.meta.env.VITE_GEMINI_API_KEY };
+  return { ...state, send, stop, newThread, setFeedback, demoMode: true };
 }
