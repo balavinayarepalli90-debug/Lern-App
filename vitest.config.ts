@@ -7,7 +7,7 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
-    include: ['tests/unit/**/*.test.ts', 'tests/unit/**/*.test.tsx'],
+    include: ['tests/unit/**/*.test.ts', 'tests/unit/**/*.test.tsx', 'src/lib/**/*.test.ts'],
     exclude: ['src/utils/gradingEngine.test.ts', 'node_modules', 'dist'],
     globals: false,
   },

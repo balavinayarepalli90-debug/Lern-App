@@ -11,7 +11,7 @@ import type { RealTeacherCardProfile } from '../types/study';
 
 export const TEACHER_DNA_METADATA = {
   schema: 'lernheft-teacher-dna-v1',
-  school: 'Gymnasium',
+  school: '<school>',
   klasse: 'Grade 8',
   student: '',
   builtFrom: '29 readable returned-paper photos (anonymized)',
@@ -100,7 +100,7 @@ export const TEACHER_DNA_METADATA = {
 export const REAL_TEACHER_PROFILES: Record<string, RealTeacherCardProfile> = {
   'physics-default': {
     id: 'physics-default',
-    teacher: 'Physics Teacher',
+    teacher: 'T-PHY',
     subject: 'Physik',
     nameOnPaper: true,
     gradesSeen: ['LEK 1 Mechanik 21/22, Note 2+', 'Test Kräfte 19/20, Note 2+'],
@@ -142,7 +142,7 @@ export const REAL_TEACHER_PROFILES: Record<string, RealTeacherCardProfile> = {
   },
   'math-default': {
     id: 'math-default',
-    teacher: 'Math Teacher',
+    teacher: 'T-MATH',
     subject: 'Mathematik',
     nameOnPaper: true,
     context: 'Klasse 7 → 8 (Cornelsen: Lineare Funktionen, Kreise/Winkel/Dreiecke, Rationale Zahlen)',
@@ -191,7 +191,7 @@ export const REAL_TEACHER_PROFILES: Record<string, RealTeacherCardProfile> = {
   },
   'german-default': {
     id: 'german-default',
-    teacher: 'German Teacher',
+    teacher: 'T-DEU',
     subject: 'Deutsch',
     nameOnPaper: true,
     context: 'Argumentieren (Debatte 34 P./Note 2, Blog, Brief-KA) & Fontane „Unterm Birnbaum“',
@@ -276,7 +276,7 @@ export const REAL_TEACHER_PROFILES: Record<string, RealTeacherCardProfile> = {
   },
   'biology-protocols': {
     id: 'biology-protocols',
-    teacher: 'Biology Teacher',
+    teacher: 'T-BIO',
     subject: 'Biologie',
     nameOnPaper: true,
     context: 'Versuchsprotokolle (7 Abschnitte, 20 Punkte)',
@@ -359,7 +359,7 @@ export const REAL_TEACHER_PROFILES: Record<string, RealTeacherCardProfile> = {
   },
   'civics-default': {
     id: 'civics-default',
-    teacher: 'Civics Teacher',
+    teacher: 'T-PB',
     subject: 'Politische Bildung',
     nameOnPaper: true,
     context: 'Klassenarbeit Menschenrechte / Fall Anna',

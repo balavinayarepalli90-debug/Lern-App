@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { enterStudy } from './helpers';
+import { enterStudy, openMoreControlsIfNeeded } from './helpers';
 
 test('N, H, and G shortcuts work in Study Workspace', async ({ page }) => {
   await enterStudy(page);
@@ -9,6 +9,7 @@ test('N, H, and G shortcuts work in Study Workspace', async ({ page }) => {
   await page.keyboard.press('h');
   await expect(page.getByText('Hint 2 ·')).toBeVisible();
   await page.keyboard.press('g');
+  await openMoreControlsIfNeeded(page);
   await expect(page.getByRole('button', { name: 'DE', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('n');
   await expect(page.getByText('Card 2 /')).toBeVisible();

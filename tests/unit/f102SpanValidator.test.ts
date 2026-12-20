@@ -5,26 +5,26 @@ import {
   extractMustKnow,
   parseTutorPayload,
   preserveStudentRawText,
-  validateSpans,
+  validateChatSpans,
 } from '@/lib/spanValidator';
 import type { ChatSpan } from '@/types/chat';
 
 describe('F102 spanValidator', () => {
   it('accepts a valid 4-kind span array when joined text matches', () => {
-    const result = validateSpans(HOOKE_DEMO_RAW, HOOKE_DEMO_SPANS);
+    const result = validateChatSpans(HOOKE_DEMO_RAW, HOOKE_DEMO_SPANS);
     expect(result.fallbackPlain).toBe(false);
     expect(result.spans.map((span) => span.text).join('')).toBe(HOOKE_DEMO_RAW);
   });
 
   it('rejects a broken join and falls back to plain text', () => {
-    const result = validateSpans(HOOKE_DEMO_RAW, [{ text: 'Nice setup', kind: 'plain' }]);
+    const result = validateChatSpans(HOOKE_DEMO_RAW, [{ text: 'Nice setup', kind: 'plain' }]);
     expect(result.fallbackPlain).toBe(true);
     expect(result.spans).toEqual([{ text: HOOKE_DEMO_RAW, kind: 'plain' }]);
   });
 
   it('coerces unknown kinds to plain and drops empty marked spans', () => {
     const raw = 'Keep this';
-    const result = validateSpans(raw, [
+    const result = validateChatSpans(raw, [
       { text: 'Keep ', kind: 'highlight_yellow' },
       { text: '', kind: 'must_know' },
       { text: 'this', kind: 'plain' },
@@ -37,7 +37,7 @@ describe('F102 spanValidator', () => {
     const parts = Array.from({ length: 11 }, (_, i) => `m${i}`);
     const raw = parts.join('');
     const spans: ChatSpan[] = parts.map((text) => ({ text, kind: 'must_know', reason: 'rule' }));
-    const result = validateSpans(raw, spans);
+    const result = validateChatSpans(raw, spans);
     expect(result.spans.filter((span) => span.kind === 'must_know')).toHaveLength(6);
     expect(result.spans.filter((span) => span.kind === 'plain')).toHaveLength(5);
     expect(result.trimmed).toBe(true);
@@ -45,7 +45,7 @@ describe('F102 spanValidator', () => {
 
   it('injects default reasons when a marked span has none', () => {
     const raw = 'unit N';
-    const result = validateSpans(raw, [{ text: 'unit N', kind: 'must_know' }]);
+    const result = validateChatSpans(raw, [{ text: 'unit N', kind: 'must_know' }]);
     expect(result.spans[0].reason).toBe('Required for full points');
   });
 
@@ -66,7 +66,7 @@ describe('F102 spanValidator', () => {
   it('runs demo mode with no API key and extracts must-know spans verbatim', () => {
     expect(demoModeAvailable('')).toBe(true);
     expect(demoModeAvailable(undefined)).toBe(true);
-    const result = validateSpans(HOOKE_DEMO_RAW, HOOKE_DEMO_SPANS);
+    const result = validateChatSpans(HOOKE_DEMO_RAW, HOOKE_DEMO_SPANS);
     expect(extractMustKnow(result.spans)).toEqual([' — always convert cm to m and attach unit N.']);
   });
 });

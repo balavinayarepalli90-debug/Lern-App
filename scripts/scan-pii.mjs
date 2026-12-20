@@ -23,8 +23,10 @@ const BUILTIN_RULES = [
   { name: 'AUTO_GET_USER_MEDIA', re: /useEffect\([^)]*getUserMedia/gs },
 ];
 
-const customEnv = (process.env.PII_DENY_PATTERNS || '')
-  .split('|')
+const customEnv = [
+  ...(process.env.PII_DENY_PATTERNS || '').split('|'),
+  ...(process.env.PII_DENYLIST_CSV || '').split(','),
+]
   .map((s) => s.trim())
   .filter(Boolean);
 

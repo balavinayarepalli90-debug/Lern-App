@@ -66,5 +66,5 @@ test('visible surfaces use placeholders instead of personal identifiers', async 
   await expect(page.getByText('Klasse:')).toBeVisible();
   await openTool(page, 'Daily Flow');
   await page.getByRole('button', { name: /Catch-Up, Offline & Rooms/ }).click();
-  await expect(page.getByText('/Lernheft_Backups/Demo_Workspace/')).toBeVisible();
+  await expect(page.getByText('/Lernheft_Local/<student>/')).toBeVisible();
 });

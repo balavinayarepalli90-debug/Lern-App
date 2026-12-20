@@ -2102,7 +2102,7 @@ export function createInitialAppState(): AppState {
     sources: [
       {
         id: 'src-bio-1',
-        fileName: 'IMG_3885_3886_Frau_Biology_Teacher_Protokolle.pdf',
+        fileName: 'IMG_3885_3886_T-BIO_Protokolle.pdf',
         shortCitation: 'Biology Teacher · 5 & 2−',
         type: 'graded_lek',
         uploadedAt: '2026-12-04',
@@ -3285,7 +3285,7 @@ export function createInitialAppState(): AppState {
         pages: [
           {
             pageNumber: 1,
-            heading: 'The Ultimate NYC Teen Guide: Editorial Reading Passport (Name: Student · Borough: Queens)',
+            heading: 'The Ultimate NYC Teen Guide: Editorial Reading Passport (Student: <student> · Borough: Queens)',
             excerptDe:
               'Part A (5 Boroughs): Queens (die zugeteiltes Borough — „named after a real queen“, Rockaway Beach; eigentlich sollte eigenes Borough leer bleiben), Manhattan (oldest subway, Times Square), Brooklyn (1898 city, Brooklyn Bridge 1883, Prospect Park 1867), The Bronx (double size of Manhattan, Bronx Zoo, Pelham Bay largest park & river greenway), Staten Island (settled 1524, Greenbelt). Beste Boroughs für Teens: Food = Queens (global diversity, affordable food), Music = Manhattan (jazz, Broadway Theatre), History = Brooklyn, Nature = Bronx. Part B Peer Review von classmate’s Artikel: fast alle Pflichtteile fehlen (Population teilweise, Accommodation ohne Markierung!); Stärken: „The design is consistent“ & „full of information“; Tipp: „Next time underline the most important facts.“ Hinweis: Die 3 „Personal Vorstellung“-Sätze auf IMG_4033 (Wolfsburg Auto-Stadt, Karate, California/LA) sind Present-Perfect-Übungssätze, keine bestätigte Biografie.',
             excerptEn:
@@ -3434,7 +3434,7 @@ export function createInitialAppState(): AppState {
         type: 'concept',
         frontDe: 'Nenne die 5 Kernfakten zu „The Little Rock Nine“ (Wo, Wann, Wer, Problem, Lösung) — und berichtige den Bundesstaat aus deinem Opening Statement!',
         frontEn: 'Give the 5 core facts about The Little Rock Nine and correct the US state from your opening statement.',
-        backDe: 'Group: The Little Rock Nine (NICHT „little nine rocks“). Ort: Central High School, Little Rock, ARKANSAS (NICHT Alabama!). Zeit: Sept 1957 – May 1958. Nach dem 1954 Supreme-Court-Urteil schickte Gov. Orval Faubus am 4. Sept 1957 Soldaten gegen die 9 Schwarzen Jugendlichen (Elizabeth Eckford kam allein). Am 25. Sept 1957 sandte Pres. Dwight D. Eisenhower ~1.000 US-Army-Soldaten zum Schutz. Ernest Green = erster Schwarzer Absolvent; 1999 Congressional Gold Medal.',
+        backDe: 'Bezeichnung: The Little Rock Nine (NICHT „little nine rocks“). Ort: Central High School, Little Rock, ARKANSAS (NICHT Alabama!). Zeit: Sept 1957 – May 1958. Nach dem 1954 Supreme-Court-Urteil schickte Gov. Orval Faubus am 4. Sept 1957 Soldaten gegen die 9 Schwarzen Jugendlichen (Elizabeth Eckford kam allein). Am 25. Sept 1957 sandte Pres. Dwight D. Eisenhower ~1.000 US-Army-Soldaten zum Schutz. Ernest Green = erster Schwarzer Absolvent; 1999 Congressional Gold Medal.',
         backEn: 'Central High School, Little Rock, ARKANSAS (Sept 1957 – May 1958). Gov. Orval Faubus blocked them; Pres. Eisenhower sent ~1,000 US Army soldiers; Ernest Green graduated.',
         fachbegriffe: ['Little Rock Nine', 'Little Rock, Arkansas', 'Central High School', 'Orval Faubus', 'Dwight D. Eisenhower', 'Ernest Green'],
         hint1De: 'Schau auf die gedruckte Expert Card: Arkansas, nicht Alabama!',
@@ -4231,10 +4231,10 @@ export function createInitialAppState(): AppState {
     streakDays: 6,
     subjects: [physicsHub, mathHub, germanHub, biologyHub, pbHub, watHub, englishHub, historyHub],
     driveBackup: {
-      connectedAccount: 'demo.workspace@local',
-      autoMirrorEnabled: true,
-      lastSyncedAt: '2026-12-18 10:25',
-      rootFolderName: '/Lernheft_Backups/Demo_Workspace/',
+      connectedAccount: '',
+      autoMirrorEnabled: false,
+      lastSyncedAt: '',
+      rootFolderName: '/Lernheft_Backups/<student>/',
     },
     survivalModeOverride: null,
     userProfile: {

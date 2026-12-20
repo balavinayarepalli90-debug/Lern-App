@@ -53,11 +53,44 @@ export async function openTool(page: Page, name: string) {
   }
 }
 
+export async function openMoreControlsIfNeeded(page: Page) {
+  const width = page.viewportSize()?.width ?? 1365;
+  if (width < 1024) {
+    const more = page.getByRole('button', { name: /More controls|Weitere Optionen/ });
+    if ((await more.getAttribute('aria-expanded')) !== 'true') {
+      await more.click();
+    }
+  }
+}
+
 export async function openSourcesIfNeeded(page: Page) {
   const width = page.viewportSize()?.width ?? 1365;
-  if (width < 1280) {
-    await page.getByRole('button', { name: 'Open grounded sources drawer' }).click();
+  if (width < 768) {
+    await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('button', { name: /Sources|Quellen/ }).click();
+    return;
   }
+  if (width < 1280) {
+    const rail = page.getByRole('button', { name: 'Open grounded sources drawer' });
+    if (await rail.isVisible()) {
+      await rail.click();
+      return;
+    }
+    await page.getByRole('complementary').getByRole('button', { name: /^Sources/ }).click();
+  }
+}
+
+export async function toggleTheme(page: Page) {
+  const width = page.viewportSize()?.width ?? 1365;
+  if (width < 1024) {
+    await openMoreControlsIfNeeded(page);
+    await page
+      .getByRole('dialog', { name: /More display and workspace controls|Weitere Einstellungen/ })
+      .getByRole('button', { name: /^(Warm Dark|Light Paper)$/ })
+      .click();
+    await page.keyboard.press('Escape');
+    return;
+  }
+  await page.getByTestId('theme-toggle').click();
 }
 
 export function collectPageErrors(page: Page): string[] {

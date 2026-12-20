@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { enterStudy, openSubject, openTool, TOOLS } from './helpers';
+import { enterStudy, openSourcesIfNeeded, openSubject, openTool, toggleTheme, TOOLS } from './helpers';
 
 test('all 6 tools open and interact cleanly', async ({ page }) => {
   await enterStudy(page);
@@ -25,7 +25,7 @@ test('slide-out Menu and Sources drawers work on compact viewports', async ({ pa
     await expect(page.getByRole('navigation', { name: 'Subject hubs' }).getByRole('button', { name: /^History/ })).toBeVisible();
     await page.getByRole('button', { name: 'Close navigation drawer' }).click();
   }
-  await page.getByRole('button', { name: 'Open grounded sources drawer' }).click();
+  await openSourcesIfNeeded(page);
   await expect(page.getByText(/Grounded Sources/).locator('visible=true')).toBeVisible();
   await page.getByRole('button', { name: 'Close grounded sources drawer' }).click();
 });
@@ -34,7 +34,7 @@ test('light paper and warm dark tokens apply', async ({ page }) => {
   await enterStudy(page);
   const light = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   expect(light).toBe('rgb(247, 246, 242)');
-  await page.getByTestId('theme-toggle').click();
+  await toggleTheme(page);
   const dark = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   expect(dark).toBe('rgb(22, 21, 19)');
   const card = await page.getByTestId('study-card').evaluate((node) => getComputedStyle(node).backgroundColor);
@@ -43,7 +43,7 @@ test('light paper and warm dark tokens apply', async ({ page }) => {
 
 test('print media forces light paper on Probe-LEK and Must-Know Recap', async ({ page }) => {
   await enterStudy(page);
-  await page.getByTestId('theme-toggle').click();
+  await toggleTheme(page);
   await openTool(page, 'Probe-LEK');
   await page.emulateMedia({ media: 'print' });
   const bodyBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
