@@ -1,7 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Check,
-  Crown,
   Globe,
   ShieldCheck,
   Target,
@@ -29,6 +28,8 @@ interface AccountAndPlansModalProps {
   initialTab?: 'account' | 'plans';
   onUpdateProfile: (patch: Partial<UserProfile>) => void;
   onSelectPlan: (tier: PlanTier) => void;
+  onOpenLegal?: (page: 'impressum' | 'datenschutz') => void;
+  onOpenConsent?: () => void;
   onClose: () => void;
 }
 
@@ -41,78 +42,17 @@ const COUNTRY_OPTIONS: { code: CountryCode; name: string; scale: string }[] = [
   { code: 'IN', name: 'India (IN)', scale: 'CBSE A1 → E / 10.0 CGPA' },
 ];
 
-const PLANS: {
-  id: PlanTier;
-  name: string;
-  price: string;
-  tagline: string;
-  highlights: string[];
-}[] = [
-  {
-    id: 'free',
-    name: 'Free',
-    price: '€0 / mo',
-    tagline: 'Genuinely strong for everyday schoolwork',
-    highlights: [
-      'Unlimited color-coded Subject Hubs',
-      'Auto-Sorting School Dump Inbox (daily cap)',
-      'Manual & basic flashcards + Confidence Check',
-      'Grounded AI Tutor Chat + Warm Dark Mode',
-      'Adaptive Age/Grade Modes & 6-Country Grade Card',
-      '1 Probe-LEK with Red-Pen grading per week',
-    ],
-  },
-  {
-    id: 'plus',
-    name: 'Plus',
-    price: '€6 / mo',
-    tagline: 'Regular exam prep & deeper review',
-    highlights: [
-      'Higher photo/PDF scan quotas & duplicate merge',
-      'Unlimited Probe-LEKs & Red-Pen grading',
-      'AI Whiteboard & SVG Mistake Mind Maps',
-      'Offline Bus-Ride Packs & Print Pack Builder',
-    ],
-  },
-  {
-    id: 'pro',
-    name: 'Pro',
-    price: '€12 / mo',
-    tagline: 'Full Teacher DNA & exam forecasting',
-    highlights: [
-      'Full Teacher DNA calibration & Real-Test Point-Check',
-      '3-Layer LEK Predictor & Classic Trap Alerts',
-      'Mistake-to-Podcast Audio Overviews',
-      'Cross-Subject Habits Radar & Report-Card Planner',
-      'Google Drive JSON/PDF folder auto-sync',
-    ],
-  },
-  {
-    id: 'ultra',
-    name: 'Ultra',
-    price: '€19 / mo',
-    tagline: 'Maximum headroom & family extras',
-    highlights: [
-      'Highest voice & multimodal reasoning limits',
-      'Batch multi-subject test grading',
-      'Private 2–4 Friend Study Rooms',
-      'Optional Parent Quiet Snapshot & sibling profiles',
-    ],
-  },
-];
-
 export const AccountAndPlansModal: React.FC<AccountAndPlansModalProps> = ({
   userProfile,
-  planTier,
   subjects,
   languageMode,
-  initialTab,
   onUpdateProfile,
-  onSelectPlan,
+  onOpenLegal,
+  onOpenConsent,
   onClose,
 }) => {
   const isDe = languageMode === 'de_only';
-  const [tab, setTab] = useState<'account' | 'plans'>(initialTab || 'account');
+  const [tab, setTab] = useState<'account' | 'plans'>('account');
   const [plannerCurrent, setPlannerCurrent] = useState(
     userProfile.country === 'DE' ? 2.2 : userProfile.country === 'US' ? 3.2 : 14
   );
@@ -121,6 +61,14 @@ export const AccountAndPlansModal: React.FC<AccountAndPlansModalProps> = ({
   );
   const [completedCount, setCompletedCount] = useState(2);
   const [remainingCount, setRemainingCount] = useState(2);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
 
   const derivedMode = deriveAdaptiveMode(userProfile.classGrade);
 
@@ -165,7 +113,7 @@ export const AccountAndPlansModal: React.FC<AccountAndPlansModalProps> = ({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 dark:bg-black/70 p-3 sm:p-6 animate-backdrop-in"
       role="dialog"
       aria-modal="true"
-      aria-label="Account, Country Grading and Subscription Plans"
+      aria-label="Guest Profile, Country Grading and Privacy"
     >
       <div className="w-full max-w-4xl max-h-[90vh] flex flex-col rounded-[8px] border border-[#1C1B19]/20 dark:border-[#F0EDE6]/20 bg-[#F7F6F2] dark:bg-[#161513] overflow-hidden shadow-[0_18px_48px_rgba(28,27,25,0.16)] dark:shadow-[0_20px_56px_rgba(0,0,0,0.48)] animate-modal-in">
         {/* Header */}
@@ -174,26 +122,26 @@ export const AccountAndPlansModal: React.FC<AccountAndPlansModalProps> = ({
             <button
               type="button"
               onClick={() => setTab('account')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-md min-h-[36px] px-3 py-1.5 text-xs font-semibold transition-colors ${
                 tab === 'account'
-                  ? 'bg-[#1C1B19] text-[#F7F6F2] dark:bg-[#F0EDE6] dark:text-[#161513]'
+                  ? 'bg-[#1C1B19] text-[#F7F6F2] dark:bg-[#33302A] dark:text-[#F0EDE6]'
                   : 'text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]'
               }`}
             >
               <User className="w-3.5 h-3.5" />
-              {isDe ? 'Konto & Notensystem' : 'Account & Country Grading'}
+              {isDe ? 'Gast-Profil & Notensystem' : 'Guest Profile & Grading'}
             </button>
             <button
               type="button"
               onClick={() => setTab('plans')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-md min-h-[36px] px-3 py-1.5 text-xs font-semibold transition-colors ${
                 tab === 'plans'
-                  ? 'bg-[#1C1B19] text-[#F7F6F2] dark:bg-[#F0EDE6] dark:text-[#161513]'
+                  ? 'bg-[#1C1B19] text-[#F7F6F2] dark:bg-[#33302A] dark:text-[#F0EDE6]'
                   : 'text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]'
               }`}
             >
-              <Crown className="w-3.5 h-3.5" />
-              {isDe ? 'Tarife (Free → Ultra)' : 'Plans (Free → Ultra)'}
+              <ShieldCheck className="w-3.5 h-3.5" />
+              {isDe ? 'Datenschutz & Edition' : 'Privacy & Edition'}
             </button>
           </div>
           <button
@@ -423,63 +371,79 @@ export const AccountAndPlansModal: React.FC<AccountAndPlansModalProps> = ({
               </div>
             </>
           ) : (
-            /* F96-F97: Subscription Tiers (Free / Plus / Pro / Ultra) */
-            <div className="space-y-3">
-              <div>
-                <h3 className="font-serif text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
-                  Transparent Plans — Zero Dark Patterns
-                </h3>
-                <p className="text-xs text-[#57534C] dark:text-[#A39E93]">
-                  Free stays genuinely strong for everyday studying. Upgrade only when you want higher AI scan quotas,
-                  Teacher DNA forecasting, or family tools.
-                </p>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                {PLANS.map((plan) => {
-                  const active = planTier === plan.id;
-                  return (
-                    <div
-                      key={plan.id}
-                      className={`rounded-[8px] border p-4 flex flex-col justify-between bg-[#FFFFFF] dark:bg-[#1F1E1B] ${
-                        active
-                          ? 'border-[#1C1B19] dark:border-[#F0EDE6]'
-                          : 'border-[#E6E3DC] dark:border-[#33302A]'
-                      }`}
+            <div className="space-y-4">
+              <div className="rounded-[8px] border border-[#E6E3DC] dark:border-[#33302A] bg-[#FFFFFF] dark:bg-[#1F1E1B] p-5 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-serif text-base font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                      {isDe ? 'Lernheft — Lokale Gast-Edition' : 'Lernheft — Local Guest Edition'}
+                    </h3>
+                    <p className="text-xs text-[#57534C] dark:text-[#A39E93] mt-0.5">
+                      {isDe
+                        ? 'Kostenlos, ohne Benutzerkonto, ohne Bezahlschranken und ohne Werbe-Tracking.'
+                        : 'Free, local-first, zero account required, zero paid upsells or tracking.'}
+                    </p>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-[6px] border border-[#E6E3DC] dark:border-[#33302A] font-mono text-[11px] text-[#3A5F4C] dark:text-[#86C79C]">
+                    LOCAL · €0
+                  </span>
+                </div>
+                <ul className="space-y-1.5 pt-2 border-t border-[#E6E3DC] dark:border-[#33302A] text-xs text-[#1C1B19] dark:text-[#F0EDE6]">
+                  {[
+                    'Local-only anonymous guest workspace (localStorage + IndexedDB)',
+                    'Self-hosted Source Serif 4, Source Sans 3 & IBM Plex Mono (0 Google Fonts calls)',
+                    'Deterministic TypeScript grading & 6-country grade curves',
+                    'Art. 8 DSGVO age & parental consent gate for optional AI features',
+                  ].map((item) => (
+                    <li key={item} className="flex items-start gap-2">
+                      <Check className="w-3.5 h-3.5 text-[#3A5F4C] dark:text-[#86C79C] shrink-0 mt-0.5" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="pt-3 border-t border-[#E6E3DC] dark:border-[#33302A] flex flex-wrap items-center gap-2">
+                  {onOpenConsent && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onOpenConsent();
+                      }}
+                      className="min-h-[40px] px-3 rounded-[6px] border border-[#E6E3DC] dark:border-[#33302A] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6] hover:bg-[#F7F6F2] dark:hover:bg-[#262420]"
                     >
-                      <div className="space-y-2.5">
-                        <div className="flex items-baseline justify-between">
-                          <h4 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">{plan.name}</h4>
-                          <span className="text-xs font-mono font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
-                            {plan.price}
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-[#57534C] dark:text-[#A39E93]">{plan.tagline}</p>
-                        <ul className="space-y-1.5 pt-2 border-t border-[#E6E3DC] dark:border-[#33302A]">
-                          {plan.highlights.map((h) => (
-                            <li
-                              key={h}
-                              className="flex items-start gap-1.5 text-[11px] text-[#1C1B19] dark:text-[#F0EDE6]"
-                            >
-                              <Check className="w-3 h-3 text-[#3A5F4C] dark:text-[#86C79C] shrink-0 mt-0.5" />
-                              <span>{h}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
+                      {isDe ? 'Art. 8 DSGVO Einwilligung' : 'Art. 8 DSGVO Consent'}
+                    </button>
+                  )}
+                  {onOpenLegal && (
+                    <>
                       <button
                         type="button"
-                        onClick={() => onSelectPlan(plan.id)}
-                        className={`mt-4 w-full rounded-md py-1.5 text-xs font-medium transition-colors ${
-                          active
-                            ? 'bg-[#3A5F4C] text-white'
-                            : 'border border-[#E6E3DC] dark:border-[#33302A] text-[#1C1B19] dark:text-[#F0EDE6] hover:bg-[#F7F6F2] dark:hover:bg-[#262420]'
-                        }`}
+                        onClick={() => {
+                          onClose();
+                          onOpenLegal('impressum');
+                        }}
+                        className="min-h-[40px] px-3 rounded-[6px] border border-[#E6E3DC] dark:border-[#33302A] text-xs font-medium text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]"
                       >
-                        {active ? 'Current Plan ✓' : `Switch to ${plan.name}`}
+                        Impressum (§ 5 DDG)
                       </button>
-                    </div>
-                  );
-                })}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onClose();
+                          onOpenLegal('datenschutz');
+                        }}
+                        className="min-h-[40px] px-3 rounded-[6px] border border-[#E6E3DC] dark:border-[#33302A] text-xs font-medium text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]"
+                      >
+                        Datenschutzerklärung
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+              <div className="rounded-[8px] border border-dashed border-[#E6E3DC] dark:border-[#33302A] px-4 py-3 text-xs text-[#57534C] dark:text-[#A39E93]">
+                {isDe
+                  ? 'Cloud-Synchronisation, Lerngruppen und kostenpflichtige Tarife sind aktuell noch nicht verfügbar (Coming soon).'
+                  : 'Cloud sync, multi-user Study Rooms, and paid plans are not active in this release (Coming soon).'}
               </div>
             </div>
           )}

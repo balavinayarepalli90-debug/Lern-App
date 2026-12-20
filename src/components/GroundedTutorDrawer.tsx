@@ -60,14 +60,37 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
   const [activeQuizMsgId, setActiveQuizMsgId] = useState<string | null>(null);
   const [quizAnswerIdx, setQuizAnswerIdx] = useState<Record<string, number>>({});
   const [savedCardMsgIds, setSavedCardMsgIds] = useState<Record<string, boolean>>({});
+  const [highlightSelection, setHighlightSelection] = useState<string | null>(null);
+  const [quotedContext, setQuotedContext] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
+  const handleMessageMouseUp = () => {
+    const sel = window.getSelection()?.toString().trim();
+    if (sel && sel.length >= 3) {
+      setHighlightSelection(sel.slice(0, 180));
+    } else {
+      setHighlightSelection(null);
+    }
+  };
 
   const sendQuestion = async (
     questionText: string,
     overrideComplexity?: ComplexityOverride
   ) => {
-    const trimmed = questionText.trim();
-    if (!trimmed || sending) return;
+    const rawTrimmed = questionText.trim();
+    if (!rawTrimmed || sending) return;
+    const trimmed = quotedContext
+      ? `Regarding "${quotedContext}": ${rawTrimmed}`
+      : rawTrimmed;
 
     const userMsg: TutorMessage = {
       id: `tm-u-${Date.now()}`,
@@ -81,6 +104,8 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
 
     setSending(true);
     setInput('');
+    setQuotedContext(null);
+    setHighlightSelection(null);
     const currentAttachment = attachment;
     setAttachment(null);
 
@@ -288,7 +313,44 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3">
+      <div
+        className="flex-1 overflow-y-auto p-4 space-y-3 relative"
+        onMouseUp={handleMessageMouseUp}
+      >
+        {highlightSelection && (
+          <div
+            role="toolbar"
+            aria-label="Highlight-to-Ask actions"
+            className="sticky top-1 z-20 mx-auto w-fit flex items-center gap-1 rounded-[8px] border border-[#1C1B19]/25 dark:border-[#F0EDE6]/25 bg-[#FFFFFF] dark:bg-[#1F1E1B] px-2 py-1 shadow-sm text-xs"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setQuotedContext(highlightSelection);
+                setHighlightSelection(null);
+                void sendQuestion(
+                  isDe
+                    ? `Erkläre diesen Ausschnitt einfach: "${highlightSelection}"`
+                    : `Explain this excerpt simply: "${highlightSelection}"`
+                );
+              }}
+              className="px-2 py-1 rounded-[4px] font-medium text-[#1C1B19] dark:text-[#F0EDE6] hover:bg-[#F7F6F2] dark:hover:bg-[#262420]"
+            >
+              {isDe ? 'Erklären' : 'Explain'}
+            </button>
+            <span className="text-[#E6E3DC] dark:text-[#33302A]">|</span>
+            <button
+              type="button"
+              onClick={() => {
+                setQuotedContext(highlightSelection);
+                setHighlightSelection(null);
+              }}
+              className="px-2 py-1 rounded-[4px] font-medium text-[#1C1B19] dark:text-[#F0EDE6] hover:bg-[#F7F6F2] dark:hover:bg-[#262420]"
+            >
+              {isDe ? 'Rückfrage stellen' : 'Ask follow-up'}
+            </button>
+          </div>
+        )}
         {messages.length === 0 && (
           <div className="rounded-[8px] border border-[#E6E3DC] dark:border-[#33302A] bg-[#FFFFFF] dark:bg-[#1F1E1B] p-4 space-y-2.5">
             <p className="font-serif text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
@@ -486,6 +548,21 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
       {/* Crisp Rectangular Composer (no pill capsule) */}
       <div className="p-3 border-t border-[#E6E3DC] dark:border-[#33302A] bg-[#FFFFFF] dark:bg-[#1F1E1B] space-y-2">
         <input ref={fileRef} type="file" accept="image/*,.pdf" onChange={handleFilePick} className="hidden" />
+        {quotedContext && (
+          <div className="flex items-center justify-between gap-2 rounded-[6px] border border-[#C62828]/35 bg-[#FFF8F7] dark:bg-[#2A1D1B] px-2.5 py-1.5 text-[11px] text-[#1C1B19] dark:text-[#F0EDE6]">
+            <span className="truncate">
+              <strong className="font-mono text-[#C62828] dark:text-[#E05252]">Quote:</strong> “{quotedContext}”
+            </span>
+            <button
+              type="button"
+              onClick={() => setQuotedContext(null)}
+              aria-label="Remove quoted context"
+              className="shrink-0 p-0.5 text-[#57534C] dark:text-[#A39E93]"
+            >
+              <X className="w-3 h-3" strokeWidth={1.6} />
+            </button>
+          </div>
+        )}
         {attachment && (
           <div className="flex items-center justify-between rounded-[6px] border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#161513] px-2.5 py-1 text-[11px] font-mono">
             <span className="truncate">{attachment.name}</span>

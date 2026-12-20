@@ -125,6 +125,25 @@ export async function gradeExamPages(params: {
   if (res.ok) {
     const byId = new Map(res.data.gradedTasks.map((g) => [g.aufgabeId, g.marks]));
     const updated = params.tasks.map((t) => {
+      if (isEffectivelyEmptyAnswer(t.studentAnswer)) {
+        return {
+          ...t,
+          marks: [
+            {
+              id: `auto-${t.aufgabeId}-empty`,
+              korrekturzeichen: 'f' as const,
+              penalty: -t.maxPoints,
+              category: 'concept_gap' as const,
+              folgefehler: false,
+              whatWentWrong: 'No answer entered for this Aufgabe.',
+              fullPointExample: t.expectedSolution,
+              ruleToRemember: 'Blank or placeholder responses always score 0,0 P.',
+              simulatorLabel: `Attempt Aufgabe ${t.aufgabeId} (+${t.maxPoints} P.)`,
+            },
+          ],
+          awardedPoints: 0,
+        };
+      }
       const marks = byId.get(t.aufgabeId) ?? t.marks;
       return {
         ...t,

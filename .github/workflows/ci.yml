@@ -1,0 +1,43 @@
+name: Lernheft QA
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: PII scan
+        run: npm run scan:pii
+        env:
+          PII_DENY_PATTERNS: ${{ secrets.PII_DENY_PATTERNS }}
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Production build
+        run: npm run build
+      - name: Bundle budget
+        run: npm run check:bundle
+      - name: Vite dirname check
+        run: npm run check:vite
+      - name: Vitest
+        run: npx vitest run
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Playwright
+        run: npx playwright test
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
