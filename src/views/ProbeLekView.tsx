@@ -47,7 +47,7 @@ export function ProbeLekView({
   const gapToOne = nextBand ? Math.max(0, nextBand.minPoints - awarded) : 0;
 
   return (
-    <div className="exam-sheet space-y-4 text-[#1C1B19]">
+    <div className="exam-sheet space-y-4 rounded-xl bg-[#111110] p-3 text-[#1C1B19] sm:p-4">
       <div className="no-print flex flex-wrap gap-2">
         {(
           [
@@ -60,7 +60,7 @@ export function ProbeLekView({
             key={id}
             type="button"
             onClick={() => setTab(id)}
-            className={`min-h-11 rounded px-3 text-sm ${tab === id ? 'bg-[#1C1B19] text-white' : 'border border-[#E6E3DC] bg-white'}`}
+            className={`min-h-11 rounded px-3 text-sm ${tab === id ? 'bg-white text-[#1C1B19]' : 'border border-[#3a3833] text-[#f0ede6]'}`}
           >
             {label}
           </button>
@@ -79,9 +79,7 @@ export function ProbeLekView({
             {hub.hasNumericGrade ? `${formatPoints(awarded)} / ${formatPoints(max)}` : 'qualitative sheet'}
           </p>
         </div>
-        {!hub.hasNumericGrade && (
-          <p className="mt-3 text-sm text-[#57534C]">{hub.qualitativeNote}</p>
-        )}
+        {!hub.hasNumericGrade && <p className="mt-3 text-sm text-[#57534C]">{hub.qualitativeNote}</p>}
       </header>
 
       {tab === 'review' && (
@@ -156,7 +154,7 @@ export function ProbeLekView({
 
       {tab === 'exam' && (
         <div className="space-y-3">
-          <p className="text-sm text-[#57534C]">Hints and new sources stay closed until the paper is handed in.</p>
+          <p className="rounded bg-white p-3 text-sm text-[#57534C]">Hints and new sources stay closed until the paper is handed in.</p>
           {safeArray(hub.probeTasks).map((task) => (
             <label key={task.id} className="block rounded border border-[#E6E3DC] bg-white p-4">
               <span className="text-xs uppercase tracking-wide text-[#57534C]">Aufgabe {task.number}</span>
@@ -166,9 +164,6 @@ export function ProbeLekView({
                 value={answers[task.id] ?? ''}
                 onChange={(event) => setAnswers((current) => ({ ...current, [task.id]: event.target.value }))}
               />
-              <div className="mt-3 h-32 border border-[#E6E3DC] bg-[linear-gradient(#e6e3dc_1px,transparent_1px)] bg-[length:100%_24px] text-xs text-[#57534C]">
-                Drawing pad
-              </div>
             </label>
           ))}
         </div>
@@ -178,10 +173,7 @@ export function ProbeLekView({
         <div className="rounded border border-[#E6E3DC] bg-white p-4">
           <p className="text-xs font-semibold uppercase tracking-wide">Sample pages</p>
           <p className="mt-1 text-sm text-[#57534C]">Rotate the sample scan. Live camera is not opened here.</p>
-          <div
-            className="mt-4 h-48 border border-[#E6E3DC] bg-[#F7F6F2]"
-            style={{ transform: `rotate(${rotation}deg)` }}
-          />
+          <div className="mt-4 h-48 border border-[#E6E3DC] bg-[#F7F6F2]" style={{ transform: `rotate(${rotation}deg)` }} />
           <button type="button" className="mt-4 min-h-11 rounded border border-[#E6E3DC] px-3 text-sm" onClick={() => setRotation((value) => value + 90)}>
             Rotate
           </button>

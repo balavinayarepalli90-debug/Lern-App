@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Flashcard, Mastery, SubjectHub } from '../types';
 import { formatOpenBossCards } from '../lib/formatters';
+import { daysUntil } from '../lib/lekDate';
 import { normalizeWorkspace, safeArray } from '../lib/safeArray';
 import { readJson, writeJson } from '../lib/storage';
 
@@ -12,18 +13,14 @@ const MASTERY_LABEL: Record<Mastery, string> = {
   examReady: 'Exam-Ready',
 };
 
-function daysUntil(iso: string): number {
-  const target = new Date(`${iso}T12:00:00`);
-  const now = new Date();
-  return Math.round((target.getTime() - now.getTime()) / 86400000);
-}
-
 export function StudyWorkspaceView({
   hub,
   bilingual,
+  onOpenProbe,
 }: {
   hub: SubjectHub;
   bilingual: boolean;
+  onOpenProbe?: () => void;
 }) {
   const workspace = useMemo(() => normalizeWorkspace(hub, hub.sillyErrorDrill), [hub]);
   const cards = workspace.cards;
@@ -33,6 +30,7 @@ export function StudyWorkspaceView({
   const [index, setIndex] = useState(0);
   const [hintLevel, setHintLevel] = useState(0);
   const [showSolution, setShowSolution] = useState(false);
+  const [confidence, setConfidence] = useState<string | null>(null);
 
   useEffect(() => {
     const stored = readJson<Record<string, Mastery>>(storageKey, {});
@@ -44,6 +42,7 @@ export function StudyWorkspaceView({
     setIndex(0);
     setHintLevel(0);
     setShowSolution(false);
+    setConfidence(null);
   }, [cards, storageKey]);
 
   useEffect(() => {
@@ -87,59 +86,96 @@ export function StudyWorkspaceView({
 
   const openBoss = safeArray(workspace.weakSpots).filter((spot) => spot.open).length;
   const lekDays = daysUntil(hub.lekDate);
+  const streakDays = Math.max(1, 7 - Math.max(lekDays, 0));
 
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--secondary)' }}>
+          {hub.name} · {hub.unitTitle}
+          {hub.unitSubtitle ? ` · ${hub.unitSubtitle}` : ''}
+        </p>
+        <p className="text-xs" style={{ color: 'var(--secondary)' }}>
+          LEK in {lekDays} day{lekDays === 1 ? '' : 's'}
+        </p>
+      </div>
+
       {lekDays >= 0 && lekDays <= 3 && (
-        <div className="rounded border border-[#E6E3DC] bg-white px-4 py-3 text-sm dark:border-[#33302A] dark:bg-[#1F1E1B]">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#C62828]">Night-Before Survival Mode</p>
+        <div className="rounded border px-4 py-3 text-sm" style={{ borderColor: 'var(--hairline)', background: 'var(--card)' }}>
+          <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--red-pen-text)' }}>
+            Night-Before Survival Mode
+          </p>
           <p>
-            LEK in {lekDays} day{lekDays === 1 ? '' : 's'} ({hub.lekDate}). Filter stays on shaky cards and the
-            Spickzettel.
+            LEK in {lekDays} day{lekDays === 1 ? '' : 's'} ({hub.lekDate}). Filter stays on shaky cards and the Spickzettel.
           </p>
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {MASTERY_ORDER.map((key) => (
-          <div key={key} className="rounded border border-[#E6E3DC] bg-white p-3 text-center dark:border-[#33302A] dark:bg-[#1F1E1B]">
-            <p className="text-2xl font-semibold tabular-nums">{counts[key]}</p>
-            <p className="text-xs uppercase tracking-wide text-[#57534C] dark:text-[#A39E93]">{MASTERY_LABEL[key]}</p>
-          </div>
-        ))}
-      </div>
+      <section className="rounded-xl border p-4" style={{ borderColor: 'var(--hairline)', background: 'var(--card)' }}>
+        <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--secondary)' }}>
+          Unit mastery · streak · {streakDays} days
+        </p>
+        <div className="mt-3 grid grid-cols-4 gap-2">
+          {MASTERY_ORDER.map((key, step) => (
+            <div key={key} className="text-center">
+              <div
+                className="mx-auto flex h-9 w-9 items-center justify-center rounded-full border text-sm font-semibold"
+                style={{ borderColor: 'var(--hairline)' }}
+              >
+                {counts[key]}
+              </div>
+              <p className="mt-1 text-[11px] uppercase tracking-wide" style={{ color: 'var(--secondary)' }}>
+                {step + 1} · {MASTERY_LABEL[key]}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {cards.length === 0 || !active ? (
-        <div className="rounded border border-[#E6E3DC] bg-white p-6 dark:border-[#33302A] dark:bg-[#1F1E1B]">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#57534C]">Empty notebook</p>
-          <h2 className="mt-1 text-lg font-semibold">No flashcards yet for {hub.name}.</h2>
-          <p className="mt-2 text-sm text-[#57534C] dark:text-[#A39E93]">
-            Add your {hub.name} worksheet or board photo to generate flashcards.
+        <div className="rounded border p-6" style={{ borderColor: 'var(--hairline)', background: 'var(--card)' }}>
+          <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--secondary)' }}>
+            Empty notebook
           </p>
+          <h2 className="mt-1 text-lg font-semibold">No flashcards yet for {hub.name}.</h2>
         </div>
       ) : (
-        <article className="rounded border border-[#E6E3DC] bg-white p-5 shadow-paper dark:border-[#33302A] dark:bg-[#1F1E1B]">
-          <p className="text-xs text-[#57534C] dark:text-[#A39E93]">
-            Card {index + 1} / {cards.length} · {active.citation}
-          </p>
-          <h2 className="mt-2 text-xl font-semibold leading-snug">
-            {bilingual ? active.prompt : active.promptDe}
-          </h2>
-          {bilingual && <p className="mt-2 text-sm text-[#57534C]">{active.promptDe}</p>}
+        <article className="rounded-xl border p-5" style={{ borderColor: 'var(--hairline)', background: 'var(--card)' }}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--secondary)' }}>
+              {hub.unitTitle} · Card {index + 1} / {cards.length}
+            </p>
+            <span className="rounded-full border px-2 py-0.5 text-xs" style={{ borderColor: 'var(--hairline)' }}>
+              {MASTERY_LABEL[mastery[active.id] ?? active.mastery]} · {active.citation}
+            </span>
+          </div>
+          <h2 className="mt-3 text-xl font-semibold leading-snug">{bilingual ? active.prompt : active.promptDe}</h2>
+          {bilingual && (
+            <p className="mt-2 text-sm" style={{ color: 'var(--secondary)' }}>
+              DE: {active.promptDe}
+            </p>
+          )}
 
           <div className="mt-4 flex flex-wrap gap-2">
             {safeArray(active.keywords).map((word) => (
-              <span key={word} className="rounded border border-[#E6E3DC] px-2 py-1 text-xs dark:border-[#33302A]">
+              <span key={word} className="rounded-full border px-2 py-1 text-xs" style={{ borderColor: 'var(--hairline)' }}>
                 {word}
               </span>
             ))}
+          </div>
+
+          <div className="mt-4 rounded-lg border p-3 text-sm" style={{ borderColor: 'var(--hairline)', background: 'var(--bg)' }}>
+            <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--secondary)' }}>
+              Why it matters
+            </p>
+            <p className="mt-1">Connects the uploaded {hub.unitTitle} sources to the next Probe-LEK.</p>
           </div>
 
           <div className="mt-4 space-y-2">
             {safeArray(active.hints)
               .slice(0, hintLevel)
               .map((hint) => (
-                <div key={hint.title} className="rounded bg-[#F7F6F2] p-3 text-sm dark:bg-[#161513]">
+                <div key={hint.title} className="rounded p-3 text-sm" style={{ background: 'var(--bg)' }}>
                   <p className="text-xs font-semibold uppercase tracking-wide">{hint.title}</p>
                   <p className="mt-1">{hint.body}</p>
                 </div>
@@ -147,30 +183,62 @@ export function StudyWorkspaceView({
           </div>
 
           {showSolution && (
-            <div className="mt-4 rounded border border-[#C62828]/30 p-3 text-sm">
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#C62828]">Solution</p>
+            <div className="mt-4 rounded border p-3 text-sm" style={{ borderColor: 'color-mix(in srgb, var(--red-pen) 30%, var(--hairline))' }}>
+              <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--red-pen-text)' }}>
+                Solution
+              </p>
               <p className="mt-1">{bilingual ? active.solution : active.solutionDe}</p>
             </div>
           )}
 
           <div className="mt-5 flex flex-wrap gap-2">
-            <button type="button" className="min-h-11 rounded border border-[#E6E3DC] px-3 text-sm dark:border-[#33302A]" onClick={() => setHintLevel((value) => Math.min(safeArray(active.hints).length, value + 1))}>
-              Next hint (H)
-            </button>
-            <button type="button" className="min-h-11 rounded border border-[#E6E3DC] px-3 text-sm dark:border-[#33302A]" onClick={() => setShowSolution((value) => !value)}>
-              {showSolution ? 'Hide Solution' : 'Show Solution'}
+            <button
+              type="button"
+              className="min-h-11 rounded border px-3 text-sm"
+              style={{ borderColor: 'var(--hairline)' }}
+              onClick={() => setHintLevel((value) => Math.min(safeArray(active.hints).length, value + 1))}
+            >
+              Hint 1 Rule
             </button>
             <button
               type="button"
-              className="min-h-11 rounded border border-[#E6E3DC] px-3 text-sm dark:border-[#33302A]"
-              onClick={() => {
-                setIndex((value) => (value + 1) % cards.length);
-                setHintLevel(0);
-                setShowSolution(false);
-              }}
+              className="min-h-11 rounded border px-3 text-sm"
+              style={{ borderColor: 'var(--hairline)' }}
+              onClick={() => setHintLevel(safeArray(active.hints).length)}
             >
-              Next card (N)
+              Hint 2 Setup
             </button>
+            <button
+              type="button"
+              className="min-h-11 rounded px-3 text-sm"
+              style={{ background: 'var(--ink)', color: 'var(--bg)' }}
+              onClick={() => setShowSolution((value) => !value)}
+            >
+              {showSolution ? 'Hide Solution' : 'Show Solution'}
+            </button>
+          </div>
+
+          <div className="mt-4">
+            <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--secondary)' }}>
+              Confidence check
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {['Guess', 'Unsure', 'Sure'].map((label) => (
+                <button
+                  key={label}
+                  type="button"
+                  className="min-h-11 rounded-full border px-3 text-sm"
+                  style={{
+                    borderColor: 'var(--hairline)',
+                    background: confidence === label ? 'var(--ink)' : 'transparent',
+                    color: confidence === label ? 'var(--bg)' : 'var(--ink)',
+                  }}
+                  onClick={() => setConfidence(label)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="mt-4 flex flex-wrap gap-2">
@@ -179,44 +247,83 @@ export function StudyWorkspaceView({
                 key={key}
                 type="button"
                 onClick={() => rate(active, key)}
-                className={`min-h-11 rounded px-3 text-sm ${
-                  (mastery[active.id] ?? active.mastery) === key
-                    ? 'bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513]'
-                    : 'border border-[#E6E3DC] dark:border-[#33302A]'
-                }`}
+                className="min-h-11 rounded border px-3 text-sm"
+                style={{
+                  borderColor: 'var(--hairline)',
+                  background: (mastery[active.id] ?? active.mastery) === key ? 'var(--ink)' : 'transparent',
+                  color: (mastery[active.id] ?? active.mastery) === key ? 'var(--bg)' : 'var(--ink)',
+                }}
               >
                 Rate {MASTERY_LABEL[key]}
               </button>
             ))}
+            <button
+              type="button"
+              className="ml-auto min-h-11 rounded border px-3 text-sm"
+              style={{ borderColor: 'var(--hairline)' }}
+              onClick={() => {
+                setIndex((value) => (value + 1) % cards.length);
+                setHintLevel(0);
+                setShowSolution(false);
+              }}
+            >
+              Next ({index + 1}/{cards.length})
+            </button>
           </div>
         </article>
       )}
 
-      <div className="grid gap-3 lg:grid-cols-2">
-        <section className="rounded border border-[#E6E3DC] bg-white p-4 dark:border-[#33302A] dark:bg-[#1F1E1B]">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#57534C]">Quick drill</p>
+      <div className="grid gap-3 lg:grid-cols-3">
+        <section className="rounded-xl border p-4" style={{ borderColor: 'var(--hairline)', background: 'var(--card)' }}>
+          <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--secondary)' }}>
+            Silly-Error Drill
+          </p>
           <h3 className="mt-1 font-semibold">{workspace.sillyErrorDrill.title}</h3>
-          <p className="text-sm text-[#57534C] dark:text-[#A39E93]">{workspace.sillyErrorDrill.subtitle}</p>
-          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">
-            {safeArray(workspace.sillyErrorDrill.items).map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
+          <p className="text-sm" style={{ color: 'var(--secondary)' }}>
+            {workspace.sillyErrorDrill.subtitle}
+          </p>
         </section>
-        <section className="rounded border border-[#E6E3DC] bg-white p-4 dark:border-[#33302A] dark:bg-[#1F1E1B]">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#57534C]">Weak Spots</p>
+        <section className="rounded-xl border p-4" style={{ borderColor: 'var(--hairline)', background: 'var(--card)' }}>
+          <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--secondary)' }}>
+            Play the Teacher
+          </p>
+          <p className="mt-1 text-sm">Spot 2 hidden red-pen errors on the returned sheet.</p>
+          <button type="button" className="mt-3 min-h-11 text-sm underline" onClick={() => onOpenProbe?.()}>
+            Open Probe-LEK
+          </button>
+        </section>
+        <section className="rounded-xl border p-4" style={{ borderColor: 'var(--hairline)', background: 'var(--card)' }}>
+          <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--secondary)' }}>
+            Weak Spots
+          </p>
           <p className="mt-1 text-sm">{formatOpenBossCards(openBoss)}</p>
-          <ul className="mt-3 space-y-2 text-sm">
-            {safeArray(workspace.weakSpots).map((spot) => (
-              <li key={spot.id} className="border-t border-[#E6E3DC] pt-2 dark:border-[#33302A]">
-                <span className="font-medium">{spot.title}</span>
-                <span className="text-[#57534C]"> — {spot.open ? 'open' : 'cleared'}. {spot.reason}</span>
-              </li>
-            ))}
-            {workspace.weakSpots.length === 0 && <li>No Mistake Boss cards in this notebook yet.</li>}
-          </ul>
         </section>
       </div>
+
+      <section className="rounded-xl border p-4" style={{ borderColor: 'var(--hairline)', background: 'var(--card)' }}>
+        <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--secondary)' }}>
+          All topics in your {hub.name} binder
+        </p>
+        <ul className="mt-3 space-y-2 text-sm">
+          {safeArray(hub.topicWeights).map((topic) => (
+            <li key={topic.topic} className="flex items-center justify-between gap-2 border-t pt-2" style={{ borderColor: 'var(--hairline)' }}>
+              <span>{topic.topic}</span>
+              <span className="text-xs" style={{ color: 'var(--green-ok)' }}>
+                {topic.weight}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="rounded-xl border p-4" style={{ borderColor: 'var(--hairline)', background: 'var(--card)' }}>
+        <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--secondary)' }}>
+          Grounded Notes Coach · Ask your {hub.name} sources
+        </p>
+        <p className="mt-2 text-sm" style={{ color: 'var(--secondary)' }}>
+          Ask about a Fachbegriff, rule, or tricky trap from the uploaded worksheets.
+        </p>
+      </section>
     </div>
   );
 }

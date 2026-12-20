@@ -7,13 +7,27 @@ export const historyHub: SubjectHub = {
   accent: '#8B6D38',
   category: 'humanities',
   hasNumericGrade: true,
-  unitTitle: 'Industrielle Revolution',
+  unitTitle: 'Industrielle Revolution & Soziale Frage',
   unitSubtitle: 'Quellen, Soziale Frage, Folgen, Operatoren',
   lekDate: '2026-12-23',
   teacherRole: 'History Teacher',
   cards: [
     {
       id: 'hi-1',
+      prompt: 'What does "Soziale Frage" describe in the 19th century?',
+      promptDe: 'Was beschreibt die "Soziale Frage" im 19. Jahrhundert?',
+      solution: 'The social question of industrialisation: factory work, housing shortage, and the living conditions of workers.',
+      solutionDe: 'Die soziale Frage der Industrialisierung: Fabrikarbeit, Wohnungsnot und die Lebensbedingungen der Arbeiter.',
+      hints: [
+        { title: 'Hint 1 · Rule', body: 'Stay with the worksheet definition, not a general documentary.' },
+        { title: 'Hint 2 · Setup', body: 'Name the living and working conditions the sheet ties to the Soziale Frage.' },
+      ],
+      keywords: ['Fachbegriffe', 'Soziale Frage', 'Proteste', 'Kinderarbeit'],
+      mastery: 'new',
+      citation: '[AB S. 2]',
+    },
+    {
+      id: 'hi-2',
       prompt: 'What does Beschreiben require that Beurteilen does not?',
       promptDe: 'Was verlangt Beschreiben, das Beurteilen nicht verlangt?',
       solution: 'Beschreiben stays with the source: say what is there. Beurteilen adds a reasoned judgement with criteria.',
@@ -27,7 +41,7 @@ export const historyHub: SubjectHub = {
       citation: '[AB S. 2]',
     },
     {
-      id: 'hi-2',
+      id: 'hi-3',
       prompt: 'Name two working-condition problems the worksheet ties to the Soziale Frage.',
       promptDe: 'Nenne zwei Probleme der Arbeitsbedingungen, die das Blatt mit der Sozialen Frage verbindet.',
       solution: 'Long factory hours and unsafe housing/overcrowding. Both must be named, not one example twice.',

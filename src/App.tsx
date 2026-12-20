@@ -4,6 +4,7 @@ import { ToolErrorBoundary } from './components/ToolErrorBoundary';
 import { PaperSkeleton } from './components/PaperSkeleton';
 import { QuickJumpModal } from './components/QuickJumpModal';
 import { ChatWindow } from './components/chat/ChatWindow';
+import { GroundedSourcesRail } from './components/GroundedSourcesRail';
 import { TimetableView } from './components/timetable/TimetableView';
 import { SUBJECTS, loadHub, subjectMeta } from './data/catalog';
 import { useLocalProfile } from './hooks/useLocalProfile';
@@ -163,7 +164,7 @@ export default function App() {
       );
     }
     if (!hub) return <PaperSkeleton />;
-    if (view === 'workspace') return <StudyWorkspaceView hub={hub} bilingual={bilingual} />;
+    if (view === 'workspace') return <StudyWorkspaceView hub={hub} bilingual={bilingual} onOpenProbe={() => openView('probe')} />;
     if (view === 'probe') return <ProbeLekView hub={hub} examNameLine={examNameLine} />;
     if (view === 'dna') return <TeacherDnaView hub={hub} dnaSubtitle={dnaSubtitle} />;
     if (view === 'predictor') return <LekPredictorView hub={hub} />;
@@ -254,7 +255,10 @@ export default function App() {
           Lernheft
         </button>
         <span className="hidden truncate text-xs sm:inline" style={{ color: 'var(--secondary)' }}>
-          Any School · Gymnasium · Grade 8
+          {hub ? `${meta.name} · ${hub.unitTitle}` : 'Any School · Gymnasium · Grade 8'}
+        </span>
+        <span className="hidden rounded border px-2 py-1 text-xs md:inline" style={{ borderColor: 'var(--hairline)' }}>
+          Focus · 24:10
         </span>
         <div className="ml-auto flex items-center gap-1">
           <button type="button" className="min-h-11 px-2 text-sm" onClick={() => openView('tutor')}>
@@ -298,7 +302,7 @@ export default function App() {
         </div>
       </header>
 
-      <div className="mx-auto flex max-w-[1440px]">
+      <div className="mx-auto flex max-w-[1600px]">
         <aside className="hidden w-[240px] shrink-0 border-r lg:block" style={{ borderColor: 'var(--hairline)', background: 'var(--card)' }}>
           {sidebar}
         </aside>
@@ -306,7 +310,17 @@ export default function App() {
           <ToolErrorBoundary resetKey={`${view}:${subjectId}`} onResetToSafe={resetToSafe}>
             <Suspense fallback={<PaperSkeleton />}>{toolOutlet}</Suspense>
           </ToolErrorBoundary>
+          {hub && (view === 'workspace' || view === 'probe') && (
+            <div className="mt-4 xl:hidden">
+              <GroundedSourcesRail hub={hub} compact />
+            </div>
+          )}
         </main>
+        {hub && (view === 'workspace' || view === 'probe') && (
+          <div className="hidden w-[280px] shrink-0 xl:block">
+            <GroundedSourcesRail hub={hub} />
+          </div>
+        )}
       </div>
 
       {menuOpen && (
