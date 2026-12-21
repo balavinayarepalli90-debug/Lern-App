@@ -118,6 +118,7 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
   const schema = getSubjectSchema(subject.id);
   const [uploadConfirm, setUploadConfirm] = useState<string | null>(null);
   const [analyzingPaper, setAnalyzingPaper] = useState(false);
+  const [showRawJson, setShowRawJson] = useState(false);
 
   const isBio = schema.category === 'science_lab';
   const isLanguage = schema.category === 'language';
@@ -366,6 +367,36 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
         </div>
       </header>
 
+      {/* Plain-English Teacher DNA Summary Cards */}
+      <section aria-label="Plain-English Teacher DNA profiles">
+        <p className="sub-lead" style={{ marginBottom: '12px' }}>
+          Plain-English summary of how each subject teacher usually builds tests — raw JSON stays tucked away unless you open it.
+        </p>
+        <div className="g3">
+          <div className="lh-card" style={{ borderTop: '3px solid var(--sage)' }}>
+            <strong className="font-serif text-[18px] block" style={{ color: 'var(--ink)' }}>Biology</strong>
+            <div className="my-1.5"><span className="lh-badge sage">Definitions + Diagrams</span></div>
+            <p className="text-[13.5px] m-0" style={{ color: 'var(--muted)' }}>
+              Awards full credit for labeled sketches, exact Fachbegriffe, and separating observation from explanation.
+            </p>
+          </div>
+          <div className="lh-card" style={{ borderTop: '3px solid var(--slate)' }}>
+            <strong className="font-serif text-[18px] block" style={{ color: 'var(--ink)' }}>Physics</strong>
+            <div className="my-1.5"><span className="lh-badge slate">Units + Folgefehler</span></div>
+            <p className="text-[13.5px] m-0" style={{ color: 'var(--muted)' }}>
+              Checks units (N, cm, m/s) on every answer. Gives partial credit if your method is valid after an earlier slip.
+            </p>
+          </div>
+          <div className="lh-card" style={{ borderTop: '3px solid var(--amber)' }}>
+            <strong className="font-serif text-[18px] block" style={{ color: 'var(--ink)' }}>German</strong>
+            <div className="my-1.5"><span className="lh-badge amber">Structure + Spelling</span></div>
+            <p className="text-[13.5px] m-0" style={{ color: 'var(--muted)' }}>
+              Grades clear thesis statements, paragraphs, and clean grammar citations from the text.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* Provenance & Returned-Paper Boundary Bar (Zero PII) */}
       <section className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-0.5 min-w-0">
@@ -396,26 +427,67 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
             <BookOpen className="w-3.5 h-3.5 text-[#C62828] dark:text-[#E05252]" />
             <span>Korrektur-Heft (PDF)</span>
           </a>
-          <a
-            href={TEACHER_DNA_METADATA.jsonAssetUrl}
-            download="Lehrer-DNA_LEK-Predictor.json"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-xs font-medium text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]"
+          <button
+            type="button"
+            onClick={() => setShowRawJson((v) => !v)}
+            className="lh-btn sm"
           >
             <FileJson className="w-3.5 h-3.5" />
-            <span>DNA JSON</span>
-          </a>
-          <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6] hover:border-[#1C1B19] dark:hover:border-[#F0EDE6] cursor-pointer">
-            <Upload className="w-3.5 h-3.5" />
-            <span>Import Teacher-DNA JSON</span>
-            <input
-              type="file"
-              accept=".json,application/json"
-              onChange={handleImportDnaJson}
-              className="hidden"
-            />
-          </label>
+            <span>{showRawJson ? 'Hide Advanced JSON' : 'Advanced JSON View'}</span>
+          </button>
         </div>
       </section>
+
+      {showRawJson && (
+        <div className="lh-card space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <strong className="font-serif text-[15px]" style={{ color: 'var(--ink)' }}>
+              Advanced Teacher-DNA JSON Tools
+            </strong>
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href={TEACHER_DNA_METADATA.jsonAssetUrl}
+                download="Lehrer-DNA_LEK-Predictor.json"
+                className="lh-btn sm"
+              >
+                <FileJson className="w-3.5 h-3.5" />
+                <span>Download DNA JSON</span>
+              </a>
+              <label className="lh-btn sm cursor-pointer">
+                <Upload className="w-3.5 h-3.5" />
+                <span>Import Teacher-DNA JSON</span>
+                <input
+                  type="file"
+                  accept=".json,application/json"
+                  onChange={handleImportDnaJson}
+                  className="hidden"
+                />
+              </label>
+            </div>
+          </div>
+          <pre
+            className="m-0 rounded-[8px] border p-3 font-mono text-[11.5px] overflow-x-auto"
+            style={{
+              background: 'var(--paper-subtle)',
+              borderColor: 'var(--border)',
+              color: 'var(--ink)',
+            }}
+          >
+            {JSON.stringify(
+              {
+                subject: subject.id,
+                mode: subject.activeExam.gradingMode,
+                rechenwegHalfPoint: dna.rechenwegHalfPoint,
+                folgefehlerFriendly: dna.folgefehlerFriendly,
+                curveStrictness: dna.autoReadCurveStrictness,
+                penalties: dna.penalties,
+              },
+              null,
+              2
+            )}
+          </pre>
+        </div>
+      )}
 
       {/* Dual Sub-Profile Switcher */}
       {subProfiles.length > 1 && (

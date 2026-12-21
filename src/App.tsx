@@ -1,5 +1,5 @@
-import React, { Suspense, useEffect, useState } from 'react';
-import { BookOpen, FileCheck2, FolderOpen, Home, Layers, Minimize2 } from 'lucide-react';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
+import { Minimize2 } from 'lucide-react';
 import type {
   AccessibilityPrefs,
   AppState,
@@ -40,15 +40,42 @@ import {
 import { generatePredictedProbeLek } from './services/geminiService';
 import { TopBar } from './components/TopBar';
 import { SubjectSidebar } from './components/SubjectSidebar';
-import { SourcesDrawer } from './components/SourcesDrawer';
-import { SimpleHomeView } from './components/SimpleHomeView';
-import { QuickJumpModal } from './components/QuickJumpModal';
-import { WordDefinitionPopover } from './components/WordDefinitionPopover';
+import { HomeChatView } from './components/HomeChatView';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { safeArray } from './lib/safeArray';
 import { readDsgvoConsent, type DsgvoConsentState } from './components/ConsentGateModal';
 import type { CreateAction } from './components/CreateLauncherModal';
 
+const OverviewView = React.lazy(() =>
+  import('./components/OverviewView').then((m) => ({ default: m.OverviewView }))
+);
+const SchoolDumpInboxView = React.lazy(() =>
+  import('./components/SchoolDumpInboxView').then((m) => ({ default: m.SchoolDumpInboxView }))
+);
+const SubjectsHubView = React.lazy(() =>
+  import('./components/SubjectsHubView').then((m) => ({ default: m.SubjectsHubView }))
+);
+const AccountAndScalesView = React.lazy(() =>
+  import('./components/AccountAndScalesView').then((m) => ({ default: m.AccountAndScalesView }))
+);
+const TimetableTab = React.lazy(() =>
+  import('./components/TimetableTab').then((m) => ({ default: m.TimetableTab }))
+);
+const SpickzettelBuilderModal = React.lazy(() =>
+  import('./components/SpickzettelBuilderModal').then((m) => ({ default: m.SpickzettelBuilderModal }))
+);
+const AccessibilityModal = React.lazy(() =>
+  import('./components/AccessibilityModal').then((m) => ({ default: m.AccessibilityModal }))
+);
+const SourcesDrawer = React.lazy(() =>
+  import('./components/SourcesDrawer').then((m) => ({ default: m.SourcesDrawer }))
+);
+const QuickJumpModal = React.lazy(() =>
+  import('./components/QuickJumpModal').then((m) => ({ default: m.QuickJumpModal }))
+);
+const WordDefinitionPopover = React.lazy(() =>
+  import('./components/WordDefinitionPopover').then((m) => ({ default: m.WordDefinitionPopover }))
+);
 const StudyWorkspaceView = React.lazy(() =>
   import('./components/StudyWorkspaceView').then((m) => ({ default: m.StudyWorkspaceView }))
 );
@@ -295,6 +322,7 @@ export default function App() {
   });
 
   useEffect(() => {
+    document.body.classList.toggle('rail-pinned', sidebarPinned);
     try {
       localStorage.setItem(SIDEBAR_PINNED_STORAGE_KEY, sidebarPinned ? 'true' : 'false');
     } catch {
@@ -309,6 +337,23 @@ export default function App() {
   const [consentOpen, setConsentOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [chatHistoryOpen, setChatHistoryOpen] = useState(false);
+  const [spickzettelOpen, setSpickzettelOpen] = useState(false);
+  const [a11yOpen, setA11yOpen] = useState(false);
+  const [wbAutoPlayTrigger, setWbAutoPlayTrigger] = useState(0);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const toastTimerRef = React.useRef<number | null>(null);
+
+  const showToast = useCallback((msg: string) => {
+    setToastMsg(msg);
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToastMsg(null), 2200);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   // Sync <html lang="de" | "en"> dynamically for WCAG 2.1 AA
   useEffect(() => {
@@ -330,14 +375,20 @@ export default function App() {
     return () => window.removeEventListener('hashchange', syncLegalRoute);
   }, []);
 
-  // Sync theme and accessibility classes on <html>
+  // Sync theme and all 5 accessibility attributes/classes on <html>
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle('dark', theme === 'dark');
+    root.setAttribute('data-theme', theme);
     root.classList.toggle('a11y-dyslexia', state.accessibility.dyslexiaSpacing);
+    root.setAttribute('data-dyslexia', String(state.accessibility.dyslexiaSpacing));
+    root.setAttribute('data-rule', String(state.accessibility.readingRulerActive));
     root.classList.toggle('a11y-high-contrast', state.accessibility.highContrastInk);
+    root.setAttribute('data-contrast', String(state.accessibility.highContrastInk));
     root.classList.toggle('a11y-reduced-motion', state.accessibility.reducedMotion);
+    root.setAttribute('data-reduced', String(state.accessibility.reducedMotion));
     root.classList.toggle('a11y-large-buttons', state.accessibility.largeButtons);
+    root.setAttribute('data-bigtap', String(state.accessibility.largeButtons));
     try {
       localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
@@ -426,9 +477,7 @@ export default function App() {
   const survivalModeActive =
     state.survivalModeOverride !== null ? state.survivalModeOverride : survivalModeAuto;
 
-  const inboxPendingCount = state.inboxItems.filter(
-    (item) => item.status === 'needs_review' || item.status === 'duplicate_flagged'
-  ).length;
+  const inboxCount = state.inboxItems.filter((item) => item.status !== 'dismissed').length;
 
   const subjectDiffAlerts = state.inboxItems
     .filter((i) => i.detectedSubjectId === activeSubject.id)
@@ -1238,6 +1287,67 @@ export default function App() {
     }));
   };
 
+  const handleQuickSaveNote = (noteText: string) => {
+    const newItem: InboxItem = {
+      id: `note-${Date.now()}`,
+      fileName: noteText,
+      uploadedAt: new Date().toISOString().slice(0, 10),
+      detectedSubjectId: state.activeSubjectId,
+      detectedTopic: noteText.slice(0, 48),
+      detectedDocType: 'note',
+      detectedDate: new Date().toISOString().slice(0, 10),
+      confidenceLabel: 'High',
+      sharpnessScore: 100,
+      status: 'needs_review',
+      previewSnippet: noteText,
+      rotationDeg: 0,
+      selected: false,
+    };
+    setState((prev) => ({ ...prev, inboxItems: [newItem, ...prev.inboxItems] }));
+    showToast('Saved to School Dump Inbox');
+  };
+
+  const handleMergeSelectedItems = (selectedIds: string[]) => {
+    setState((prev) => {
+      const idSet = new Set(selectedIds);
+      const chosen = prev.inboxItems.filter((it) => idSet.has(it.id));
+      if (chosen.length < 2) return prev;
+      const mergedItem: InboxItem = {
+        id: `merged-${Date.now()}`,
+        fileName: `Merged_${chosen.length}_Pages.pdf`,
+        uploadedAt: new Date().toISOString().slice(0, 10),
+        detectedSubjectId: chosen[0].detectedSubjectId,
+        detectedTopic: `Merged ${chosen.length} pages`,
+        detectedDocType: 'worksheet',
+        detectedDate: new Date().toISOString().slice(0, 10),
+        confidenceLabel: 'High',
+        sharpnessScore: Math.max(...chosen.map((c) => c.sharpnessScore)),
+        status: 'merged',
+        previewSnippet: chosen.map((c) => c.fileName).join(' · '),
+        rotationDeg: 0,
+        selected: false,
+      };
+      const remaining = prev.inboxItems.filter((it) => !idSet.has(it.id));
+      return { ...prev, inboxItems: [mergedItem, ...remaining] };
+    });
+  };
+
+  const handleResetSavedData = () => {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(THEME_STORAGE_KEY);
+      localStorage.removeItem(SIDEBAR_PINNED_STORAGE_KEY);
+      localStorage.removeItem('lernheft_timetable_tasks_v1');
+      localStorage.removeItem('lernheft_spickzettel_bullets_v1');
+    } catch {
+      // Ignore storage errors
+    }
+    setTheme('light');
+    setSidebarPinned(false);
+    setState(createInitialAppState());
+    showToast('Saved settings & tasks cleared');
+  };
+
   // --- Tutor (F38–F40) handler ---
   const handleAppendTutorMessages = (subjectId: string, messages: TutorMessage[]) => {
     setState((prev) => ({
@@ -1338,26 +1448,16 @@ export default function App() {
   const ss = String(studySecondsLeft % 60).padStart(2, '0');
   const studyBlockLabel = `Focus · ${mm}:${ss}`;
 
-  const showRightSourcesRail =
-    !distractionFree && state.activeView !== 'probe_lek' && state.activeView !== 'home';
+  const showRightSourcesRail = !distractionFree && state.activeView === 'workspace';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F6F2] dark:bg-[#161513] text-[#1C1B19] dark:text-[#F0EDE6] transition-colors duration-200">
-      {/* F86 Reading Ruler Spotlight */}
-      {state.accessibility.readingRulerActive && (
-        <>
-          <div
-            aria-hidden="true"
-            className="pointer-events-none fixed inset-x-0 top-0 z-30 reading-ruler-dim no-print"
-            style={{ height: Math.max(0, rulerY - 38) }}
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none fixed inset-x-0 bottom-0 z-30 reading-ruler-dim no-print"
-            style={{ top: rulerY + 38 }}
-          />
-        </>
-      )}
+    <>
+      {/* Reading Rule Spotlight (horizontal cursor-tracking band) */}
+      <div
+        className="reading-rule no-print"
+        aria-hidden="true"
+        style={{ top: `${rulerY}px` }}
+      />
 
       {/* F87 Distraction-Free Full-Screen Exit Control */}
       {distractionFree && (
@@ -1365,7 +1465,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setDistractionFree(false)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6] shadow-sm hover:border-[#1C1B19] dark:hover:border-[#F0EDE6]"
+            className="lh-btn sm"
           >
             <Minimize2 className="w-3.5 h-3.5" />
             <span>Exit Focus (F)</span>
@@ -1376,459 +1476,410 @@ export default function App() {
       {/* WCAG 2.1 AA Skip-to-Content Link */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded-[6px] focus:bg-[#1C1B19] focus:text-[#F7F6F2] dark:focus:bg-[#F0EDE6] dark:focus:text-[#161513] focus:text-xs focus:font-semibold"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[300] focus:px-3 focus:py-2 focus:rounded-[6px] focus:bg-[#1C1B19] focus:text-[#F7F6F2] focus:text-xs focus:font-semibold"
       >
         {state.languageMode === 'de_only' ? 'Zum Hauptinhalt springen' : 'Skip to content'}
       </a>
 
-      {/* Top Bar */}
-      {!distractionFree && (
-        <TopBar
-          subject={activeSubject}
-          activeView={state.activeView}
-          languageMode={state.languageMode}
-          onToggleLanguage={handleToggleLanguage}
-          theme={theme}
-          onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
-          onSelectView={handleSelectView}
-          studyBlockLabel={studyBlockLabel}
-          studyBlockRunning={studyRunning}
-          onToggleStudyBlock={() => setStudyRunning((r) => !r)}
-          onOpenMobileNav={() => setMobileNavOpen(true)}
-          onOpenMobileSources={() => setMobileSourcesOpen(true)}
-          strictExamLocked={strictExamLocked}
-          userProfile={state.userProfile}
-          adaptiveMode={adaptiveMode}
-          complexityOverride={state.complexityOverride}
-          onChangeComplexity={handleChangeComplexity}
-          energyLevel={state.energyLevel}
-          onChangeEnergy={handleChangeEnergy}
-          accessibility={state.accessibility}
-          onUpdateAccessibility={handleUpdateAccessibility}
-          planTier={state.planTier}
-          distractionFree={distractionFree}
-          onToggleDistractionFree={() => setDistractionFree((prev) => !prev)}
-          tutorOpen={tutorOpen}
-          onToggleTutor={() => setTutorOpen((o) => !o)}
-          onOpenShortcuts={() => setShortcutsOpen(true)}
-          onOpenAccount={(tab = 'account') => setAccountModal({ open: true, tab })}
-          onOpenConsent={() => setConsentOpen(true)}
-        />
-      )}
-
-      {/* Main Layout */}
-      <div className="flex-1 flex min-h-0">
-        {/* Desktop Edge Rail (>= 768px): 54px hover/focus overlay or 248px pinned docked */}
+      <div className="lh-shell">
+        {/* Hover-to-expand floating left rail (desktop) */}
         {!distractionFree && (
-          <div className="hidden md:flex no-print">
-            <SubjectSidebar
-              subjects={state.subjects}
-              activeSubjectId={activeSubject.id}
-              activeView={state.activeView}
-              activeDailySubTab={dailyFlowInitialTab}
-              languageMode={state.languageMode}
-              strictExamLocked={strictExamLocked}
-              showPowerTools={state.showPowerTools}
-              onTogglePowerTools={() =>
-                setState((prev) => ({ ...prev, showPowerTools: !prev.showPowerTools }))
-              }
-              inboxPendingCount={inboxPendingCount}
-              planTier={state.planTier}
-              theme={theme}
-              onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
-              tutorOpen={tutorOpen}
-              onToggleTutor={() => setTutorOpen((o) => !o)}
-              onOpenSources={() => setMobileSourcesOpen(true)}
-              activeSourceCount={safeArray(activeSubject.sources).length}
-              onOpenTimetable={() => {
-                setDailyFlowInitialTab('timetable');
-                handleSelectView('daily_flow');
-              }}
-              onOpenSpickzettel={() => {
-                setDailyFlowInitialTab('spickzettel');
-                handleSelectView('daily_flow');
-              }}
-              onOpenDailyFlowOverview={() => {
-                setDailyFlowInitialTab('overview');
-                handleSelectView('daily_flow');
-              }}
-              onOpenInbox={() => setInboxOpen(true)}
-              onOpenAccount={(tab = 'account') => setAccountModal({ open: true, tab })}
-              onSelectSubject={handleSelectSubject}
-              onSelectView={handleSelectView}
-              onAddSubject={handleAddSubject}
-              desktopEdgeRail
-              pinned={sidebarPinned}
-              onTogglePinned={() => setSidebarPinned((p) => !p)}
-            />
-          </div>
-        )}
-
-        {/* Center Main Content Area */}
-        <main id="main-content" className="flex-1 min-w-0 px-3 sm:px-6 lg:px-8 py-5 pb-20 md:pb-6 overflow-y-auto overflow-x-clip">
-          <ErrorBoundary
-            resetKey={`${activeSubject.id}:${state.activeView}`}
-            onResetToSafe={() =>
-              setState((prev) => ({
-                ...prev,
-                activeSubjectId: 'physics',
-                activeView: 'workspace',
-              }))
-            }
-          >
-            <Suspense fallback={<PaperSkeleton />}>
-              {state.activeView === 'home' && (
-                <SimpleHomeView
-                  subject={activeSubject}
-                  subjects={state.subjects}
-                  userProfile={state.userProfile}
-                  adaptiveMode={adaptiveMode}
-                  complexityOverride={state.complexityOverride}
-                  onChangeComplexity={handleChangeComplexity}
-                  energyLevel={state.energyLevel}
-                  onChangeEnergy={handleChangeEnergy}
-                  languageMode={state.languageMode}
-                  streakDays={state.streakDays}
-                  streakFreezeActive={state.streakFreezeActive}
-                  onToggleStreakFreeze={handleToggleStreakFreeze}
-                  inboxPendingCount={inboxPendingCount}
-                  showPowerTools={state.showPowerTools}
-                  onTogglePowerTools={() =>
-                    setState((prev) => ({ ...prev, showPowerTools: !prev.showPowerTools }))
-                  }
-                  onOpenInbox={() => setInboxOpen(true)}
-                  onOpenAccount={(tab?: string) =>
-                    setAccountModal({ open: true, tab: tab === 'plans' ? 'plans' : 'account' })
-                  }
-                  onSelectSubject={handleSelectSubject}
-                  onSelectView={handleSelectView}
-                  onOpenTutor={() => setTutorOpen(true)}
-                  onOpenScanner={() => setScannerOpen(true)}
-                  onOpenSpickzettel={() => {
-                    setDailyFlowInitialTab('spickzettel');
-                    handleSelectView('daily_flow');
-                  }}
-                  onQuickAskTutor={(prompt: string) => {
-                    setPendingTutorPrompt(prompt);
-                    setTutorOpen(true);
-                  }}
-                  onOpenLegal={(page) =>
-                    handleSelectView(page === 'impressum' ? 'legal_impressum' : 'legal_datenschutz')
-                  }
-                  onOpenConsent={() => setConsentOpen(true)}
-                  onOpenCreate={() => setCreateOpen(true)}
-                  onOpenChatHistory={() => setChatHistoryOpen(true)}
-                />
-              )}
-
-              {state.activeView === 'workspace' && (
-                <StudyWorkspaceView
-                  subject={activeSubject}
-                  languageMode={state.languageMode}
-                  streakDays={state.streakDays}
-                  survivalModeActive={survivalModeActive}
-                  onToggleSurvivalMode={() =>
-                    setState((prev) => ({
-                      ...prev,
-                      survivalModeOverride: !survivalModeActive,
-                    }))
-                  }
-                  activeCardIndex={activeCardIndex}
-                  hintLevel={hintLevel}
-                  onSetHintLevel={setHintLevel}
-                  onNextCard={() => {
-                    setActiveCardIndex(
-                      (idx) => (idx + 1) % Math.max(1, safeArray(activeSubject.flashcards).length)
-                    );
-                    setHintLevel(0);
-                  }}
-                  onRateCardMastery={handleRateCardMastery}
-                  onInspectCitation={(source, pageNumber) => setPreviewSource({ source, pageNumber })}
-                  onJumpToActiveMode={(mode) => {
-                    setActiveLearningMode(mode as ActiveModeId);
-                    handleSelectView('active_learning');
-                  }}
-                  onOpenMorningWarmup={() => setMorningWarmupOpen(true)}
-                  onOpenPredictor={() => handleSelectView('lek_predictor')}
-                  onAddFlashcard={handleAddFlashcardDirect}
-                  adaptiveMode={adaptiveMode}
-                  complexityOverride={state.complexityOverride}
-                  energyLevel={state.energyLevel}
-                />
-              )}
-
-              {state.activeView === 'probe_lek' && (
-                <ProbeLekView
-                  subject={activeSubject}
-                  allSubjects={state.subjects}
-                  languageMode={state.languageMode}
-                  strictExamLocked={strictExamLocked}
-                  onSetStrictExamLocked={setStrictExamLocked}
-                  onUpdateExam={handleUpdateExam}
-                  userProfile={state.userProfile}
-                  onOpenMistakePodcast={() => {
-                    setActiveLearningMode('podcast');
-                    handleSelectView('active_learning');
-                  }}
-                  onAutoRebuildPlan={handleAutoRebuildPlan}
-                />
-              )}
-
-              {state.activeView === 'teacher_dna' && (
-                <TeacherDnaView
-                  subject={activeSubject}
-                  languageMode={state.languageMode}
-                  onUpdateTeacherDna={handleUpdateTeacherDna}
-                  onToggleGradingMode={(mode) =>
-                    updateActiveSubject((subj) => ({
-                      ...subj,
-                      activeExam: { ...subj.activeExam, gradingMode: mode },
-                    }))
-                  }
-                  onUpdateReturnedAudit={(audit) =>
-                    updateActiveSubject((subj) => ({
-                      ...subj,
-                      returnedTestAudit: audit,
-                    }))
-                  }
-                  onImportTeacherDnaProfiles={(profiles) =>
-                    handleImportTeacherDnaProfiles(profiles, 'Imported Teacher DNA')
-                  }
-                />
-              )}
-
-              {state.activeView === 'lek_predictor' && (
-                <LekPredictorView
-                  subject={activeSubject}
-                  languageMode={state.languageMode}
-                  onGeneratePredictedExam={handleGeneratePredictedExam}
-                  onBumpHomeworkStruggle={handleBumpHomeworkStruggleTopic}
-                  onSubmitPostTestFeedback={handleSubmitPostTestFeedback}
-                  generatingExam={generatingExam}
-                />
-              )}
-
-              {state.activeView === 'active_learning' && (
-                <ActiveLearningView
-                  subject={activeSubject}
-                  languageMode={state.languageMode}
-                  initialMode={activeLearningMode}
-                  onRateCardMastery={handleRateCardMastery}
-                  onClearWeakSpot={handleClearWeakSpot}
-                  onUpdateWeakSpotVariation={handleUpdateWeakSpotVariation}
-                  onAddFlashcardAndBoostPredictor={handleAddFlashcardAndBoostPredictor}
-                  onAddMemoryHook={handleAddMemoryHook}
-                  onSavePodcast={handleSavePodcast}
-                />
-              )}
-
-              {state.activeView === 'daily_flow' && (
-                <DailyFlowView
-                  appState={state}
-                  subject={activeSubject}
-                  languageMode={state.languageMode}
-                  survivalModeActive={survivalModeActive}
-                  onToggleSurvivalMode={() =>
-                    setState((prev) => ({
-                      ...prev,
-                      survivalModeOverride: !survivalModeActive,
-                    }))
-                  }
-                  onUpdateLekDate={(date) =>
-                    updateActiveSubject((subj) => ({ ...subj, upcomingLekDate: date }))
-                  }
-                  studyPhase={studyPhase}
-                  studySecondsLeft={studySecondsLeft}
-                  studyRunning={studyRunning}
-                  onSelectStudyPhase={(phase) => {
-                    setStudyPhase(phase);
-                    setStudyRunning(false);
-                    setStudySecondsLeft(phase === 'drill' ? 30 * 60 : 15 * 60);
-                  }}
-                  onToggleStudyRunning={() => setStudyRunning((r) => !r)}
-                  onResetStudyBlock={() => {
-                    setStudyRunning(false);
-                    setStudySecondsLeft(studyPhase === 'drill' ? 30 * 60 : 15 * 60);
-                  }}
-                  onOpenMorningWarmup={() => setMorningWarmupOpen(true)}
-                  onAddCatchUpPack={handleAddCatchUpPack}
-                  onUpdateDriveBackup={handleUpdateDriveBackup}
-                  onImportBackupJson={handleImportBackupJson}
-                  lernzettelLock={state.lernzettelLock}
-                  onUpdateLernzettelLock={handleUpdateLernzettelLock}
-                  streakFreezeActive={state.streakFreezeActive}
-                  onToggleStreakFreeze={handleToggleStreakFreeze}
-                  studyRooms={state.studyRooms}
-                  onCreateStudyRoom={handleCreateStudyRoom}
-                  onJoinStudyRoom={handleJoinStudyRoom}
-                  offlinePackSavedAt={state.offlinePackCachedAt}
-                  onSaveOfflinePack={handleSaveOfflinePack}
-                  userProfile={state.userProfile}
-                  homeworkEstimates={state.homeworkEstimates}
-                  onUpdateHomeworkEstimates={handleUpdateHomeworkEstimates}
-                  initialSubTab={dailyFlowInitialTab}
-                  onSubTabChange={setDailyFlowInitialTab}
-                  onSelectSubject={handleSelectSubject}
-                />
-              )}
-
-              {state.activeView === 'whiteboard' && (
-                <WhiteboardView
-                  subject={activeSubject}
-                  languageMode={state.languageMode}
-                  onExit={() => handleSelectView('home')}
-                />
-              )}
-
-              {state.activeView === 'study_plan' && (
-                <StudyPlanWizardView
-                  subjects={state.subjects}
-                  activeSubject={activeSubject}
-                  languageMode={state.languageMode}
-                  onStartSession={(subjId) => {
-                    handleSelectSubject(subjId);
-                    handleSelectView('quiz');
-                  }}
-                  onBack={() => handleSelectView('home')}
-                />
-              )}
-
-              {state.activeView === 'quiz' && (
-                <FocusedQuizRunner
-                  subject={activeSubject}
-                  languageMode={state.languageMode}
-                  onExportToFlashcards={(frontDe, backDe) => {
-                    handleAddFlashcardDirect({
-                      id: `fc-quiz-${Date.now()}`,
-                      topicId: activeSubject.predictorTopics[0]?.id || 'quiz',
-                      topicLabel: activeSubject.unitName,
-                      type: 'concept',
-                      frontDe,
-                      frontEn: frontDe,
-                      backDe,
-                      backEn: backDe,
-                      fachbegriffe: [activeSubject.germanName],
-                      hint1De: 'Aus dem Fokus-Quiz gespeichert.',
-                      hint1En: 'Saved from Focused Quiz.',
-                      hint2De: 'Achte auf genaue Fachbegriffe.',
-                      hint2En: 'Use exact terminology.',
-                      sourceId: activeSubject.sources[0]?.id || 'src-quiz',
-                      sourceCitation: activeSubject.sources[0]?.shortCitation || 'Heft S. 1',
-                      mastery: 'shaky',
-                      reviewCount: 0,
-                    });
-                  }}
-                  onExit={() => handleSelectView('home')}
-                />
-              )}
-
-              {(state.activeView === 'legal_impressum' || state.activeView === 'legal_datenschutz') && (
-                <LegalPagesView
-                  page={state.activeView === 'legal_impressum' ? 'impressum' : 'datenschutz'}
-                  languageMode={state.languageMode}
-                  onSwitchPage={(p) =>
-                    handleSelectView(p === 'impressum' ? 'legal_impressum' : 'legal_datenschutz')
-                  }
-                  onBack={() => handleSelectView('home')}
-                  onOpenConsent={() => setConsentOpen(true)}
-                />
-              )}
-            </Suspense>
-          </ErrorBoundary>
-        </main>
-
-        {/* Right Grounded Sources Drawer (NotebookLM-style, now includes Copy NotebookLM Prompt) */}
-        {showRightSourcesRail && (
-          <div className="hidden xl:block no-print">
-            <SourcesDrawer
-              subject={activeSubject}
-              languageMode={state.languageMode}
-              lernzettelLock={state.lernzettelLock}
-              notesDiffAlerts={subjectDiffAlerts}
-              onResolveDiffAlert={handleResolveDiffAlert}
-              onOpenScanner={() => setScannerOpen(true)}
-              onInspectSource={(source, pageNumber) => setPreviewSource({ source, pageNumber })}
-              onMarkHomeworkStruggle={handleMarkHomeworkStruggle}
-            />
-          </div>
-        )}
-      </div>
-
-      {/* Mobile Left Nav Drawer (< 768px) */}
-      {mobileNavOpen && (
-        <div className="fixed inset-0 z-50 md:hidden flex bg-black/40 no-print animate-backdrop-in">
           <SubjectSidebar
-            subjects={state.subjects}
-            activeSubjectId={activeSubject.id}
             activeView={state.activeView}
-            activeDailySubTab={dailyFlowInitialTab}
             languageMode={state.languageMode}
             strictExamLocked={strictExamLocked}
-            showPowerTools={state.showPowerTools}
-            onTogglePowerTools={() =>
-              setState((prev) => ({ ...prev, showPowerTools: !prev.showPowerTools }))
-            }
-            inboxPendingCount={inboxPendingCount}
-            planTier={state.planTier}
-            theme={theme}
-            onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
-            tutorOpen={tutorOpen}
-            onToggleTutor={() => {
-              setMobileNavOpen(false);
-              setTutorOpen((o) => !o);
+            inboxCount={inboxCount}
+            subjectCount={state.subjects.length}
+            pinned={sidebarPinned}
+            onTogglePinned={() => {
+              const next = !sidebarPinned;
+              setSidebarPinned(next);
+              showToast(next ? 'Sidebar pinned' : 'Sidebar set to hover-expand');
             }}
-            onOpenSources={() => {
-              setMobileNavOpen(false);
-              setMobileSourcesOpen(true);
-            }}
-            activeSourceCount={safeArray(activeSubject.sources).length}
-            onOpenTimetable={() => {
-              setDailyFlowInitialTab('timetable');
-              handleSelectView('daily_flow');
-              setMobileNavOpen(false);
-            }}
-            onOpenSpickzettel={() => {
-              setDailyFlowInitialTab('spickzettel');
-              handleSelectView('daily_flow');
-              setMobileNavOpen(false);
-            }}
-            onOpenDailyFlowOverview={() => {
-              setDailyFlowInitialTab('overview');
-              handleSelectView('daily_flow');
-              setMobileNavOpen(false);
-            }}
-            studyBlockLabel={studyBlockLabel}
-            studyBlockRunning={studyRunning}
-            onToggleStudyBlock={() => setStudyRunning((r) => !r)}
-            onOpenInbox={() => {
-              setMobileNavOpen(false);
-              setInboxOpen(true);
-            }}
-            onOpenAccount={(tab = 'account') => {
-              setMobileNavOpen(false);
-              setAccountModal({ open: true, tab });
-            }}
-            onSelectSubject={handleSelectSubject}
             onSelectView={handleSelectView}
-            onAddSubject={handleAddSubject}
-            onCloseMobile={() => setMobileNavOpen(false)}
+            onOpenCommandPalette={() => setQuickJumpOpen(true)}
           />
-          <button
-            type="button"
-            aria-label="Close navigation backdrop"
-            className="flex-1"
-            onClick={() => setMobileNavOpen(false)}
-          />
-        </div>
-      )}
+        )}
 
-      {/* Grounded Sources Slide-Over Drawer (opened on mobile/tablet OR from sidebar Sources on Home/Probe-LEK) */}
+        {/* Mobile slide-over navigation drawer (<= 720px) */}
+        {mobileNavOpen && !distractionFree && (
+          <SubjectSidebar
+            activeView={state.activeView}
+            languageMode={state.languageMode}
+            strictExamLocked={strictExamLocked}
+            inboxCount={inboxCount}
+            subjectCount={state.subjects.length}
+            mobileOpen
+            onCloseMobile={() => setMobileNavOpen(false)}
+            onSelectView={handleSelectView}
+            onOpenCommandPalette={() => setQuickJumpOpen(true)}
+          />
+        )}
+
+        <div className="lh-main">
+          {!distractionFree && (
+            <TopBar
+              activeView={state.activeView}
+              subject={activeSubject}
+              subjectCount={state.subjects.length}
+              country={state.userProfile.country}
+              languageMode={state.languageMode}
+              theme={theme}
+              strictExamLocked={strictExamLocked}
+              onToggleTheme={() => {
+                const next = theme === 'dark' ? 'light' : 'dark';
+                setTheme(next);
+                showToast(next === 'dark' ? 'Warm Dark (#161513)' : 'Light Paper (#F7F6F2)');
+              }}
+              onOpenMobileNav={() => setMobileNavOpen(true)}
+              onOpenCommandPalette={() => setQuickJumpOpen(true)}
+              onOpenSpickzettel={() => setSpickzettelOpen(true)}
+              onOpenAccessibility={() => setA11yOpen(true)}
+              onSelectView={handleSelectView}
+            />
+          )}
+
+          <div className="flex-1 flex min-h-0 min-w-0">
+            <main id="main-content" className="lh-workspace min-w-0 flex-1">
+              <ErrorBoundary
+                resetKey={`${activeSubject.id}:${state.activeView}`}
+                onResetToSafe={() =>
+                  setState((prev) => ({
+                    ...prev,
+                    activeSubjectId: 'biology',
+                    activeView: 'home',
+                  }))
+                }
+              >
+                <Suspense fallback={<PaperSkeleton />}>
+                  {state.activeView === 'home' && (
+                    <HomeChatView
+                      subject={activeSubject}
+                      subjects={state.subjects}
+                      adaptiveMode={adaptiveMode}
+                      complexityOverride={state.complexityOverride}
+                      classGrade={state.userProfile.classGrade}
+                      languageMode={state.languageMode}
+                      historyMessages={state.tutorHistoryBySubject[activeSubject.id] ?? []}
+                      onAppendMessages={handleAppendTutorMessages}
+                      onSelectSubject={handleSelectSubject}
+                      onSelectView={handleSelectView}
+                      onStartWhiteboard={() => {
+                        setWbAutoPlayTrigger((n) => n + 1);
+                        handleSelectView('whiteboard');
+                      }}
+                      onOpenSpickzettel={() => setSpickzettelOpen(true)}
+                      onAddFlashcard={handleAddFlashcardDirect}
+                      onInspectCitation={handleInspectCitation}
+                      onToast={showToast}
+                    />
+                  )}
+
+                  {state.activeView === 'overview' && (
+                    <OverviewView
+                      subjects={state.subjects}
+                      inboxItems={state.inboxItems}
+                      languageMode={state.languageMode}
+                      onSelectView={handleSelectView}
+                      onQuickSaveNote={handleQuickSaveNote}
+                    />
+                  )}
+
+                  {state.activeView === 'inbox' && (
+                    <SchoolDumpInboxView
+                      subjects={state.subjects}
+                      inboxItems={state.inboxItems}
+                      languageMode={state.languageMode}
+                      onAddInboxItem={handleAddInboxItem}
+                      onUpdateInboxItem={handleUpdateInboxItem}
+                      onMergeSelectedItems={handleMergeSelectedItems}
+                      onFileItemToSubject={handleFileItemToSubject}
+                      onKeepSharpest={handleKeepSharpest}
+                      onResolveDiffAlert={handleResolveDiffAlert}
+                      onToast={showToast}
+                    />
+                  )}
+
+                  {state.activeView === 'subjects' && (
+                    <SubjectsHubView
+                      subjects={state.subjects}
+                      activeSubjectId={activeSubject.id}
+                      languageMode={state.languageMode}
+                      onSelectSubject={handleSelectSubject}
+                      onSelectView={handleSelectView}
+                      onAddSubject={handleAddSubject}
+                      onOpenSources={() => setMobileSourcesOpen(true)}
+                      onToast={showToast}
+                    />
+                  )}
+
+                  {state.activeView === 'workspace' && (
+                    <StudyWorkspaceView
+                      subject={activeSubject}
+                      languageMode={state.languageMode}
+                      streakDays={state.streakDays}
+                      survivalModeActive={survivalModeActive}
+                      onToggleSurvivalMode={() =>
+                        setState((prev) => ({
+                          ...prev,
+                          survivalModeOverride: !survivalModeActive,
+                        }))
+                      }
+                      activeCardIndex={activeCardIndex}
+                      hintLevel={hintLevel}
+                      onSetHintLevel={setHintLevel}
+                      onNextCard={() => {
+                        setActiveCardIndex(
+                          (idx) => (idx + 1) % Math.max(1, safeArray(activeSubject.flashcards).length)
+                        );
+                        setHintLevel(0);
+                      }}
+                      onRateCardMastery={handleRateCardMastery}
+                      onInspectCitation={(source, pageNumber) => setPreviewSource({ source, pageNumber })}
+                      onJumpToActiveMode={(mode) => {
+                        setActiveLearningMode(mode as ActiveModeId);
+                        handleSelectView('active_learning');
+                      }}
+                      onOpenMorningWarmup={() => setMorningWarmupOpen(true)}
+                      onOpenPredictor={() => handleSelectView('lek_predictor')}
+                      onAddFlashcard={handleAddFlashcardDirect}
+                      adaptiveMode={adaptiveMode}
+                      complexityOverride={state.complexityOverride}
+                      energyLevel={state.energyLevel}
+                    />
+                  )}
+
+                  {state.activeView === 'whiteboard' && (
+                    <WhiteboardView
+                      subject={activeSubject}
+                      languageMode={state.languageMode}
+                      autoPlayTrigger={wbAutoPlayTrigger}
+                      onExit={() => handleSelectView('home')}
+                    />
+                  )}
+
+                  {state.activeView === 'probe_lek' && (
+                    <ProbeLekView
+                      subject={activeSubject}
+                      allSubjects={state.subjects}
+                      languageMode={state.languageMode}
+                      strictExamLocked={strictExamLocked}
+                      onSetStrictExamLocked={setStrictExamLocked}
+                      onUpdateExam={handleUpdateExam}
+                      userProfile={state.userProfile}
+                      onOpenMistakePodcast={() => {
+                        setActiveLearningMode('podcast');
+                        handleSelectView('active_learning');
+                      }}
+                      onAutoRebuildPlan={handleAutoRebuildPlan}
+                    />
+                  )}
+
+                  {state.activeView === 'quiz' && (
+                    <FocusedQuizRunner
+                      subject={activeSubject}
+                      languageMode={state.languageMode}
+                      onExportToFlashcards={(frontDe, backDe) => {
+                        handleAddFlashcardDirect({
+                          id: `fc-quiz-${Date.now()}`,
+                          topicId: activeSubject.predictorTopics[0]?.id || 'quiz',
+                          topicLabel: activeSubject.unitName,
+                          type: 'concept',
+                          frontDe,
+                          frontEn: frontDe,
+                          backDe,
+                          backEn: backDe,
+                          fachbegriffe: [activeSubject.germanName],
+                          hint1De: 'Aus dem Fokus-Quiz gespeichert.',
+                          hint1En: 'Saved from Focused Quiz.',
+                          hint2De: 'Achte auf genaue Fachbegriffe.',
+                          hint2En: 'Use exact terminology.',
+                          sourceId: activeSubject.sources[0]?.id || 'src-quiz',
+                          sourceCitation: activeSubject.sources[0]?.shortCitation || 'Heft S. 1',
+                          mastery: 'shaky',
+                          reviewCount: 0,
+                        });
+                        showToast('Saved to Flashcards');
+                      }}
+                      onExit={() => handleSelectView('home')}
+                    />
+                  )}
+
+                  {state.activeView === 'teacher_dna' && (
+                    <TeacherDnaView
+                      subject={activeSubject}
+                      languageMode={state.languageMode}
+                      onUpdateTeacherDna={handleUpdateTeacherDna}
+                      onToggleGradingMode={(mode) =>
+                        updateActiveSubject((subj) => ({
+                          ...subj,
+                          activeExam: { ...subj.activeExam, gradingMode: mode },
+                        }))
+                      }
+                      onUpdateReturnedAudit={(audit) =>
+                        updateActiveSubject((subj) => ({
+                          ...subj,
+                          returnedTestAudit: audit,
+                        }))
+                      }
+                      onImportTeacherDnaProfiles={(profiles) =>
+                        handleImportTeacherDnaProfiles(profiles, 'Imported Teacher DNA')
+                      }
+                    />
+                  )}
+
+                  {state.activeView === 'lek_predictor' && (
+                    <LekPredictorView
+                      subject={activeSubject}
+                      languageMode={state.languageMode}
+                      onGeneratePredictedExam={handleGeneratePredictedExam}
+                      onBumpHomeworkStruggle={handleBumpHomeworkStruggleTopic}
+                      onSubmitPostTestFeedback={handleSubmitPostTestFeedback}
+                      generatingExam={generatingExam}
+                    />
+                  )}
+
+                  {state.activeView === 'timetable' && (
+                    <TimetableTab
+                      subjects={state.subjects}
+                      activeSubjectId={activeSubject.id}
+                      languageMode={state.languageMode}
+                      onSelectSubject={(id) => {
+                        handleSelectSubject(id);
+                        handleSelectView('home');
+                      }}
+                    />
+                  )}
+
+                  {state.activeView === 'settings' && (
+                    <AccountAndScalesView
+                      userProfile={state.userProfile}
+                      subjects={state.subjects}
+                      languageMode={state.languageMode}
+                      onUpdateProfile={handleUpdateProfile}
+                      onResetSavedData={handleResetSavedData}
+                      onSelectView={handleSelectView}
+                      onOpenConsent={() => setConsentOpen(true)}
+                      onToast={showToast}
+                    />
+                  )}
+
+                  {state.activeView === 'active_learning' && (
+                    <ActiveLearningView
+                      subject={activeSubject}
+                      languageMode={state.languageMode}
+                      initialMode={activeLearningMode}
+                      onRateCardMastery={handleRateCardMastery}
+                      onClearWeakSpot={handleClearWeakSpot}
+                      onUpdateWeakSpotVariation={handleUpdateWeakSpotVariation}
+                      onAddFlashcardAndBoostPredictor={handleAddFlashcardAndBoostPredictor}
+                      onAddMemoryHook={handleAddMemoryHook}
+                      onSavePodcast={handleSavePodcast}
+                    />
+                  )}
+
+                  {state.activeView === 'daily_flow' && (
+                    <DailyFlowView
+                      appState={state}
+                      subject={activeSubject}
+                      languageMode={state.languageMode}
+                      survivalModeActive={survivalModeActive}
+                      onToggleSurvivalMode={() =>
+                        setState((prev) => ({
+                          ...prev,
+                          survivalModeOverride: !survivalModeActive,
+                        }))
+                      }
+                      onUpdateLekDate={(date) =>
+                        updateActiveSubject((subj) => ({ ...subj, upcomingLekDate: date }))
+                      }
+                      studyPhase={studyPhase}
+                      studySecondsLeft={studySecondsLeft}
+                      studyRunning={studyRunning}
+                      onSelectStudyPhase={(phase) => {
+                        setStudyPhase(phase);
+                        setStudyRunning(false);
+                        setStudySecondsLeft(phase === 'drill' ? 30 * 60 : 15 * 60);
+                      }}
+                      onToggleStudyRunning={() => setStudyRunning((r) => !r)}
+                      onResetStudyBlock={() => {
+                        setStudyRunning(false);
+                        setStudySecondsLeft(studyPhase === 'drill' ? 30 * 60 : 15 * 60);
+                      }}
+                      onOpenMorningWarmup={() => setMorningWarmupOpen(true)}
+                      onAddCatchUpPack={handleAddCatchUpPack}
+                      onUpdateDriveBackup={handleUpdateDriveBackup}
+                      onImportBackupJson={handleImportBackupJson}
+                      lernzettelLock={state.lernzettelLock}
+                      onUpdateLernzettelLock={handleUpdateLernzettelLock}
+                      streakFreezeActive={state.streakFreezeActive}
+                      onToggleStreakFreeze={handleToggleStreakFreeze}
+                      studyRooms={state.studyRooms}
+                      onCreateStudyRoom={handleCreateStudyRoom}
+                      onJoinStudyRoom={handleJoinStudyRoom}
+                      offlinePackSavedAt={state.offlinePackCachedAt}
+                      onSaveOfflinePack={handleSaveOfflinePack}
+                      userProfile={state.userProfile}
+                      homeworkEstimates={state.homeworkEstimates}
+                      onUpdateHomeworkEstimates={handleUpdateHomeworkEstimates}
+                      initialSubTab={dailyFlowInitialTab}
+                      onSubTabChange={setDailyFlowInitialTab}
+                      onSelectSubject={handleSelectSubject}
+                    />
+                  )}
+
+                  {state.activeView === 'study_plan' && (
+                    <StudyPlanWizardView
+                      subjects={state.subjects}
+                      activeSubject={activeSubject}
+                      languageMode={state.languageMode}
+                      onStartSession={(subjId) => {
+                        handleSelectSubject(subjId);
+                        handleSelectView('quiz');
+                      }}
+                      onBack={() => handleSelectView('overview')}
+                    />
+                  )}
+
+                  {(state.activeView === 'legal_impressum' || state.activeView === 'legal_datenschutz') && (
+                    <LegalPagesView
+                      page={state.activeView === 'legal_impressum' ? 'impressum' : 'datenschutz'}
+                      languageMode={state.languageMode}
+                      onSwitchPage={(p) =>
+                        handleSelectView(p === 'impressum' ? 'legal_impressum' : 'legal_datenschutz')
+                      }
+                      onBack={() => handleSelectView('settings')}
+                      onOpenConsent={() => setConsentOpen(true)}
+                    />
+                  )}
+                </Suspense>
+              </ErrorBoundary>
+            </main>
+
+            {/* Right Grounded Sources Drawer on Study Workspace */}
+            {showRightSourcesRail && (
+              <div className="hidden xl:block no-print">
+                <Suspense fallback={null}>
+                  <SourcesDrawer
+                    subject={activeSubject}
+                    languageMode={state.languageMode}
+                    lernzettelLock={state.lernzettelLock}
+                    notesDiffAlerts={subjectDiffAlerts}
+                    onResolveDiffAlert={handleResolveDiffAlert}
+                    onOpenScanner={() => setScannerOpen(true)}
+                    onInspectSource={(source, pageNumber) => setPreviewSource({ source, pageNumber })}
+                    onMarkHomeworkStruggle={handleMarkHomeworkStruggle}
+                  />
+                </Suspense>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Grounded Sources Slide-Over Drawer */}
       {mobileSourcesOpen && !strictExamLocked && (
-        <div
-          className={`fixed inset-0 z-50 flex justify-end bg-black/40 no-print animate-backdrop-in ${
-            showRightSourcesRail ? 'xl:hidden' : ''
-          }`}
-        >
+        <div className="fixed inset-0 z-[210] flex justify-end bg-black/40 no-print animate-backdrop-in">
           <button
             type="button"
             aria-label="Close sources backdrop"
@@ -1836,38 +1887,69 @@ export default function App() {
             onClick={() => setMobileSourcesOpen(false)}
           />
           <div className="h-full w-[300px] max-w-[88vw] animate-drawer-right">
-            <SourcesDrawer
-              subject={activeSubject}
-              languageMode={state.languageMode}
-              lernzettelLock={state.lernzettelLock}
-              notesDiffAlerts={subjectDiffAlerts}
-              onResolveDiffAlert={handleResolveDiffAlert}
-              onOpenScanner={() => {
-                setMobileSourcesOpen(false);
-                setScannerOpen(true);
-              }}
-              onInspectSource={(source, pageNumber) => {
-                setMobileSourcesOpen(false);
-                setPreviewSource({ source, pageNumber });
-              }}
-              onMarkHomeworkStruggle={handleMarkHomeworkStruggle}
-              onCloseMobile={() => setMobileSourcesOpen(false)}
-            />
+            <Suspense fallback={null}>
+              <SourcesDrawer
+                subject={activeSubject}
+                languageMode={state.languageMode}
+                lernzettelLock={state.lernzettelLock}
+                notesDiffAlerts={subjectDiffAlerts}
+                onResolveDiffAlert={handleResolveDiffAlert}
+                onOpenScanner={() => {
+                  setMobileSourcesOpen(false);
+                  setScannerOpen(true);
+                }}
+                onInspectSource={(source, pageNumber) => {
+                  setMobileSourcesOpen(false);
+                  setPreviewSource({ source, pageNumber });
+                }}
+                onMarkHomeworkStruggle={handleMarkHomeworkStruggle}
+                onCloseMobile={() => setMobileSourcesOpen(false)}
+              />
+            </Suspense>
           </div>
         </div>
       )}
 
-      {/* F43 One-Tap Word Definition Popover (outside Strict Exam Mode) */}
-      {!strictExamLocked && (
-        <WordDefinitionPopover
-          subject={activeSubject}
-          classGrade={state.userProfile.classGrade}
-          languageMode={state.languageMode}
-        />
-      )}
-
+      {/* Lazy Modals & Drawers */}
       <Suspense fallback={null}>
-        {/* F38–F40 Grounded AI Tutor Drawer */}
+        {!strictExamLocked && (
+          <WordDefinitionPopover
+            subject={activeSubject}
+            classGrade={state.userProfile.classGrade}
+            languageMode={state.languageMode}
+          />
+        )}
+
+        {spickzettelOpen && (
+          <SpickzettelBuilderModal
+            open={spickzettelOpen}
+            subjects={state.subjects}
+            activeSubjectId={activeSubject.id}
+            onClose={() => setSpickzettelOpen(false)}
+            onOpenFullA4Sheet={() => {
+              setDailyFlowInitialTab('spickzettel');
+              handleSelectView('daily_flow');
+            }}
+            onToast={showToast}
+          />
+        )}
+
+        {a11yOpen && (
+          <AccessibilityModal
+            open={a11yOpen}
+            accessibility={state.accessibility}
+            languageMode={state.languageMode}
+            complexityOverride={state.complexityOverride}
+            energyLevel={state.energyLevel}
+            onUpdateAccessibility={handleUpdateAccessibility}
+            onToggleLanguage={handleToggleLanguage}
+            onChangeComplexity={handleChangeComplexity}
+            onChangeEnergy={handleChangeEnergy}
+            onClose={() => setA11yOpen(false)}
+            onToast={showToast}
+          />
+        )}
+
         {tutorOpen && !strictExamLocked && (
           <GroundedTutorDrawer
             open={tutorOpen && !strictExamLocked}
@@ -1885,7 +1967,6 @@ export default function App() {
           />
         )}
 
-        {/* F02, F03, F11 Universal Auto-Sorting School Dump Inbox */}
         {inboxOpen && (
           <SchoolDumpInboxModal
             subjects={state.subjects}
@@ -1901,7 +1982,6 @@ export default function App() {
           />
         )}
 
-        {/* Guest Profile, Country Grading & Privacy */}
         {accountModal.open && (
           <AccountAndPlansModal
             userProfile={state.userProfile}
@@ -1919,7 +1999,6 @@ export default function App() {
           />
         )}
 
-        {/* Art. 8 DSGVO Age / Parental Consent Gate */}
         {consentOpen && (
           <ConsentGateModal
             open={consentOpen}
@@ -1933,7 +2012,6 @@ export default function App() {
           />
         )}
 
-        {/* Single + Create Launcher Modal */}
         {createOpen && (
           <CreateLauncherModal
             open={createOpen}
@@ -1944,13 +2022,12 @@ export default function App() {
               else if (action === 'quiz') handleSelectView('quiz');
               else if (action === 'probe_lek') handleSelectView('probe_lek');
               else if (action === 'whiteboard') handleSelectView('whiteboard');
-              else if (action === 'new_subject') setMobileNavOpen(true);
+              else if (action === 'new_subject') handleSelectView('subjects');
             }}
             onClose={() => setCreateOpen(false)}
           />
         )}
 
-        {/* Slide-Over Chat History Drawer */}
         {chatHistoryOpen && (
           <ChatHistoryDrawer
             open={chatHistoryOpen}
@@ -1959,13 +2036,12 @@ export default function App() {
             tutorHistoryBySubject={state.tutorHistoryBySubject}
             onSelectSubjectChat={(subjectId) => {
               handleSelectSubject(subjectId);
-              setTutorOpen(true);
+              handleSelectView('home');
             }}
             onClose={() => setChatHistoryOpen(false)}
           />
         )}
 
-        {/* Compact "?" Keyboard Shortcuts Modal (Bug #5) */}
         {shortcutsOpen && (
           <ShortcutsModal
             onClose={() => setShortcutsOpen(false)}
@@ -1976,7 +2052,6 @@ export default function App() {
           />
         )}
 
-        {/* Blackboard & Worksheet Scanner Modal */}
         {scannerOpen && (
           <BoardScannerModal
             subject={activeSubject}
@@ -1985,7 +2060,6 @@ export default function App() {
           />
         )}
 
-        {/* Grounded Source Page Inspector Modal */}
         {previewSource && (
           <SourcePreviewModal
             source={previewSource.source}
@@ -1995,7 +2069,6 @@ export default function App() {
           />
         )}
 
-        {/* 5-Minute Morning Warm-Up Modal */}
         {morningWarmupOpen && (
           <MorningWarmupModal
             subjects={state.subjects}
@@ -2003,72 +2076,29 @@ export default function App() {
             onClose={() => setMorningWarmupOpen(false)}
           />
         )}
+
+        {quickJumpOpen && !strictExamLocked && (
+          <QuickJumpModal
+            subjects={state.subjects}
+            activeSubject={activeSubject}
+            onSelectSubject={handleSelectSubject}
+            onSelectView={handleSelectView}
+            onJumpToActiveMode={(modeId) => {
+              setActiveLearningMode(modeId);
+              handleSelectView('active_learning');
+            }}
+            onInspectSource={(source, pageNumber) => setPreviewSource({ source, pageNumber })}
+            onClose={() => setQuickJumpOpen(false)}
+          />
+        )}
       </Suspense>
 
-      {/* Cmd+K Quick Jump Modal */}
-      {quickJumpOpen && !strictExamLocked && (
-        <QuickJumpModal
-          subjects={state.subjects}
-          activeSubject={activeSubject}
-          onSelectSubject={handleSelectSubject}
-          onSelectView={handleSelectView}
-          onJumpToActiveMode={(modeId) => {
-            setActiveLearningMode(modeId);
-            handleSelectView('active_learning');
-          }}
-          onInspectSource={(source, pageNumber) => setPreviewSource({ source, pageNumber })}
-          onClose={() => setQuickJumpOpen(false)}
-        />
+      {/* Global Toast Pill */}
+      {toastMsg && (
+        <div role="status" aria-live="polite" className="lh-toast no-print">
+          {toastMsg}
+        </div>
       )}
-
-      {/* Simple Mobile-Only Bottom Bar (< md only; desktop uses 52px edge rail) */}
-      {!distractionFree && (
-        <nav
-          aria-label="Mobile navigation"
-          className="md:hidden fixed bottom-0 inset-x-0 z-30 h-[52px] border-t border-[#E6E3DC] dark:border-[#33302A] bg-[#FFFFFF] dark:bg-[#1F1E1B] grid grid-cols-5 no-print"
-        >
-          {(
-            [
-              { id: 'home', label: state.languageMode === 'de_only' ? 'Start' : 'Home', icon: Home },
-              { id: 'workspace', label: state.languageMode === 'de_only' ? 'Lernen' : 'Study', icon: BookOpen },
-              { id: 'active_learning', label: state.languageMode === 'de_only' ? 'Üben' : 'Practice', icon: Layers },
-              { id: 'probe_lek', label: 'Exam', icon: FileCheck2 },
-            ] as const
-          ).map((item) => {
-            const Icon = item.icon;
-            const active = state.activeView === item.id;
-            const disabled = strictExamLocked && item.id !== 'probe_lek';
-            const isExam = item.id === 'probe_lek';
-            return (
-              <button
-                key={item.id}
-                type="button"
-                disabled={disabled}
-                onClick={() => handleSelectView(item.id)}
-                className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors disabled:opacity-35 ${
-                  active
-                    ? isExam
-                      ? 'text-[#C62828] dark:text-[#E05252]'
-                      : 'text-[#1C1B19] dark:text-[#F0EDE6]'
-                    : 'text-[#57534C] dark:text-[#A39E93]'
-                }`}
-              >
-                <Icon className="w-4 h-4" strokeWidth={1.6} />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
-          <button
-            type="button"
-            disabled={strictExamLocked}
-            onClick={() => setMobileSourcesOpen(true)}
-            className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6] disabled:opacity-35"
-          >
-            <FolderOpen className="w-4 h-4" strokeWidth={1.6} />
-            <span>{state.languageMode === 'de_only' ? 'Quellen' : 'Sources'}</span>
-          </button>
-        </nav>
-      )}
-    </div>
+    </>
   );
 }
