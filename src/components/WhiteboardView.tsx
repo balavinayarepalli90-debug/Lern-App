@@ -1,309 +1,640 @@
-import React, { useEffect, useState } from 'react';
-import { Play, Pause, RotateCcw, StepForward, AlertTriangle, X, ArrowLeft } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { LanguageMode, SubjectHub } from '../types/study';
 
-interface WhiteboardStep {
+export interface WhiteboardLessonStep {
+  label: string;
+  text: string;
+}
+
+export interface WhiteboardLesson {
   id: string;
-  titleDe: string;
-  titleEn: string;
-  formula: string;
-  trapDe: string;
-  trapEn: string;
+  title: string;
+  steps: WhiteboardLessonStep[];
+  renderSvg: (curStep: number, subject: SubjectHub) => React.ReactNode;
 }
 
 interface WhiteboardViewProps {
   subject: SubjectHub;
   languageMode: LanguageMode;
-  onExit: () => void;
+  autoPlayTrigger?: number;
+  customLesson?: WhiteboardLesson | null;
+  onExit?: () => void;
 }
 
-function buildStepsForSubject(subject: SubjectHub): WhiteboardStep[] {
-  const topFormula = subject.sources[0]?.pages[0]?.formulas[0] || 'F = m · g (g = 10 N/kg)';
-  const secondFormula = subject.sources[0]?.pages[0]?.formulas[1] || 'F_z = F_g / n · s_z = s_h · n';
-  const topTrap = subject.trapAlerts[0];
+const BUILTIN_LESSONS: WhiteboardLesson[] = [
+  {
+    id: 'photo',
+    title: 'Photosynthesis',
+    steps: [
+      {
+        label: '1. Sunlight',
+        text: 'Step one: I draw the sun. Sunlight brings the energy that starts photosynthesis.',
+      },
+      {
+        label: '2. Water & CO₂',
+        text: 'Step two: I add water from the roots and carbon dioxide from the air.',
+      },
+      {
+        label: '3. Chloroplast',
+        text: 'Step three: I sketch the leaf and its chloroplast — the tiny green kitchen where chlorophyll traps light.',
+      },
+      {
+        label: '4. Glucose & O₂',
+        text: 'Step four: Out comes glucose sugar for the plant to grow, plus fresh oxygen for us to breathe.',
+      },
+    ],
+    renderSvg: (curStep) => (
+      <>
+        <path
+          className={`wb-stroke ${curStep >= 1 ? 'drawn' : ''}`}
+          d="M58 62 C55 34 102 31 106 60 C109 88 61 90 58 62 Z"
+          fill="none"
+          stroke="var(--ink)"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        <g className={`wb-lbl ${curStep >= 1 ? 'drawn' : ''}`}>
+          <path
+            d="M82 21 L82 30 M116 61 L126 61 M82 95 L82 104 M40 61 L49 61 M106 38 L113 31"
+            stroke="var(--red)"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+          <text
+            x="82"
+            y="65"
+            textAnchor="middle"
+            fontFamily="Georgia, serif"
+            fontSize="12.5"
+            fill="var(--ink)"
+          >
+            Light
+          </text>
+          <text
+            x="82"
+            y="122"
+            textAnchor="middle"
+            fontFamily="ui-monospace, monospace"
+            fontSize="10.5"
+            fill="var(--muted)"
+          >
+            1. sun
+          </text>
+        </g>
+        <path
+          className={`wb-stroke ${curStep >= 1 ? 'drawn' : ''}`}
+          d="M122 72 Q178 82 238 112"
+          fill="none"
+          stroke="var(--red)"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
 
-  return [
-    {
-      id: 'step-1',
-      titleDe: `1. Gegeben & Gesucht (${subject.germanName})`,
-      titleEn: `1. Given & Wanted (${subject.name})`,
-      formula: 'Geg.: Werte mit SI-Einheiten · Ges.: Zielgröße',
-      trapDe: 'Immer zuerst alle Einheiten umrechnen (z. B. g → kg, cm → m), bevor du rechnest.',
-      trapEn: 'Convert all units first (e.g. g → kg, cm → m) before substituting.',
-    },
-    {
-      id: 'step-2',
-      titleDe: '2. Grundformel & Kräfteskizze',
-      titleEn: '2. Core Equation & Vector Diagram',
-      formula: topFormula,
-      trapDe: topTrap?.twistDe || 'Formel ohne Umstellung hinschreiben bringt bereits Teilpunkte.',
-      trapEn: topTrap?.twistEn || 'Writing the base equation before rearranging secures partial credit.',
-    },
-    {
-      id: 'step-3',
-      titleDe: '3. Einsetzen & Weg-Kraft-Prüfung',
-      titleEn: '3. Substitution & Sanity Check',
-      formula: secondFormula,
-      trapDe: 'Einheit am Endergebnis nicht vergessen (−0,5 P. bei fehlender Einheit).',
-      trapEn: 'Never drop the final unit (−0.5 P. penalty for missing unit).',
-    },
-    {
-      id: 'step-4',
-      titleDe: '4. Antwortsatz & Prüfungsfalle',
-      titleEn: '4. Final Sentence & Exam Trap Check',
-      formula: 'Antwort: [Größe] beträgt [Wert] [Einheit], weil [Gesetz].',
-      trapDe: topTrap?.counterMoveDe || 'Antwortsatz mit Fachbegriff sichert den letzten vollen Punkt.',
-      trapEn: topTrap?.counterMoveEn || 'A concise closing sentence with Fachbegriff secures full marks.',
-    },
-  ];
+        <g className={`wb-lbl ${curStep >= 2 ? 'drawn' : ''}`}>
+          <text
+            x="38"
+            y="176"
+            fontFamily="Georgia, serif"
+            fontSize="15"
+            fontWeight="700"
+            fill="var(--ink)"
+          >
+            6 H₂O + 6 CO₂
+          </text>
+          <path d="M36 184 Q88 186 142 183" fill="none" stroke="var(--ink)" strokeWidth="1.6" />
+          <text
+            x="38"
+            y="201"
+            fontFamily="ui-monospace, monospace"
+            fontSize="10.5"
+            fill="var(--muted)"
+          >
+            2. water + air
+          </text>
+        </g>
+        <path
+          className={`wb-stroke ${curStep >= 2 ? 'drawn' : ''}`}
+          d="M150 174 Q194 166 238 144"
+          fill="none"
+          stroke="var(--ink)"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+
+        <path
+          className={`wb-stroke ${curStep >= 3 ? 'drawn' : ''}`}
+          d="M248 130 C272 58 398 48 432 126 C394 198 278 206 248 130 Z M262 129 C308 126 364 128 418 127"
+          fill="none"
+          stroke="var(--sage)"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+        <g className={`wb-lbl ${curStep >= 3 ? 'drawn' : ''}`}>
+          <text
+            x="340"
+            y="114"
+            textAnchor="middle"
+            fontFamily="Georgia, serif"
+            fontSize="14"
+            fontWeight="700"
+            fill="var(--sage)"
+          >
+            chloroplast
+          </text>
+          <text
+            x="340"
+            y="148"
+            textAnchor="middle"
+            fontFamily="ui-monospace, monospace"
+            fontSize="10.5"
+            fill="var(--muted)"
+          >
+            3. chlorophyll traps light
+          </text>
+        </g>
+
+        <path
+          className={`wb-stroke ${curStep >= 4 ? 'drawn' : ''}`}
+          d="M442 126 Q476 123 506 126 M496 119 L508 126 L497 134"
+          fill="none"
+          stroke="var(--red)"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        <g className={`wb-lbl ${curStep >= 4 ? 'drawn' : ''}`}>
+          <text
+            x="520"
+            y="108"
+            fontFamily="Georgia, serif"
+            fontSize="15"
+            fontWeight="700"
+            fill="var(--red)"
+          >
+            C₆H₁₂O₆
+          </text>
+          <text
+            x="520"
+            y="124"
+            fontFamily="ui-monospace, monospace"
+            fontSize="10.5"
+            fill="var(--muted)"
+          >
+            glucose (sugar)
+          </text>
+          <text
+            x="520"
+            y="156"
+            fontFamily="Georgia, serif"
+            fontSize="15"
+            fontWeight="700"
+            fill="var(--sage)"
+          >
+            + 6 O₂
+          </text>
+          <text
+            x="520"
+            y="172"
+            fontFamily="ui-monospace, monospace"
+            fontSize="10.5"
+            fill="var(--muted)"
+          >
+            4. oxygen released
+          </text>
+        </g>
+      </>
+    ),
+  },
+  {
+    id: 'force',
+    title: 'Forces (F = m · a)',
+    steps: [
+      {
+        label: '1. Surface',
+        text: 'Step one: I draw a flat floor where our box can slide.',
+      },
+      {
+        label: '2. Mass (m)',
+        text: 'Step two: I sketch a box with a mass of two kilograms.',
+      },
+      {
+        label: '3. Push Force (F)',
+        text: 'Step three: I draw a red push arrow of six Newtons from the left.',
+      },
+      {
+        label: '4. Acceleration (a)',
+        text: 'Step four: Dividing six Newtons by two kilograms gives an acceleration of three meters per second squared.',
+      },
+    ],
+    renderSvg: (curStep) => (
+      <>
+        <g className={`wb-lbl ${curStep >= 1 ? 'drawn' : ''}`}>
+          <line x1="60" y1="190" x2="640" y2="190" stroke="var(--muted)" strokeWidth="2.5" />
+          <text x="350" y="214" textAnchor="middle" fontSize="12" fill="var(--muted)">
+            1. Smooth floor surface
+          </text>
+        </g>
+        <path
+          className={`wb-stroke ${curStep >= 2 ? 'drawn' : ''}`}
+          d="M240 100 L350 100 L350 188 L240 188 Z"
+          fill="var(--slate-soft)"
+          stroke="var(--slate)"
+          strokeWidth="3"
+        />
+        <g className={`wb-lbl ${curStep >= 2 ? 'drawn' : ''}`}>
+          <text x="295" y="142" textAnchor="middle" fontSize="14" fontWeight="700" fill="var(--slate)">
+            Mass (m)
+          </text>
+          <text x="295" y="160" textAnchor="middle" fontSize="12" fill="var(--slate)">
+            2 kg
+          </text>
+        </g>
+        <path
+          className={`wb-stroke ${curStep >= 3 ? 'drawn' : ''}`}
+          d="M120 144 L230 144"
+          fill="none"
+          stroke="var(--red)"
+          strokeWidth="5"
+          strokeLinecap="round"
+        />
+        <g className={`wb-lbl ${curStep >= 3 ? 'drawn' : ''}`}>
+          <polygon points="236,144 218,134 218,154" fill="var(--red)" />
+          <text x="172" y="128" textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--red)">
+            Force (F = 6 N)
+          </text>
+        </g>
+        <path
+          className={`wb-stroke ${curStep >= 4 ? 'drawn' : ''}`}
+          d="M366 144 L510 144"
+          fill="none"
+          stroke="var(--sage)"
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeDasharray="8 6"
+        />
+        <g className={`wb-lbl ${curStep >= 4 ? 'drawn' : ''}`}>
+          <polygon points="518,144 500,134 500,154" fill="var(--sage)" />
+          <text x="444" y="126" textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--sage)">
+            a = 3 m/s²
+          </text>
+          <text x="580" y="148" textAnchor="middle" fontSize="14" fontWeight="700" fill="var(--ink)">
+            F = m · a
+          </text>
+        </g>
+      </>
+    ),
+  },
+];
+
+function buildSubjectLesson(subject: SubjectHub): WhiteboardLesson {
+  const formula = subject.sources[0]?.pages[0]?.formulas?.[0] || 'Core rule + exact units';
+  const term = subject.flashcards[0]?.fachbegriffe?.[0] || subject.unitName;
+  const trap = subject.trapAlerts[0]?.counterMoveEn || 'Check units and write one full Antwortsatz.';
+  return {
+    id: `subject-${subject.id}`,
+    title: `${subject.name} Notes`,
+    steps: [
+      {
+        label: '1. Given & Goal',
+        text: `Step one: Write what is given and wanted for ${subject.name} (${subject.unitName}).`,
+      },
+      {
+        label: '2. Core Rule',
+        text: `Step two: Note the grounded formula or rule: ${formula}.`,
+      },
+      {
+        label: '3. Key Term',
+        text: `Step three: Anchor the explanation with the class term ${term}.`,
+      },
+      {
+        label: '4. Exam Check',
+        text: `Step four: Avoid losing half points. ${trap}`,
+      },
+    ],
+    renderSvg: (curStep) => (
+      <>
+        <path
+          className={`wb-stroke ${curStep >= 1 ? 'drawn' : ''}`}
+          d="M40 76 L210 76 L210 156 L40 156 Z"
+          fill="var(--paper)"
+          stroke="var(--ink)"
+          strokeWidth="2.2"
+        />
+        <g className={`wb-lbl ${curStep >= 1 ? 'drawn' : ''}`}>
+          <text x="125" y="108" textAnchor="middle" fontFamily="Georgia, serif" fontSize="13.5" fontWeight="700" fill="var(--ink)">
+            1. Given / Goal
+          </text>
+          <text x="125" y="130" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="10.5" fill="var(--muted)">
+            {subject.name.slice(0, 18)}
+          </text>
+        </g>
+
+        <path
+          className={`wb-stroke ${curStep >= 2 ? 'drawn' : ''}`}
+          d="M214 116 L252 116 M258 76 L438 76 L438 156 L258 156 Z"
+          fill="var(--paper)"
+          stroke="var(--slate)"
+          strokeWidth="2.4"
+        />
+        <g className={`wb-lbl ${curStep >= 2 ? 'drawn' : ''}`}>
+          <text x="348" y="108" textAnchor="middle" fontFamily="Georgia, serif" fontSize="13.5" fontWeight="700" fill="var(--slate)">
+            2. Core Formula
+          </text>
+          <text x="348" y="130" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="10.5" fill="var(--ink)">
+            {formula.slice(0, 24)}
+          </text>
+        </g>
+
+        <path
+          className={`wb-stroke ${curStep >= 3 ? 'drawn' : ''}`}
+          d="M442 116 L478 116 M484 76 L660 76 L660 156 L484 156 Z"
+          fill="var(--sage-soft)"
+          stroke="var(--sage)"
+          strokeWidth="2.4"
+        />
+        <g className={`wb-lbl ${curStep >= 3 ? 'drawn' : ''}`}>
+          <text x="572" y="108" textAnchor="middle" fontFamily="Georgia, serif" fontSize="13.5" fontWeight="700" fill="var(--sage)">
+            3. Key Term
+          </text>
+          <text x="572" y="130" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="10.5" fill="var(--ink)">
+            {term.slice(0, 20)}
+          </text>
+        </g>
+
+        <path
+          className={`wb-stroke ${curStep >= 4 ? 'drawn' : ''}`}
+          d="M120 186 L580 186 L580 232 L120 232 Z"
+          fill="var(--red-soft)"
+          stroke="var(--red)"
+          strokeWidth="2"
+        />
+        <g className={`wb-lbl ${curStep >= 4 ? 'drawn' : ''}`}>
+          <text x="350" y="214" textAnchor="middle" fontFamily="Georgia, serif" fontSize="12.5" fontWeight="700" fill="var(--red)">
+            4. {trap.slice(0, 56)}
+          </text>
+        </g>
+      </>
+    ),
+  };
 }
 
 export const WhiteboardView: React.FC<WhiteboardViewProps> = ({
   subject,
-  languageMode,
-  onExit,
+  autoPlayTrigger = 0,
+  customLesson = null,
 }) => {
-  const isDe = languageMode === 'de_only';
-  const steps = buildStepsForSubject(subject);
-  const [stepIndex, setStepIndex] = useState(0);
-  const [playing, setPlaying] = useState(true);
-  const [savedNotice, setSavedNotice] = useState(false);
-  const [exitGuardOpen, setExitGuardOpen] = useState(false);
+  const lessons = useMemo<WhiteboardLesson[]>(() => {
+    const list = [...BUILTIN_LESSONS, buildSubjectLesson(subject)];
+    if (customLesson) list.push(customLesson);
+    return list;
+  }, [subject, customLesson]);
 
-  useEffect(() => {
-    if (!playing) return;
-    const timer = window.setInterval(() => {
-      setStepIndex((prev) => {
-        if (prev >= steps.length - 1) {
-          setPlaying(false);
-          return prev;
+  const [topicId, setTopicId] = useState<string>('photo');
+  const [curStep, setCurStep] = useState<number>(0);
+  const [voiceOn, setVoiceOn] = useState<boolean>(true);
+  const [speakBadge, setSpeakBadge] = useState<string>('Audio Ready');
+  const timersRef = useRef<number[]>([]);
+  const speechTokenRef = useRef<number>(0);
+
+  const activeLesson = lessons.find((l) => l.id === topicId) ?? lessons[0];
+
+  const clearTimers = useCallback(() => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
+  }, []);
+
+  const stopSpeech = useCallback(() => {
+    speechTokenRef.current += 1;
+    try {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    } catch {
+      // Ignore synthesis errors
+    }
+  }, []);
+
+  const speakLine = useCallback(
+    (text: string, enabled: boolean) => {
+      const token = ++speechTokenRef.current;
+      if (!enabled) {
+        setSpeakBadge('Muted');
+        return;
+      }
+      try {
+        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.rate = 0.98;
+          utterance.pitch = 1.0;
+          utterance.onstart = () => {
+            if (token === speechTokenRef.current) setSpeakBadge('Speaking...');
+          };
+          utterance.onend = () => {
+            if (token === speechTokenRef.current) setSpeakBadge('Audio Ready');
+          };
+          utterance.onerror = (evt) => {
+            if (token !== speechTokenRef.current) return;
+            if (evt.error === 'canceled' || evt.error === 'interrupted') return;
+            setSpeakBadge('Text only');
+          };
+          window.speechSynthesis.speak(utterance);
+        } else {
+          setSpeakBadge('Text only');
         }
-        return prev + 1;
-      });
-    }, 2200);
-    return () => window.clearInterval(timer);
-  }, [playing, steps.length]);
+      } catch {
+        setSpeakBadge('Text only');
+      }
+    },
+    []
+  );
 
+  const resetBoard = useCallback(() => {
+    clearTimers();
+    stopSpeech();
+    setCurStep(0);
+    setSpeakBadge(voiceOn ? 'Audio Ready' : 'Muted');
+  }, [clearTimers, stopSpeech, voiceOn]);
+
+  const showStep = useCallback(
+    (stepNum: number, lesson: WhiteboardLesson = activeLesson) => {
+      setCurStep(stepNum);
+      const info = lesson.steps[stepNum - 1];
+      if (info) {
+        speakLine(info.text, voiceOn);
+      }
+    },
+    [activeLesson, speakLine, voiceOn]
+  );
+
+  const playFull = useCallback(
+    (lesson: WhiteboardLesson = activeLesson) => {
+      clearTimers();
+      stopSpeech();
+      setCurStep(0);
+      lesson.steps.forEach((step, idx) => {
+        const timerId = window.setTimeout(() => {
+          setCurStep(idx + 1);
+          speakLine(step.text, voiceOn);
+        }, idx * 3200 + (idx === 0 ? 60 : 0));
+        timersRef.current.push(timerId);
+      });
+    },
+    [activeLesson, clearTimers, stopSpeech, speakLine, voiceOn]
+  );
+
+  // Trigger autoplay when launched from Home "Draw on Whiteboard"
+  const lastTriggerRef = useRef<number>(0);
+  useEffect(() => {
+    if (autoPlayTrigger > 0 && autoPlayTrigger !== lastTriggerRef.current) {
+      lastTriggerRef.current = autoPlayTrigger;
+      const photoLesson = BUILTIN_LESSONS[0];
+      setTopicId(photoLesson.id);
+      const id = window.setTimeout(() => playFull(photoLesson), 180);
+      timersRef.current.push(id);
+    }
+  }, [autoPlayTrigger, playFull]);
+
+  // Save last viewed whiteboard step safely
   useEffect(() => {
     try {
       localStorage.setItem(
         `lernheft_whiteboard_last_${subject.id}`,
-        JSON.stringify({ stepIndex, updatedAt: new Date().toISOString() })
+        JSON.stringify({ topicId, curStep, updatedAt: new Date().toISOString() })
       );
-      setSavedNotice(true);
     } catch {
       // Ignore storage errors
     }
-  }, [stepIndex, subject.id]);
+  }, [topicId, curStep, subject.id]);
 
-  const activeStep = steps[stepIndex] ?? steps[0];
+  // Cleanup timers and speech on unmount
+  useEffect(() => {
+    return () => {
+      clearTimers();
+      stopSpeech();
+    };
+  }, [clearTimers, stopSpeech]);
+
+  const currentStepInfo = curStep > 0 ? activeLesson.steps[curStep - 1] : null;
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setExitGuardOpen(true)}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-[6px] border border-[#E6E3DC] dark:border-[#33302A] text-xs font-medium text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>{isDe ? 'Beenden' : 'Exit'}</span>
-          </button>
-          <div>
-            <h1 className="font-serif text-xl font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
-              {isDe ? `Whiteboard · ${subject.germanName}` : `Animated Whiteboard · ${subject.name}`}
-            </h1>
-            <p className="text-xs text-[#57534C] dark:text-[#A39E93]">
-              {subject.unitName} {savedNotice ? '· Auto-saved' : ''}
-            </p>
-          </div>
+    <section aria-label="Animated Paper Whiteboard" className="animate-page-enter">
+      <div className="flex justify-between items-end flex-wrap gap-3 mb-4">
+        <div>
+          <div className="eyebrow">Animated Paper Whiteboard · With Live Voice</div>
+          <h2 className="page-h" style={{ margin: 0 }}>
+            Watch, read, and listen step by step.
+          </h2>
         </div>
 
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setPlaying((p) => !p)}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-[6px] border border-[#E6E3DC] dark:border-[#33302A] bg-[#FFFFFF] dark:bg-[#1F1E1B] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6]"
-          >
-            {playing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-            <span>{playing ? (isDe ? 'Pause' : 'Pause') : isDe ? 'Abspielen' : 'Play'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setStepIndex(0);
-              setPlaying(true);
-            }}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-[6px] border border-[#E6E3DC] dark:border-[#33302A] bg-[#FFFFFF] dark:bg-[#1F1E1B] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6]"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>{isDe ? 'Neu' : 'Replay'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setPlaying(false);
-              setStepIndex((prev) => (prev + 1) % steps.length);
-            }}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-[6px] bg-[#1C1B19] dark:bg-[#F0EDE6] text-[#F7F6F2] dark:text-[#161513] text-xs font-semibold"
-          >
-            <StepForward className="w-3.5 h-3.5" />
-            <span>{isDe ? 'Schritt' : 'Step'}</span>
-          </button>
+        <div className="chip-row" role="group" aria-label="Whiteboard topic switcher">
+          {lessons.map((lesson) => (
+            <button
+              key={lesson.id}
+              type="button"
+              onClick={() => {
+                clearTimers();
+                stopSpeech();
+                setTopicId(lesson.id);
+                setCurStep(0);
+                setSpeakBadge(voiceOn ? 'Audio Ready' : 'Muted');
+              }}
+              aria-pressed={lesson.id === activeLesson.id}
+              className={`lh-chip ${lesson.id === activeLesson.id ? 'active' : ''}`}
+            >
+              {lesson.title}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Dotted Light-Paper Canvas (#F7F6F2) */}
-      <div
-        className="rounded-[10px] border border-[#E6E3DC] bg-[#F7F6F2] text-[#1C1B19] p-5 sm:p-7 space-y-5"
-        style={{
-          backgroundImage: 'radial-gradient(#D5D0C5 1px, transparent 1px)',
-          backgroundSize: '18px 18px',
-        }}
-      >
-        <div className="flex items-center justify-between text-xs font-mono text-[#57534C]">
-          <span>
-            STEP {stepIndex + 1} / {steps.length}
-          </span>
-          <span>LIGHT PAPER · {subject.germanName.toUpperCase()}</span>
+      <div className="wb-stage-card">
+        <div className="flex justify-between items-center flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => playFull(activeLesson)} className="lh-btn red sm">
+              Play &amp; Explain
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                clearTimers();
+                const total = activeLesson.steps.length;
+                showStep(curStep >= total ? 1 : curStep + 1);
+              }}
+              className="lh-btn sm"
+            >
+              Next Step
+            </button>
+            <button type="button" onClick={resetBoard} className="lh-btn sm">
+              Reset Board
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              const next = !voiceOn;
+              setVoiceOn(next);
+              if (!next) stopSpeech();
+              setSpeakBadge(next ? 'Audio Ready' : 'Muted');
+            }}
+            aria-pressed={voiceOn}
+            className="lh-btn sm"
+          >
+            Voice: {voiceOn ? 'ON' : 'OFF'}
+          </button>
         </div>
 
-        {/* Step-by-step SVG Diagram + Vector Arrows + Equations */}
-        <svg
-          viewBox="0 0 640 230"
-          role="img"
-          aria-label={`Animated study diagram for ${subject.name}`}
-          className="w-full h-auto rounded-[8px] border border-[#E6E3DC] bg-[#FFFFFF]/90"
-        >
-          <defs>
-            <marker id="wb-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1C1B19" />
-            </marker>
-            <marker id="wb-arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#C62828" />
-            </marker>
-          </defs>
+        <div className="wb-paper">
+          <svg
+            key={activeLesson.id}
+            viewBox="0 0 700 260"
+            className="w-full h-auto block"
+            role="img"
+            aria-label={`Narrated teaching whiteboard: ${activeLesson.title}`}
+          >
+            {activeLesson.renderSvg(curStep, subject)}
+          </svg>
+        </div>
 
-          {/* Step 1: Given box */}
-          <g opacity={stepIndex >= 0 ? 1 : 0.2}>
-            <rect x="24" y="28" width="170" height="72" rx="8" fill="#F7F6F2" stroke="#1C1B19" strokeWidth="1.5" />
-            <text x="38" y="54" fontFamily="Source Serif 4, Georgia, serif" fontSize="14" fontWeight="600" fill="#1C1B19">
-              1. Geg. / Ges.
-            </text>
-            <text x="38" y="78" fontFamily="IBM Plex Mono, monospace" fontSize="11" fill="#57534C">
-              SI-Einheiten prüfen
-            </text>
-          </g>
-
-          {/* Arrow 1 -> 2 */}
-          {stepIndex >= 1 && (
-            <line x1="194" y1="64" x2="232" y2="64" stroke="#1C1B19" strokeWidth="1.8" markerEnd="url(#wb-arrow)" />
-          )}
-
-          {/* Step 2: Equation */}
-          <g opacity={stepIndex >= 1 ? 1 : 0.2}>
-            <rect x="236" y="28" width="180" height="72" rx="8" fill="#FFFFFF" stroke="#1C1B19" strokeWidth="1.5" />
-            <text x="250" y="54" fontFamily="Source Serif 4, Georgia, serif" fontSize="14" fontWeight="600" fill="#1C1B19">
-              2. Gesetz / Formel
-            </text>
-            <text x="250" y="78" fontFamily="IBM Plex Mono, monospace" fontSize="11" fill="#1C1B19">
-              {steps[1].formula.slice(0, 22)}
-            </text>
-          </g>
-
-          {/* Arrow 2 -> 3 */}
-          {stepIndex >= 2 && (
-            <line x1="416" y1="64" x2="452" y2="64" stroke="#1C1B19" strokeWidth="1.8" markerEnd="url(#wb-arrow)" />
-          )}
-
-          {/* Step 3: Result + Unit */}
-          <g opacity={stepIndex >= 2 ? 1 : 0.2}>
-            <rect x="456" y="28" width="160" height="72" rx="8" fill="#FFFFFF" stroke="#3A5F4C" strokeWidth="1.5" />
-            <text x="470" y="54" fontFamily="Source Serif 4, Georgia, serif" fontSize="14" fontWeight="600" fill="#3A5F4C">
-              3. Ergebnis + Einheit
-            </text>
-            <text x="470" y="78" fontFamily="IBM Plex Mono, monospace" fontSize="11" fill="#57534C">
-              Rechnung + Probe
-            </text>
-          </g>
-
-          {/* Step 4: Red-pen exam trap callout */}
-          {stepIndex >= 3 && (
-            <g>
-              <line x1="536" y1="100" x2="536" y2="132" stroke="#C62828" strokeWidth="1.8" strokeDasharray="4 3" markerEnd="url(#wb-arrow-red)" />
-              <rect x="80" y="138" width="480" height="66" rx="8" fill="#FFF8F7" stroke="#C62828" strokeWidth="1.5" />
-              <text x="98" y="164" fontFamily="IBM Plex Mono, monospace" fontSize="11" fontWeight="600" fill="#C62828">
-                PRÜFUNGSFALLE / EXAM TRAP CHECK
-              </text>
-              <text x="98" y="186" fontFamily="Source Sans 3, sans-serif" fontSize="13" fill="#1C1B19">
-                Antwortsatz + Fachbegriff + Einheit = volle Punktzahl
-              </text>
-            </g>
-          )}
-        </svg>
-
-        {/* Active Step Explanation Card */}
-        <div className="rounded-[8px] border border-[#E6E3DC] bg-[#FFFFFF] p-4 space-y-2">
-          <div className="font-serif text-base font-semibold text-[#1C1B19]">
-            {isDe ? activeStep.titleDe : activeStep.titleEn}
+        <div className="wb-caption-box">
+          <div className="flex-1 min-w-[200px]">
+            <div
+              className="text-[11px] font-bold uppercase tracking-[0.06em]"
+              style={{ color: 'var(--red)' }}
+            >
+              {currentStepInfo ? currentStepInfo.label : `Ready · ${activeLesson.title}`}
+            </div>
+            <div className="text-[15px] font-medium" style={{ color: 'var(--ink)' }}>
+              {currentStepInfo ? (
+                currentStepInfo.text
+              ) : (
+                <>
+                  Press <strong>Play &amp; Explain</strong> to watch the board draw each step, write
+                  labels, and read the explanation aloud.
+                </>
+              )}
+            </div>
           </div>
-          <div className="font-mono text-xs px-3 py-2 rounded-[6px] bg-[#F7F6F2] border border-[#E6E3DC] text-[#1C1B19]">
-            {activeStep.formula}
-          </div>
-          <div className="flex items-start gap-2 text-xs text-[#C62828] pt-1">
-            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>{isDe ? activeStep.trapDe : activeStep.trapEn}</span>
-          </div>
+          <span className={`lh-badge ${voiceOn ? 'sage' : ''}`}>{speakBadge}</span>
+        </div>
+
+        <div className="wb-step-strip" role="group" aria-label="Whiteboard steps">
+          {activeLesson.steps.map((st, idx) => (
+            <button
+              key={st.label}
+              type="button"
+              onClick={() => {
+                clearTimers();
+                showStep(idx + 1);
+              }}
+              aria-pressed={curStep === idx + 1}
+              className={`wb-step-pill ${curStep === idx + 1 ? 'active' : ''}`}
+            >
+              {st.label}
+            </button>
+          ))}
         </div>
       </div>
-
-      {/* Auto-Saved Exit Guard Modal */}
-      {exitGuardOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Exit Whiteboard"
-          className="fixed inset-0 z-50 bg-[#161513]/60 flex items-center justify-center p-4"
-        >
-          <div className="w-full max-w-sm rounded-[10px] border border-[#E6E3DC] dark:border-[#33302A] bg-[#FFFFFF] dark:bg-[#1F1E1B] p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="font-serif text-base font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
-                {isDe ? 'Whiteboard gespeichert' : 'Whiteboard Auto-Saved'}
-              </h2>
-              <button
-                type="button"
-                onClick={() => setExitGuardOpen(false)}
-                aria-label="Stay on whiteboard"
-                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#57534C]"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <p className="text-xs text-[#57534C] dark:text-[#A39E93] leading-relaxed">
-              {isDe
-                ? `Dein aktueller Schritt (${stepIndex + 1}/${steps.length}) wurde automatisch lokal gespeichert. Möchtest du zurück zum Lernheft?`
-                : `Your current step (${stepIndex + 1}/${steps.length}) is auto-saved locally. Return to your study workspace?`}
-            </p>
-            <div className="flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setExitGuardOpen(false)}
-                className="min-h-[44px] px-3.5 rounded-[6px] border border-[#E6E3DC] dark:border-[#33302A] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6]"
-              >
-                {isDe ? 'Weiter ansehen' : 'Stay'}
-              </button>
-              <button
-                type="button"
-                onClick={onExit}
-                className="min-h-[44px] px-4 rounded-[6px] bg-[#1C1B19] dark:bg-[#F0EDE6] text-[#F7F6F2] dark:text-[#161513] text-xs font-semibold"
-              >
-                {isDe ? 'Speichern & verlassen' : 'Save & Exit'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+    </section>
   );
 };

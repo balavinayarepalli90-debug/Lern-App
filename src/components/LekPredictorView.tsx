@@ -59,6 +59,7 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
   );
   const [feedbackSaved, setFeedbackSaved] = useState(false);
   const [showCoherenceDetails, setShowCoherenceDetails] = useState(false);
+  const [showPipelineDetails, setShowPipelineDetails] = useState(false);
 
   const [selectedCardId, setSelectedCardId] = useState<string>(
     subject.teacherDna?.activeSubProfileId ?? subProfiles[0]?.id ?? ''
@@ -333,8 +334,62 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
         </section>
       )}
 
-      {/* TAB 1: Predictions — 3-Layer Weighted Forecast Pipeline + F09 Coherence Gate */}
+      {/* TAB 1: Clean Plain-English Probability Bars (leads view) */}
       {activeTab === 'predictions' && (
+        <section className="lh-card space-y-3.5" aria-label="Topic likelihood probability bars">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-serif text-[18px] m-0" style={{ color: 'var(--ink)' }}>
+                What Will Likely Be Tested ({subject.name})
+              </h2>
+              <p className="text-[12.5px] m-0 mt-0.5" style={{ color: 'var(--muted)' }}>
+                Simple likelihood bars based on your worksheets, Teacher DNA habits, and textbook order.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowPipelineDetails((v) => !v)}
+              className="lh-btn sm"
+            >
+              {showPipelineDetails ? 'Hide Forecast Pipeline' : 'Show Technical Pipeline'}
+            </button>
+          </div>
+
+          <div className="flex flex-col gap-3.5">
+            {predictorTopics.map((topic) => {
+              const basePct = topic.tier === 'high' ? 80 : topic.tier === 'medium' ? 56 : 36;
+              const pct = Math.min(
+                96,
+                basePct + (topic.teacherDnaMatch ? 6 : 0) + Math.min(10, topic.homeworkStruggles * 4 + topic.sourceHits)
+              );
+              const badgeLabel =
+                topic.tier === 'high'
+                  ? `Very Likely · ${pct}%`
+                  : topic.tier === 'medium'
+                  ? `Likely · ${pct}%`
+                  : `Possible · ${pct}%`;
+              const badgeCls = topic.tier === 'high' ? 'red' : topic.tier === 'medium' ? 'sage' : 'slate';
+              const barCls = topic.tier === 'high' ? 'red' : topic.tier === 'medium' ? 'sage' : '';
+              return (
+                <div key={`bar-${topic.id}`}>
+                  <div className="flex justify-between items-center gap-2 flex-wrap">
+                    <strong className="text-[13.5px]" style={{ color: 'var(--ink)' }}>
+                      {languageMode === 'de_only' ? topic.titleDe : topic.titleEn}
+                    </strong>
+                    <span className={`lh-badge ${badgeCls}`}>{badgeLabel}</span>
+                  </div>
+                  <div className="bar-track">
+                    <div className={`bar-fill ${barCls}`} style={{ width: `${pct}%` }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* TAB 1: Optional Technical 3-Layer Weighted Forecast Pipeline + F09 Coherence Gate */}
+      {activeTab === 'predictions' && showPipelineDetails && (
       <section className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5">
         <div className="text-[11px] font-semibold uppercase tracking-wider text-[#57534C] dark:text-[#A39E93] mb-3">
           3-Layer Weighted Forecast Pipeline

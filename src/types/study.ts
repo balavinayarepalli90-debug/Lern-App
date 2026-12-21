@@ -40,6 +40,10 @@ export type LikelihoodTier = 'high' | 'medium' | 'wildcard';
 
 export type MainView =
   | 'home'
+  | 'overview'
+  | 'inbox'
+  | 'subjects'
+  | 'settings'
   | 'workspace'
   | 'probe_lek'
   | 'teacher_dna'
@@ -120,6 +124,8 @@ export interface InboxItem {
   previewSnippet: string;
   notesDiffAlerts?: NotesDiffAlert[];
   imageDataUrl?: string;
+  rotationDeg?: number;
+  selected?: boolean;
 }
 
 export interface TutorMessage {
