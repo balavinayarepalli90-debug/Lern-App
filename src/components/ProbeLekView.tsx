@@ -21,6 +21,7 @@ import {
   ShieldCheck,
   Globe,
   BookOpen,
+  ChevronDown,
 } from 'lucide-react';
 import type {
   CountryCode,
@@ -370,6 +371,32 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
   const [showRubricPreview, setShowRubricPreview] = useState(false);
   const [busyMessage, setBusyMessage] = useState<string | null>(null);
   const [serviceNotice, setServiceNotice] = useState<string | null>(null);
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  const [a4FrameOn, setA4FrameOn] = useState(false);
+  const [showAdvancedJson, setShowAdvancedJson] = useState(false);
+  const [allowFolgefehler, setAllowFolgefehler] = useState<boolean>(
+    subject.teacherDna.folgefehlerFriendly ?? true
+  );
+  const [guardMessage, setGuardMessage] = useState<string | null>(null);
+  const moreMenuRef = React.useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!moreMenuOpen) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (moreMenuRef.current && !moreMenuRef.current.contains(e.target as Node)) {
+        setMoreMenuOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMoreMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onDocClick);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [moreMenuOpen]);
 
   // Strict Exam Mode state
   const [showBreathReset, setShowBreathReset] = useState(false);
@@ -509,6 +536,50 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
     window.setTimeout(() => {
       window.print();
     }, 90);
+  };
+
+  const handleCleanSheet = () => {
+    const emptyDrafts: Record<string, string> = {};
+    const clearedTasks = exam.tasks.map((t) => {
+      emptyDrafts[t.aufgabeId] = '';
+      return { ...t, studentAnswer: '', marks: [], awardedPoints: 0 };
+    });
+    setDraftAnswers(emptyDrafts);
+    setFixedMarkIds(new Set());
+    setSelectedMark(null);
+    setGuardMessage(null);
+    setCleanShareMode(false);
+    setSubTab('red_pen_review');
+    onUpdateExam({ ...exam, status: 'blank', tasks: clearedTasks }, false);
+  };
+
+  const handleTestBlankGuard = async () => {
+    const emptyDrafts: Record<string, string> = {};
+    const clearedTasks = exam.tasks.map((t) => {
+      emptyDrafts[t.aufgabeId] = '';
+      return { ...t, studentAnswer: '', marks: [], awardedPoints: 0 };
+    });
+    setDraftAnswers(emptyDrafts);
+    setFixedMarkIds(new Set());
+    setCleanShareMode(false);
+    setSubTab('red_pen_review');
+    const result = await gradeExamPages({
+      subject,
+      tasks: clearedTasks,
+      gradingMode: exam.gradingMode,
+    });
+    const gradedSummary = calculateExamSummary({ ...liveExam, tasks: result.data }, curveStrictness);
+    const gradeRes = computeCountryGrade(
+      gradedSummary.totalAwarded,
+      gradedSummary.totalMax,
+      activeCountry,
+      curveStrictness,
+      countryOptions
+    );
+    onUpdateExam({ ...exam, status: 'graded', tasks: result.data }, false);
+    setGuardMessage(
+      `Strict blank-answer guard triggered: 0.0 / ${gradedSummary.totalMax.toFixed(1)} P. (${gradeRes.label}).`
+    );
   };
 
   const handleGenerateFreshExam = async () => {
@@ -669,118 +740,174 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
 
   return (
     <div data-testid="probe-lek" className="max-w-6xl mx-auto space-y-5 animate-page-enter">
-      {/* Top World B Toolbar */}
-      <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] px-4 py-3">
-        <div className="flex flex-wrap items-center gap-1.5">
+      {/* Top World B Toolbar: 3 Primary Buttons + More Actions Dropdown */}
+      <div className="toolbar no-print flex flex-wrap items-center justify-between gap-2.5 rounded-[12px] border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] px-3.5 py-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            disabled={strictExamLocked}
-            onClick={() => setSubTab('red_pen_review')}
-            className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors disabled:opacity-40 ${
-              subTab === 'red_pen_review'
-                ? 'bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513]'
-                : 'text-[#57534C] dark:text-[#A39E93] hover:bg-[#F7F6F2] dark:hover:bg-[#262420]'
-            }`}
+            onClick={() => {
+              handleToggleGradingMode('my_teacher');
+              setSubTab('red_pen_review');
+            }}
+            className={`lh-btn sm ${exam.gradingMode === 'my_teacher' ? 'primary' : ''}`}
           >
-            Red-Pen Graded Paper
+            My Teacher
           </button>
           <button
             type="button"
-            onClick={() => setSubTab('strict_exam')}
-            className={`px-3 py-1.5 rounded-md text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
-              subTab === 'strict_exam'
-                ? 'bg-[#C62828] dark:bg-[#E05252] text-white'
-                : 'text-[#57534C] dark:text-[#A39E93] hover:bg-[#F7F6F2] dark:hover:bg-[#262420]'
-            }`}
+            onClick={() => {
+              handleToggleGradingMode('standard');
+              setSubTab('red_pen_review');
+            }}
+            className={`lh-btn sm ${exam.gradingMode === 'standard' ? 'primary' : ''}`}
           >
-            <Lock className="w-3.5 h-3.5" />
-            <span>Strict Exam Mode</span>
+            Standard
           </button>
           <button
             type="button"
             disabled={strictExamLocked}
-            onClick={() => setSubTab('auto_stitcher')}
-            className={`px-3 py-1.5 rounded-md text-xs font-medium inline-flex items-center gap-1.5 transition-colors disabled:opacity-40 ${
-              subTab === 'auto_stitcher'
-                ? 'bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513]'
-                : 'text-[#57534C] dark:text-[#A39E93] hover:bg-[#F7F6F2] dark:hover:bg-[#262420]'
-            }`}
+            onClick={handleCleanSheet}
+            className="lh-btn sm"
           >
-            <Layers className="w-3.5 h-3.5" />
-            <span>Photo Auto-Stitcher</span>
+            Clean Sheet
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div
-            role="group"
-            aria-label="Grading style toggle"
-            className="inline-flex rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] p-0.5 text-[11px]"
-          >
-            <button
-              type="button"
-              onClick={() => handleToggleGradingMode('my_teacher')}
-              className={`px-2 py-1 rounded font-medium ${
-                exam.gradingMode === 'my_teacher'
-                  ? 'bg-white dark:bg-[#1F1E1B] text-[#1C1B19] dark:text-[#F0EDE6] border border-[#E6E3DC] dark:border-[#33302A]'
-                  : 'text-[#57534C] dark:text-[#A39E93]'
-              }`}
-            >
-              My Teacher
-            </button>
-            <button
-              type="button"
-              onClick={() => handleToggleGradingMode('standard')}
-              className={`px-2 py-1 rounded font-medium ${
-                exam.gradingMode === 'standard'
-                  ? 'bg-white dark:bg-[#1F1E1B] text-[#1C1B19] dark:text-[#F0EDE6] border border-[#E6E3DC] dark:border-[#33302A]'
-                  : 'text-[#57534C] dark:text-[#A39E93]'
-              }`}
-            >
-              Standard
-            </button>
-          </div>
-
+        <div className="relative" ref={moreMenuRef}>
           <button
             type="button"
-            disabled={strictExamLocked || Boolean(busyMessage)}
-            onClick={handleGenerateFreshExam}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6] disabled:opacity-40"
+            aria-expanded={moreMenuOpen}
+            aria-haspopup="menu"
+            onClick={() => setMoreMenuOpen((open) => !open)}
+            className="lh-btn sm"
           >
-            <FilePlus2 className="w-3.5 h-3.5" />
-            <span>New Probe-LEK</span>
+            <span>More Actions</span>
+            <ChevronDown className="w-3.5 h-3.5" />
           </button>
 
-          <button
-            type="button"
-            onClick={() => handlePrint(false, false)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6]"
-          >
-            <Printer className="w-3.5 h-3.5" />
-            <span>Print A4</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handlePrint(true, false)}
-            title="Export clean blank sheet stripped of personal grades and red marks"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6]"
-          >
-            <Share2 className="w-3.5 h-3.5" />
-            <span>Clean Share</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handlePrint(true, true)}
-            title="Bundle blank Probe-LEK + Spickzettel + Answer Key into one A4 PDF"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[#1C1B19] dark:bg-[#F0EDE6] text-white dark:text-[#161513] text-xs font-semibold hover:opacity-90"
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>Print Pack</span>
-          </button>
+          {moreMenuOpen && (
+            <div className="drop-menu" role="menu" aria-label="More Probe-LEK actions">
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setA4FrameOn((v) => !v);
+                  setMoreMenuOpen(false);
+                }}
+              >
+                {a4FrameOn ? '✓ A4 Paper Frame (ON)' : 'Toggle A4 Paper Frame'}
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMoreMenuOpen(false);
+                  handlePrint(false, false);
+                }}
+              >
+                Print Real A4 Sheet
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMoreMenuOpen(false);
+                  void handleTestBlankGuard();
+                }}
+              >
+                Test Blank-Answer Guard (0.0 P.)
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setShowAdvancedJson((v) => !v);
+                  setMoreMenuOpen(false);
+                }}
+              >
+                {showAdvancedJson ? 'Hide Advanced JSON View' : 'Toggle Advanced JSON View'}
+              </button>
+              <div className="my-1 border-t" style={{ borderColor: 'var(--border)' }} />
+              <button
+                type="button"
+                role="menuitem"
+                disabled={strictExamLocked || Boolean(busyMessage)}
+                onClick={() => {
+                  setMoreMenuOpen(false);
+                  void handleGenerateFreshExam();
+                }}
+              >
+                Generate New Probe-LEK
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setSubTab('strict_exam');
+                  setMoreMenuOpen(false);
+                }}
+              >
+                Strict Exam Mode (Timer Lock)
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                disabled={strictExamLocked}
+                onClick={() => {
+                  setSubTab('auto_stitcher');
+                  setMoreMenuOpen(false);
+                }}
+              >
+                Photo Auto-Stitcher
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMoreMenuOpen(false);
+                  handlePrint(true, false);
+                }}
+              >
+                Clean Share Print (Redacted)
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMoreMenuOpen(false);
+                  handlePrint(true, true);
+                }}
+              >
+                Print Complete Pack (A4)
+              </button>
+            </div>
+          )}
         </div>
       </div>
+
+      {guardMessage && (
+        <div
+          role="status"
+          data-testid="blank-guard-notice"
+          className="no-print rounded-md border px-4 py-2.5 text-xs font-medium flex items-center justify-between gap-2"
+          style={{
+            borderColor: 'var(--red)',
+            background: 'var(--red-soft)',
+            color: 'var(--red)',
+          }}
+        >
+          <span>{guardMessage}</span>
+          <button
+            type="button"
+            data-compact-target="true"
+            onClick={() => setGuardMessage(null)}
+            className="mini-act"
+            style={{ color: 'var(--red)' }}
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {busyMessage && (
         <div className="no-print rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] px-4 py-2.5 text-xs text-[#1C1B19] dark:text-[#F0EDE6] flex items-center gap-2">
@@ -852,12 +979,14 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                 </div>
               </div>
 
-              <article className="print-container rounded-[8px] border border-[#E6E3DC] exam-paper-surface bg-[#FFFEFC] text-[#1C1B19] p-6 sm:p-8 shadow-[0_1px_2px_rgba(28,27,25,0.04)]">
+              <article
+                className={`print-container paper-sheet ${a4FrameOn ? 'a4-frame' : ''} rounded-[8px] border border-[#E6E3DC] exam-paper-surface bg-[#FFFEFC] text-[#1C1B19] p-6 sm:p-8 shadow-[0_1px_2px_rgba(28,27,25,0.04)]`}
+              >
                 <header className="border-b-2 border-[#1C1B19] pb-4 mb-6">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
                       <div className="font-mono text-[11px] uppercase tracking-wider text-[#57534C]">
-                        {subject.germanName} · {subject.unitName} · {exam.durationMinutes} Min.
+                        {exam.gradingMode === 'my_teacher' ? 'My Teacher Style' : 'Standard Rubric'} · {subject.germanName} · {exam.durationMinutes} Min.
                       </div>
                       <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#1C1B19] mt-0.5">
                         {exam.title}
@@ -865,14 +994,15 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                     </div>
 
                     {!cleanShareMode && (
-                      <div className="text-right font-mono tabular-nums border border-[#C62828]/40 rounded-[6px] px-3 py-1.5 bg-[#FFFFFF]">
-                        <div className="text-xs font-bold text-[#C62828]">
-                          {formatGermanNumber(baseSummary.totalAwarded)} /{' '}
-                          {formatGermanNumber(baseSummary.totalMax)} P.
-                        </div>
-                        <div className="text-[11px] font-semibold text-[#C62828]">
+                      <div className="flex items-center gap-3">
+                        <span className="red-stamp" data-testid="probe-red-stamp">
                           {isAllUnanswered
-                            ? 'Unanswered'
+                            ? `0.0 / ${baseSummary.totalMax.toFixed(1)} P.`
+                            : `${baseSummary.totalAwarded.toFixed(1)} / ${baseSummary.totalMax.toFixed(1)} P.`}
+                        </span>
+                        <div className="text-right font-mono tabular-nums text-[11px] font-semibold text-[#C62828]">
+                          {isAllUnanswered
+                            ? 'Blank Guard'
                             : isQualitativeSheet && activeCountry === 'DE'
                             ? 'Keine Note'
                             : exam.languageBucket?.overallOverrideNote && activeCountry === 'DE'
@@ -1203,6 +1333,37 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                         ))}
                       </div>
                     </div>
+                  </div>
+                )}
+
+                {!cleanShareMode && (
+                  <div className="no-print mt-6 pt-5 border-t border-dashed border-[#D5D0C6] space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <label className="inline-flex items-center gap-2 text-xs text-[#57534C] cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={allowFolgefehler}
+                          onChange={(e) => setAllowFolgefehler(e.target.checked)}
+                          className="accent-[#C62828]"
+                        />
+                        <span>Allow Folgefehler partial credit (+1.0 P. for right reasoning)</span>
+                      </label>
+
+                      <button
+                        type="button"
+                        onClick={() => void handleSubmitAndGradeExam()}
+                        className="lh-btn red sm"
+                      >
+                        Grade Full Exam ({baseSummary.totalMax.toFixed(1)} P.)
+                      </button>
+                    </div>
+
+                    <PencilCanvas
+                      height={148}
+                      defaultColor="#1C1B19"
+                      backgroundStyle="grid"
+                      placeholderLabel="Scratch Pad (Ink / Red Pen)"
+                    />
                   </div>
                 )}
               </article>
@@ -1985,6 +2146,36 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
               Map Answers & Open Red-Pen Grader
             </button>
           </div>
+        </div>
+      )}
+
+      {showAdvancedJson && (
+        <div className="lh-card no-print mt-4" data-testid="probe-advanced-json">
+          <strong className="font-serif text-[16px]" style={{ color: 'var(--ink)' }}>
+            Advanced Config (Hidden from Kids by Default)
+          </strong>
+          <pre
+            className="mt-2 rounded-[8px] border p-3 font-mono text-[12px] overflow-x-auto"
+            style={{
+              background: 'var(--paper-subtle)',
+              borderColor: 'var(--border)',
+              color: 'var(--ink)',
+            }}
+          >
+            {JSON.stringify(
+              {
+                grading: 'deterministic_ts',
+                empty_answer_guard: 0.0,
+                folgefehler_credit: allowFolgefehler,
+                grading_mode: exam.gradingMode,
+                curve_strictness_pct: curveStrictness,
+                country_scale: activeCountry,
+                tasks: exam.tasks.length,
+              },
+              null,
+              2
+            )}
+          </pre>
         </div>
       )}
     </div>

@@ -4225,7 +4225,7 @@ export function createInitialAppState(): AppState {
   };
 
   return {
-    activeSubjectId: 'physics',
+    activeSubjectId: 'biology',
     activeView: 'home',
     languageMode: 'en_de',
     streakDays: 6,

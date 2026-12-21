@@ -12,7 +12,7 @@ test('all 6 tools open and interact cleanly', async ({ page }) => {
   await page.getByRole('button', { name: 'Show all 12 modes' }).click();
   await expect(page.getByRole('button', { name: /Oral Mitarbeit/ })).toBeVisible();
   await openTool(page, 'Daily Flow');
-  await page.getByRole('button', { name: /Spickzettel A4/ }).click();
+  await page.getByRole('button', { name: 'Spickzettel A4', exact: true }).click();
   await expect(page.getByTestId('must-know-recap')).toBeVisible();
 });
 
@@ -21,9 +21,9 @@ test('slide-out Menu and Sources drawers work on compact viewports', async ({ pa
   test.skip(width >= 1280, 'Drawers are the compact-layout navigation');
   await enterStudy(page);
   if (width < 768) {
-    await page.getByRole('button', { name: 'Open subject navigation' }).click({ force: true });
-    await expect(page.getByRole('navigation', { name: 'Subject hubs' }).getByRole('button', { name: /^History/ })).toBeVisible();
-    await page.getByRole('button', { name: 'Close navigation drawer' }).click();
+    await page.getByRole('button', { name: 'Open menu' }).click();
+    await expect(page.getByRole('navigation', { name: 'Mobile Lernheft navigation' }).getByRole('button', { name: 'Teacher DNA' })).toBeVisible();
+    await page.getByRole('button', { name: 'Close menu' }).click();
   }
   await openSourcesIfNeeded(page);
   await expect(page.getByText(/Grounded Sources/).locator('visible=true')).toBeVisible();
@@ -52,7 +52,7 @@ test('print media forces light paper on Probe-LEK and Must-Know Recap', async ({
   expect(['rgb(247, 246, 242)', 'rgb(255, 255, 255)', 'rgb(255, 254, 252)', 'rgba(0, 0, 0, 0)']).toContain(probeBg);
   await page.emulateMedia({ media: 'screen' });
   await openTool(page, 'Daily Flow');
-  await page.getByRole('button', { name: /Spickzettel A4/ }).click();
+  await page.getByRole('button', { name: 'Spickzettel A4', exact: true }).click();
   await page.emulateMedia({ media: 'print' });
   const recapBg = await page.getByTestId('must-know-recap').evaluate((node) => getComputedStyle(node).backgroundColor);
   expect(['rgb(247, 246, 242)', 'rgb(255, 255, 255)', 'rgb(253, 252, 249)']).toContain(recapBg);

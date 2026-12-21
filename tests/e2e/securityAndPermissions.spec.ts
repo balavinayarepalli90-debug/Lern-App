@@ -48,7 +48,8 @@ test('Clean Study Share strips grades, DNA, and later messages', async ({ page }
   });
   await openTool(page, 'Probe-LEK');
   await expect(page.getByTestId('probe-lek')).toContainText('19,0 / 20,0');
-  await page.getByRole('button', { name: 'Clean Share' }).click();
+  await page.getByRole('button', { name: 'More Actions' }).click();
+  await page.getByRole('menuitem', { name: 'Clean Share Print (Redacted)' }).click();
   const preview = page.getByTestId('probe-lek');
   await expect(preview).toContainText('____________');
   await expect(preview).toContainText('___ /');

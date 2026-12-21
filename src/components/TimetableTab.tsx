@@ -219,6 +219,20 @@ export const TimetableTab: React.FC<TimetableTabProps> = ({
             )}
             <button
               type="button"
+              onClick={() => {
+                setTasks([]);
+                try {
+                  localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify([]));
+                } catch {
+                  // Ignore storage errors
+                }
+              }}
+              className="lh-btn sm"
+            >
+              {isDe ? 'Aufgaben leeren' : 'Clear Tasks'}
+            </button>
+            <button
+              type="button"
               onClick={() => setShowWeekend((v) => !v)}
               className={`px-2.5 py-1.5 rounded-[6px] border text-xs font-medium transition-colors ${
                 showWeekend

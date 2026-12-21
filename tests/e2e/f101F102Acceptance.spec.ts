@@ -11,10 +11,12 @@ test('Biology sources drawer renders without an API key and exam mode locks navi
     await page.getByRole('button', { name: 'Close grounded sources drawer' }).click();
   }
   await openTool(page, 'Probe-LEK');
-  await page.getByRole('button', { name: 'Strict Exam Mode' }).click();
+  await page.getByRole('button', { name: 'More Actions' }).click();
+  await page.getByRole('menuitem', { name: 'Strict Exam Mode (Timer Lock)' }).click();
   await page.getByRole('button', { name: 'Lock Paper & Start Timer' }).click();
   await openMenuIfNeeded(page);
-  await expect(page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('button', { name: 'Study Workspace' })).toBeDisabled();
+  const navName = (page.viewportSize()?.width ?? 1365) <= 720 ? 'Mobile Lernheft navigation' : 'Primary navigation';
+  await expect(page.getByRole('navigation', { name: navName }).getByRole('button', { name: /Subjects$/ })).toBeDisabled();
 });
 
 test('zero-key demo mode still loads Study Workspace and Probe-LEK', async ({ page }) => {
