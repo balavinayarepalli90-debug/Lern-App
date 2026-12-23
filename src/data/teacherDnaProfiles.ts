@@ -11,12 +11,13 @@ import type { RealTeacherCardProfile } from '../types/study';
 
 export const TEACHER_DNA_METADATA = {
   schema: 'lernheft-teacher-dna-v1',
-  school: '<school>',
+  school: 'Muster-Gymnasium',
   klasse: 'Grade 8',
-  student: '',
-  builtFrom: '29 readable returned-paper photos (anonymized)',
-  pdfAssetUrl: '/assets/aistudio/Lehrergewohnheiten_und_LEK-Predictor_9ee05d31.pdf',
-  jsonAssetUrl: '/assets/aistudio/Lehrer-DNA_LEK-Predictor_6d1b8113.json',
+  student: 'Demo Student',
+  builtFrom: '29 readable returned-paper photos (anonymized synthetic demo)',
+  /** Bundled Korrektur-Heft PDF removed for privacy; import JSON via Teacher DNA tools instead. */
+  pdfAssetUrl: '',
+  jsonAssetUrl: '',
   rule: 'Teacher label is shown only when a teacher signed or printed the paper. Otherwise teacher is null and the card displays the subject only.',
   emptyUploads:
     'Blank placeholder photos were skipped and not graded.',
