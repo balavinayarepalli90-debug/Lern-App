@@ -4368,6 +4368,62 @@ export function createInitialAppState(): AppState {
   };
 }
 
+/** Minimal hub so legacy views do not crash when the user has zero subjects yet. */
+export const EMPTY_SUBJECT_PLACEHOLDER: SubjectHub = {
+  id: '__unassigned__',
+  name: 'Unassigned',
+  germanName: 'Ohne Fach',
+  unitName: '',
+  klasse: '',
+  accentColor: '#F06449',
+  upcomingLekDate: '',
+  standardCurriculumTopics: [],
+  sources: [],
+  flashcards: [],
+  compareTables: [],
+  activeExam: {
+    id: 'empty-exam',
+    title: '',
+    date: '',
+    klasse: '',
+    studentName: '',
+    durationMinutes: 0,
+    gradingMode: 'standard',
+    curveStrictness: 90,
+    status: 'blank',
+    tasks: [],
+  },
+  teacherDna: {
+    teacherName: '',
+    pastPapersUploaded: [],
+    favoredOperators: [],
+    typicalPointWeights: '',
+    partialCreditHabit: 'balanced',
+    rechenwegHalfPoint: false,
+    folgefehlerFriendly: false,
+    penalties: {
+      missingUnit: 0,
+      missingAntwortsatz: 0,
+      unlabeledSketch: 0,
+      vagueWording: 0,
+      missingRechenweg: 0,
+    },
+    autoReadCurveStrictness: 90,
+    autoReadTable: [],
+    recurringPatterns: [],
+  },
+  returnedTestAudit: { paperTitle: '', teacherWrittenTotal: 0, items: [] },
+  predictorTopics: [],
+  trapAlerts: [],
+  weakSpots: [],
+  playTeacherChallenges: [],
+  diagramExercises: [],
+  memoryHooks: [],
+  oralQuestions: [],
+  archive: [],
+  catchUpPacks: [],
+};
+
 /**
  * Fresh user / signed-in start: zero subjects, folders, inbox, grades, homework, study rooms.
  * Demo seed remains available via createInitialAppState() for unit tests.

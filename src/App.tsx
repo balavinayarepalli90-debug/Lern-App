@@ -26,7 +26,7 @@ import type {
   UserProfile,
 } from './types/study';
 import type { ActiveModeId } from './components/ActiveLearningView';
-import { createFreshAppState, createInitialAppState } from './data/seedData';
+import { createFreshAppState, createInitialAppState, EMPTY_SUBJECT_PLACEHOLDER } from './data/seedData';
 import {
   applyHomeworkStruggleBump,
   applyPostTestFeedback,
@@ -696,7 +696,9 @@ export default function App() {
   }, [studyRunning, studyPhase]);
 
   const activeSubject =
-    state.subjects.find((s) => s.id === state.activeSubjectId) ?? state.subjects[0];
+    state.subjects.find((s) => s.id === state.activeSubjectId) ??
+    state.subjects[0] ??
+    EMPTY_SUBJECT_PLACEHOLDER;
 
   const adaptiveMode = deriveAdaptiveMode(state.userProfile.classGrade);
   const survivalModeAuto = shouldAutoTriggerSurvivalMode(activeSubject.upcomingLekDate);
