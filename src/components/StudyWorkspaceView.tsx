@@ -19,6 +19,7 @@ import {
   BatteryLow,
   Headphones,
 } from 'lucide-react';
+import { pluralize } from '../lib/pluralize';
 import type {
   AdaptiveMode,
   ComplexityOverride,
@@ -463,11 +464,11 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
       <section className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
           <div className="flex items-center gap-2 text-xs font-semibold tracking-wide text-[#57534C] dark:text-[#A39E93] uppercase">
-            <span>{languageMode === 'de_only' ? 'Einheits-Beherrschung' : 'Unit Mastery'}</span>
+            <span>{languageMode === 'de_only' ? 'Lernstand der Einheit' : 'Unit Mastery'}</span>
             <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1 text-[#1C1B19] dark:text-[#F0EDE6] font-mono tabular-nums">
               <Flame className="w-3.5 h-3.5 text-[#8C5638] dark:text-[#D99B66]" />
-              Streak {streakDays} days
+              Streak {pluralize(streakDays, 'day')}
             </span>
           </div>
           <button
@@ -515,11 +516,11 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs text-[#57534C] dark:text-[#A39E93]">
-              <span className="font-semibold text-[#1C1B19] dark:text-[#F0EDE6] uppercase tracking-wide">
+              <span className="font-semibold text-[#1C1B19] dark:text-[#F0EDE6] tracking-wide">
                 {currentCard.topicLabel}
               </span>
               <span aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums">
+              <span className="font-mono tabular-nums whitespace-nowrap shrink-0">
                 Card {(activeCardIndex % cards.length) + 1} / {cards.length}
               </span>
             </div>
