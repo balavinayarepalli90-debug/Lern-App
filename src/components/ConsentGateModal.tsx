@@ -116,7 +116,7 @@ export const ConsentGateModal: React.FC<ConsentGateModalProps> = ({
       <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-[10px] border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFFFFF] dark:bg-[#332F2D] text-[#292524] dark:text-[#FFF8F0]">
         <div className="px-5 py-4 border-b border-[#EAE2D8] dark:border-[#443E3A] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
-            <ShieldCheck className="w-4 h-4 shrink-0 text-[#C62828] dark:text-[#E05252]" />
+            <ShieldCheck className="w-4 h-4 shrink-0 text-[#F06449]" />
             <h2 id="dsgvo-consent-title" className="font-serif text-base font-semibold m-0">
               {isDe
                 ? 'Datenschutz & Altersabfrage (Art. 8 DSGVO)'

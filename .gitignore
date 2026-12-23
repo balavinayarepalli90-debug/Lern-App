@@ -28,3 +28,6 @@ blob-report
 *.pdf
 *serviceAccount*.json
 **/serviceAccountKey.json
+
+tmp-ref-extract/
+

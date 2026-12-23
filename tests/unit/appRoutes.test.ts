@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { pathForView, viewFromPath, VIEW_TO_PATH } from '@/lib/appRoutes';
+import { pathForView, viewFromPath, surfaceFromPath, VIEW_TO_PATH } from '@/lib/appRoutes';
 import type { MainView } from '@/types/study';
 
 describe('Sidebar URL sync (pushState / popstate map)', () => {
-  it('gives every sidebar view a stable path', () => {
+  it('gives every sidebar view a stable /app path', () => {
     const required: MainView[] = [
       'home',
       'overview',
@@ -25,15 +25,31 @@ describe('Sidebar URL sync (pushState / popstate map)', () => {
     for (const view of required) {
       expect(VIEW_TO_PATH[view]).toMatch(/^\//);
       expect(pathForView(view)).toBe(VIEW_TO_PATH[view]);
-      expect(viewFromPath(pathForView(view))).toBe(view === 'not_found' ? 'not_found' : view);
+      const resolved = viewFromPath(pathForView(view));
+      if (view === 'not_found') {
+        expect(resolved).toBe('not_found');
+      } else {
+        expect(resolved).toBe(view);
+      }
     }
   });
 
+  it('maps landing / separately from workspace /app', () => {
+    expect(surfaceFromPath('/')).toBe('landing');
+    expect(surfaceFromPath('/app')).toBe('app');
+    expect(viewFromPath('/')).toBeNull();
+    expect(viewFromPath('/app')).toBe('home');
+  });
+
   it('preserves login / whiteboard / impressum / datenschutz / settings', () => {
-    expect(viewFromPath('/login')).toBe('login');
-    expect(viewFromPath('/whiteboard')).toBe('whiteboard');
+    expect(viewFromPath('/app/login')).toBe('login');
+    expect(viewFromPath('/app/whiteboard')).toBe('whiteboard');
     expect(viewFromPath('/impressum')).toBe('legal_impressum');
     expect(viewFromPath('/datenschutz')).toBe('legal_datenschutz');
+    expect(viewFromPath('/app/settings')).toBe('settings');
+    // Legacy bookmarks still resolve
+    expect(viewFromPath('/login')).toBe('login');
+    expect(viewFromPath('/whiteboard')).toBe('whiteboard');
     expect(viewFromPath('/settings')).toBe('settings');
   });
 
