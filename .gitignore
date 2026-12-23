@@ -17,8 +17,14 @@ blob-report
 *.tsbuildinfo
 .vite
 
-# Env
+# Env & secrets (never commit real values)
 .env
 .env.*
 !.env.example
+.env.local
 .env.pii
+
+# Binary / credential dumps
+*.pdf
+*serviceAccount*.json
+**/serviceAccountKey.json

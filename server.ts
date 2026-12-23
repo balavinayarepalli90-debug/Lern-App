@@ -183,6 +183,26 @@ function mapGeminiError(err: any, fallbackCode: string) {
   };
 }
 
+function isGibberishQuestion(question: string): boolean {
+  const cleaned = String(question || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[?!.,]+/g, '');
+  if (!cleaned) return true;
+  if (/^(?:asdf|qwer|qwerty|yxcv|dfgh|hjkl|aaa+|zzz+|lorem|ipsum|foo|bar)(?:\s+\S+){0,3}$/i.test(cleaned)) {
+    return true;
+  }
+  const tokens = cleaned.split(/[^a-zäöüß0-9]+/).filter(Boolean);
+  if (tokens.length <= 3 && tokens.every((t) => t.length <= 5 && !/[aeiouäöü]/i.test(t))) return true;
+  return false;
+}
+
+function isBiologySubject(subjectId?: string, subjectName?: string): boolean {
+  const id = String(subjectId || '').toLowerCase();
+  const name = String(subjectName || '').toLowerCase();
+  return id === 'biology' || name.includes('biologie') || name.includes('biology');
+}
+
 function buildLocalTutorReply(params: {
   subjectId?: string;
   subjectName: string;
@@ -199,8 +219,66 @@ function buildLocalTutorReply(params: {
     .split(/[^a-zäöüß0-9]+/)
     .filter((w) => w.length > 2);
 
-  // Direct on-topic Photosynthesis explanation when asked about photosynthesis
-  if (qLower.includes('photosynthesis') || qLower.includes('photosynthese')) {
+  if (isGibberishQuestion(params.question)) {
+    return {
+      reply: isDe
+        ? 'Das habe ich nicht verstanden. Formuliere bitte eine konkrete Fachfrage zu deinem aktuellen Thema.'
+        : 'I did not catch that. Please ask a concrete subject question about your current unit.',
+      citations: [],
+      diagramHint: params.subjectName,
+    };
+  }
+
+  const isCrossCheck =
+    qLower.includes('cross-check') ||
+    (qLower.includes('notes') && qLower.includes('check')) ||
+    qLower.includes('notizen prüfen') ||
+    qLower.includes('notizen checken');
+  if (isCrossCheck) {
+    return {
+      reply: isDe
+        ? 'Ich prüfe deine Notizen gegen die Enzyklopädie. Details siehst du in der Vergleichskarte.'
+        : 'Checking your notes against the encyclopedia. Details appear in the comparison card.',
+      citations: [isDe ? '[Notizen-Check]' : '[Notes check]'],
+      diagramHint: params.subjectName,
+    };
+  }
+
+  // Hooke must not fall through to Newton's first law
+  if (
+    /\b(hooke|hooke's|hookesches|federkonstante|f\s*=\s*d\s*[·*]\s*s)\b/i.test(qLower) &&
+    !/\b(photosynthesis|photosynthese)\b/i.test(qLower)
+  ) {
+    const reply = isDe
+      ? 'Hookesches Gesetz: F = D · s. Die Federkraft F ist proportional zur Auslenkung s; D ist die Federkonstante (z. B. N/cm). Gilt nur im elastischen Bereich.'
+      : "Hooke's law: F = D · s. Spring force F is proportional to extension s; D is the spring constant (e.g. N/cm). It holds only in the elastic range.";
+    return {
+      reply,
+      citations: [isDe ? '[Physik]' : '[Physics]'],
+      diagramHint: isDe ? 'Physik: Hooke' : 'Physics: Hooke',
+    };
+  }
+
+  // Answer Newton questions even if the active subject is wrong (never dump photosynthesis)
+  if (
+    /\b(newton|trägheit|inertia|f\s*=\s*m|erstes gesetz|first law)\b/i.test(qLower) &&
+    !/\b(photosynthesis|photosynthese|hooke)\b/i.test(qLower)
+  ) {
+    const reply = isDe
+      ? 'Newtons erstes Gesetz (Trägheitsgesetz): Ein Körper bleibt in Ruhe oder bewegt sich gleichförmig geradlinig, wenn keine resultierende Kraft auf ihn wirkt. Fachbegriffe: Trägheit, resultierende Kraft, gleichförmige Bewegung.'
+      : "Newton's first law (inertia): A body stays at rest or in uniform straight-line motion unless a net force acts on it. Key terms: inertia, net force, uniform motion.";
+    return {
+      reply,
+      citations: [isDe ? '[Physik]' : '[Physics]'],
+      diagramHint: isDe ? 'Physik: Newton' : 'Physics: Newton',
+    };
+  }
+
+  // Photosynthesis canned reply ONLY for biology
+  if (
+    (qLower.includes('photosynthesis') || qLower.includes('photosynthese')) &&
+    isBiologySubject(params.subjectId, params.subjectName)
+  ) {
     const reply = isDe
       ? 'Bei der Photosynthese wandeln Pflanzen in den Chloroplasten mithilfe von Chlorophyll und Lichtenergie Wasser (6 H₂O) und Kohlenstoffdioxid (6 CO₂) in Glukose (C₆H₁₂O₆) und Sauerstoff (6 O₂) um.\nWortgleichung: Kohlenstoffdioxid + Wasser + Lichtenergie → Glukose + Sauerstoff.\nFachbegriffe: Chloroplasten, Chlorophyll, Glukose.'
       : 'Photosynthesis is how plants turn sunlight into stored energy inside chloroplasts. Green chlorophyll traps light energy to convert water (6 H₂O) and carbon dioxide (6 CO₂) into glucose (C₆H₁₂O₆) and oxygen (6 O₂).\nEquation: 6 CO₂ + 6 H₂O + sunlight → C₆H₁₂O₆ + 6 O₂.\nKey terms: chloroplasts, chlorophyll, glucose.';
@@ -211,15 +289,18 @@ function buildLocalTutorReply(params: {
     };
   }
 
-  let bestSource: any = list[0];
-  let bestPage: any = list[0]?.pages?.[0];
-  let bestScore = -1;
+  let bestSource: any = null;
+  let bestPage: any = null;
+  let bestScore = 0;
 
   for (const src of list) {
     const pages = Array.isArray(src?.pages) ? src.pages : [];
     for (const pg of pages) {
       const hay = `${pg?.heading || ''} ${pg?.excerpt || ''} ${(pg?.terms || []).join(' ')}`.toLowerCase();
-      const score = qWords.reduce((acc, w) => acc + (hay.includes(w) ? 1 : 0), 0);
+      // Prefer concept notes over graded protocol dumps
+      const isProtokoll = /protokoll\s*\d/i.test(hay) || /note\s*[1-6]/i.test(String(pg?.excerpt || ''));
+      const score =
+        qWords.reduce((acc, w) => acc + (hay.includes(w) ? 1 : 0), 0) - (isProtokoll ? 2 : 0);
       if (score > bestScore) {
         bestScore = score;
         bestSource = src;
@@ -228,19 +309,20 @@ function buildLocalTutorReply(params: {
     }
   }
 
-  // If uploaded notes do not match the asked topic, fall back to subject-isolated encyclopedia facts
-  if (bestScore <= 0 && params.subjectId) {
+  // Encyclopedia fallback only on strong query overlap (never dump first entry on score 0)
+  if (bestScore <= 0 && params.subjectId && qWords.length > 0) {
     const refs = getLocalEncyclopediaReferences({
       subjectId: params.subjectId,
       queryText: params.question,
       languageMode: isDe ? 'de_only' : 'en_de',
     });
-    if (refs.length > 0) {
-      const ref = refs[0];
+    const ref = refs.find((r) => {
+      const hay = `${r.title} ${r.summary} ${(r.keyFacts || []).join(' ')}`.toLowerCase();
+      return qWords.some((w) => hay.includes(w));
+    });
+    if (ref) {
       const citation = `[${ref.provider}]`;
-      const reply = isDe
-        ? `${ref.summary}\n${ref.keyFacts[0] || ''}`.trim()
-        : `${ref.summary}\n${ref.keyFacts[0] || ''}`.trim();
+      const reply = `${ref.summary}\n${ref.keyFacts[0] || ''}`.trim();
       return {
         reply,
         citations: [citation],
@@ -249,10 +331,30 @@ function buildLocalTutorReply(params: {
     }
   }
 
+  if (bestScore <= 0 || !bestPage) {
+    return {
+      reply: isDe
+        ? `Ich finde dazu keinen passenden Abschnitt in deinen ${params.subjectName}-Notizen. Stelle die Frage mit einem Fachbegriff aus ${params.unitName}.`
+        : `I could not find a matching section in your ${params.subjectName} notes. Retry with a Fachbegriff from ${params.unitName}.`,
+      citations: [],
+      diagramHint: params.subjectName,
+    };
+  }
+
   const citeRaw = bestSource?.citation || `${params.subjectName || 'Notizen'}`;
   const citation = citeRaw.startsWith('[') ? citeRaw : `[${citeRaw}]`;
   const excerpt = bestPage?.excerpt || `${params.unitName || params.subjectName}`;
   const terms = Array.isArray(bestPage?.terms) ? bestPage.terms.slice(0, 3).join(', ') : '';
+
+  if (/^protokoll\s*\d/i.test(String(excerpt))) {
+    return {
+      reply: isDe
+        ? 'Ich prüfe deine Notizen gegen die Enzyklopädie. Details siehst du in der Vergleichskarte.'
+        : 'Checking your notes against the encyclopedia. Details appear in the comparison card.',
+      citations: [citation],
+      diagramHint: params.subjectName,
+    };
+  }
 
   if (params.mode === 'guide_me') {
     const reply = isDe

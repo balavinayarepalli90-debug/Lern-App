@@ -108,21 +108,19 @@ export const AccessibilityModal: React.FC<AccessibilityModalProps> = ({
             <span className="text-xs font-semibold" style={{ color: 'var(--muted)' }}>
               Language
             </span>
-            <div className="inline-flex rounded-full border p-0.5 text-[11px]" style={{ borderColor: 'var(--border)', background: 'var(--bg)' }}>
+            <div className="inline-flex rounded-[8px] border p-0.5 text-[12px]" style={{ borderColor: 'var(--border)', background: 'var(--bg)' }}>
               <button
                 type="button"
-                data-compact-target="true"
                 onClick={() => onToggleLanguage('en_de')}
-                className="px-3 py-1 rounded-full font-semibold"
+                className="min-h-[44px] px-3 rounded-[6px] font-semibold"
                 style={languageMode === 'en_de' ? { background: 'var(--ink)', color: 'var(--bg)' } : { color: 'var(--muted)' }}
               >
                 EN+DE
               </button>
               <button
                 type="button"
-                data-compact-target="true"
                 onClick={() => onToggleLanguage('de_only')}
-                className="px-3 py-1 rounded-full font-semibold"
+                className="min-h-[44px] px-3 rounded-[6px] font-semibold"
                 style={languageMode === 'de_only' ? { background: 'var(--ink)', color: 'var(--bg)' } : { color: 'var(--muted)' }}
               >
                 DE
@@ -145,10 +143,9 @@ export const AccessibilityModal: React.FC<AccessibilityModalProps> = ({
                 <button
                   key={val}
                   type="button"
-                  data-compact-target="true"
                   onClick={() => onChangeComplexity(val)}
-                  className={`lh-chip ${complexityOverride === val ? 'active' : ''}`}
-                  style={{ minHeight: '30px', padding: '2px 10px', fontSize: '11.5px' }}
+                  className={`lh-chip min-h-[44px] ${complexityOverride === val ? 'active' : ''}`}
+                  style={{ padding: '6px 12px', fontSize: '12px' }}
                 >
                   {lbl}
                 </button>
@@ -171,10 +168,9 @@ export const AccessibilityModal: React.FC<AccessibilityModalProps> = ({
                 <button
                   key={val}
                   type="button"
-                  data-compact-target="true"
                   onClick={() => onChangeEnergy(val)}
-                  className={`lh-chip ${energyLevel === val ? 'active' : ''}`}
-                  style={{ minHeight: '30px', padding: '2px 10px', fontSize: '11.5px' }}
+                  className={`lh-chip min-h-[44px] ${energyLevel === val ? 'active' : ''}`}
+                  style={{ padding: '6px 12px', fontSize: '12px' }}
                 >
                   {lbl}
                 </button>

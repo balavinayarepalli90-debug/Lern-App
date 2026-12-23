@@ -3,9 +3,11 @@ import { BookmarkPlus, CheckCircle2, RotateCcw } from 'lucide-react';
 import type { LanguageMode, SubjectHub } from '../types/study';
 import {
   createInitialQuizState,
+  getFirstPassMasteryCount,
   mistakeReplayReducer,
   type QuizQuestionItem,
 } from '../lib/mistakeReplay';
+import { buildQuestionsFromSubject } from '../lib/practiceQuiz';
 
 interface FocusedQuizRunnerProps {
   subject: SubjectHub;
@@ -14,55 +16,7 @@ interface FocusedQuizRunnerProps {
   onExit?: () => void;
 }
 
-function buildQuestionsFromSubject(subject: SubjectHub): QuizQuestionItem[] {
-  const cards = subject.flashcards.slice(0, 5);
-  if (cards.length === 0) {
-    return [
-      {
-        id: `q-${subject.id}-0`,
-        promptDe: `Welcher Grundsatz gilt im Thema "${subject.unitName}"?`,
-        promptEn: `Which core rule applies in "${subject.unitName}"?`,
-        options: [
-          'Fachbegriff + Gesetz + Einheit im Antwortsatz angeben',
-          'Nur eine Zahl ohne Einheit notieren',
-          'Alltagssprache ohne Begründung verwenden',
-        ],
-        correctIndex: 0,
-        hintDe: 'Denke an die typische Bewertungsregel im Gymnasium.',
-        hintEn: 'Think of the standard German Gymnasium rubric.',
-        explanationDe: 'Volle Punkte verlangen Fachbegriff, Rechenweg/Gesetz und vollständigen Antwortsatz.',
-        explanationEn: 'Full marks require exact Fachbegriffe, method/law, and a complete sentence.',
-        sourceCitation: subject.sources[0]?.shortCitation || 'Heft S. 1',
-        teacherDnaNote: subject.teacherDna.recurringPatterns[0],
-      },
-    ];
-  }
-
-  return cards.map((card, idx) => {
-    const distractors = [
-      cards[(idx + 1) % cards.length]?.backDe || 'Nur die Skizze ohne Beschriftung abgeben.',
-      cards[(idx + 2) % cards.length]?.backDe || 'Alltagswort statt Fachbegriff reicht immer aus.',
-    ].filter((d) => d !== card.backDe);
-    const options = [
-      card.backDe.slice(0, 140),
-      (distractors[0] || 'Einheit und Rechenweg können weggelassen werden.').slice(0, 140),
-      (distractors[1] || 'Gilt nur ohne Berücksichtigung der Aufgabenstellung.').slice(0, 140),
-    ];
-    return {
-      id: card.id,
-      promptDe: card.frontDe,
-      promptEn: card.frontEn,
-      options,
-      correctIndex: 0,
-      hintDe: card.hint1De,
-      hintEn: card.hint1En,
-      explanationDe: card.backDe,
-      explanationEn: card.backEn,
-      sourceCitation: card.sourceCitation,
-      teacherDnaNote: subject.teacherDna.recurringPatterns[0],
-    };
-  });
-}
+export { buildQuestionsFromSubject };
 
 export const FocusedQuizRunner: React.FC<FocusedQuizRunnerProps> = ({
   subject,
@@ -82,6 +36,7 @@ export const FocusedQuizRunner: React.FC<FocusedQuizRunnerProps> = ({
   const currentId = state.queue[state.cursor];
   const currentQ = questions.find((q) => q.id === currentId) ?? questions[0];
   const isCorrect = state.selectedOption === currentQ?.correctIndex;
+  const firstPassCorrect = getFirstPassMasteryCount(state);
 
   const mistakeItems = useMemo(
     () =>
@@ -102,7 +57,11 @@ export const FocusedQuizRunner: React.FC<FocusedQuizRunnerProps> = ({
                 {isDe ? 'Quiz abgeschlossen' : 'Quiz & Mistake Replay Complete'}
               </h2>
               <p className="text-sm m-0" style={{ color: 'var(--muted)' }}>
-                {state.masteredIds.length} mastered · {state.replayedIds.length} mistakes replayed &amp; fixed
+                {firstPassCorrect}/{questions.length}{' '}
+                {isDe ? 'im ersten Versuch' : 'first try'}
+                {' · '}
+                {state.replayedIds.length}{' '}
+                {isDe ? 'Fehler nachgearbeitet' : 'mistakes replayed & fixed'}
               </p>
               <button
                 type="button"
@@ -111,10 +70,10 @@ export const FocusedQuizRunner: React.FC<FocusedQuizRunnerProps> = ({
                   setExportedNotice(false);
                   dispatch({ type: 'RESET', questionIds: questions.map((q) => q.id) });
                 }}
-                className="lh-btn primary sm"
+                className="lh-btn primary sm min-h-[44px]"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Practice Again</span>
+                <span>{isDe ? 'Nochmal üben' : 'Practice Again'}</span>
               </button>
             </div>
           ) : (
@@ -144,10 +103,10 @@ export const FocusedQuizRunner: React.FC<FocusedQuizRunnerProps> = ({
                     const cls = showCorrect
                       ? 'correct'
                       : showWrong
-                      ? 'wrong'
-                      : eliminated
-                      ? 'ruled'
-                      : '';
+                        ? 'wrong'
+                        : eliminated
+                          ? 'ruled'
+                          : '';
                     return (
                       <button
                         key={idx}
@@ -163,10 +122,12 @@ export const FocusedQuizRunner: React.FC<FocusedQuizRunnerProps> = ({
                             questionId: currentQ.id,
                           });
                         }}
-                        className={`quiz-opt ${cls}`}
+                        className={`quiz-opt min-h-[44px] ${cls}`}
                       >
                         <strong>{String.fromCharCode(65 + idx)}.</strong>
-                        <span className="text-[13.5px] leading-snug">{opt}</span>
+                        <span className="text-[13.5px] leading-snug break-words whitespace-normal text-left">
+                          {opt}
+                        </span>
                       </button>
                     );
                   })}
@@ -181,7 +142,8 @@ export const FocusedQuizRunner: React.FC<FocusedQuizRunnerProps> = ({
                       color: 'var(--muted)',
                     }}
                   >
-                    <strong>Hint:</strong> {isDe ? currentQ.hintDe : currentQ.hintEn}
+                    <strong>{isDe ? 'Hinweis:' : 'Hint:'}</strong>{' '}
+                    {isDe ? currentQ.hintDe : currentQ.hintEn}
                   </div>
                 )}
 
@@ -194,43 +156,35 @@ export const FocusedQuizRunner: React.FC<FocusedQuizRunnerProps> = ({
                     }}
                   >
                     <div className="font-bold">
-                      {isCorrect ? 'Correct!' : 'Saved to Mistake Replay.'}
+                      {isCorrect
+                        ? isDe
+                          ? 'Richtig!'
+                          : 'Correct!'
+                        : isDe
+                          ? 'Für Mistake Replay gespeichert.'
+                          : 'Saved to Mistake Replay.'}
                     </div>
                     <div style={{ color: 'var(--ink)' }}>
                       {isDe ? currentQ.explanationDe : currentQ.explanationEn}
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                      <span className="font-mono text-[11px]" style={{ color: 'var(--muted)' }}>
-                        [{currentQ.sourceCitation}]
-                      </span>
-                      <button
-                        type="button"
-                        data-compact-target="true"
-                        onClick={() => {
-                          onExportToFlashcards?.(currentQ.promptDe, currentQ.explanationDe);
-                          setExportedNotice(true);
-                        }}
-                        className="mini-act inline-flex items-center gap-1"
-                        style={{ borderColor: 'var(--border-strong)', background: 'var(--paper)' }}
-                      >
-                        <BookmarkPlus className="w-3.5 h-3.5" />
-                        <span>{exportedNotice ? 'Saved' : 'Save to Flashcards'}</span>
-                      </button>
+                    <div className="text-[12px]" style={{ color: 'var(--muted)' }}>
+                      {currentQ.sourceCitation}
                     </div>
                   </div>
                 )}
 
                 <div className="flex justify-between gap-2 mt-3.5 flex-wrap">
-                  <div className="flex gap-2">
+                  <div className="flex gap-2 flex-wrap">
                     <button
                       type="button"
+                      className="lh-btn sm min-h-[44px]"
                       onClick={() => dispatch({ type: 'TOGGLE_HINT' })}
-                      className="lh-btn sm"
                     >
-                      Hint
+                      {isDe ? 'Hinweis' : 'Hint'}
                     </button>
                     <button
                       type="button"
+                      className="lh-btn sm min-h-[44px]"
                       disabled={state.revealed}
                       onClick={() => {
                         const wrongIdx = currentQ.options.findIndex(
@@ -238,22 +192,41 @@ export const FocusedQuizRunner: React.FC<FocusedQuizRunnerProps> = ({
                         );
                         if (wrongIdx >= 0) dispatch({ type: 'RULE_OUT', optionIndex: wrongIdx });
                       }}
-                      className="lh-btn sm"
                     >
-                      Rule out 1
+                      {isDe ? '1 ausschließen' : 'Rule out 1'}
                     </button>
+                    {onExportToFlashcards && state.revealed && (
+                      <button
+                        type="button"
+                        className="lh-btn sm min-h-[44px]"
+                        onClick={() => {
+                          onExportToFlashcards(currentQ.promptDe, currentQ.explanationDe);
+                          setExportedNotice(true);
+                        }}
+                      >
+                        <BookmarkPlus className="w-3.5 h-3.5" />
+                        <span>
+                          {exportedNotice
+                            ? isDe
+                              ? 'Gespeichert'
+                              : 'Saved'
+                            : isDe
+                              ? 'Als Karte speichern'
+                              : 'Save to Flashcards'}
+                        </span>
+                      </button>
+                    )}
                   </div>
-
                   <button
                     type="button"
+                    className="lh-btn primary sm min-h-[44px]"
                     disabled={!state.revealed}
                     onClick={() => {
                       setExportedNotice(false);
                       dispatch({ type: 'NEXT' });
                     }}
-                    className="lh-btn primary sm"
                   >
-                    Next
+                    {isDe ? 'Weiter' : 'Next'}
                   </button>
                 </div>
               </>
@@ -263,15 +236,20 @@ export const FocusedQuizRunner: React.FC<FocusedQuizRunnerProps> = ({
 
         <div className="lh-card">
           <strong className="font-serif text-[18px]" style={{ color: 'var(--ink)' }}>
-            Mistake Replay Queue
+            {isDe ? 'Mistake-Replay-Warteschlange' : 'Mistake Replay Queue'}
           </strong>
           <p className="text-[13.5px] my-1.5" style={{ color: 'var(--muted)' }}>
-            Any question you miss gets saved here so you can retry only the tricky ones before your
-            test.
+            {isDe
+              ? 'Falsche Antworten landen hier, damit du vor der LEK nur die schwierigen Fragen noch einmal übst.'
+              : 'Any question you miss gets saved here so you can retry only the tricky ones before your test.'}
           </p>
           <div className="text-[13.5px] space-y-1.5 pt-1" style={{ color: 'var(--muted)' }}>
             {mistakeItems.length === 0 ? (
-              <span>Zero mistakes so far — keep going!</span>
+              <span>
+                {isDe
+                  ? 'Bisher keine Fehler – weiter so!'
+                  : 'Zero mistakes so far - keep going!'}
+              </span>
             ) : (
               mistakeItems.map((m) => (
                 <div
