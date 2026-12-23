@@ -116,7 +116,7 @@ export const SourcesDrawer: React.FC<SourcesDrawerProps> = ({
               type="button"
               onClick={onCloseMobile}
               aria-label="Close grounded sources drawer"
-              className="p-1 text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6] xl:hidden"
+              className="p-1 text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]"
             >
               <X className="w-4 h-4" />
             </button>
@@ -332,7 +332,15 @@ export const SourcesDrawer: React.FC<SourcesDrawerProps> = ({
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold flex items-center gap-1.5">
               {copied ? <Check className="w-3.5 h-3.5 animate-quiet-check" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copied ? 'Copied Plain-Text Prompt' : 'Copy NotebookLM Prompt'}</span>
+              <span>
+                {copied
+                  ? languageMode === 'de_only'
+                    ? 'Prompt kopiert'
+                    : 'Copied Study Prompt'
+                  : languageMode === 'de_only'
+                    ? 'Lern-Prompt kopieren'
+                    : 'Copy Study Prompt'}
+              </span>
             </span>
             <BookOpen className="w-3.5 h-3.5 opacity-70 shrink-0" />
           </div>

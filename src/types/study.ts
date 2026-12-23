@@ -51,7 +51,6 @@ export type MainView =
   | 'active_learning'
   | 'daily_flow'
   | 'whiteboard'
-  | 'study_plan'
   | 'quiz'
   | 'timetable'
   | 'legal_impressum'

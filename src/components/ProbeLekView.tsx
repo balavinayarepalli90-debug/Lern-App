@@ -610,7 +610,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
   };
 
   const handleSubmitAndGradeExam = async () => {
-    setBusyMessage('Running Red-Pen Grader (JSON deductions → deterministic TypeScript point math)...');
+    setBusyMessage('Grading answers with Teacher DNA rules...');
     setServiceNotice(null);
     onSetStrictExamLocked(false);
 
@@ -963,7 +963,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
 
                 <div className="flex flex-wrap items-center gap-2 text-[11px]">
                   <span
-                    title="Coherence Gate (F09): Verified prerequisite -> rule -> application logic"
+                    title="Coherence Gate: Verified prerequisite -> rule -> application logic"
                     className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border font-mono ${
                       allCoherent
                         ? 'border-[#3A5F4C]/35 text-[#3A5F4C] dark:text-[#86C79C] bg-[#3A5F4C]/5'
@@ -1280,7 +1280,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                                 <span>
                                   {showPencilForTask === task.aufgabeId
                                     ? 'Hide Pencil Scratchpad'
-                                    : 'Practice Correction with Apple Pencil'}
+                                    : 'Practice Correction with Stylus / Mouse'}
                                 </span>
                               </button>
                             </div>
@@ -1561,7 +1561,9 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                       Silly-Mistake Guard
                     </div>
                     <div className="font-mono font-bold text-[#C62828] dark:text-[#E05252] mt-0.5 tabular-nums">
-                      -{formatGermanNumber(baseSummary.sillyPointsLost)} P.
+                      {Math.abs(baseSummary.sillyPointsLost) < 0.05
+                        ? '0,0 P.'
+                        : `−${formatGermanNumber(Math.abs(baseSummary.sillyPointsLost))} P.`}
                     </div>
                     <div className="text-[10px] text-[#57534C] dark:text-[#A39E93]">
                       Units, AS!, rounding
@@ -1572,7 +1574,9 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                       Concept Gaps
                     </div>
                     <div className="font-mono font-bold text-[#1C1B19] dark:text-[#F0EDE6] mt-0.5 tabular-nums">
-                      -{formatGermanNumber(baseSummary.conceptPointsLost)} P.
+                      {Math.abs(baseSummary.conceptPointsLost) < 0.05
+                        ? '0,0 P.'
+                        : `−${formatGermanNumber(Math.abs(baseSummary.conceptPointsLost))} P.`}
                     </div>
                     <div className="text-[10px] text-[#57534C] dark:text-[#A39E93]">
                       Core method/facts
@@ -1587,7 +1591,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                     “What If I Fix This?” Simulator
                   </h3>
                   <p className="text-xs text-[#57534C] dark:text-[#A39E93] mt-0.5">
-                    Tick any red deduction to recalculate points and grade live in TypeScript.
+                    Tick any red deduction to preview your updated points and grade live.
                   </p>
                 </div>
 
@@ -2005,7 +2009,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                     height={110}
                     defaultColor="#1C1B19"
                     backgroundStyle={task.answerStyle === 'grid' ? 'grid' : 'lined'}
-                    placeholderLabel={`Optional Apple Pencil sketch/working for Aufgabe ${task.aufgabeId}`}
+                    placeholderLabel={`Optional Stylus / Mouse sketch/working for Aufgabe ${task.aufgabeId}`}
                   />
                 </div>
               );

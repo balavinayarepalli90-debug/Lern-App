@@ -73,9 +73,9 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ onClose, onOpenQ
           <div className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#161513] p-3 text-xs text-[#57534C] dark:text-[#A39E93] flex items-start gap-2.5">
             <Tablet className="w-4 h-4 text-[#1C1B19] dark:text-[#F0EDE6] mt-0.5 shrink-0" />
             <p className="leading-relaxed">
-              <strong className="text-[#1C1B19] dark:text-[#F0EDE6]">iPad & Apple Pencil:</strong>{' '}
+              <strong className="text-[#1C1B19] dark:text-[#F0EDE6]">Touch &amp; Stylus:</strong>{' '}
               Tap any word in notes, sources, or tutor replies to see a grade-tuned definition. Use
-              Apple Pencil directly inside Drag-and-Label Diagrams.
+              a stylus or mouse directly inside Drag-and-Label Diagrams.
             </p>
           </div>
 

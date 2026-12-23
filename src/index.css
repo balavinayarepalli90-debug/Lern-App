@@ -82,6 +82,25 @@ html[data-theme="dark"] {
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
   --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.48);
   color-scheme: dark;
+  scrollbar-color: #4A463E #1F1E1B;
+}
+
+html.dark ::-webkit-scrollbar,
+html[data-theme="dark"] ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html.dark ::-webkit-scrollbar-track,
+html[data-theme="dark"] ::-webkit-scrollbar-track {
+  background: #1F1E1B;
+}
+
+html.dark ::-webkit-scrollbar-thumb,
+html[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: #4A463E;
+  border-radius: 999px;
+  border: 2px solid #1F1E1B;
 }
 
 /* Accessibility Toggles (All 5 supported via both data-* and legacy .a11y-* classes) */

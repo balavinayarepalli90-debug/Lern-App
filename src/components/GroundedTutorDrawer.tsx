@@ -186,7 +186,7 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
 
   return (
     <aside
-      className="fixed inset-y-0 right-0 z-40 w-full sm:w-[420px] border-l border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#161513] flex flex-col no-print"
+      className="fixed top-[58px] bottom-0 right-0 z-[65] w-full sm:w-[420px] border-l border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#161513] flex flex-col no-print shadow-[-12px_0_32px_rgba(28,27,25,0.08)] dark:shadow-[-12px_0_32px_rgba(0,0,0,0.34)] animate-drawer-right"
       aria-label="Grounded AI Tutor"
     >
       <div className="px-4 py-3 border-b border-[#E6E3DC] dark:border-[#33302A] bg-[#FFFFFF] dark:bg-[#1F1E1B] flex items-center justify-between">
