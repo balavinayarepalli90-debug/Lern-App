@@ -10,7 +10,7 @@ test('N, H, and G shortcuts work in Study Workspace', async ({ page }) => {
   await expect(page.getByText('Hint 2 ·')).toBeVisible();
   await page.keyboard.press('g');
   await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe('de');
-  await page.getByRole('button', { name: 'Accessibility' }).click();
+  await page.getByRole('button', { name: /^(Accessibility|Barrierefreiheit)$/ }).click();
   await expect(page.getByRole('dialog', { name: 'Reading and Accessibility' }).getByRole('button', { name: 'DE', exact: true })).toBeVisible();
   await page.getByRole('dialog', { name: 'Reading and Accessibility' }).getByRole('button', { name: 'Close' }).click();
   await page.keyboard.press('n');

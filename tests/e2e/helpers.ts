@@ -88,8 +88,16 @@ export async function openTool(page: Page, name: string) {
     return;
   }
   if (name === 'Daily Flow') {
-    await page.getByRole('button', { name: 'Spickzettel' }).click();
-    await page.getByRole('button', { name: /Open Full 2-Page A4/ }).click();
+    const topbarSpick = page.locator('.topbar-spick');
+    if (await topbarSpick.isVisible()) {
+      await topbarSpick.click();
+      await page.getByRole('button', { name: /Open Full 2-Page A4/ }).click();
+    } else {
+      await page.keyboard.press('Control+k');
+      await expect(page.getByTestId('quick-jump-panel')).toBeVisible();
+      await page.getByPlaceholder('Jump to subject, Probe-LEK, active drill, or source...').fill('Daily Flow');
+      await page.getByRole('option', { name: /Daily Flow & Full Spickzettel A4/ }).click();
+    }
     await expect(page.getByRole('button', { name: 'Spickzettel A4', exact: true })).toBeVisible();
     return;
   }
