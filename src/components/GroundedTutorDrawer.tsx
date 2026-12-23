@@ -14,6 +14,8 @@ import { demoTurn, studentMessage } from '../lib/demoTutor';
 import { parseTutorJson, validateMessageSpans } from '../lib/spanValidator';
 import { toF101Subject } from '../lib/hubSources';
 import { askGroundedTutor } from '../services/geminiService';
+import { ZenoAvatar } from './brand/ZenoAvatar';
+
 const TutorColumn = React.lazy(() =>
   import('./chat/TutorColumn').then((m) => ({ default: m.TutorColumn }))
 );
@@ -77,6 +79,7 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
   const seed = useMemo(() => DEMO_CHATS[f101] ?? [], [f101]);
   const [chat, setChat] = useState<SpanChatMessage[]>(seed);
   const [mode, setMode] = useState<TutorMode>('guide_me');
+  const [sending, setSending] = useState(false);
   const lang = languageMode === 'de_only' ? 'DE' : 'EN+DE';
   const isDe = languageMode === 'de_only';
 
@@ -99,6 +102,7 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
     const student = studentMessage(trimmed);
     const demo = demoTurn(f101, trimmed, mode);
     setChat((current) => [...current, student, ...demo]);
+    setSending(true);
 
     const userMsg: TutorMessage = {
       id: `tm-u-${Date.now()}`,
@@ -146,6 +150,8 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         },
       ]);
+    } finally {
+      setSending(false);
     }
   };
 
@@ -186,24 +192,27 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
 
   return (
     <aside
-      className="fixed top-[58px] bottom-0 right-0 z-[65] w-full sm:w-[420px] border-l border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#161513] flex flex-col no-print shadow-[-12px_0_32px_rgba(28,27,25,0.08)] dark:shadow-[-12px_0_32px_rgba(0,0,0,0.34)] animate-drawer-right"
+      className="fixed top-[58px] bottom-0 right-0 z-[65] w-full sm:w-[420px] border-l border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#292524] flex flex-col no-print shadow-[-12px_0_32px_rgba(41,37,36,0.08)] dark:shadow-[-12px_0_32px_rgba(0,0,0,0.34)] animate-drawer-right"
       aria-label="Grounded AI Tutor"
     >
-      <div className="px-4 py-3 border-b border-[#E6E3DC] dark:border-[#33302A] bg-[#FFFFFF] dark:bg-[#1F1E1B] flex items-center justify-between">
-        <div>
-          <h2 className="font-serif text-base font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
-            {isDe ? `Lern-Tutor · ${subject.germanName}` : `Grounded Tutor · ${subject.name}`}
-          </h2>
-          <p className="text-[11px] font-mono tabular-nums text-[#57534C] dark:text-[#A39E93]">
-            {isDe
-              ? `Quellengebunden · ${subject.sources.length} Unterlagen`
-              : `Grounded in ${subject.sources.length} uploaded sources`}
-          </p>
+      <div className="px-4 py-3 border-b border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFFFFF] dark:bg-[#332F2D] flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <ZenoAvatar size={28} state={sending ? 'thinking' : 'idle'} />
+          <div className="min-w-0">
+            <h2 className="font-serif text-base font-semibold text-[#292524] dark:text-[#FFF8F0] truncate">
+              {isDe ? `Zeno Tutor · ${subject.germanName}` : `Zeno Tutor · ${subject.name}`}
+            </h2>
+            <p className="text-[11px] font-mono tabular-nums text-[#6B655F] dark:text-[#C8BFB5]">
+              {isDe
+                ? `Quellengebunden · ${subject.sources.length} Unterlagen`
+                : `Grounded in ${subject.sources.length} uploaded sources`}
+            </p>
+          </div>
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="p-1.5 rounded-[6px] text-[#57534C] dark:text-[#A39E93] hover:bg-[#F7F6F2] dark:hover:bg-[#262420]"
+          className="p-1.5 rounded-[6px] text-[#6B655F] dark:text-[#C8BFB5] hover:bg-[#FFF8F0] dark:hover:bg-[#3D3835]"
           aria-label="Close Tutor"
         >
           <X className="w-4 h-4" strokeWidth={1.6} />

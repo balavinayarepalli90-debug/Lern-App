@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, Plus, X } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import type {
   AdaptiveMode,
   ComplexityOverride,
@@ -18,6 +18,7 @@ import { formatStructuredTutorReply, type StructuredTutorReply } from '../lib/tu
 import { buildCleanShare } from '../lib/cleanShare';
 import { ensureCloudAiConsent } from '../lib/consentGate';
 import type { EncyclopediaCrossCheckReport } from '../lib/encyclopediaCrossCheck';
+import { ZenoAvatar } from './brand/ZenoAvatar';
 
 const EncyclopediaCrossCheckCard = React.lazy(() =>
   import('./EncyclopediaCrossCheckCard').then((m) => ({ default: m.EncyclopediaCrossCheckCard }))
@@ -186,6 +187,7 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
         subject: active,
         citations: res.data.citations,
         engine: res.engine,
+        languageMode,
       });
 
       const tutorTurn: SessionTurn = {
@@ -541,10 +543,8 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
               return (
                 <div key={turn.id} className="chat-reply-block">
                   <div className="reply-head">
-                    <span className="reply-mark" aria-hidden="true">
-                      L
-                    </span>
-                    <strong style={{ color: 'var(--ink)' }}>Lernheft Tutor</strong>
+                    <ZenoAvatar size={28} state={turn.helpful ? 'happy' : 'idle'} />
+                    <strong style={{ color: 'var(--ink)' }}>Zeno Tutor</strong>
                     <button
                       type="button"
                       data-compact-target="true"
@@ -615,7 +615,7 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
 
                       {openTerm && (
                         <div className="term-pop" role="region" aria-label={`Definition of ${openTerm.term}`}>
-                          <strong style={{ color: 'var(--red)' }}>{openTerm.term}:</strong>
+                          <strong style={{ color: 'var(--accent-primary-ink)' }}>{openTerm.term}:</strong>
                           <span style={{ color: 'var(--ink)', flex: 1, minWidth: '140px' }}>
                             {openTerm.def}
                           </span>
@@ -713,9 +713,13 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
             })}
 
             {sending && (
-              <div className="flex items-center gap-2 text-xs py-2" style={{ color: 'var(--muted)' }}>
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>Checking your {subject.name} notes...</span>
+              <div className="flex items-center gap-2.5 text-xs py-2" style={{ color: 'var(--muted)' }}>
+                <ZenoAvatar size={26} state="thinking" />
+                <span>
+                  {isDe
+                    ? `Zeno prüft deine ${subject.germanName}-Notizen…`
+                    : `Zeno is checking your ${subject.name} notes…`}
+                </span>
               </div>
             )}
             <div ref={threadEndRef} />

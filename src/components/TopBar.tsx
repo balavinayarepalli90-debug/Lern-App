@@ -68,7 +68,7 @@ export function getViewTitle(view: MainView, subject: SubjectHub, subjectCount: 
     case 'legal_datenschutz':
       return 'Datenschutz';
     default:
-      return 'Lernheft';
+      return 'Zeno';
   }
 }
 
@@ -157,11 +157,20 @@ export const TopBar: React.FC<TopBarProps> = ({
           title={
             cloudUser
               ? isDe
-                ? 'Konto & Cloud-Sicherung öffnen'
-                : 'Open account & cloud backup'
+                ? `Angemeldet als ${cloudUser.displayName || cloudUser.email} — Konto & Cloud-Sicherung öffnen`
+                : `Signed in as ${cloudUser.displayName || cloudUser.email} — Open account & cloud backup`
               : isDe
                 ? 'Optional anmelden'
                 : 'Optional sign in'
+          }
+          aria-label={
+            cloudUser
+              ? isDe
+                ? `Konto: ${cloudUser.displayName || cloudUser.email}`
+                : `Account: ${cloudUser.displayName || cloudUser.email}`
+              : isDe
+                ? 'Anmelden'
+                : 'Sign In'
           }
           className="lh-btn sm topbar-cloud disabled:opacity-50"
         >
@@ -195,20 +204,20 @@ export const TopBar: React.FC<TopBarProps> = ({
           title={
             theme === 'dark'
               ? isDe
-                ? 'Zu hellem Papier wechseln'
-                : 'Switch to Light Paper theme'
+                ? 'Zu hellem Design wechseln'
+                : 'Switch to Light theme'
               : isDe
-                ? 'Zu dunklem Papier wechseln'
-                : 'Switch to Warm Dark theme'
+                ? 'Zu dunklem Design wechseln'
+                : 'Switch to Dark theme'
           }
           aria-label={
             theme === 'dark'
               ? isDe
-                ? 'Zu hellem Papier wechseln'
-                : 'Switch to light paper theme'
+                ? 'Zu hellem Design wechseln'
+                : 'Switch to light theme'
               : isDe
-                ? 'Zu dunklem Papier wechseln'
-                : 'Switch to warm dark theme'
+                ? 'Zu dunklem Design wechseln'
+                : 'Switch to dark theme'
           }
           className="icon-btn"
         >

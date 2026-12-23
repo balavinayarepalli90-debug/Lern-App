@@ -32,16 +32,15 @@ export function normalizeConsentState(
   raw: Partial<DsgvoConsentState> | null | undefined
 ): DsgvoConsentState | null {
   if (!raw || !isValidMode(raw.mode)) return null;
-  const parentalConsentConfirmed =
-    raw.mode === 'under_16_parent_consented' && Boolean(raw.parentalConsentConfirmed);
-  const allowCloudAi =
-    raw.mode === 'age_16_plus' ||
-    (raw.mode === 'under_16_parent_consented' && parentalConsentConfirmed);
+  // Option A (Art. 8 DSGVO): Under-16 stays strictly local-only (no self-tickable parent checkbox)
+  const normalizedMode: ConsentMode =
+    raw.mode === 'under_16_parent_consented' ? 'under_16_blocked' : raw.mode;
+  const allowCloudAi = normalizedMode === 'age_16_plus';
 
   return {
-    mode: raw.mode,
+    mode: normalizedMode,
     decidedAt: typeof raw.decidedAt === 'string' && raw.decidedAt ? raw.decidedAt : new Date().toISOString(),
-    parentalConsentConfirmed,
+    parentalConsentConfirmed: false,
     allowCloudAi,
   };
 }
@@ -83,9 +82,7 @@ export function saveDsgvoConsent(state: DsgvoConsentState): DsgvoConsentState {
 export function isCloudAiPermitted(consent: DsgvoConsentState | null = readDsgvoConsent()): boolean {
   if (!consent) return false;
   if (!consent.allowCloudAi) return false;
-  if (consent.mode === 'age_16_plus') return true;
-  if (consent.mode === 'under_16_parent_consented' && consent.parentalConsentConfirmed) return true;
-  return false;
+  return consent.mode === 'age_16_plus';
 }
 
 export function getConsentSummaryLabel(consent: DsgvoConsentState | null, isDe: boolean): string {
@@ -96,15 +93,8 @@ export function getConsentSummaryLabel(consent: DsgvoConsentState | null, isDe: 
     case 'age_16_plus':
       return isDe ? 'Ab 16 · Cloud-KI erlaubt' : '16+ · Cloud AI allowed';
     case 'under_16_parent_consented':
-      return consent.parentalConsentConfirmed
-        ? isDe
-          ? 'Unter 16 · Eltern haben zugestimmt'
-          : 'Under 16 · Parental consent confirmed'
-        : isDe
-          ? 'Unter 16 · Nur lokal (Elternzustimmung offen)'
-          : 'Under 16 · Local-only (awaiting parental consent)';
     case 'under_16_blocked':
-      return isDe ? 'Unter 16 · Cloud-KI blockiert (nur lokal)' : 'Under 16 · Cloud AI blocked (local-only)';
+      return isDe ? 'Unter 16 · Nur lokal (Cloud-KI deaktiviert)' : 'Under 16 · Local-only (Cloud AI off)';
     case 'guest_local':
     default:
       return isDe ? 'Anonymer Gast · Nur lokal' : 'Anonymous guest · Local-only';

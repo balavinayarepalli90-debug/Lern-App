@@ -47,7 +47,7 @@ export const PencilCanvas: React.FC<PencilCanvasProps> = ({
 
   const resolveStrokeColor = (rawColor: string, darkMode: boolean) => {
     if (!darkMode) return rawColor;
-    if (rawColor.toUpperCase() === '#1C1B19') return '#F2EFE9';
+    if (rawColor.toUpperCase() === '#292524') return '#F2EFE9';
     if (rawColor.toUpperCase() === '#C62828') return '#F06A6A';
     return rawColor;
   };
@@ -127,7 +127,7 @@ export const PencilCanvas: React.FC<PencilCanvasProps> = ({
 
   return (
     <div className={`space-y-1.5 ${className}`}>
-      <div className="no-print flex items-center justify-between gap-2 text-[11px] text-[#57534C] dark:text-[#B0AA9F]">
+      <div className="no-print flex items-center justify-between gap-2 text-[11px] text-[#6B655F] dark:text-[#B0AA9F]">
         <span className="inline-flex items-center gap-1.5">
           <PenTool className="w-3 h-3" />
           <span>{placeholderLabel}</span>
@@ -135,12 +135,12 @@ export const PencilCanvas: React.FC<PencilCanvasProps> = ({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setPenColor('#1C1B19')}
+            onClick={() => setPenColor('#292524')}
             aria-label="Use charcoal ink pen"
             className={`px-2 py-0.5 rounded border text-[10px] font-medium transition-colors ${
-              penColor === '#1C1B19'
-                ? 'border-[#1C1B19] bg-[#1C1B19] text-white dark:border-[#F2EFE9] dark:bg-[#F2EFE9] dark:text-[#141412]'
-                : 'border-[#E6E3DC] dark:border-[#322F29] bg-white dark:bg-[#1D1C19] text-[#1C1B19] dark:text-[#F2EFE9]'
+              penColor === '#292524'
+                ? 'border-[#292524] bg-[#292524] text-white dark:border-[#F2EFE9] dark:bg-[#F2EFE9] dark:text-[#141412]'
+                : 'border-[#EAE2D8] dark:border-[#322F29] bg-white dark:bg-[#1D1C19] text-[#292524] dark:text-[#F2EFE9]'
             }`}
           >
             Ink
@@ -152,7 +152,7 @@ export const PencilCanvas: React.FC<PencilCanvasProps> = ({
             className={`px-2 py-0.5 rounded border text-[10px] font-medium transition-colors ${
               penColor === '#C62828'
                 ? 'border-[#C62828] bg-[#C62828] text-white dark:border-[#D84040] dark:bg-[#D84040]'
-                : 'border-[#E6E3DC] dark:border-[#322F29] bg-white dark:bg-[#1D1C19] text-[#C62828] dark:text-[#F06A6A]'
+                : 'border-[#EAE2D8] dark:border-[#322F29] bg-white dark:bg-[#1D1C19] text-[#C62828] dark:text-[#F06A6A]'
             }`}
           >
             Red Pen
@@ -162,7 +162,7 @@ export const PencilCanvas: React.FC<PencilCanvasProps> = ({
             onClick={() => setStrokes((s) => s.slice(0, -1))}
             disabled={strokes.length === 0}
             aria-label="Undo last stroke"
-            className="p-1 rounded border border-[#E6E3DC] dark:border-[#322F29] bg-white dark:bg-[#1D1C19] text-[#57534C] dark:text-[#B0AA9F] hover:text-[#1C1B19] dark:hover:text-[#F2EFE9] disabled:opacity-40"
+            className="p-1 rounded border border-[#EAE2D8] dark:border-[#322F29] bg-white dark:bg-[#1D1C19] text-[#6B655F] dark:text-[#B0AA9F] hover:text-[#292524] dark:hover:text-[#F2EFE9] disabled:opacity-40"
           >
             <Undo2 className="w-3 h-3" />
           </button>
@@ -171,7 +171,7 @@ export const PencilCanvas: React.FC<PencilCanvasProps> = ({
             onClick={() => setStrokes([])}
             disabled={strokes.length === 0}
             aria-label="Clear drawing canvas"
-            className="p-1 rounded border border-[#E6E3DC] dark:border-[#322F29] bg-white dark:bg-[#1D1C19] text-[#57534C] dark:text-[#B0AA9F] hover:text-[#1C1B19] dark:hover:text-[#F2EFE9] disabled:opacity-40"
+            className="p-1 rounded border border-[#EAE2D8] dark:border-[#322F29] bg-white dark:bg-[#1D1C19] text-[#6B655F] dark:text-[#B0AA9F] hover:text-[#292524] dark:hover:text-[#F2EFE9] disabled:opacity-40"
           >
             <Eraser className="w-3 h-3" />
           </button>
@@ -187,7 +187,7 @@ export const PencilCanvas: React.FC<PencilCanvasProps> = ({
         onPointerMove={handlePointerMove}
         onPointerUp={finishStroke}
         onPointerCancel={finishStroke}
-        className={`w-full rounded border border-[#E6E3DC] dark:border-[#322F29] touch-none cursor-crosshair block ${bgClass}`}
+        className={`w-full rounded border border-[#EAE2D8] dark:border-[#322F29] touch-none cursor-crosshair block ${bgClass}`}
       />
     </div>
   );

@@ -63,4 +63,26 @@ describe('Whiteboard subject isolation, text wrapping, and DE localization', () 
       });
     }
   });
+
+  it('keeps phone Photosynthesis Light labels comfortably inside the Light ellipse (RL-R3-P1-03)', () => {
+    const bio = byId('biology');
+    for (const isDe of [false, true]) {
+      const photo = getLessonsForSubject(bio, isDe)[0];
+      const tree = photo.renderSvg(1, bio, 'portrait') as { props: { children: Array<{ type: string; props: Record<string, any> }> } };
+      const children = tree.props.children;
+      const lightEllipse = children.find((el) => el?.type === 'ellipse');
+      expect(lightEllipse).toBeDefined();
+      const { cy, ry, rx } = lightEllipse!.props;
+      const bottomY = cy + ry;
+      const topY = cy - ry;
+
+      const labelGroup = children.find((el) => el?.type === 'g');
+      const texts = labelGroup!.props.children as Array<{ props: { y: number; fontSize: number; children: string } }>;
+      expect(texts).toHaveLength(2);
+      // Both labels must sit strictly inside the ellipse with generous padding
+      expect(texts[0].props.y - texts[0].props.fontSize).toBeGreaterThanOrEqual(topY + 8);
+      expect(texts[1].props.y + 4).toBeLessThanOrEqual(bottomY - 12);
+      expect(rx).toBeGreaterThanOrEqual(68);
+    }
+  });
 });

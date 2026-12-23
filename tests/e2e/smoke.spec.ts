@@ -6,5 +6,5 @@ test("home shows the three calm study actions on paper", async ({ page }) => {
   await expect(page.getByRole("button", { name: /Practice Today/i })).toBeVisible();
   await expect(page.getByRole("button", { name: /Check My Test/i })).toBeVisible();
   const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(background).toBe("rgb(247, 246, 242)");
+  expect(background).toBe("rgb(255, 248, 240)");
 });

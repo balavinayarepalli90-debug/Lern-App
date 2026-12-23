@@ -53,7 +53,7 @@ export const BoardScannerModal: React.FC<BoardScannerModalProps> = ({
     const h = canvas.height;
     ctx.save();
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = '#F7F6F2';
+    ctx.fillStyle = '#FFF8F0';
     ctx.fillRect(0, 0, w, h);
 
     ctx.filter = `brightness(${brightness}%) contrast(${contrast}%)`;
@@ -221,16 +221,16 @@ export const BoardScannerModal: React.FC<BoardScannerModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Clean Blackboard and Worksheet Scanner"
-      className="fixed inset-0 z-50 bg-[#1C1B19]/45 dark:bg-black/70 flex items-center justify-center p-4 animate-backdrop-in"
+      className="fixed inset-0 z-50 bg-[#292524]/45 dark:bg-black/70 flex items-center justify-center p-4 animate-backdrop-in"
     >
-      <div className="w-full max-w-4xl rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-[#FFFFFF] dark:bg-[#1F1E1B] overflow-hidden max-h-[92vh] flex flex-col shadow-[0_18px_48px_rgba(28,27,25,0.16)] dark:shadow-[0_20px_56px_rgba(0,0,0,0.48)] animate-modal-in">
+      <div className="w-full max-w-4xl rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFFFFF] dark:bg-[#332F2D] overflow-hidden max-h-[92vh] flex flex-col shadow-[0_18px_48px_rgba(28,27,25,0.16)] dark:shadow-[0_20px_56px_rgba(0,0,0,0.48)] animate-modal-in">
         {/* Modal Header */}
-        <div className="px-5 py-3.5 border-b border-[#E6E3DC] dark:border-[#33302A] flex items-center justify-between">
+        <div className="px-5 py-3.5 border-b border-[#EAE2D8] dark:border-[#443E3A] flex items-center justify-between">
           <div>
-            <h2 className="font-serif text-base font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+            <h2 className="font-serif text-base font-semibold text-[#292524] dark:text-[#FFF8F0]">
               Clean Blackboard & Worksheet Scanner
             </h2>
-            <p className="text-xs text-[#57534C] dark:text-[#A39E93]">
+            <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
               Auto-crop, straighten/deskew, brighten contrast, and transcribe notes into {subject.name}.
             </p>
           </div>
@@ -238,7 +238,7 @@ export const BoardScannerModal: React.FC<BoardScannerModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close scanner"
-            className="p-1.5 rounded-md text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]"
+            className="p-1.5 rounded-md text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -248,7 +248,7 @@ export const BoardScannerModal: React.FC<BoardScannerModalProps> = ({
         <div className="p-5 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* Left: Live Canvas Preview & Upload */}
           <div className="lg:col-span-7 space-y-3">
-            <div className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] p-2">
+            <div className="rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] p-2">
               <canvas
                 ref={canvasRef}
                 width={540}
@@ -259,7 +259,7 @@ export const BoardScannerModal: React.FC<BoardScannerModalProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <label className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6] hover:border-[#1C1B19] dark:hover:border-[#F0EDE6]/60 cursor-pointer">
+              <label className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-xs font-medium text-[#292524] dark:text-[#FFF8F0] hover:border-[#292524] dark:hover:border-[#FFF8F0]/60 cursor-pointer">
                 <Upload className="w-3.5 h-3.5" />
                 <span>Upload Photo / PDF</span>
                 <input
@@ -274,7 +274,7 @@ export const BoardScannerModal: React.FC<BoardScannerModalProps> = ({
               <button
                 type="button"
                 onClick={handleAutoEnhance}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6] hover:bg-[#F7F6F2] dark:hover:bg-[#262420]"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] text-xs font-medium text-[#292524] dark:text-[#FFF8F0] hover:bg-[#FFF8F0] dark:hover:bg-[#3D3835]"
               >
                 <RotateCw className="w-3.5 h-3.5" />
                 <span>Auto-Straighten & De-Shadow</span>
@@ -284,14 +284,14 @@ export const BoardScannerModal: React.FC<BoardScannerModalProps> = ({
 
           {/* Right: Deskew / Contrast Sliders & OCR Output */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] p-3.5 space-y-3">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+            <div className="rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] p-3.5 space-y-3">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#292524] dark:text-[#FFF8F0]">
                 <Sliders className="w-3.5 h-3.5" />
                 <span>Preprocessing Controls</span>
               </div>
 
               <div>
-                <div className="flex justify-between text-[11px] text-[#57534C] dark:text-[#A39E93] mb-1">
+                <div className="flex justify-between text-[11px] text-[#6B655F] dark:text-[#C8BFB5] mb-1">
                   <span>Deskew / Straighten Angle</span>
                   <span className="font-mono tabular-nums">{deskewDeg.toFixed(1)}°</span>
                 </div>
@@ -303,12 +303,12 @@ export const BoardScannerModal: React.FC<BoardScannerModalProps> = ({
                   value={deskewDeg}
                   onChange={(e) => setDeskewDeg(Number(e.target.value))}
                   aria-label="Deskew angle"
-                  className="w-full accent-[#1C1B19] dark:accent-[#F0EDE6]"
+                  className="w-full accent-[#292524] dark:accent-[#FFF8F0]"
                 />
               </div>
 
               <div>
-                <div className="flex justify-between text-[11px] text-[#57534C] dark:text-[#A39E93] mb-1">
+                <div className="flex justify-between text-[11px] text-[#6B655F] dark:text-[#C8BFB5] mb-1">
                   <span>Brightness (Shadow Lift)</span>
                   <span className="font-mono tabular-nums">{brightness}%</span>
                 </div>
@@ -319,12 +319,12 @@ export const BoardScannerModal: React.FC<BoardScannerModalProps> = ({
                   value={brightness}
                   onChange={(e) => setBrightness(Number(e.target.value))}
                   aria-label="Brightness"
-                  className="w-full accent-[#1C1B19] dark:accent-[#F0EDE6]"
+                  className="w-full accent-[#292524] dark:accent-[#FFF8F0]"
                 />
               </div>
 
               <div>
-                <div className="flex justify-between text-[11px] text-[#57534C] dark:text-[#A39E93] mb-1">
+                <div className="flex justify-between text-[11px] text-[#6B655F] dark:text-[#C8BFB5] mb-1">
                   <span>Contrast (Chalk / Ink)</span>
                   <span className="font-mono tabular-nums">{contrast}%</span>
                 </div>
@@ -335,12 +335,12 @@ export const BoardScannerModal: React.FC<BoardScannerModalProps> = ({
                   value={contrast}
                   onChange={(e) => setContrast(Number(e.target.value))}
                   aria-label="Contrast"
-                  className="w-full accent-[#1C1B19] dark:accent-[#F0EDE6]"
+                  className="w-full accent-[#292524] dark:accent-[#FFF8F0]"
                 />
               </div>
 
               <div>
-                <div className="flex justify-between text-[11px] text-[#57534C] dark:text-[#A39E93] mb-1">
+                <div className="flex justify-between text-[11px] text-[#6B655F] dark:text-[#C8BFB5] mb-1">
                   <span>Auto-Crop Margin</span>
                   <span className="font-mono tabular-nums">{cropMargin}%</span>
                 </div>
@@ -351,16 +351,16 @@ export const BoardScannerModal: React.FC<BoardScannerModalProps> = ({
                   value={cropMargin}
                   onChange={(e) => setCropMargin(Number(e.target.value))}
                   aria-label="Auto crop margin"
-                  className="w-full accent-[#1C1B19] dark:accent-[#F0EDE6]"
+                  className="w-full accent-[#292524] dark:accent-[#FFF8F0]"
                 />
               </div>
 
-              <label className="flex items-center gap-2 text-xs text-[#1C1B19] dark:text-[#F0EDE6] pt-1">
+              <label className="flex items-center gap-2 text-xs text-[#292524] dark:text-[#FFF8F0] pt-1">
                 <input
                   type="checkbox"
                   checked={isHomework}
                   onChange={(e) => setIsHomework(e.target.checked)}
-                  className="accent-[#1C1B19] dark:accent-[#F0EDE6]"
+                  className="accent-[#292524] dark:accent-[#FFF8F0]"
                 />
                 <span>Tag as Homework Sheet (links to LEK Predictor)</span>
               </label>
@@ -370,23 +370,23 @@ export const BoardScannerModal: React.FC<BoardScannerModalProps> = ({
               type="button"
               onClick={handleRunOcr}
               disabled={scanning}
-              className="w-full py-2.5 px-4 rounded-md bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513] text-xs font-semibold hover:bg-[#33312E] dark:hover:bg-[#E2DDD4] disabled:opacity-50 flex items-center justify-center gap-2"
+              className="w-full py-2.5 px-4 rounded-md bg-[#292524] text-white dark:bg-[#FFF8F0] dark:text-[#292524] text-xs font-semibold hover:bg-[#33312E] dark:hover:bg-[#E2DDD4] disabled:opacity-50 flex items-center justify-center gap-2"
             >
               <Camera className="w-4 h-4" />
               <span>{scanning ? 'Transcribing Notes & Key Terms…' : 'Run OCR & Note Transcription'}</span>
             </button>
 
             {ocrResult && (
-              <div className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#262420] p-3 space-y-2 text-xs">
+              <div className="rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#3D3835] p-3 space-y-2 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">{ocrResult.title}</span>
-                  <span className="font-mono text-[10px] text-[#57534C] dark:text-[#A39E93]">
+                  <span className="font-semibold text-[#292524] dark:text-[#FFF8F0]">{ocrResult.title}</span>
+                  <span className="font-mono text-[10px] text-[#6B655F] dark:text-[#C8BFB5]">
                     {ocrResult.engine === 'gemini' ? 'Gemini Vision' : 'Local OCR'}
                   </span>
                 </div>
-                <p className="text-[#57534C] dark:text-[#A39E93] leading-relaxed">{ocrResult.transcribedText}</p>
+                <p className="text-[#6B655F] dark:text-[#C8BFB5] leading-relaxed">{ocrResult.transcribedText}</p>
                 {ocrResult.formulas.length > 0 && (
-                  <div className="pt-1 font-mono text-[11px] text-[#1C1B19] dark:text-[#F0EDE6]">
+                  <div className="pt-1 font-mono text-[11px] text-[#292524] dark:text-[#FFF8F0]">
                     Key Rules: {ocrResult.formulas.join(' · ')}
                   </div>
                 )}
@@ -399,11 +399,11 @@ export const BoardScannerModal: React.FC<BoardScannerModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 border-t border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] flex items-center justify-end gap-2.5">
+        <div className="px-5 py-3 border-t border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] flex items-center justify-end gap-2.5">
           <button
             type="button"
             onClick={onClose}
-            className="px-3.5 py-2 rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6] hover:bg-[#F7F6F2] dark:hover:bg-[#262420]"
+            className="px-3.5 py-2 rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] text-xs font-medium text-[#292524] dark:text-[#FFF8F0] hover:bg-[#FFF8F0] dark:hover:bg-[#3D3835]"
           >
             Cancel
           </button>

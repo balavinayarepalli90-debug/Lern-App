@@ -142,8 +142,8 @@ export function mapFirebaseAuthError(err: unknown, isDe: boolean): FriendlyAuthE
         code,
         needsBrowserFallback: true,
         message: isDe
-          ? 'Dein Browser hat das Anmeldefenster blockiert. Bitte erlaube Pop-ups oder öffne Lernheft in einem eigenen Browser-Tab.'
-          : 'Your browser blocked the sign-in window. Please allow pop-ups or open Lernheft in its own browser tab.',
+          ? 'Dein Browser hat das Anmeldefenster blockiert. Bitte erlaube Pop-ups oder öffne Zeno in einem eigenen Browser-Tab.'
+          : 'Your browser blocked the sign-in window. Please allow pop-ups or open Zeno in its own browser tab.',
       };
     case 'auth/popup-closed-by-user':
     case 'auth/cancelled-popup-request':

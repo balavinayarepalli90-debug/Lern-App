@@ -50,7 +50,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
       return (
         <div
           role="alert"
-          className="mx-auto my-8 max-w-xl rounded-[8px] border border-[#E6E3DC] bg-[#FFFFFF] p-6 text-[#1C1B19] dark:border-[#33302A] dark:bg-[#1F1E1B] dark:text-[#F0EDE6]"
+          className="mx-auto my-8 max-w-xl rounded-[8px] border border-[#EAE2D8] bg-[#FFFFFF] p-6 text-[#292524] dark:border-[#443E3A] dark:bg-[#332F2D] dark:text-[#FFF8F0]"
         >
           <div className="flex items-start gap-3">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#C62828] dark:text-[#E05252]" />
@@ -61,11 +61,11 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
               <h2 className="font-serif text-base font-semibold tracking-tight">
                 {this.props.fallbackTitle ?? 'This study view could not be displayed'}
               </h2>
-              <p className="text-sm text-[#57534C] dark:text-[#A39E93]">
+              <p className="text-sm text-[#6B655F] dark:text-[#C8BFB5]">
                 Your progress and other subjects are safe. Retry this section or switch to Physics.
               </p>
               {this.state.errorMessage && (
-                <p className="rounded border border-[#E6E3DC] bg-[#F7F6F2] px-2.5 py-1.5 font-mono text-xs text-[#57534C] dark:border-[#33302A] dark:bg-[#161513] dark:text-[#A39E93]">
+                <p className="rounded border border-[#EAE2D8] bg-[#FFF8F0] px-2.5 py-1.5 font-mono text-xs text-[#6B655F] dark:border-[#443E3A] dark:bg-[#292524] dark:text-[#C8BFB5]">
                   {this.state.errorMessage}
                 </p>
               )}
@@ -73,7 +73,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
                 <button
                   type="button"
                   onClick={this.handleRetry}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#1C1B19] bg-[#1C1B19] px-4 py-2 text-sm font-medium text-[#FFFFFF] transition-colors hover:opacity-90 dark:border-[#F0EDE6] dark:bg-[#F0EDE6] dark:text-[#161513]"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#292524] bg-[#292524] px-4 py-2 text-sm font-medium text-[#FFFFFF] transition-colors hover:opacity-90 dark:border-[#FFF8F0] dark:bg-[#FFF8F0] dark:text-[#292524]"
                 >
                   <RotateCcw className="h-4 w-4" />
                   Retry View
@@ -82,7 +82,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
                   <button
                     type="button"
                     onClick={this.handleSwitchToSafe}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#E6E3DC] bg-[#FFFFFF] px-4 py-2 text-sm font-medium text-[#1C1B19] transition-colors hover:bg-[#F7F6F2] dark:border-[#33302A] dark:bg-[#161513] dark:text-[#F0EDE6] dark:hover:bg-[#2A2824]"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#EAE2D8] bg-[#FFFFFF] px-4 py-2 text-sm font-medium text-[#292524] transition-colors hover:bg-[#FFF8F0] dark:border-[#443E3A] dark:bg-[#292524] dark:text-[#FFF8F0] dark:hover:bg-[#2A2824]"
                   >
                     Switch to Physics
                   </button>

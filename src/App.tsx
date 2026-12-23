@@ -154,11 +154,11 @@ const PaperSkeleton: React.FC = () => (
     aria-label="Loading view"
     className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-4"
   >
-    <div className="h-7 w-56 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B]" />
-    <div className="h-36 rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B]" />
+    <div className="h-7 w-56 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D]" />
+    <div className="h-36 rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D]" />
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      <div className="h-28 rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B]" />
-      <div className="h-28 rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B]" />
+      <div className="h-28 rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D]" />
+      <div className="h-28 rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D]" />
     </div>
   </div>
 );
@@ -365,6 +365,7 @@ export default function App() {
   const [spickzettelOpen, setSpickzettelOpen] = useState(false);
   const [a11yOpen, setA11yOpen] = useState(false);
   const [wbResetVersion, setWbResetVersion] = useState(0);
+  const [chatResetVersion, setChatResetVersion] = useState(0);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = React.useRef<number | null>(null);
 
@@ -376,6 +377,7 @@ export default function App() {
   const [cloudError, setCloudError] = useState<string | null>(null);
   const [cloudNeedsBrowserLink, setCloudNeedsBrowserLink] = useState(false);
   const cloudSyncTimerRef = React.useRef<number | null>(null);
+  const signingOutRef = React.useRef<boolean>(false);
   const stateRef = React.useRef<AppState>(state);
   const themeRef = React.useRef<'light' | 'dark'>(theme);
   const cloudUserRef = React.useRef<CloudUserProfile | null>(cloudUser);
@@ -566,26 +568,26 @@ export default function App() {
 
   // Debounced background cloud backup when signed in
   useEffect(() => {
-    if (!cloudUser) return;
+    if (!cloudUser || signingOutRef.current) return;
     if (cloudSyncTimerRef.current !== null) {
       window.clearTimeout(cloudSyncTimerRef.current);
     }
     cloudSyncTimerRef.current = window.setTimeout(() => {
       cloudSyncTimerRef.current = null;
       const uid = cloudUserRef.current?.uid;
-      if (!uid) return;
+      if (!uid || signingOutRef.current) return;
       void import('./services/cloudSync').then((mod) => {
-        if (!cloudUserRef.current || cloudUserRef.current.uid !== uid) return;
+        if (signingOutRef.current || !cloudUserRef.current || cloudUserRef.current.uid !== uid) return;
         setCloudStatus('syncing');
         mod
           .syncWorkspaceToCloud(uid, stateRef.current, themeRef.current)
           .then((iso) => {
-            if (!cloudUserRef.current || cloudUserRef.current.uid !== uid) return;
+            if (signingOutRef.current || !cloudUserRef.current || cloudUserRef.current.uid !== uid) return;
             if (iso) setCloudLastSyncedAt(iso);
             setCloudStatus('synced');
           })
           .catch(() => {
-            if (!cloudUserRef.current) return;
+            if (signingOutRef.current || !cloudUserRef.current) return;
             setCloudStatus('error');
           });
       });
@@ -916,6 +918,18 @@ export default function App() {
         setCloudNeedsBrowserLink(res.error.needsBrowserFallback);
         return false;
       }
+      // Apply the updated displayName immediately so UI & initial cloud upload never race with onAuthStateChanged
+      setCloudUser(res.user);
+      const trimmedName = displayName.trim().slice(0, 80);
+      if (trimmedName) {
+        setState((prev) => ({
+          ...prev,
+          userProfile: {
+            ...prev.userProfile,
+            name: trimmedName,
+          },
+        }));
+      }
       setCloudNeedsBrowserLink(false);
       showToast(isDe ? 'Konto erstellt und angemeldet' : 'Account created and signed in');
       if (stateRef.current.activeView === 'login') {
@@ -929,17 +943,18 @@ export default function App() {
   const handleCloudSyncNow = useCallback(async () => {
     const uid = cloudUserRef.current?.uid;
     const isDe = stateRef.current.languageMode === 'de_only';
-    if (!uid) return;
+    if (!uid || signingOutRef.current) return;
     setCloudError(null);
     setCloudStatus('syncing');
     try {
       const mod = await import('./services/cloudSync');
       const iso = await mod.syncWorkspaceToCloud(uid, stateRef.current, themeRef.current);
+      if (signingOutRef.current || !cloudUserRef.current) return;
       if (iso) setCloudLastSyncedAt(iso);
       setCloudStatus('synced');
       showToast(isDe ? 'In der Cloud gesichert' : 'Backed up to cloud');
     } catch {
-      if (!cloudUserRef.current) return;
+      if (signingOutRef.current || !cloudUserRef.current) return;
       setCloudStatus('error');
       setCloudError(
         isDe
@@ -952,41 +967,48 @@ export default function App() {
   const handleCloudSignOut = useCallback(async () => {
     const isDe = stateRef.current.languageMode === 'de_only';
     const currentLang = stateRef.current.languageMode;
-    const mod = await import('./services/cloudSync');
-    await mod.signOutCloud(() => {
-      if (cloudSyncTimerRef.current !== null) {
-        window.clearTimeout(cloudSyncTimerRef.current);
-        cloudSyncTimerRef.current = null;
-      }
-    });
-    // Wipe signed-in user's cached local state so guest mode starts clean with zero stale data
+    signingOutRef.current = true;
     try {
-      localStorage.removeItem(STORAGE_KEY);
-      localStorage.removeItem('lernheft_timetable_tasks_v1');
-      localStorage.removeItem('lernheft_spickzettel_bullets_v1');
-      for (let i = localStorage.length - 1; i >= 0; i -= 1) {
-        const key = localStorage.key(i);
-        if (key && key.startsWith('lernheft_whiteboard_last_')) {
-          localStorage.removeItem(key);
+      const mod = await import('./services/cloudSync');
+      await mod.signOutCloud(() => {
+        cloudUserRef.current = null;
+        if (cloudSyncTimerRef.current !== null) {
+          window.clearTimeout(cloudSyncTimerRef.current);
+          cloudSyncTimerRef.current = null;
         }
+      });
+      // Wipe signed-in user's cached local state so guest mode starts clean with zero stale data
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem('lernheft_timetable_tasks_v1');
+        localStorage.removeItem('lernheft_spickzettel_bullets_v1');
+        for (let i = localStorage.length - 1; i >= 0; i -= 1) {
+          const key = localStorage.key(i);
+          if (key && key.startsWith('lernheft_whiteboard_last_')) {
+            localStorage.removeItem(key);
+          }
+        }
+      } catch {
+        // Ignore storage errors
       }
-    } catch {
-      // Ignore storage errors
+      const clean = createInitialAppState();
+      clean.languageMode = currentLang;
+      clean.activeView = 'home';
+      setCloudUser(null);
+      setCloudStatus('guest');
+      setCloudLastSyncedAt(null);
+      setCloudError(null);
+      setCloudNeedsBrowserLink(false);
+      setState(clean);
+      setWbResetVersion((n) => n + 1);
+      setChatResetVersion((n) => n + 1);
+      if (typeof window !== 'undefined' && window.history?.pushState && window.location.pathname !== '/') {
+        window.history.pushState({ view: 'home' }, '', '/');
+      }
+      showToast(isDe ? 'Abgemeldet — Gast-Modus aktiv' : 'Signed out — guest mode active');
+    } finally {
+      signingOutRef.current = false;
     }
-    const clean = createInitialAppState();
-    clean.languageMode = currentLang;
-    clean.activeView = 'home';
-    setCloudUser(null);
-    setCloudStatus('guest');
-    setCloudLastSyncedAt(null);
-    setCloudError(null);
-    setCloudNeedsBrowserLink(false);
-    setState(clean);
-    setWbResetVersion((n) => n + 1);
-    if (typeof window !== 'undefined' && window.history?.pushState && window.location.pathname !== '/') {
-      window.history.pushState({ view: 'home' }, '', '/');
-    }
-    showToast(isDe ? 'Abgemeldet · Gast-Modus aktiv' : 'Signed out · Guest mode active');
   }, [showToast]);
 
   const handleToggleLanguage = (mode?: LanguageMode) => {
@@ -1911,7 +1933,7 @@ export default function App() {
       {/* WCAG 2.1 AA Skip-to-Content Link */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[300] focus:px-3 focus:py-2 focus:rounded-[6px] focus:bg-[#1C1B19] focus:text-[#F7F6F2] focus:text-xs focus:font-semibold"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[300] focus:px-3 focus:py-2 focus:rounded-[6px] focus:bg-[#292524] focus:text-[#FFF8F0] focus:text-xs focus:font-semibold"
       >
         {state.languageMode === 'de_only' ? 'Zum Hauptinhalt springen' : 'Skip to content'}
       </a>
@@ -2001,6 +2023,7 @@ export default function App() {
                 <Suspense fallback={<PaperSkeleton />}>
                   {state.activeView === 'home' && (
                     <HomeChatView
+                      key={chatResetVersion}
                       subject={activeSubject}
                       subjects={state.subjects}
                       adaptiveMode={adaptiveMode}

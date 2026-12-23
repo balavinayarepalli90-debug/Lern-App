@@ -197,14 +197,14 @@ export const TimetableTab: React.FC<TimetableTabProps> = ({
   return (
     <div className="space-y-5">
       {/* Header strip */}
-      <section className="rounded-[8px] border border-[#E6E3DC] dark:border-[#33302A] bg-[#FFFFFF] dark:bg-[#1F1E1B] p-4 sm:p-5 space-y-4">
+      <section className="rounded-[8px] border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFFFFF] dark:bg-[#332F2D] p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-serif text-base font-semibold text-[#1C1B19] dark:text-[#F0EDE6] flex items-center gap-2">
-              <CalendarDays className="w-4 h-4 text-[#57534C] dark:text-[#A39E93]" strokeWidth={1.6} />
+            <h2 className="font-serif text-base font-semibold text-[#292524] dark:text-[#FFF8F0] flex items-center gap-2">
+              <CalendarDays className="w-4 h-4 text-[#6B655F] dark:text-[#C8BFB5]" strokeWidth={1.6} />
               <span>{isDe ? 'Wochenstundenplan (Mo–Fr)' : 'Weekly Timetable (Mon–Fri)'}</span>
             </h2>
-            <p className="text-xs text-[#57534C] dark:text-[#A39E93] mt-0.5">
+            <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5] mt-0.5">
               {isDe
                 ? 'Klicke auf + in einer Stunde, um eine Aufgabe direkt anzuhängen.'
                 : 'Click + on any lesson block to attach a lesson-tied task.'}
@@ -213,7 +213,7 @@ export const TimetableTab: React.FC<TimetableTabProps> = ({
 
           <div className="flex items-center gap-2">
             {isWeekendToday && (
-              <span className="px-2 py-1 rounded-[6px] border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#161513] text-[11px] font-mono text-[#57534C] dark:text-[#A39E93]">
+              <span className="px-2 py-1 rounded-[6px] border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#292524] text-[11px] font-mono text-[#6B655F] dark:text-[#C8BFB5]">
                 {isDe ? 'Wochenende' : 'Weekend'}
               </span>
             )}
@@ -236,8 +236,8 @@ export const TimetableTab: React.FC<TimetableTabProps> = ({
               onClick={() => setShowWeekend((v) => !v)}
               className={`px-2.5 py-1.5 rounded-[6px] border text-xs font-medium transition-colors ${
                 showWeekend
-                  ? 'border-[#C8C3B8] dark:border-[#524D45] bg-[#ECE9E2] dark:bg-[#2B2925] text-[#1C1B19] dark:text-[#F0EDE6]'
-                  : 'border-[#E6E3DC] dark:border-[#33302A] text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]'
+                  ? 'border-[#C8C3B8] dark:border-[#524D45] bg-[#ECE9E2] dark:bg-[#2B2925] text-[#292524] dark:text-[#FFF8F0]'
+                  : 'border-[#EAE2D8] dark:border-[#443E3A] text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]'
               }`}
             >
               {showWeekend
@@ -255,9 +255,9 @@ export const TimetableTab: React.FC<TimetableTabProps> = ({
         {activeBlock && (
           <form
             onSubmit={handleAddTask}
-            className="p-3 rounded-[7px] border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#161513] flex flex-wrap items-center gap-2 animate-ink-reveal"
+            className="p-3 rounded-[7px] border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#292524] flex flex-wrap items-center gap-2 animate-ink-reveal"
           >
-            <span className="text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6] shrink-0">
+            <span className="text-xs font-medium text-[#292524] dark:text-[#FFF8F0] shrink-0">
               {weekdays[activeBlock.day]} ·{' '}
               {isDe
                 ? subjectById.get(activeBlock.subjectId)?.germanName ?? activeBlock.subjectId
@@ -274,11 +274,11 @@ export const TimetableTab: React.FC<TimetableTabProps> = ({
                   : 'e.g. Bring worksheet, ask about N/cm conversion…'
               }
               autoFocus
-              className="flex-1 min-w-[200px] px-2.5 py-1.5 rounded-[6px] border border-[#E6E3DC] dark:border-[#33302A] bg-[#FFFFFF] dark:bg-[#1F1E1B] text-xs text-[#1C1B19] dark:text-[#F0EDE6]"
+              className="flex-1 min-w-[200px] px-2.5 py-1.5 rounded-[6px] border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFFFFF] dark:bg-[#332F2D] text-xs text-[#292524] dark:text-[#FFF8F0]"
             />
             <button
               type="submit"
-              className="px-3 py-1.5 rounded-[6px] bg-[#1C1B19] text-[#F7F6F2] dark:bg-[#F0EDE6] dark:text-[#161513] text-xs font-medium"
+              className="px-3 py-1.5 rounded-[6px] bg-[#292524] text-[#FFF8F0] dark:bg-[#FFF8F0] dark:text-[#292524] text-xs font-medium"
             >
               {isDe ? 'Speichern' : 'Add Task'}
             </button>
@@ -288,7 +288,7 @@ export const TimetableTab: React.FC<TimetableTabProps> = ({
                 setActiveBlockId(null);
                 setDraftTask('');
               }}
-              className="px-2 py-1.5 text-xs text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]"
+              className="px-2 py-1.5 text-xs text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]"
             >
               {isDe ? 'Abbrechen' : 'Cancel'}
             </button>
@@ -303,7 +303,7 @@ export const TimetableTab: React.FC<TimetableTabProps> = ({
             }`}
           >
             {/* Column Headers */}
-            <div className="text-[11px] font-mono text-[#57534C] dark:text-[#A39E93] px-1 py-1.5">
+            <div className="text-[11px] font-mono text-[#6B655F] dark:text-[#C8BFB5] px-1 py-1.5">
               {isDe ? 'Zeit' : 'Time'}
             </div>
             {weekdays.map((dayLabel, dayIdx) => {
@@ -313,13 +313,13 @@ export const TimetableTab: React.FC<TimetableTabProps> = ({
                   key={dayLabel}
                   className={`flex items-center justify-between px-2.5 py-1.5 rounded-[6px] border text-xs font-medium ${
                     isToday
-                      ? 'border-[#1C1B19]/35 dark:border-[#F0EDE6]/35 bg-[#F7F6F2] dark:bg-[#262420] text-[#1C1B19] dark:text-[#F0EDE6]'
-                      : 'border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2]/60 dark:bg-[#161513]/60 text-[#57534C] dark:text-[#A39E93]'
+                      ? 'border-[#292524]/35 dark:border-[#FFF8F0]/35 bg-[#FFF8F0] dark:bg-[#3D3835] text-[#292524] dark:text-[#FFF8F0]'
+                      : 'border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0]/60 dark:bg-[#292524]/60 text-[#6B655F] dark:text-[#C8BFB5]'
                   }`}
                 >
                   <span>{dayLabel}</span>
                   {isToday && (
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-[#1C1B19] dark:text-[#F0EDE6]">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-[#292524] dark:text-[#FFF8F0]">
                       {isDe ? 'Heute' : 'Today'}
                     </span>
                   )}
@@ -328,11 +328,11 @@ export const TimetableTab: React.FC<TimetableTabProps> = ({
             })}
             {showWeekend && (
               <>
-                <div className="flex items-center justify-between px-2.5 py-1.5 rounded-[6px] border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2]/40 dark:bg-[#161513]/40 text-xs font-medium text-[#57534C] dark:text-[#A39E93]">
+                <div className="flex items-center justify-between px-2.5 py-1.5 rounded-[6px] border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0]/40 dark:bg-[#292524]/40 text-xs font-medium text-[#6B655F] dark:text-[#C8BFB5]">
                   <span>{isDe ? 'Sa' : 'Sat'}</span>
                   <span className="font-mono text-[10px]">{isDe ? 'Frei' : 'Weekend'}</span>
                 </div>
-                <div className="flex items-center justify-between px-2.5 py-1.5 rounded-[6px] border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2]/40 dark:bg-[#161513]/40 text-xs font-medium text-[#57534C] dark:text-[#A39E93]">
+                <div className="flex items-center justify-between px-2.5 py-1.5 rounded-[6px] border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0]/40 dark:bg-[#292524]/40 text-xs font-medium text-[#6B655F] dark:text-[#C8BFB5]">
                   <span>{isDe ? 'So' : 'Sun'}</span>
                   <span className="font-mono text-[10px]">{isDe ? 'Feiertag' : 'Holiday'}</span>
                 </div>
@@ -342,11 +342,11 @@ export const TimetableTab: React.FC<TimetableTabProps> = ({
             {/* Period Rows */}
             {PERIODS.map((period, pIdx) => (
               <React.Fragment key={period.label}>
-                <div className="flex flex-col justify-center px-1 py-1.5 border-t border-[#E6E3DC]/60 dark:border-[#33302A]/60">
-                  <span className="font-mono text-[11px] font-semibold text-[#1C1B19] dark:text-[#F0EDE6] tabular-nums">
+                <div className="flex flex-col justify-center px-1 py-1.5 border-t border-[#EAE2D8]/60 dark:border-[#443E3A]/60">
+                  <span className="font-mono text-[11px] font-semibold text-[#292524] dark:text-[#FFF8F0] tabular-nums">
                     {period.label}. {isDe ? 'Std' : 'Per'}
                   </span>
-                  <span className="font-mono text-[10px] text-[#57534C] dark:text-[#A39E93] tabular-nums">
+                  <span className="font-mono text-[10px] text-[#6B655F] dark:text-[#C8BFB5] tabular-nums">
                     {period.time}
                   </span>
                 </div>
@@ -360,15 +360,15 @@ export const TimetableTab: React.FC<TimetableTabProps> = ({
                         key={`${dayIdx}-${pIdx}`}
                         className={`min-h-[60px] rounded-[6px] border border-dashed ${
                           isToday
-                            ? 'border-[#1C1B19]/20 dark:border-[#F0EDE6]/20 bg-[#F7F6F2]/30 dark:bg-[#161513]/30'
-                            : 'border-[#E6E3DC]/70 dark:border-[#33302A]/60'
+                            ? 'border-[#292524]/20 dark:border-[#FFF8F0]/20 bg-[#FFF8F0]/30 dark:bg-[#292524]/30'
+                            : 'border-[#EAE2D8]/70 dark:border-[#443E3A]/60'
                         }`}
                       />
                     );
                   }
 
                   const hub = subjectById.get(block.subjectId);
-                  const accent = hub?.accentColor ?? '#57534C';
+                  const accent = hub?.accentColor ?? '#6B655F';
                   const blockTasks = tasksByBlock.get(block.id) ?? [];
                   const openCount = blockTasks.filter((t) => !t.done).length;
                   const isCurrentSubject = block.subjectId === activeSubjectId;
@@ -378,10 +378,10 @@ export const TimetableTab: React.FC<TimetableTabProps> = ({
                       key={block.id}
                       className={`group relative min-h-[60px] rounded-[6px] border p-2 flex flex-col justify-between transition-colors ${
                         isCurrentSubject
-                          ? 'border-[#C8C3B8] dark:border-[#524D45] bg-[#F7F6F2] dark:bg-[#262420]'
+                          ? 'border-[#C8C3B8] dark:border-[#524D45] bg-[#FFF8F0] dark:bg-[#3D3835]'
                           : isToday
-                            ? 'border-[#1C1B19]/25 dark:border-[#F0EDE6]/25 bg-[#FFFFFF] dark:bg-[#1F1E1B]'
-                            : 'border-[#E6E3DC] dark:border-[#33302A] bg-[#FFFFFF] dark:bg-[#1F1E1B]'
+                            ? 'border-[#292524]/25 dark:border-[#FFF8F0]/25 bg-[#FFFFFF] dark:bg-[#332F2D]'
+                            : 'border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFFFFF] dark:bg-[#332F2D]'
                       }`}
                       style={{ borderLeftWidth: '3px', borderLeftColor: accent }}
                     >
@@ -394,7 +394,7 @@ export const TimetableTab: React.FC<TimetableTabProps> = ({
                               ? `Zu ${hub?.germanName ?? block.subjectId} wechseln`
                               : `Switch to ${hub?.name ?? block.subjectId}`
                           }
-                          className="text-left text-xs font-semibold text-[#1C1B19] dark:text-[#F0EDE6] truncate hover:underline underline-offset-2"
+                          className="text-left text-xs font-semibold text-[#292524] dark:text-[#FFF8F0] truncate hover:underline underline-offset-2"
                         >
                           {isDe ? hub?.germanName ?? block.subjectId : hub?.name ?? block.subjectId}
                         </button>
@@ -403,18 +403,18 @@ export const TimetableTab: React.FC<TimetableTabProps> = ({
                           onClick={() => setActiveBlockId(block.id)}
                           aria-label={`Attach task to ${hub?.name ?? block.subjectId}`}
                           title={isDe ? 'Aufgabe anhängen' : 'Attach lesson task'}
-                          className="w-5 h-5 rounded-[4px] flex items-center justify-center text-[#57534C] dark:text-[#A39E93] opacity-70 group-hover:opacity-100 hover:bg-[#ECE9E2] dark:hover:bg-[#33302A] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6] shrink-0"
+                          className="w-5 h-5 rounded-[4px] flex items-center justify-center text-[#6B655F] dark:text-[#C8BFB5] opacity-70 group-hover:opacity-100 hover:bg-[#ECE9E2] dark:hover:bg-[#443E3A] hover:text-[#292524] dark:hover:text-[#FFF8F0] shrink-0"
                         >
                           <Plus className="w-3 h-3" />
                         </button>
                       </div>
 
-                      <div className="flex items-center justify-between gap-1 mt-1.5 text-[10px] font-mono tabular-nums text-[#57534C] dark:text-[#A39E93]">
+                      <div className="flex items-center justify-between gap-1 mt-1.5 text-[10px] font-mono tabular-nums text-[#6B655F] dark:text-[#C8BFB5]">
                         <span>
                           {block.room} · {block.teacherInitials}
                         </span>
                         {openCount > 0 && (
-                          <span className="px-1 rounded-[4px] bg-[#ECE9E2] dark:bg-[#2F2D28] text-[#1C1B19] dark:text-[#F0EDE6]">
+                          <span className="px-1 rounded-[4px] bg-[#ECE9E2] dark:bg-[#3D3835] text-[#292524] dark:text-[#FFF8F0]">
                             {openCount}
                           </span>
                         )}
@@ -425,10 +425,10 @@ export const TimetableTab: React.FC<TimetableTabProps> = ({
 
                 {showWeekend && (
                   <>
-                    <div className="min-h-[60px] rounded-[6px] border border-[#E6E3DC]/60 dark:border-[#33302A]/50 bg-[#F7F6F2]/40 dark:bg-[#161513]/40 flex items-center justify-center text-[10px] font-mono text-[#57534C]/70 dark:text-[#A39E93]/60">
+                    <div className="min-h-[60px] rounded-[6px] border border-[#EAE2D8]/60 dark:border-[#443E3A]/50 bg-[#FFF8F0]/40 dark:bg-[#292524]/40 flex items-center justify-center text-[10px] font-mono text-[#6B655F]/70 dark:text-[#C8BFB5]/60">
                       {pIdx === 0 ? (isDe ? 'Wochenende' : 'Weekend') : '—'}
                     </div>
-                    <div className="min-h-[60px] rounded-[6px] border border-[#E6E3DC]/60 dark:border-[#33302A]/50 bg-[#F7F6F2]/40 dark:bg-[#161513]/40 flex items-center justify-center text-[10px] font-mono text-[#57534C]/70 dark:text-[#A39E93]/60">
+                    <div className="min-h-[60px] rounded-[6px] border border-[#EAE2D8]/60 dark:border-[#443E3A]/50 bg-[#FFF8F0]/40 dark:bg-[#292524]/40 flex items-center justify-center text-[10px] font-mono text-[#6B655F]/70 dark:text-[#C8BFB5]/60">
                       {pIdx === 0 ? (isDe ? 'Feiertag / Frei' : 'Holiday / Rest') : '—'}
                     </div>
                   </>
@@ -440,28 +440,28 @@ export const TimetableTab: React.FC<TimetableTabProps> = ({
       </section>
 
       {/* Lesson-Tied Tasks List */}
-      <section className="rounded-[8px] border border-[#E6E3DC] dark:border-[#33302A] bg-[#FFFFFF] dark:bg-[#1F1E1B] p-4 sm:p-5 space-y-3">
+      <section className="rounded-[8px] border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFFFFF] dark:bg-[#332F2D] p-4 sm:p-5 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="font-serif text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6] flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-[#57534C] dark:text-[#A39E93]" strokeWidth={1.6} />
+          <h3 className="font-serif text-sm font-semibold text-[#292524] dark:text-[#FFF8F0] flex items-center gap-2">
+            <BookOpen className="w-4 h-4 text-[#6B655F] dark:text-[#C8BFB5]" strokeWidth={1.6} />
             <span>{isDe ? 'Aufgaben aus dem Stundenplan' : 'Lesson-Tied Tasks'}</span>
           </h3>
-          <span className="font-mono text-[11px] tabular-nums text-[#57534C] dark:text-[#A39E93]">
+          <span className="font-mono text-[11px] tabular-nums text-[#6B655F] dark:text-[#C8BFB5]">
             {openTasksCount} {isDe ? 'offen' : 'open'}
           </span>
         </div>
 
         {tasks.length === 0 ? (
-          <p className="text-xs text-[#57534C] dark:text-[#A39E93] py-2">
+          <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5] py-2">
             {isDe
               ? 'Noch keine Stundenplan-Aufgaben. Tippe auf + in einer Stunde oben.'
               : 'No lesson tasks yet. Click + on any lesson block above to attach one.'}
           </p>
         ) : (
-          <ul className="divide-y divide-[#E6E3DC] dark:divide-[#33302A]">
+          <ul className="divide-y divide-[#EAE2D8] dark:divide-[#443E3A]">
             {tasks.map((task) => {
               const hub = subjectById.get(task.subjectId);
-              const accent = hub?.accentColor ?? '#57534C';
+              const accent = hub?.accentColor ?? '#6B655F';
               return (
                 <li
                   key={task.id}
@@ -485,15 +485,15 @@ export const TimetableTab: React.FC<TimetableTabProps> = ({
                       className="w-1.5 h-1.5 rounded-full shrink-0"
                       style={{ backgroundColor: accent }}
                     />
-                    <span className="font-mono text-[11px] text-[#57534C] dark:text-[#A39E93] shrink-0">
+                    <span className="font-mono text-[11px] text-[#6B655F] dark:text-[#C8BFB5] shrink-0">
                       {weekdays[task.day] ?? '—'} ·{' '}
                       {isDe ? hub?.germanName ?? task.subjectId : hub?.name ?? task.subjectId}
                     </span>
                     <span
                       className={`truncate ${
                         task.done
-                          ? 'line-through text-[#57534C] dark:text-[#A39E93]'
-                          : 'text-[#1C1B19] dark:text-[#F0EDE6]'
+                          ? 'line-through text-[#6B655F] dark:text-[#C8BFB5]'
+                          : 'text-[#292524] dark:text-[#FFF8F0]'
                       }`}
                     >
                       {task.text}
@@ -503,7 +503,7 @@ export const TimetableTab: React.FC<TimetableTabProps> = ({
                     type="button"
                     onClick={() => deleteTask(task.id)}
                     aria-label="Remove task"
-                    className="p-1 rounded-[4px] text-[#57534C] dark:text-[#A39E93] hover:text-[#C62828] dark:hover:text-[#E05252]"
+                    className="p-1 rounded-[4px] text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#C62828] dark:hover:text-[#E05252]"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

@@ -95,23 +95,17 @@ describe('Art. 8 DSGVO consent gate', () => {
     expect(globalThis.fetch).not.toHaveBeenCalled();
   });
 
-  it('requires parentalConsentConfirmed=true for under_16_parent_consented', () => {
-    saveDsgvoConsent({
-      mode: 'under_16_parent_consented',
-      decidedAt: new Date().toISOString(),
-      parentalConsentConfirmed: false,
-      allowCloudAi: true,
-    });
-    expect(isCloudAiPermitted()).toBe(false);
-
+  it('locks under_16 (including legacy under_16_parent_consented) strictly to local-only (Option A)', () => {
     saveDsgvoConsent({
       mode: 'under_16_parent_consented',
       decidedAt: new Date().toISOString(),
       parentalConsentConfirmed: true,
       allowCloudAi: true,
     });
-    expect(isCloudAiPermitted()).toBe(true);
-    expect(window.localStorage.getItem(CONSENT_STORAGE_KEY)).toContain('under_16_parent_consented');
+    expect(readDsgvoConsent()?.mode).toBe('under_16_blocked');
+    expect(readDsgvoConsent()?.allowCloudAi).toBe(false);
+    expect(isCloudAiPermitted()).toBe(false);
+    expect(window.localStorage.getItem(CONSENT_STORAGE_KEY)).toContain('under_16_blocked');
   });
 
   it('allows /api/gemini/* calls when age_16_plus is confirmed and attaches consent header', async () => {

@@ -385,7 +385,7 @@ export const WhiteboardView: React.FC<WhiteboardViewProps> = ({
           <div className="flex-1 min-w-[180px]">
             <div
               className="text-[11px] font-bold uppercase tracking-[0.06em]"
-              style={{ color: 'var(--red)' }}
+              style={{ color: 'var(--accent-primary-ink)' }}
             >
               {currentStepInfo ? currentStepInfo.label : `${copy.readyPrefix} · ${activeLesson.title}`}
             </div>
