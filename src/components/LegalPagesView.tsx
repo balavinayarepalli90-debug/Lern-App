@@ -93,8 +93,8 @@ export const LegalPagesView: React.FC<LegalPagesViewProps> = ({
             ) : (
               <p className="text-sm bg-[#FFF8F0] dark:bg-[#292524] border border-[#EAE2D8] dark:border-[#443E3A] rounded-[6px] p-3.5 leading-6 text-[#6B655F] dark:text-[#C8BFB5] m-0">
                 {isDe
-                  ? 'Betreiberangaben (§ 5 DDG) sind noch nicht konfiguriert. Setze VITE_OPERATOR_NAME, VITE_OPERATOR_ADDRESS und VITE_CONTACT_EMAIL in der Server-Umgebung, bevor die App öffentlich freigeschaltet wird.'
-                  : 'Operator details (§ 5 DDG) are not configured yet. Set VITE_OPERATOR_NAME, VITE_OPERATOR_ADDRESS, and VITE_CONTACT_EMAIL in the server environment before a public launch.'}
+                  ? 'Betreiberangaben (§ 5 DDG) sind noch nicht veröffentlicht. Sie erscheinen hier, sobald der Diensteanbieter konfiguriert wurde.'
+                  : 'Operator details (§ 5 DDG) are not published yet. They will appear here once the service operator has been configured.'}
               </p>
             )}
           </section>
@@ -150,8 +150,8 @@ export const LegalPagesView: React.FC<LegalPagesViewProps> = ({
             ) : (
               <p className="text-sm bg-[#FFF8F0] dark:bg-[#292524] border border-[#EAE2D8] dark:border-[#443E3A] rounded-[6px] p-3.5 text-[#6B655F] dark:text-[#C8BFB5] m-0">
                 {isDe
-                  ? 'Betreiberangaben sind noch nicht konfiguriert. Setze VITE_OPERATOR_NAME, VITE_OPERATOR_ADDRESS und VITE_CONTACT_EMAIL vor einer öffentlichen Freischaltung.'
-                  : 'Operator details are not configured yet. Set VITE_OPERATOR_NAME, VITE_OPERATOR_ADDRESS, and VITE_CONTACT_EMAIL before a public launch.'}
+                  ? 'Betreiberangaben sind noch nicht veröffentlicht. Sie erscheinen hier, sobald der Diensteanbieter konfiguriert wurde.'
+                  : 'Operator details are not published yet. They will appear here once the service operator has been configured.'}
               </p>
             )}
           </section>

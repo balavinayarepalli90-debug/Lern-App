@@ -11,7 +11,7 @@
   --color-stone-border: #EAE2D8;
   --color-ink: #292524;
   --color-ink-muted: #6B655F;
-  --color-red-pen: #C62828;
+  --color-red-pen: #B45309;
   --color-coral: #F06449;
   --color-spark: #F4B942;
 }
@@ -28,10 +28,17 @@
   --accent-primary-soft: #FDECE7;
   --accent-primary-ink: #B83B24; /* WCAG AA 5.38:1 small accent text on cream/white */
   --accent-spark: #F4B942;    /* Marigold (subtle wins/highlights only) */
-  --accent-error: #C62828;    /* Red strictly for mistakes/warnings */
+  --accent-error: #B45309;    /* Warm error ink for mistakes/warnings */
+
+  /* Spec aliases (Sunlit Coral landing/app) */
+  --bg: var(--bg-canvas);
+  --surface: var(--bg-surface);
+  --subtle-surface: var(--bg-subtle);
+  --hairline: var(--border-hairline);
+  --accent: var(--accent-primary);
+  --spark: var(--accent-spark);
 
   /* Compatibility aliases mapped to Zeno tokens */
-  --bg: var(--bg-canvas);
   --paper: var(--bg-surface);
   --paper-subtle: var(--bg-subtle);
   --border: var(--border-hairline);
@@ -88,6 +95,12 @@ html[data-theme="dark"] {
   --accent-error: #E05252;
 
   --bg: var(--bg-canvas);
+  --surface: var(--bg-surface);
+  --subtle-surface: var(--bg-subtle);
+  --hairline: var(--border-hairline);
+  --accent: var(--accent-primary);
+  --spark: var(--accent-spark);
+
   --paper: var(--bg-surface);
   --paper-subtle: var(--bg-subtle);
   --border: var(--border-hairline);
@@ -110,6 +123,22 @@ html[data-theme="dark"] {
   --shadow-pop: 0 14px 36px rgba(0, 0, 0, 0.44);
   color-scheme: dark;
   scrollbar-color: #57504B #332F2D;
+}
+
+/* Folded-ribbon logo auto-swap */
+html[data-theme="dark"] .zeno-logo-light,
+html.dark .zeno-logo-light {
+  display: none !important;
+}
+html[data-theme="dark"] .zeno-logo-dark,
+html.dark .zeno-logo-dark {
+  display: block !important;
+}
+
+/* Whiteboard paper locked to sunlit cream even in dark mode */
+.wb-paper {
+  background-color: #FFF8F0 !important;
+  color: #292524 !important;
 }
 
 html.dark ::-webkit-scrollbar,
@@ -1292,7 +1321,7 @@ html[data-theme="dark"] .wb-paper {
   --ink: #292524;
   --muted: #6B655F;
   --subtle: #857D75;
-  --red: #C62828;
+  --red: #B45309;
   --red-soft: #FDECEA;
   --sage: #2E6F4E;
   --sage-soft: #E9F3ED;
@@ -1469,8 +1498,8 @@ html[data-theme="dark"] .wb-paper {
 }
 
 .red-stamp {
-  color: #C62828;
-  border: 2px solid #C62828;
+  color: #B45309;
+  border: 2px solid #B45309;
   border-radius: 999px;
   padding: 3px 12px;
   font-family: var(--font-serif);
@@ -1877,7 +1906,7 @@ html[data-theme="dark"] .wb-paper {
 .red-pen-wavy {
   text-decoration-line: underline;
   text-decoration-style: wavy;
-  text-decoration-color: #C62828;
+  text-decoration-color: #B45309;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 4px;
   background-color: rgba(198, 40, 40, 0.06);

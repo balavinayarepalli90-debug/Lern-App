@@ -334,8 +334,12 @@ function buildLocalTutorReply(params: {
   if (bestScore <= 0 || !bestPage) {
     return {
       reply: isDe
-        ? `Ich finde dazu keinen passenden Abschnitt in deinen ${params.subjectName}-Notizen. Stelle die Frage mit einem Fachbegriff aus ${params.unitName}.`
-        : `I could not find a matching section in your ${params.subjectName} notes. Retry with a Fachbegriff from ${params.unitName}.`,
+        ? params.unitName
+          ? `Ich finde dazu keinen passenden Abschnitt in deinen ${params.subjectName}-Notizen. Stelle die Frage mit einem Fachbegriff aus ${params.unitName}.`
+          : 'Dazu liegt noch keine passende Notiz auf deinem Schreibtisch. Lade eine Notiz hoch oder frage mit einem konkreten Fachbegriff.'
+        : params.unitName
+          ? `I could not find a matching section in your ${params.subjectName} notes. Try a term from ${params.unitName}.`
+          : 'No matching note is on your desk yet. Upload a note, or ask with a specific subject term.',
       citations: [],
       diagramHint: params.subjectName,
     };
