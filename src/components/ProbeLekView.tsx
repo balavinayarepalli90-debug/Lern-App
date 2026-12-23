@@ -718,7 +718,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
           className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-mono ${
             task.toolsAllowed.calculator
               ? 'border-[#3A5F4C]/35 text-[#3A5F4C] bg-[#3A5F4C]/5'
-              : 'border-[#E6E3DC] text-[#57534C] line-through'
+              : 'border-[#EAE2D8] text-[#6B655F] line-through'
           }`}
         >
           <Calculator className="w-2.5 h-2.5" />
@@ -728,7 +728,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
           className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-mono ${
             task.toolsAllowed.formulaSheet
               ? 'border-[#3A5F4C]/35 text-[#3A5F4C] bg-[#3A5F4C]/5'
-              : 'border-[#E6E3DC] text-[#57534C] line-through'
+              : 'border-[#EAE2D8] text-[#6B655F] line-through'
           }`}
         >
           <FileSpreadsheet className="w-2.5 h-2.5" />
@@ -741,7 +741,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
   return (
     <div data-testid="probe-lek" className="max-w-6xl mx-auto space-y-5 animate-page-enter">
       {/* Top World B Toolbar: 3 Primary Buttons + More Actions Dropdown */}
-      <div className="toolbar no-print flex flex-wrap items-center justify-between gap-2.5 rounded-[12px] border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] px-3.5 py-2.5">
+      <div className="toolbar no-print flex flex-wrap items-center justify-between gap-2.5 rounded-[12px] border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] px-3.5 py-2.5">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -910,19 +910,19 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
       )}
 
       {busyMessage && (
-        <div className="no-print rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] px-4 py-2.5 text-xs text-[#1C1B19] dark:text-[#F0EDE6] flex items-center gap-2">
+        <div className="no-print rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] px-4 py-2.5 text-xs text-[#292524] dark:text-[#FFF8F0] flex items-center gap-2">
           <FilePlus2 className="w-3.5 h-3.5 text-[#C62828] dark:text-[#E05252]" />
           <span>{busyMessage}</span>
         </div>
       )}
 
       {serviceNotice && !busyMessage && (
-        <div className="no-print rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#1F1E1B] px-4 py-2 text-xs text-[#57534C] dark:text-[#A39E93] flex items-center justify-between">
+        <div className="no-print rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#332F2D] px-4 py-2 text-xs text-[#6B655F] dark:text-[#C8BFB5] flex items-center justify-between">
           <span>{serviceNotice}</span>
           <button
             type="button"
             onClick={() => setServiceNotice(null)}
-            className="text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]"
+            className="text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -936,14 +936,14 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
             {/* LEFT: WORLD B EXAM PAPER SHEET */}
             <div className="lg:col-span-8 space-y-3">
               <div className="no-print flex flex-wrap items-center justify-between gap-2">
-                <div className="inline-flex rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-0.5 text-xs">
+                <div className="inline-flex rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-0.5 text-xs">
                   <button
                     type="button"
                     onClick={() => setSheetViewMode('clean')}
                     className={`px-3 py-1.5 rounded font-medium ${
                       sheetViewMode === 'clean'
-                        ? 'bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513]'
-                        : 'text-[#57534C] dark:text-[#A39E93]'
+                        ? 'bg-[#292524] text-white dark:bg-[#FFF8F0] dark:text-[#292524]'
+                        : 'text-[#6B655F] dark:text-[#C8BFB5]'
                     }`}
                   >
                     Clean Marked Sheet
@@ -953,8 +953,8 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                     onClick={() => setSheetViewMode('raw_photo')}
                     className={`px-3 py-1.5 rounded font-medium ${
                       sheetViewMode === 'raw_photo'
-                        ? 'bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513]'
-                        : 'text-[#57534C] dark:text-[#A39E93]'
+                        ? 'bg-[#292524] text-white dark:bg-[#FFF8F0] dark:text-[#292524]'
+                        : 'text-[#6B655F] dark:text-[#C8BFB5]'
                     }`}
                   >
                     Raw Photo + Red Margin Pins
@@ -973,22 +973,22 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                     <ShieldCheck className="w-3 h-3" />
                     <span>{allCoherent ? 'Coherence Gate OK' : 'Review Variation'}</span>
                   </span>
-                  <span className="text-[#57534C] dark:text-[#A39E93]">
+                  <span className="text-[#6B655F] dark:text-[#C8BFB5]">
                     Click any red underline or margin mark to inspect fix
                   </span>
                 </div>
               </div>
 
               <article
-                className={`print-container paper-sheet ${a4FrameOn ? 'a4-frame' : ''} rounded-[8px] border border-[#E6E3DC] exam-paper-surface bg-[#FFFEFC] text-[#1C1B19] p-6 sm:p-8 shadow-[0_1px_2px_rgba(28,27,25,0.04)]`}
+                className={`print-container paper-sheet ${a4FrameOn ? 'a4-frame' : ''} rounded-[8px] border border-[#EAE2D8] exam-paper-surface bg-[#FFFEFC] text-[#292524] p-6 sm:p-8 shadow-[0_1px_2px_rgba(28,27,25,0.04)]`}
               >
-                <header className="border-b-2 border-[#1C1B19] pb-4 mb-6">
+                <header className="border-b-2 border-[#292524] pb-4 mb-6">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                      <div className="font-mono text-[11px] uppercase tracking-wider text-[#57534C]">
+                      <div className="font-mono text-[11px] uppercase tracking-wider text-[#6B655F]">
                         {exam.gradingMode === 'my_teacher' ? 'My Teacher Style' : 'Standard Rubric'} · {subject.germanName} · {exam.durationMinutes} Min.
                       </div>
-                      <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#1C1B19] mt-0.5">
+                      <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#292524] mt-0.5">
                         {exam.title}
                       </h2>
                     </div>
@@ -1013,28 +1013,28 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                     )}
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-3 border-t border-[#E6E3DC] font-serif text-xs text-[#1C1B19]">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-3 border-t border-[#EAE2D8] font-serif text-xs text-[#292524]">
                     <div>
-                      <span className="text-[#57534C]">Name: </span>
-                      <span className="border-b border-[#1C1B19]/40 inline-block min-w-[90px] font-medium">
+                      <span className="text-[#6B655F]">Name: </span>
+                      <span className="border-b border-[#292524]/40 inline-block min-w-[90px] font-medium">
                         {cleanShareMode ? '____________' : exam.studentName?.trim() || examNameDisplay}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[#57534C]">Datum: </span>
-                      <span className="border-b border-[#1C1B19]/40 inline-block min-w-[70px]">
+                      <span className="text-[#6B655F]">Datum: </span>
+                      <span className="border-b border-[#292524]/40 inline-block min-w-[70px]">
                         {cleanShareMode ? '' : exam.date}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[#57534C]">Klasse: </span>
-                      <span className="border-b border-[#1C1B19]/40 inline-block min-w-[40px]">
+                      <span className="text-[#6B655F]">Klasse: </span>
+                      <span className="border-b border-[#292524]/40 inline-block min-w-[40px]">
                         {cleanShareMode ? '____' : exam.klasse}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[#57534C]">Punkte: </span>
-                      <span className="border-b border-[#1C1B19]/40 inline-block min-w-[60px] font-mono tabular-nums">
+                      <span className="text-[#6B655F]">Punkte: </span>
+                      <span className="border-b border-[#292524]/40 inline-block min-w-[60px] font-mono tabular-nums">
                         {cleanShareMode
                           ? `___ / ${formatGermanNumber(baseSummary.totalMax)}`
                           : `${formatGermanNumber(baseSummary.totalAwarded)} / ${formatGermanNumber(baseSummary.totalMax)}`}
@@ -1045,17 +1045,17 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
 
                 {sheetViewMode === 'raw_photo' && !cleanShareMode ? (
                   <div className="space-y-4">
-                    <div className="text-xs text-[#57534C] font-mono">
+                    <div className="text-xs text-[#6B655F] font-mono">
                       Stitched Booklet ({exam.stitchedPagesCount ?? 2} pages upright) · Tap any red margin pin to open its note
                     </div>
-                    <div className="relative rounded-[6px] border border-[#E6E3DC] exam-grid-paper p-5 min-h-[460px] bg-white">
+                    <div className="relative rounded-[6px] border border-[#EAE2D8] exam-grid-paper p-5 min-h-[460px] bg-white">
                       <div className="space-y-6 pr-16 font-mono text-xs text-[#2B3D54] leading-relaxed">
                         {exam.tasks.map((task) => (
                           <div
                             key={task.aufgabeId}
                             className="border-l-2 border-[#3B5B7A]/30 pl-3 py-1"
                           >
-                            <div className="font-bold text-[#1C1B19] mb-1">
+                            <div className="font-bold text-[#292524] mb-1">
                               Aufgabe {task.aufgabeId})
                             </div>
                             <div className="whitespace-pre-line">
@@ -1109,17 +1109,17 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                       return (
                         <section
                           key={task.aufgabeId}
-                          className="aufgabe-block pb-5 border-b border-[#E6E3DC] last:border-b-0"
+                          className="aufgabe-block pb-5 border-b border-[#EAE2D8] last:border-b-0"
                         >
                           <div className="flex items-start justify-between gap-4">
                             <div className="space-y-1.5 flex-1">
-                              <div className="font-serif text-[15px] text-[#1C1B19] leading-relaxed">
+                              <div className="font-serif text-[15px] text-[#292524] leading-relaxed">
                                 <span className="font-bold mr-1.5">
                                   Aufgabe {task.aufgabeId}:
                                 </span>
                                 <span
                                   title={`${task.operator}: ${opGuide.fullPointTipEn}`}
-                                  className="inline-block font-mono text-xs font-semibold px-1.5 py-0.5 mr-1.5 rounded border border-[#1C1B19]/30 bg-[#F7F6F2] text-[#1C1B19] align-baseline"
+                                  className="inline-block font-mono text-xs font-semibold px-1.5 py-0.5 mr-1.5 rounded border border-[#292524]/30 bg-[#FFF8F0] text-[#292524] align-baseline"
                                 >
                                   {task.operator}
                                 </span>
@@ -1132,7 +1132,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                               </div>
 
                               {languageMode === 'en_de' && !cleanShareMode && (
-                                <p className="text-xs text-[#57534C] no-print">
+                                <p className="text-xs text-[#6B655F] no-print">
                                   {task.promptEn}{' '}
                                   <span className="font-mono text-[10px]">
                                     [{task.sourceCitation}]
@@ -1143,8 +1143,8 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                               {renderTaskToolBadges(task)}
 
                               {!cleanShareMode && (
-                                <div className="no-print text-[11px] text-[#57534C]">
-                                  <span className="font-semibold text-[#1C1B19]">
+                                <div className="no-print text-[11px] text-[#6B655F]">
+                                  <span className="font-semibold text-[#292524]">
                                     Operatoren-Coach ({task.operator}):
                                   </span>{' '}
                                   {languageMode === 'de_only'
@@ -1156,7 +1156,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
 
                             <div className="shrink-0 text-right font-mono tabular-nums">
                               {cleanShareMode ? (
-                                <div className="text-xs text-[#1C1B19] border border-[#E6E3DC] px-2 py-1 rounded">
+                                <div className="text-xs text-[#292524] border border-[#EAE2D8] px-2 py-1 rounded">
                                   ___ / {formatGermanNumber(task.maxPoints)} P.
                                 </div>
                               ) : (
@@ -1175,7 +1175,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                           </div>
 
                           <div
-                            className={`mt-3 rounded-[6px] border border-[#E6E3DC] p-4 min-h-[88px] ${
+                            className={`mt-3 rounded-[6px] border border-[#EAE2D8] p-4 min-h-[88px] ${
                               task.answerStyle === 'grid'
                                 ? 'exam-grid-paper'
                                 : 'exam-ruled-lines'
@@ -1185,7 +1185,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                               <div className="h-24" />
                             ) : (
                               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                                <div className="font-mono text-xs text-[#1C1B19] whitespace-pre-line leading-6 flex-1">
+                                <div className="font-mono text-xs text-[#292524] whitespace-pre-line leading-6 flex-1">
                                   {!taskUnanswered && task.studentAnswer ? (
                                     renderAnswerWithInlineRedPen(
                                       task.studentAnswer,
@@ -1195,7 +1195,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                                         setSelectedMark({ taskId: task.aufgabeId, mark })
                                     )
                                   ) : (
-                                    <span className="text-[#57534C] italic">
+                                    <span className="text-[#6B655F] italic">
                                       {task.studentAnswer?.trim() || '(keine Antwort eingetragen)'}
                                     </span>
                                   )}
@@ -1274,7 +1274,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                                     showPencilForTask === task.aufgabeId ? null : task.aufgabeId
                                   )
                                 }
-                                className="inline-flex items-center gap-1 text-[11px] text-[#57534C] hover:text-[#1C1B19]"
+                                className="inline-flex items-center gap-1 text-[11px] text-[#6B655F] hover:text-[#292524]"
                               >
                                 <PenTool className="w-3 h-3" />
                                 <span>
@@ -1303,28 +1303,28 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                 )}
 
                 {printPackMode && (
-                  <div className="hidden print:block mt-10 pt-8 border-t-2 border-[#1C1B19] space-y-8 break-before-page">
+                  <div className="hidden print:block mt-10 pt-8 border-t-2 border-[#292524] space-y-8 break-before-page">
                     <div>
-                      <h3 className="font-serif text-lg font-bold text-[#1C1B19]">
+                      <h3 className="font-serif text-lg font-bold text-[#292524]">
                         1-Page Spickzettel — {subject.germanName} ({subject.unitName})
                       </h3>
                       <div className="grid grid-cols-2 gap-3 mt-3">
                         {subject.flashcards.slice(0, 6).map((c) => (
-                          <div key={c.id} className="border border-[#E6E3DC] p-2.5 text-xs">
-                            <div className="font-bold text-[#1C1B19]">{c.frontDe}</div>
-                            <div className="text-[#57534C] mt-1">{c.backDe}</div>
+                          <div key={c.id} className="border border-[#EAE2D8] p-2.5 text-xs">
+                            <div className="font-bold text-[#292524]">{c.frontDe}</div>
+                            <div className="text-[#6B655F] mt-1">{c.backDe}</div>
                           </div>
                         ))}
                       </div>
                     </div>
 
                     <div className="break-before-page">
-                      <h3 className="font-serif text-lg font-bold text-[#1C1B19]">
+                      <h3 className="font-serif text-lg font-bold text-[#292524]">
                         Lösungsschlüssel (Answer Key) — {exam.title}
                       </h3>
                       <div className="space-y-3 mt-3">
                         {exam.tasks.map((t) => (
-                          <div key={t.aufgabeId} className="border-b border-[#E6E3DC] pb-2 text-xs">
+                          <div key={t.aufgabeId} className="border-b border-[#EAE2D8] pb-2 text-xs">
                             <div className="font-bold">
                               Aufgabe {t.aufgabeId} ({formatGermanNumber(t.maxPoints)} P.):
                             </div>
@@ -1339,7 +1339,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                 {!cleanShareMode && (
                   <div className="no-print mt-6 pt-5 border-t border-dashed border-[#D5D0C6] space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <label className="inline-flex items-center gap-2 text-xs text-[#57534C] cursor-pointer">
+                      <label className="inline-flex items-center gap-2 text-xs text-[#6B655F] cursor-pointer">
                         <input
                           type="checkbox"
                           checked={allowFolgefehler}
@@ -1360,7 +1360,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
 
                     <PencilCanvas
                       height={148}
-                      defaultColor="#1C1B19"
+                      defaultColor="#292524"
                       backgroundStyle="grid"
                       placeholderLabel="Scratch Pad (Ink / Red Pen)"
                     />
@@ -1369,13 +1369,13 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
               </article>
 
               {selectedMark && !cleanShareMode && (
-                <div className="no-print rounded-lg border border-[#C62828]/40 dark:border-[#E05252]/40 bg-white dark:bg-[#1F1E1B] p-4 space-y-2.5 animate-ink-reveal">
+                <div className="no-print rounded-lg border border-[#C62828]/40 dark:border-[#E05252]/40 bg-white dark:bg-[#332F2D] p-4 space-y-2.5 animate-ink-reveal">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[#C62828] dark:bg-[#E05252] text-white">
                         {selectedMark.mark.korrekturzeichen}
                       </span>
-                      <span className="text-xs font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                      <span className="text-xs font-semibold text-[#292524] dark:text-[#FFF8F0]">
                         Aufgabe {selectedMark.taskId} · Red-Pen Note
                       </span>
                     </div>
@@ -1389,21 +1389,21 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                   </div>
 
                   {selectedMark.mark.whatWentWrong && (
-                    <p className="text-xs text-[#1C1B19] dark:text-[#F0EDE6]">
-                      <strong className="text-[#57534C] dark:text-[#A39E93]">What went wrong: </strong>
+                    <p className="text-xs text-[#292524] dark:text-[#FFF8F0]">
+                      <strong className="text-[#6B655F] dark:text-[#C8BFB5]">What went wrong: </strong>
                       {selectedMark.mark.whatWentWrong}
                     </p>
                   )}
 
-                  <div className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-2.5 font-mono text-xs text-[#1C1B19] dark:text-[#F0EDE6]">
+                  <div className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-2.5 font-mono text-xs text-[#292524] dark:text-[#FFF8F0]">
                     <div className="text-[10px] uppercase tracking-wider text-[#3A5F4C] dark:text-[#86C79C] font-sans font-semibold mb-0.5">
                       Full-Point Version
                     </div>
                     {selectedMark.mark.fullPointExample}
                   </div>
 
-                  <p className="text-xs text-[#57534C] dark:text-[#A39E93]">
-                    <strong className="text-[#1C1B19] dark:text-[#F0EDE6]">Rule to remember: </strong>
+                  <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
+                    <strong className="text-[#292524] dark:text-[#FFF8F0]">Rule to remember: </strong>
                     {selectedMark.mark.ruleToRemember}
                   </p>
                 </div>
@@ -1413,16 +1413,16 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
             {/* RIGHT: COUNTRY-AWARE GRADE CARD, ZWEI KASSEN, CURVE SLIDER & WHAT-IF SIMULATOR */}
             {!cleanShareMode && (
             <aside className="no-print lg:col-span-4 space-y-4">
-              <div className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-4">
+              <div className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 space-y-4">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="text-[11px] font-mono uppercase tracking-wider text-[#57534C] dark:text-[#A39E93] inline-flex items-center gap-1">
+                    <div className="text-[11px] font-mono uppercase tracking-wider text-[#6B655F] dark:text-[#C8BFB5] inline-flex items-center gap-1">
                       <Globe className="w-3 h-3" />
                       <span>Country Grade Card</span>
                     </div>
                     <div
                       data-testid="german-grade-note"
-                      className="text-3xl font-bold tracking-tight text-[#1C1B19] dark:text-[#F0EDE6] mt-0.5 tabular-nums"
+                      className="text-3xl font-bold tracking-tight text-[#292524] dark:text-[#FFF8F0] mt-0.5 tabular-nums"
                     >
                       {isAllUnanswered
                         ? 'Unanswered'
@@ -1434,11 +1434,11 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                     </div>
                   </div>
                   <div className="text-right font-mono tabular-nums">
-                    <div className="text-sm font-bold text-[#1C1B19] dark:text-[#F0EDE6]">
+                    <div className="text-sm font-bold text-[#292524] dark:text-[#FFF8F0]">
                       {formatGermanNumber(baseSummary.totalAwarded)} /{' '}
                       {formatGermanNumber(baseSummary.totalMax)} P.
                     </div>
-                    <div className="text-xs text-[#57534C] dark:text-[#A39E93]">
+                    <div className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
                       {isAllUnanswered ? '0%' : `${baseCountryGrade.percent}%`}
                     </div>
                   </div>
@@ -1452,8 +1452,8 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                       onClick={() => setActiveCountry(c.code)}
                       className={`px-2 py-0.5 rounded border text-[10px] font-mono transition-colors ${
                         activeCountry === c.code
-                          ? 'bg-[#1C1B19] text-white border-[#1C1B19] dark:bg-[#F0EDE6] dark:text-[#161513] dark:border-[#F0EDE6]'
-                          : 'border-[#E6E3DC] dark:border-[#33302A] text-[#57534C] dark:text-[#A39E93]'
+                          ? 'bg-[#292524] text-white border-[#292524] dark:bg-[#FFF8F0] dark:text-[#292524] dark:border-[#FFF8F0]'
+                          : 'border-[#EAE2D8] dark:border-[#443E3A] text-[#6B655F] dark:text-[#C8BFB5]'
                       }`}
                     >
                       {c.label}
@@ -1463,14 +1463,14 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
 
                 <div
                   data-testid="exam-grade-banner"
-                  className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] px-3 py-2 text-xs"
+                  className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] px-3 py-2 text-xs"
                 >
                   {isAllUnanswered ? (
-                    <span className="text-[#57534C] dark:text-[#A39E93] font-medium">
+                    <span className="text-[#6B655F] dark:text-[#C8BFB5] font-medium">
                       {baseSummary.examBanner.label}
                     </span>
                   ) : activeCountry === 'DE' && isQualitativeSheet ? (
-                    <span className="text-[#1C1B19] dark:text-[#F0EDE6] font-medium">
+                    <span className="text-[#292524] dark:text-[#FFF8F0] font-medium">
                       {subjectSchema.qualitativeNotice ||
                         'English Grade 8 rule: Inhalt, Sprache & Sprachmittlung stay separate (no overall numeric grade).'}
                     </span>
@@ -1482,7 +1482,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                       </span>
                     </span>
                   ) : (
-                    <span className="text-[#1C1B19] dark:text-[#F0EDE6]">
+                    <span className="text-[#292524] dark:text-[#FFF8F0]">
                       Gap to next better grade:{' '}
                       <strong className="font-mono text-[#C62828] dark:text-[#E05252] tabular-nums">
                         +{formatGermanNumber(baseCountryGrade.gapToNext)} P.
@@ -1490,7 +1490,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                     </span>
                   )}
                   {!isAllUnanswered && baseCountryGrade.scaleNote && (
-                    <div className="text-[10px] text-[#57534C] dark:text-[#A39E93] mt-0.5 font-mono">
+                    <div className="text-[10px] text-[#6B655F] dark:text-[#C8BFB5] mt-0.5 font-mono">
                       {baseCountryGrade.scaleNote}
                     </div>
                   )}
@@ -1499,20 +1499,20 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                 {exam.languageBucket && (
                   <div
                     data-testid="zwei-kassen-breakdown"
-                    className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-3 space-y-2 text-xs"
+                    className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-3 space-y-2 text-xs"
                   >
-                    <div className="font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                    <div className="font-semibold text-[#292524] dark:text-[#FFF8F0]">
                       Zwei Kassen ({exam.languageBucket.contentLabel})
                     </div>
                     <div className="space-y-1">
                       {exam.languageBucket.rows.map((r, i) => (
                         <div key={i} className="flex items-center justify-between gap-2">
-                          <span className="text-[#57534C] dark:text-[#A39E93]">{r.label}</span>
+                          <span className="text-[#6B655F] dark:text-[#C8BFB5]">{r.label}</span>
                           <span
                             className={`font-mono font-semibold ${
                               r.highlightRed
                                 ? 'text-[#C62828] dark:text-[#E05252]'
-                                : 'text-[#1C1B19] dark:text-[#F0EDE6]'
+                                : 'text-[#292524] dark:text-[#FFF8F0]'
                             }`}
                           >
                             {r.value}
@@ -1521,7 +1521,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                         </div>
                       ))}
                     </div>
-                    <p className="text-[11px] text-[#57534C] dark:text-[#A39E93] leading-relaxed border-t border-[#E6E3DC] dark:border-[#33302A] pt-1.5">
+                    <p className="text-[11px] text-[#6B655F] dark:text-[#C8BFB5] leading-relaxed border-t border-[#EAE2D8] dark:border-[#443E3A] pt-1.5">
                       {exam.languageBucket.explanation}
                     </p>
                   </div>
@@ -1531,11 +1531,11 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                   <div className="flex items-center justify-between text-xs">
                     <label
                       htmlFor="curve-slider"
-                      className="font-medium text-[#1C1B19] dark:text-[#F0EDE6]"
+                      className="font-medium text-[#292524] dark:text-[#FFF8F0]"
                     >
                       Grade Curve Strictness
                     </label>
-                    <span className="font-mono text-[11px] text-[#57534C] dark:text-[#A39E93] tabular-nums">
+                    <span className="font-mono text-[11px] text-[#6B655F] dark:text-[#C8BFB5] tabular-nums">
                       Top grade ≥ {curveStrictness}%
                     </span>
                   </div>
@@ -1547,18 +1547,18 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                     step={1}
                     value={curveStrictness}
                     onChange={(e) => setCurveStrictness(Number(e.target.value))}
-                    className="w-full accent-[#1C1B19] dark:accent-[#F0EDE6]"
+                    className="w-full accent-[#292524] dark:accent-[#FFF8F0]"
                   />
-                  <div className="flex justify-between text-[10px] font-mono text-[#57534C] dark:text-[#A39E93]">
+                  <div className="flex justify-between text-[10px] font-mono text-[#6B655F] dark:text-[#C8BFB5]">
                     <span>Mild (80%)</span>
                     <span>Standard (88%)</span>
                     <span>Strict (95%+)</span>
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-[#E6E3DC] dark:border-[#33302A] grid grid-cols-2 gap-2.5 text-xs">
-                  <div className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-2.5">
-                    <div className="text-[10px] font-mono uppercase text-[#57534C] dark:text-[#A39E93]">
+                <div className="pt-3 border-t border-[#EAE2D8] dark:border-[#443E3A] grid grid-cols-2 gap-2.5 text-xs">
+                  <div className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-2.5">
+                    <div className="text-[10px] font-mono uppercase text-[#6B655F] dark:text-[#C8BFB5]">
                       Silly-Mistake Guard
                     </div>
                     <div className="font-mono font-bold text-[#C62828] dark:text-[#E05252] mt-0.5 tabular-nums">
@@ -1566,39 +1566,39 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                         ? '0,0 P.'
                         : `−${formatGermanNumber(Math.abs(baseSummary.sillyPointsLost))} P.`}
                     </div>
-                    <div className="text-[10px] text-[#57534C] dark:text-[#A39E93]">
+                    <div className="text-[10px] text-[#6B655F] dark:text-[#C8BFB5]">
                       Units, AS!, rounding
                     </div>
                   </div>
-                  <div className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-2.5">
-                    <div className="text-[10px] font-mono uppercase text-[#57534C] dark:text-[#A39E93]">
+                  <div className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-2.5">
+                    <div className="text-[10px] font-mono uppercase text-[#6B655F] dark:text-[#C8BFB5]">
                       Concept Gaps
                     </div>
-                    <div className="font-mono font-bold text-[#1C1B19] dark:text-[#F0EDE6] mt-0.5 tabular-nums">
+                    <div className="font-mono font-bold text-[#292524] dark:text-[#FFF8F0] mt-0.5 tabular-nums">
                       {Math.abs(baseSummary.conceptPointsLost) < 0.05
                         ? '0,0 P.'
                         : `−${formatGermanNumber(Math.abs(baseSummary.conceptPointsLost))} P.`}
                     </div>
-                    <div className="text-[10px] text-[#57534C] dark:text-[#A39E93]">
+                    <div className="text-[10px] text-[#6B655F] dark:text-[#C8BFB5]">
                       Core method/facts
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-3.5">
+              <div className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 space-y-3.5">
                 <div>
-                  <h3 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                  <h3 className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0]">
                     “What If I Fix This?” Simulator
                   </h3>
-                  <p className="text-xs text-[#57534C] dark:text-[#A39E93] mt-0.5">
+                  <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5] mt-0.5">
                     Tick any red deduction to preview your updated points and grade live.
                   </p>
                 </div>
 
                 {fixableDeductions.length === 0 ? (
                   isAllUnanswered ? (
-                    <p className="text-xs text-[#57534C] dark:text-[#A39E93]">
+                    <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
                       No answered tasks to simulate yet — enter answers in Strict Exam Mode first.
                     </p>
                   ) : (
@@ -1616,8 +1616,8 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                           key={mark.id}
                           className={`flex items-start gap-2.5 p-2.5 rounded-md border cursor-pointer transition-colors ${
                             checked
-                              ? 'border-[#3A5F4C] dark:border-[#86C79C] bg-[#FDFCF9] dark:bg-[#262420]'
-                              : 'border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] hover:border-[#1C1B19]/40'
+                              ? 'border-[#3A5F4C] dark:border-[#86C79C] bg-[#FDFCF9] dark:bg-[#3D3835]'
+                              : 'border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] hover:border-[#292524]/40'
                           }`}
                         >
                           <input
@@ -1628,14 +1628,14 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                           />
                           <div className="flex-1 min-w-0 text-xs">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="font-medium text-[#1C1B19] dark:text-[#F0EDE6]">
+                              <span className="font-medium text-[#292524] dark:text-[#FFF8F0]">
                                 {mark.simulatorLabel ?? `Aufgabe ${taskId} (${mark.korrekturzeichen})`}
                               </span>
                               <span className="font-mono font-semibold text-[#3A5F4C] dark:text-[#86C79C] shrink-0 tabular-nums">
                                 +{formatGermanNumber(Math.abs(mark.penalty))} P.
                               </span>
                             </div>
-                            <div className="text-[11px] text-[#57534C] dark:text-[#A39E93] truncate">
+                            <div className="text-[11px] text-[#6B655F] dark:text-[#C8BFB5] truncate">
                               {mark.whatWentWrong ?? mark.ruleToRemember}
                             </div>
                           </div>
@@ -1647,20 +1647,20 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
 
                 <div
                   data-testid="simulator-result-box"
-                  className="rounded-md border border-[#1C1B19]/20 dark:border-[#F0EDE6]/20 bg-[#F7F6F2] dark:bg-[#262420] p-3.5 space-y-1"
+                  className="rounded-md border border-[#292524]/20 dark:border-[#FFF8F0]/20 bg-[#FFF8F0] dark:bg-[#3D3835] p-3.5 space-y-1"
                 >
-                  <div className="text-[11px] font-mono uppercase tracking-wider text-[#57534C] dark:text-[#A39E93]">
+                  <div className="text-[11px] font-mono uppercase tracking-wider text-[#6B655F] dark:text-[#C8BFB5]">
                     Simulated Result ({activeCountry})
                   </div>
                   <div className="flex items-baseline justify-between font-mono tabular-nums">
-                    <span className="text-lg font-bold text-[#1C1B19] dark:text-[#F0EDE6]">
+                    <span className="text-lg font-bold text-[#292524] dark:text-[#FFF8F0]">
                       {isAllUnanswered
                         ? 'Unanswered'
                         : isQualitativeSheet && activeCountry === 'DE'
                         ? 'Keine Note'
                         : simCountryGrade.label}
                     </span>
-                    <span className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                    <span className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0]">
                       {formatGermanNumber(simulatedSummary.totalAwarded)} /{' '}
                       {formatGermanNumber(simulatedSummary.totalMax)} P. (
                       {isAllUnanswered ? '0%' : `${simCountryGrade.percent}%`})
@@ -1701,25 +1701,25 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
       {subTab === 'strict_exam' && (
         <div className="space-y-4">
           {!strictExamLocked && (
-            <div className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-4">
+            <div className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="space-y-1.5 max-w-2xl">
-                  <h2 className="text-base font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                  <h2 className="text-base font-semibold text-[#292524] dark:text-[#FFF8F0]">
                     Strict Exam Mode (Paper Lock · {exam.durationMinutes} Minutes)
                   </h2>
-                  <p className="text-xs text-[#57534C] dark:text-[#A39E93] leading-relaxed">
+                  <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5] leading-relaxed">
                     Hides hints, flashcards, Grounded Sources, and AI Tutor behind a real timer until you submit.
                   </p>
                   <div className="pt-1 space-y-1">
-                    <div className="text-[11px] font-mono uppercase tracking-wider text-[#57534C] dark:text-[#A39E93]">
+                    <div className="text-[11px] font-mono uppercase tracking-wider text-[#6B655F] dark:text-[#C8BFB5]">
                       Pre-Exam Reminder (Top Cross-Subject Habits)
                     </div>
                     {crossHabits.length > 0 ? (
-                      <ol className="list-decimal list-inside space-y-0.5 text-xs text-[#1C1B19] dark:text-[#F0EDE6]">
+                      <ol className="list-decimal list-inside space-y-0.5 text-xs text-[#292524] dark:text-[#FFF8F0]">
                         {crossHabits.slice(0, 3).map((habit, idx) => (
                           <li key={idx} className="leading-snug">
                             <span className="font-semibold">{habit.title}:</span>{' '}
-                            <span className="text-[#57534C] dark:text-[#A39E93]">
+                            <span className="text-[#6B655F] dark:text-[#C8BFB5]">
                               {habit.preExamReminder}
                             </span>
                           </li>
@@ -1737,7 +1737,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowRubricPreview((r) => !r)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6]"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-xs font-medium text-[#292524] dark:text-[#FFF8F0]"
                   >
                     <ClipboardCheck className="w-3.5 h-3.5" />
                     <span>Pre-Task Rubric</span>
@@ -1749,7 +1749,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                       setBreathSecondsLeft(30);
                       setShowBreathReset(true);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6]"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-xs font-medium text-[#292524] dark:text-[#FFF8F0]"
                   >
                     <Wind className="w-3.5 h-3.5" />
                     <span>30s Pre-Exam Reset</span>
@@ -1761,7 +1761,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                       setMomentumAnswered(false);
                       setShowMomentumOpener(true);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6]"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-xs font-medium text-[#292524] dark:text-[#FFF8F0]"
                   >
                     <Zap className="w-3.5 h-3.5" />
                     <span>60s Momentum Opener</span>
@@ -1779,15 +1779,15 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
               </div>
 
               {showRubricPreview && (
-                <div className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-4 space-y-2.5 animate-ink-reveal">
+                <div className="rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-4 space-y-2.5 animate-ink-reveal">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                    <span className="text-xs font-semibold text-[#292524] dark:text-[#FFF8F0]">
                       Pre-Task Rubric Preview — How Points Are Won
                     </span>
                     <button
                       type="button"
                       onClick={() => setShowRubricPreview(false)}
-                      className="text-xs text-[#57534C] dark:text-[#A39E93]"
+                      className="text-xs text-[#6B655F] dark:text-[#C8BFB5]"
                     >
                       Close
                     </button>
@@ -1796,12 +1796,12 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                     {exam.tasks.map((t) => (
                       <div
                         key={t.aufgabeId}
-                        className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-3 space-y-1"
+                        className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-3 space-y-1"
                       >
-                        <div className="font-mono font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                        <div className="font-mono font-semibold text-[#292524] dark:text-[#FFF8F0]">
                           Aufgabe {t.aufgabeId} ({t.operator} · {formatGermanNumber(t.maxPoints)} P.)
                         </div>
-                        <ul className="list-disc list-inside text-[11px] text-[#57534C] dark:text-[#A39E93] space-y-0.5">
+                        <ul className="list-disc list-inside text-[11px] text-[#6B655F] dark:text-[#C8BFB5] space-y-0.5">
                           {(t.rubricChecklist && t.rubricChecklist.length > 0
                             ? t.rubricChecklist
                             : [OPERATOR_GUIDE[t.operator].fullPointTipEn, 'Write clear conclusion / units']
@@ -1816,7 +1816,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
               )}
 
               {showBreathReset && (
-                <div className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-5 flex flex-wrap items-center justify-between gap-4 animate-ink-reveal">
+                <div className="rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-5 flex flex-wrap items-center justify-between gap-4 animate-ink-reveal">
                   <div className="flex items-center gap-4">
                     <div className="relative w-14 h-14 flex items-center justify-center">
                       <svg width="56" height="56" viewBox="0 0 56 56" className="-rotate-90">
@@ -1826,7 +1826,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                           r="24"
                           fill="none"
                           stroke="currentColor"
-                          className="text-[#E6E3DC] dark:text-[#33302A]"
+                          className="text-[#EAE2D8] dark:text-[#443E3A]"
                           strokeWidth="2"
                         />
                         <circle
@@ -1835,26 +1835,26 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                           r={breathSecondsLeft % 10 >= 4 ? 22 : 14}
                           fill="none"
                           stroke="currentColor"
-                          className="text-[#1C1B19] dark:text-[#F0EDE6]"
+                          className="text-[#292524] dark:text-[#FFF8F0]"
                           strokeWidth="2"
                           style={{ transition: 'r 950ms cubic-bezier(0.22, 1, 0.36, 1)' }}
                         />
                       </svg>
-                      <span className="absolute font-mono tabular-nums text-xs font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                      <span className="absolute font-mono tabular-nums text-xs font-semibold text-[#292524] dark:text-[#FFF8F0]">
                         {breathSecondsLeft}s
                       </span>
                     </div>
                     <div>
-                      <div className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                      <div className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0]">
                         30-Second Pre-Exam Reset
                       </div>
-                      <div className="text-xs text-[#57534C] dark:text-[#A39E93]">{breathPhase}</div>
+                      <div className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">{breathPhase}</div>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => setShowBreathReset(false)}
-                    className="text-xs font-medium text-[#57534C] dark:text-[#A39E93]"
+                    className="text-xs font-medium text-[#6B655F] dark:text-[#C8BFB5]"
                   >
                     Done
                   </button>
@@ -1862,7 +1862,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
               )}
 
               {showMomentumOpener && masteredSampleCard && (
-                <div className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-4 space-y-2.5">
+                <div className="rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-4 space-y-2.5">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-[#3A5F4C] dark:text-[#86C79C]">
                       60-Second Momentum Opener (Mastered Topic)
@@ -1870,12 +1870,12 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowMomentumOpener(false)}
-                      className="text-xs text-[#57534C] dark:text-[#A39E93]"
+                      className="text-xs text-[#6B655F] dark:text-[#C8BFB5]"
                     >
                       Close
                     </button>
                   </div>
-                  <p className="text-sm font-medium text-[#1C1B19] dark:text-[#F0EDE6]">
+                  <p className="text-sm font-medium text-[#292524] dark:text-[#FFF8F0]">
                     {languageMode === 'de_only'
                       ? masteredSampleCard.frontDe
                       : masteredSampleCard.frontEn}
@@ -1884,7 +1884,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setMomentumAnswered(true)}
-                      className="px-3 py-1.5 rounded bg-[#1C1B19] dark:bg-[#F0EDE6] text-white dark:text-[#161513] text-xs font-medium"
+                      className="px-3 py-1.5 rounded bg-[#292524] dark:bg-[#FFF8F0] text-white dark:text-[#292524] text-xs font-medium"
                     >
                       Check Quick Answer
                     </button>
@@ -1900,13 +1900,13 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
           )}
 
           {strictExamLocked && (
-            <div className="rounded-lg border border-[#C62828]/40 dark:border-[#E05252]/50 bg-white dark:bg-[#1F1E1B] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="rounded-lg border border-[#C62828]/40 dark:border-[#E05252]/50 bg-white dark:bg-[#332F2D] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <Lock className="w-4 h-4 text-[#C62828] dark:text-[#E05252]" />
-                <span className="text-xs font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                <span className="text-xs font-semibold text-[#292524] dark:text-[#FFF8F0]">
                   Paper Lock Active · Hints & Notes Hidden
                 </span>
-                <span className="font-mono tabular-nums text-sm font-bold text-[#1C1B19] dark:text-[#F0EDE6] px-2 py-0.5 rounded bg-[#F7F6F2] dark:bg-[#262420] border border-[#E6E3DC] dark:border-[#33302A] inline-flex items-center gap-1.5">
+                <span className="font-mono tabular-nums text-sm font-bold text-[#292524] dark:text-[#FFF8F0] px-2 py-0.5 rounded bg-[#FFF8F0] dark:bg-[#3D3835] border border-[#EAE2D8] dark:border-[#443E3A] inline-flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5" />
                   {formatClock(remainingSeconds)}
                 </span>
@@ -1916,7 +1916,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onSetStrictExamLocked(false)}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-[#E6E3DC] dark:border-[#33302A] text-xs font-medium text-[#57534C] dark:text-[#A39E93]"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] text-xs font-medium text-[#6B655F] dark:text-[#C8BFB5]"
                 >
                   <Unlock className="w-3.5 h-3.5" />
                   <span>Unlock</span>
@@ -1933,18 +1933,18 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
           )}
 
           {strictExamLocked && pacingStatus.overBudget && pacingStatus.message && (
-            <div className="rounded-md border border-[#8B6D38]/50 bg-[#FDFCF9] dark:bg-[#262420] px-4 py-2.5 text-xs text-[#8B6D38] dark:text-[#E2B866] flex items-center gap-2">
+            <div className="rounded-md border border-[#8B6D38]/50 bg-[#FDFCF9] dark:bg-[#3D3835] px-4 py-2.5 text-xs text-[#8B6D38] dark:text-[#E2B866] flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>{pacingStatus.message}</span>
             </div>
           )}
 
-          <div className="rounded-[8px] border border-[#E6E3DC] exam-paper-surface bg-[#FFFEFC] text-[#1C1B19] p-6 space-y-6">
-            <div className="flex items-center justify-between border-b border-[#1C1B19] pb-3">
-              <h3 className="font-serif text-lg font-bold text-[#1C1B19]">
+          <div className="rounded-[8px] border border-[#EAE2D8] exam-paper-surface bg-[#FFFEFC] text-[#292524] p-6 space-y-6">
+            <div className="flex items-center justify-between border-b border-[#292524] pb-3">
+              <h3 className="font-serif text-lg font-bold text-[#292524]">
                 {exam.title}
               </h3>
-              <span className="font-mono text-xs text-[#57534C]">
+              <span className="font-mono text-xs text-[#6B655F]">
                 Active focus: Aufgabe {activeTaskId}
               </span>
             </div>
@@ -1958,15 +1958,15 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                   onFocus={() => setActiveTaskId(task.aufgabeId)}
                   className={`aufgabe-block rounded-[6px] border p-4 bg-white space-y-3 ${
                     activeTaskId === task.aufgabeId
-                      ? 'border-[#1C1B19]'
-                      : 'border-[#E6E3DC]'
+                      ? 'border-[#292524]'
+                      : 'border-[#EAE2D8]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="space-y-1">
-                      <p className="font-serif text-sm text-[#1C1B19] leading-relaxed">
+                      <p className="font-serif text-sm text-[#292524] leading-relaxed">
                         <span className="font-bold mr-1.5">Aufgabe {task.aufgabeId}:</span>
-                        <span className="inline-block font-mono text-xs font-semibold px-1.5 py-0.5 mr-1.5 rounded border border-[#1C1B19]/30 bg-[#F7F6F2] text-[#1C1B19] align-baseline">
+                        <span className="inline-block font-mono text-xs font-semibold px-1.5 py-0.5 mr-1.5 rounded border border-[#292524]/30 bg-[#FFF8F0] text-[#292524] align-baseline">
                           {task.operator}
                         </span>
                         <span>
@@ -1975,18 +1975,18 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                       </p>
                       {renderTaskToolBadges(task)}
                       {!strictExamLocked && (
-                        <div className="text-[11px] text-[#57534C]">
+                        <div className="text-[11px] text-[#6B655F]">
                           Operatoren-Coach: {opGuide.fullPointTipEn}
                         </div>
                       )}
                     </div>
 
                     <div className="text-right shrink-0 font-mono text-xs tabular-nums">
-                      <div className="font-bold text-[#1C1B19]">
+                      <div className="font-bold text-[#292524]">
                         {formatGermanNumber(task.maxPoints)} P.
                       </div>
                       {strictExamLocked && (
-                        <div className="text-[10px] text-[#57534C]">
+                        <div className="text-[10px] text-[#6B655F]">
                           {formatClock(spent)}
                         </div>
                       )}
@@ -2002,14 +2002,14 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                     }
                     placeholder={getStrictExamPlaceholder(subject)}
                     aria-label={`Answer for Aufgabe ${task.aufgabeId}`}
-                    className={`w-full rounded-[6px] border border-[#E6E3DC] p-3 font-mono text-xs text-[#1C1B19] placeholder:text-[#57534C]/70 bg-white focus:outline-none focus:border-[#1C1B19] ${
+                    className={`w-full rounded-[6px] border border-[#EAE2D8] p-3 font-mono text-xs text-[#292524] placeholder:text-[#6B655F]/70 bg-white focus:outline-none focus:border-[#292524] ${
                       task.answerStyle === 'grid' ? 'exam-grid-paper' : 'exam-ruled-lines'
                     }`}
                   />
 
                   <PencilCanvas
                     height={110}
-                    defaultColor="#1C1B19"
+                    defaultColor="#292524"
                     backgroundStyle={task.answerStyle === 'grid' ? 'grid' : 'lined'}
                     placeholderLabel={`Optional Stylus / Mouse sketch/working for Aufgabe ${task.aufgabeId}`}
                   />
@@ -2021,7 +2021,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
               <button
                 type="button"
                 onClick={() => setSubTab('auto_stitcher')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[6px] border border-[#E6E3DC] bg-white text-xs font-medium text-[#1C1B19] hover:bg-[#F7F6F2]"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[6px] border border-[#EAE2D8] bg-white text-xs font-medium text-[#292524] hover:bg-[#FFF8F0]"
               >
                 <Upload className="w-3.5 h-3.5" />
                 <span>Upload Paper Photos Instead</span>
@@ -2040,18 +2040,18 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
 
       {/* SUB-TAB 3: MULTI-PAGE PHOTO AUTO-STITCHER */}
       {subTab === 'auto_stitcher' && (
-        <div className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-6 space-y-5">
+        <div className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-6 space-y-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h2 className="text-base font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+              <h2 className="text-base font-semibold text-[#292524] dark:text-[#FFF8F0]">
                 Multi-Page Photo Auto-Stitcher & Answer Mapping
               </h2>
-              <p className="text-xs text-[#57534C] dark:text-[#A39E93] mt-0.5">
+              <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5] mt-0.5">
                 Upload 3–4 finished pages in any order. Auto-rotates sideways shots, orders by page/Aufgabe, and maps answers into digital task boxes.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6] cursor-pointer">
+              <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-xs font-medium text-[#292524] dark:text-[#FFF8F0] cursor-pointer">
                 <Upload className="w-3.5 h-3.5" />
                 <span>Add Exam Photos</span>
                 <input
@@ -2067,7 +2067,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
               <button
                 type="button"
                 onClick={handleAutoStitchOrder}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#1C1B19] dark:bg-[#F0EDE6] text-white dark:text-[#161513] text-xs font-semibold"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#292524] dark:bg-[#FFF8F0] text-white dark:text-[#292524] text-xs font-semibold"
               >
                 <Layers className="w-3.5 h-3.5" />
                 <span>Auto-Rotate & Stitch Booklet</span>
@@ -2079,37 +2079,37 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
             {stitchedPages.map((pg, idx) => (
               <div
                 key={pg.id}
-                className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-4 space-y-3"
+                className="rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-4 space-y-3"
               >
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-mono font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                  <span className="font-mono font-semibold text-[#292524] dark:text-[#FFF8F0]">
                     Detected S. {pg.detectedPage}
                   </span>
-                  <span className="font-mono text-[11px] text-[#57534C] dark:text-[#A39E93]">
+                  <span className="font-mono text-[11px] text-[#6B655F] dark:text-[#C8BFB5]">
                     Slot #{idx + 1} · {pg.rotationDeg}°
                   </span>
                 </div>
 
-                <div className="h-32 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1A1916] flex items-center justify-center overflow-hidden p-3">
+                <div className="h-32 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#1A1916] flex items-center justify-center overflow-hidden p-3">
                   <div
-                    className="w-full h-full exam-grid-paper border border-[#E6E3DC] dark:border-[#33302A] p-2 transition-transform duration-200 flex flex-col justify-between"
+                    className="w-full h-full exam-grid-paper border border-[#EAE2D8] dark:border-[#443E3A] p-2 transition-transform duration-200 flex flex-col justify-between"
                     style={{
                       transform: `rotate(${pg.rotationDeg}deg) scale(${
                         pg.rotationDeg === 90 || pg.rotationDeg === 270 ? 0.78 : 1
                       })`,
                     }}
                   >
-                    <div className="text-[10px] font-mono font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                    <div className="text-[10px] font-mono font-semibold text-[#292524] dark:text-[#FFF8F0]">
                       {pg.detectedAufgaben}
                     </div>
-                    <div className="text-[10px] font-mono text-[#57534C] dark:text-[#A39E93] line-clamp-2">
+                    <div className="text-[10px] font-mono text-[#6B655F] dark:text-[#C8BFB5] line-clamp-2">
                       {pg.mappedAnswerSnippet}
                     </div>
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between gap-2 text-[11px]">
-                  <span className="text-[#57534C] dark:text-[#A39E93] truncate">{pg.fileName}</span>
+                  <span className="text-[#6B655F] dark:text-[#C8BFB5] truncate">{pg.fileName}</span>
                   <button
                     type="button"
                     onClick={() =>
@@ -2121,7 +2121,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                         )
                       )
                     }
-                    className="inline-flex items-center gap-1 text-[#1C1B19] dark:text-[#F0EDE6] font-medium hover:underline shrink-0"
+                    className="inline-flex items-center gap-1 text-[#292524] dark:text-[#FFF8F0] font-medium hover:underline shrink-0"
                   >
                     <RotateCw className="w-3 h-3" />
                     <span>Rotate</span>
@@ -2131,8 +2131,8 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
             ))}
           </div>
 
-          <div className="pt-3 border-t border-[#E6E3DC] dark:border-[#33302A] flex flex-wrap items-center justify-between gap-3">
-            <div className="text-xs text-[#57534C] dark:text-[#A39E93]">
+          <div className="pt-3 border-t border-[#EAE2D8] dark:border-[#443E3A] flex flex-wrap items-center justify-between gap-3">
+            <div className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
               {stitchComplete ? (
                 <span className="text-[#3A5F4C] dark:text-[#86C79C] font-medium inline-flex items-center gap-1.5">
                   <Check className="w-4 h-4" />

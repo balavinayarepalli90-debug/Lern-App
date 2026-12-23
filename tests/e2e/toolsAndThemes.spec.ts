@@ -22,7 +22,7 @@ test('slide-out Menu and Sources drawers work on compact viewports', async ({ pa
   await enterStudy(page);
   if (width < 768) {
     await page.getByRole('button', { name: 'Open menu' }).click();
-    await expect(page.getByRole('navigation', { name: 'Mobile Lernheft navigation' }).getByRole('button', { name: 'Teacher DNA' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Mobile Zeno navigation' }).getByRole('button', { name: 'Teacher DNA' })).toBeVisible();
     await page.getByRole('button', { name: 'Close menu' }).click();
   }
   await openSourcesIfNeeded(page);
@@ -33,12 +33,12 @@ test('slide-out Menu and Sources drawers work on compact viewports', async ({ pa
 test('light paper and warm dark tokens apply', async ({ page }) => {
   await enterStudy(page);
   const light = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(light).toBe('rgb(247, 246, 242)');
+  expect(light).toBe('rgb(255, 248, 240)');
   await toggleTheme(page);
   const dark = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(dark).toBe('rgb(22, 21, 19)');
+  expect(dark).toBe('rgb(41, 37, 36)');
   const card = await page.getByTestId('study-card').evaluate((node) => getComputedStyle(node).backgroundColor);
-  expect(card).toBe('rgb(31, 30, 27)');
+  expect(card).toBe('rgb(51, 47, 45)');
 });
 
 test('print media forces light paper on Probe-LEK and Must-Know Recap', async ({ page }) => {
@@ -47,15 +47,15 @@ test('print media forces light paper on Probe-LEK and Must-Know Recap', async ({
   await openTool(page, 'Probe-LEK');
   await page.emulateMedia({ media: 'print' });
   const bodyBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(['rgb(247, 246, 242)', 'rgb(255, 255, 255)']).toContain(bodyBg);
+  expect(['rgb(255, 248, 240)', 'rgb(255, 255, 255)']).toContain(bodyBg);
   const probeBg = await page.getByTestId('probe-lek').locator('.exam-paper-surface').evaluate((node) => getComputedStyle(node).backgroundColor);
-  expect(['rgb(247, 246, 242)', 'rgb(255, 255, 255)', 'rgb(255, 254, 252)', 'rgba(0, 0, 0, 0)']).toContain(probeBg);
+  expect(['rgb(255, 248, 240)', 'rgb(255, 255, 255)', 'rgb(255, 254, 252)', 'rgba(0, 0, 0, 0)']).toContain(probeBg);
   await page.emulateMedia({ media: 'screen' });
   await openTool(page, 'Daily Flow');
   await page.getByRole('button', { name: 'Spickzettel A4', exact: true }).click();
   await page.emulateMedia({ media: 'print' });
   const recapBg = await page.getByTestId('must-know-recap').evaluate((node) => getComputedStyle(node).backgroundColor);
-  expect(['rgb(247, 246, 242)', 'rgb(255, 255, 255)', 'rgb(253, 252, 249)']).toContain(recapBg);
+  expect(['rgb(255, 248, 240)', 'rgb(255, 255, 255)', 'rgb(253, 252, 249)']).toContain(recapBg);
 });
 
 test('Physics What-If updates 19,0 Note 2 to 19,5 Note 1', async ({ page }) => {

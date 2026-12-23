@@ -355,19 +355,19 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6 animate-page-enter">
       {/* Header & Sub-Tabs */}
-      <header className="no-print flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[#E6E3DC] dark:border-[#33302A]">
+      <header className="no-print flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[#EAE2D8] dark:border-[#443E3A]">
         <div>
-          <h1 className="text-xl font-bold text-[#1C1B19] dark:text-[#F0EDE6] tracking-tight">
+          <h1 className="text-xl font-bold text-[#292524] dark:text-[#FFF8F0] tracking-tight">
             {languageMode === 'de_only'
               ? `Tagesplan, Spickzettel & Archiv · ${subject.germanName}`
               : `Daily Study Flow, Spickzettel & Organization · ${subject.name}`}
           </h1>
-          <p className="text-xs text-[#57534C] dark:text-[#A39E93] mt-1">
+          <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5] mt-1">
             1-hour weekday study block, Survival Mode, Homework Estimator, Memory Decay, printable A4 Spickzettel, Offline Pack & Study Rooms.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 p-1 rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] max-w-full">
+        <div className="flex flex-wrap items-center gap-1 p-1 rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] max-w-full">
           {(
             [
               ['overview', languageMode === 'de_only' ? 'Flow & Gewohnheiten' : 'Flow & Habits'],
@@ -383,8 +383,8 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
               onClick={() => handleChangeSubTab(id)}
               className={`px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-[4px] whitespace-nowrap transition-colors ${
                 subTab === id
-                  ? 'bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513]'
-                  : 'text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]'
+                  ? 'bg-[#292524] text-white dark:bg-[#FFF8F0] dark:text-[#292524]'
+                  : 'text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]'
               }`}
             >
               {label}
@@ -409,18 +409,18 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
         <div className="space-y-5">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             {/* 1-Hour Study Block Mode (15 / 30 / 15) */}
-            <section className="lg:col-span-7 rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-4">
+            <section className="lg:col-span-7 rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6] flex items-center gap-1.5">
-                    <Clock className="w-4 h-4 text-[#57534C] dark:text-[#A39E93]" />
+                  <h2 className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0] flex items-center gap-1.5">
+                    <Clock className="w-4 h-4 text-[#6B655F] dark:text-[#C8BFB5]" />
                     <span>1-Hour Study Block Mode (15 / 30 / 15)</span>
                   </h2>
-                  <p className="text-xs text-[#57534C] dark:text-[#A39E93]">
+                  <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
                     Weekday rhythm: 15 min warm-up → 30 min drill/Probe-LEK → 15 min red-pen review.
                   </p>
                 </div>
-                <span className="font-mono tabular-nums text-2xl font-bold text-[#1C1B19] dark:text-[#F0EDE6]">
+                <span className="font-mono tabular-nums text-2xl font-bold text-[#292524] dark:text-[#FFF8F0]">
                   {formatTimer(studySecondsLeft)}
                 </span>
               </div>
@@ -439,12 +439,12 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                     onClick={() => onSelectStudyPhase(key)}
                     className={`rounded-md border p-3 text-left transition-colors ${
                       studyPhase === key
-                        ? 'border-[#1C1B19] dark:border-[#F0EDE6] bg-[#FDFCF9] dark:bg-[#262420]'
-                        : 'border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] hover:bg-[#F7F6F2] dark:hover:bg-[#262420]'
+                        ? 'border-[#292524] dark:border-[#FFF8F0] bg-[#FDFCF9] dark:bg-[#3D3835]'
+                        : 'border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] hover:bg-[#FFF8F0] dark:hover:bg-[#3D3835]'
                     }`}
                   >
-                    <div className="text-xs font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">{title}</div>
-                    <div className="text-[11px] text-[#57534C] dark:text-[#A39E93] mt-0.5">{desc}</div>
+                    <div className="text-xs font-semibold text-[#292524] dark:text-[#FFF8F0]">{title}</div>
+                    <div className="text-[11px] text-[#6B655F] dark:text-[#C8BFB5] mt-0.5">{desc}</div>
                   </button>
                 ))}
               </div>
@@ -453,7 +453,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                 <button
                   type="button"
                   onClick={onToggleStudyRunning}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513] text-xs font-semibold"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-[#292524] text-white dark:bg-[#FFF8F0] dark:text-[#292524] text-xs font-semibold"
                 >
                   {studyRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                   <span>{studyRunning ? 'Pause Block' : 'Start Phase Timer'}</span>
@@ -461,7 +461,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                 <button
                   type="button"
                   onClick={onResetStudyBlock}
-                  className="inline-flex items-center gap-1 px-3 py-2 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-xs font-medium text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]"
+                  className="inline-flex items-center gap-1 px-3 py-2 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] text-xs font-medium text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Reset</span>
@@ -469,7 +469,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                 <button
                   type="button"
                   onClick={onOpenMorningWarmup}
-                  className="ml-auto inline-flex items-center gap-1.5 px-3 py-2 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6] hover:border-[#1C1B19] dark:hover:border-[#F0EDE6]"
+                  className="ml-auto inline-flex items-center gap-1.5 px-3 py-2 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-xs font-medium text-[#292524] dark:text-[#FFF8F0] hover:border-[#292524] dark:hover:border-[#FFF8F0]"
                 >
                   <Sunrise className="w-3.5 h-3.5 text-[#8B6D38] dark:text-[#E2B866]" />
                   <span>5-Min Morning Warm-Up</span>
@@ -478,19 +478,19 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
             </section>
 
             {/* Night-Before Survival Mode + F82 No-Guilt Streak Freeze */}
-            <section className="lg:col-span-5 rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-4">
+            <section className="lg:col-span-5 rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 space-y-4">
               <div>
-                <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6] flex items-center gap-1.5">
+                <h2 className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0] flex items-center gap-1.5">
                   <AlertTriangle className="w-4 h-4 text-[#C62828] dark:text-[#E05252]" />
                   <span>Night-Before Survival Mode</span>
                 </h2>
-                <p className="text-xs text-[#57534C] dark:text-[#A39E93] mt-0.5">
+                <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5] mt-0.5">
                   Auto-triggers in the final 3 days before your real LEK date to focus only on shaky/red concepts.
                 </p>
               </div>
 
               <div className="space-y-2 text-xs">
-                <label htmlFor="upcoming-lek-date" className="block font-medium text-[#1C1B19] dark:text-[#F0EDE6]">
+                <label htmlFor="upcoming-lek-date" className="block font-medium text-[#292524] dark:text-[#FFF8F0]">
                   Upcoming Real LEK Date ({subject.name})
                 </label>
                 <input
@@ -498,9 +498,9 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                   type="date"
                   value={subject.upcomingLekDate}
                   onChange={(e) => onUpdateLekDate(e.target.value)}
-                  className="w-full px-3 py-2 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] font-mono text-xs text-[#1C1B19] dark:text-[#F0EDE6]"
+                  className="w-full px-3 py-2 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] font-mono text-xs text-[#292524] dark:text-[#FFF8F0]"
                 />
-                <div className="text-[11px] font-mono text-[#57534C] dark:text-[#A39E93]">
+                <div className="text-[11px] font-mono text-[#6B655F] dark:text-[#C8BFB5]">
                   {daysUntil >= 0
                     ? `${daysUntil} ${daysUntil === 1 ? 'day' : 'days'} remaining`
                     : 'Date passed'} ·{' '}
@@ -517,7 +517,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                   className={`w-full py-2 px-3 rounded text-xs font-semibold transition-colors ${
                     survivalModeActive
                       ? 'bg-[#C62828] dark:bg-[#E05252] text-white'
-                      : 'border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-[#1C1B19] dark:text-[#F0EDE6] hover:border-[#1C1B19] dark:hover:border-[#F0EDE6]'
+                      : 'border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-[#292524] dark:text-[#FFF8F0] hover:border-[#292524] dark:hover:border-[#FFF8F0]'
                   }`}
                 >
                   {survivalModeActive ? 'Survival Mode Active (Tap to Exit)' : 'Activate Survival Mode Now'}
@@ -531,7 +531,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                     className={`w-full py-2 px-3 rounded text-xs font-medium inline-flex items-center justify-center gap-1.5 border transition-colors ${
                       streakFreezeActive
                         ? 'border-[#3B5B7A] bg-[#3B5B7A]/10 text-[#3B5B7A] dark:text-[#9BC2E6]'
-                        : 'border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]'
+                        : 'border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]'
                     }`}
                   >
                     <Snowflake className="w-3.5 h-3.5" />
@@ -549,18 +549,18 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
           {/* F77 Homework Time Estimator + F81 Memory Decay Forecast */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             {/* F77 Homework Time Estimator */}
-            <section className="lg:col-span-6 rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-3.5">
+            <section className="lg:col-span-6 rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 space-y-3.5">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6] flex items-center gap-1.5">
-                    <ListTodo className="w-4 h-4 text-[#57534C] dark:text-[#A39E93]" />
+                  <h2 className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0] flex items-center gap-1.5">
+                    <ListTodo className="w-4 h-4 text-[#6B655F] dark:text-[#C8BFB5]" />
                     <span>Homework Time Estimator</span>
                   </h2>
-                  <p className="text-xs text-[#57534C] dark:text-[#A39E93]">
+                  <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
                     Sorted automatically from Quick Win → Deep Focus with realistic minutes.
                   </p>
                 </div>
-                <span className="font-mono tabular-nums text-xs font-semibold px-2 py-1 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-[#1C1B19] dark:text-[#F0EDE6]">
+                <span className="font-mono tabular-nums text-xs font-semibold px-2 py-1 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-[#292524] dark:text-[#FFF8F0]">
                   {remainingMinutes} min left
                 </span>
               </div>
@@ -569,7 +569,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                 {sortedHomework.map((item) => (
                   <label
                     key={item.id}
-                    className="flex items-center justify-between gap-2 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] px-3 py-2 text-xs cursor-pointer"
+                    className="flex items-center justify-between gap-2 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] px-3 py-2 text-xs cursor-pointer"
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <input
@@ -581,18 +581,18 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                       <span
                         className={`truncate ${
                           item.done
-                            ? 'line-through text-[#57534C] dark:text-[#A39E93]'
-                            : 'text-[#1C1B19] dark:text-[#F0EDE6] font-medium'
+                            ? 'line-through text-[#6B655F] dark:text-[#C8BFB5]'
+                            : 'text-[#292524] dark:text-[#FFF8F0] font-medium'
                         }`}
                       >
                         {item.title}
                       </span>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="font-mono text-[10px] px-1.5 py-0.5 rounded border border-[#E6E3DC] dark:border-[#33302A] text-[#57534C] dark:text-[#A39E93]">
+                      <span className="font-mono text-[10px] px-1.5 py-0.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] text-[#6B655F] dark:text-[#C8BFB5]">
                         {item.bucket === 'quick_win' ? 'Quick Win' : 'Deep Focus'}
                       </span>
-                      <span className="font-mono tabular-nums text-[11px] font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                      <span className="font-mono tabular-nums text-[11px] font-semibold text-[#292524] dark:text-[#FFF8F0]">
                         {item.estimatedMinutes}m
                       </span>
                     </div>
@@ -607,7 +607,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                     value={newHwTitle}
                     onChange={(e) => setNewHwTitle(e.target.value)}
                     placeholder="Add homework task…"
-                    className="flex-1 min-w-[140px] px-2.5 py-1.5 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] text-xs text-[#1C1B19] dark:text-[#F0EDE6]"
+                    className="flex-1 min-w-[140px] px-2.5 py-1.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] text-xs text-[#292524] dark:text-[#FFF8F0]"
                   />
                   <input
                     type="number"
@@ -617,20 +617,20 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                     value={newHwMinutes}
                     onChange={(e) => setNewHwMinutes(Number(e.target.value))}
                     aria-label="Estimated minutes"
-                    className="w-16 px-2 py-1.5 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] font-mono text-xs text-[#1C1B19] dark:text-[#F0EDE6]"
+                    className="w-16 px-2 py-1.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] font-mono text-xs text-[#292524] dark:text-[#FFF8F0]"
                   />
                   <select
                     value={newHwCategory}
                     onChange={(e) => setNewHwCategory(e.target.value as HomeworkEstimateItem['bucket'])}
                     aria-label="Task difficulty"
-                    className="px-2 py-1.5 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] text-xs text-[#1C1B19] dark:text-[#F0EDE6]"
+                    className="px-2 py-1.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] text-xs text-[#292524] dark:text-[#FFF8F0]"
                   >
                     <option value="quick_win">Quick Win</option>
                     <option value="deep_focus">Deep Focus</option>
                   </select>
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513] text-xs font-semibold"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-[#292524] text-white dark:bg-[#FFF8F0] dark:text-[#292524] text-xs font-semibold"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add</span>
@@ -640,13 +640,13 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
             </section>
 
             {/* F81 Memory Decay Forecast */}
-            <section className="lg:col-span-6 rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-3.5">
+            <section className="lg:col-span-6 rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 space-y-3.5">
               <div>
-                <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6] flex items-center gap-1.5">
+                <h2 className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0] flex items-center gap-1.5">
                   <History className="w-4 h-4 text-[#8B6D38] dark:text-[#E2B866]" />
                   <span>Memory Decay Forecast</span>
                 </h2>
-                <p className="text-xs text-[#57534C] dark:text-[#A39E93]">
+                <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
                   Flags older units (~2–3 weeks since last review) with a 3-question refresh before finals.
                 </p>
               </div>
@@ -657,11 +657,11 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                   return (
                     <div
                       key={unit.id}
-                      className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-3 space-y-2 text-xs"
+                      className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-3 space-y-2 text-xs"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <div className="font-semibold text-[#1C1B19] dark:text-[#F0EDE6] truncate">
+                          <div className="font-semibold text-[#292524] dark:text-[#FFF8F0] truncate">
                             {unit.topic}
                           </div>
                           <div className="text-[11px] font-mono text-[#8B6D38] dark:text-[#E2B866]">
@@ -674,20 +674,20 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                             setActiveRefreshTopic(isOpen ? null : unit.id);
                             setRefreshRevealed({});
                           }}
-                          className="px-2.5 py-1 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-[11px] font-semibold text-[#1C1B19] dark:text-[#F0EDE6] shrink-0"
+                          className="px-2.5 py-1 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] text-[11px] font-semibold text-[#292524] dark:text-[#FFF8F0] shrink-0"
                         >
                           {isOpen ? 'Close Refresh' : '3-Q Refresh'}
                         </button>
                       </div>
 
                       {isOpen && (
-                        <div className="pt-2 border-t border-[#E6E3DC] dark:border-[#33302A] space-y-2">
+                        <div className="pt-2 border-t border-[#EAE2D8] dark:border-[#443E3A] space-y-2">
                           {unit.questions.map((card, qIdx) => (
                             <div
                               key={card.id}
-                              className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] px-3 py-2 space-y-1"
+                              className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] px-3 py-2 space-y-1"
                             >
-                              <div className="font-medium text-[#1C1B19] dark:text-[#F0EDE6]">
+                              <div className="font-medium text-[#292524] dark:text-[#FFF8F0]">
                                 Q{qIdx + 1}: {languageMode === 'de_only' ? card.frontDe : card.frontEn}
                               </div>
                               {refreshRevealed[qIdx] ? (
@@ -717,12 +717,12 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
           </div>
 
           {/* Cross-Subject "Top 3 Habits" Radar */}
-          <section className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-3.5">
+          <section className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 space-y-3.5">
             <div>
-              <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+              <h2 className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0]">
                 Cross-Subject “Top 3 Habits” Radar
               </h2>
-              <p className="text-xs text-[#57534C] dark:text-[#A39E93]">
+              <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
                 Detects recurring grading habits across all {appState.subjects.length} Subject Hubs and surfaces a 1-line pre-exam reminder.
               </p>
             </div>
@@ -731,21 +731,21 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
               {crossHabits.map((habit, idx) => (
                 <div
                   key={habit.id}
-                  className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-4 space-y-1.5"
+                  className="rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-4 space-y-1.5"
                 >
-                  <div className="flex items-center justify-between text-[11px] font-mono text-[#57534C] dark:text-[#A39E93]">
+                  <div className="flex items-center justify-between text-[11px] font-mono text-[#6B655F] dark:text-[#C8BFB5]">
                     <span>Habit #{idx + 1}</span>
                     <span className="text-[#C62828] dark:text-[#E05252] font-semibold">
                       {habit.occurrences}× logged
                     </span>
                   </div>
-                  <div className="text-xs font-bold text-[#1C1B19] dark:text-[#F0EDE6]">
+                  <div className="text-xs font-bold text-[#292524] dark:text-[#FFF8F0]">
                     {languageMode === 'de_only' ? habit.labelDe : habit.labelEn}
                   </div>
-                  <div className="text-[11px] text-[#57534C] dark:text-[#A39E93]">
+                  <div className="text-[11px] text-[#6B655F] dark:text-[#C8BFB5]">
                     Subjects: {habit.subjects.join(', ')}
                   </div>
-                  <p className="text-[11px] text-[#3A5F4C] dark:text-[#86C79C] pt-1 border-t border-[#E6E3DC] dark:border-[#33302A]">
+                  <p className="text-[11px] text-[#3A5F4C] dark:text-[#86C79C] pt-1 border-t border-[#EAE2D8] dark:border-[#443E3A]">
                     Pre-exam reminder: {habit.preExamReminder}
                   </p>
                 </div>
@@ -754,23 +754,23 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
           </section>
 
           {/* Source-Diff "What's Missing?" Check */}
-          <section className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-3">
-            <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+          <section className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 space-y-3">
+            <h2 className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0]">
               Source-Diff “What’s Missing?” Check ({subject.unitName})
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-              <div className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-3.5 space-y-1.5">
+              <div className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-3.5 space-y-1.5">
                 <div className="font-semibold text-[#3A5F4C] dark:text-[#86C79C]">
                   Covered in Uploaded Sources ({sourceDiff.covered.length})
                 </div>
                 {sourceDiff.covered.map((item) => (
-                  <div key={item} className="flex items-start gap-1.5 text-[#1C1B19] dark:text-[#F0EDE6]">
+                  <div key={item} className="flex items-start gap-1.5 text-[#292524] dark:text-[#FFF8F0]">
                     <Check className="w-3.5 h-3.5 text-[#3A5F4C] dark:text-[#86C79C] mt-0.5 shrink-0" />
                     <span>{item}</span>
                   </div>
                 ))}
               </div>
-              <div className="rounded border border-[#C62828]/30 dark:border-[#E05252]/35 bg-[#FDFCF9] dark:bg-[#262420] p-3.5 space-y-1.5">
+              <div className="rounded border border-[#C62828]/30 dark:border-[#E05252]/35 bg-[#FDFCF9] dark:bg-[#3D3835] p-3.5 space-y-1.5">
                 <div className="font-semibold text-[#C62828] dark:text-[#E05252]">
                   Missing vs. Gymnasium Curriculum ({sourceDiff.missing.length})
                 </div>
@@ -780,7 +780,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                   </div>
                 ) : (
                   sourceDiff.missing.map((item) => (
-                    <div key={item} className="flex items-start gap-1.5 text-[#1C1B19] dark:text-[#F0EDE6]">
+                    <div key={item} className="flex items-start gap-1.5 text-[#292524] dark:text-[#FFF8F0]">
                       <AlertTriangle className="w-3.5 h-3.5 text-[#C62828] dark:text-[#E05252] mt-0.5 shrink-0" />
                       <span>{item} — ask a classmate or upload the missing handout!</span>
                     </div>
@@ -797,9 +797,9 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
         <div className="space-y-4">
           {/* F79 Lernzettel / Topic-List Lock */}
           {onUpdateLernzettelLock && (
-            <div className="no-print rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-4 space-y-2.5">
+            <div className="no-print rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-4 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#292524] dark:text-[#FFF8F0]">
                   <Lock className="w-3.5 h-3.5 text-[#3B5B7A] dark:text-[#9BC2E6]" />
                   <span>Lernzettel / Topic-List Lock</span>
                 </div>
@@ -809,7 +809,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                   className={`px-3 py-1 rounded text-xs font-semibold transition-colors ${
                     lernzettelLock?.active
                       ? 'bg-[#3A5F4C] text-white'
-                      : 'border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-[#1C1B19] dark:text-[#F0EDE6]'
+                      : 'border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-[#292524] dark:text-[#FFF8F0]'
                   }`}
                 >
                   {lernzettelLock?.active ? 'Lock Active (Tap to Unlock)' : 'Activate Topic Lock'}
@@ -821,12 +821,12 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                   value={lockInput}
                   onChange={(e) => setLockInput(e.target.value)}
                   placeholder="Allowed exam pages/topics (comma-separated, e.g. LB S. 142–145, Enzyme, Blut)"
-                  className="flex-1 min-w-[220px] px-3 py-1.5 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] text-xs text-[#1C1B19] dark:text-[#F0EDE6]"
+                  className="flex-1 min-w-[220px] px-3 py-1.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] text-xs text-[#292524] dark:text-[#FFF8F0]"
                 />
                 <button
                   type="button"
                   onClick={() => handleSaveLernzettelLock(true)}
-                  className="px-3 py-1.5 rounded bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513] text-xs font-semibold"
+                  className="px-3 py-1.5 rounded bg-[#292524] text-white dark:bg-[#FFF8F0] dark:text-[#292524] text-xs font-semibold"
                 >
                   Save Allowed List
                 </button>
@@ -835,14 +835,14 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
           )}
 
           <div className="no-print flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-0.5 text-xs">
+            <div className="inline-flex rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-0.5 text-xs">
               <button
                 type="button"
                 onClick={() => setSpickzettelViewMode('subject_sheet')}
                 className={`px-3 py-1.5 rounded font-medium transition-colors ${
                   spickzettelViewMode === 'subject_sheet'
-                    ? 'bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513]'
-                    : 'text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]'
+                    ? 'bg-[#292524] text-white dark:bg-[#FFF8F0] dark:text-[#292524]'
+                    : 'text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]'
                 }`}
               >
                 Fach-Spickzettel A4
@@ -854,7 +854,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                 className={`px-3 py-1.5 rounded font-medium transition-colors ${
                   spickzettelViewMode === 'night_before_9'
                     ? 'bg-[#C62828] dark:bg-[#E05252] text-white'
-                    : 'text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]'
+                    : 'text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]'
                 }`}
               >
                 Nacht-davor-Liste ({formatProfileCountLabel(safeArray(appState.subjects).length)} · 1 Seite A4)
@@ -864,7 +864,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
               <button
                 type="button"
                 onClick={() => handlePrintSpickzettel(false)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513] text-xs font-semibold"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-[#292524] text-white dark:bg-[#FFF8F0] dark:text-[#292524] text-xs font-semibold"
               >
                 <Printer className="w-3.5 h-3.5" />
                 <span>
@@ -877,7 +877,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handlePrintSpickzettel(true)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6] hover:border-[#1C1B19] dark:hover:border-[#F0EDE6]"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] text-xs font-medium text-[#292524] dark:text-[#FFF8F0] hover:border-[#292524] dark:hover:border-[#FFF8F0]"
                 >
                   <Share2 className="w-3.5 h-3.5" />
                   <span>Clean Study Share PDF</span>
@@ -890,23 +890,23 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
             <div className="print-container">
               <article
                 data-testid="nacht-davor-sheet"
-                className="rounded-[8px] border border-[#E6E3DC] exam-paper-surface p-6 space-y-4 text-[#1C1B19]"
+                className="rounded-[8px] border border-[#EAE2D8] exam-paper-surface p-6 space-y-4 text-[#292524]"
               >
-                <header className="border-b-2 border-[#1C1B19] pb-2.5 flex flex-wrap items-baseline justify-between gap-2">
+                <header className="border-b-2 border-[#292524] pb-2.5 flex flex-wrap items-baseline justify-between gap-2">
                   <div>
                     <div className="font-mono text-[10px] uppercase tracking-wider text-[#C62828] font-semibold">
                       {TEACHER_DNA_METADATA.school} · {TEACHER_DNA_METADATA.klasse} · 1 Seite A4
                     </div>
-                    <h2 className="font-serif text-xl font-bold text-[#1C1B19]">
+                    <h2 className="font-serif text-xl font-bold text-[#292524]">
                       Nacht-davor-Liste — {formatProfileCountLabel(safeArray(appState.subjects).length)}
                     </h2>
                   </div>
-                  <span className="font-mono text-[11px] text-[#57534C]">
+                  <span className="font-mono text-[11px] text-[#6B655F]">
                     {TEACHER_DNA_METADATA.klasse} · {TEACHER_DNA_METADATA.builtFrom}
                   </span>
                 </header>
 
-                <div className="border-l-[3px] border-[#C62828] bg-[#FFFFFF] px-3.5 py-2 text-xs text-[#1C1B19]">
+                <div className="border-l-[3px] border-[#C62828] bg-[#FFFFFF] px-3.5 py-2 text-xs text-[#292524]">
                   <span className="font-semibold text-[#C62828]">Goldene Regel über jedem Fach: </span>
                   {TEACHER_DNA_METADATA.globalPredictorBanner}
                 </div>
@@ -914,13 +914,13 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="border-b-2 border-[#1C1B19] text-[10px] uppercase tracking-wider text-[#57534C]">
+                      <tr className="border-b-2 border-[#292524] text-[10px] uppercase tracking-wider text-[#6B655F]">
                         <th className="py-2 pr-3 w-48">Fach (Name nur wenn auf Blatt)</th>
                         <th className="py-2 pr-3">Nur das, was auf den Blättern punktentscheidend war</th>
                         <th className="py-2 w-44 text-right">Beobachtete Noten</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E6E3DC]">
+                    <tbody className="divide-y divide-[#EAE2D8]">
                       {Object.values(REAL_TEACHER_PROFILES).map((profile) => {
                         const label =
                           profile.nameOnPaper && profile.teacher
@@ -928,18 +928,18 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                             : profile.subject;
                         return (
                           <tr key={profile.id} className="align-top break-inside-avoid">
-                            <td className="py-2.5 pr-3 font-semibold text-[#1C1B19]">
+                            <td className="py-2.5 pr-3 font-semibold text-[#292524]">
                               <div>{label}</div>
                               {!profile.nameOnPaper && (
-                                <div className="font-mono text-[10px] font-normal text-[#57534C]">
+                                <div className="font-mono text-[10px] font-normal text-[#6B655F]">
                                   kein Name auf Blatt
                                 </div>
                               )}
                             </td>
-                            <td className="py-2.5 pr-3 text-[#1C1B19] leading-snug">
+                            <td className="py-2.5 pr-3 text-[#292524] leading-snug">
                               {profile.nightBeforeSummary}
                             </td>
-                            <td className="py-2.5 text-right font-mono tabular-nums text-[11px] text-[#57534C]">
+                            <td className="py-2.5 text-right font-mono tabular-nums text-[11px] text-[#6B655F]">
                               {profile.gradesSeen.join(' · ')}
                             </td>
                           </tr>
@@ -954,42 +954,42 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
             /* Front & Back Printable A4 Sheet */
             <div className="print-container grid grid-cols-1 lg:grid-cols-2 gap-5">
               {/* Front Side: Formulas & Grounded Core Concepts */}
-              <article data-testid="must-know-recap" className="spickzettel-page rounded-[8px] border border-[#E6E3DC] exam-paper-surface p-6 space-y-4 text-[#1C1B19]">
-                <header className="border-b-2 border-[#1C1B19] pb-2 flex items-baseline justify-between">
+              <article data-testid="must-know-recap" className="spickzettel-page rounded-[8px] border border-[#EAE2D8] exam-paper-surface p-6 space-y-4 text-[#292524]">
+                <header className="border-b-2 border-[#292524] pb-2 flex items-baseline justify-between">
                   <div>
-                    <div className="font-mono text-[10px] uppercase text-[#57534C]">
+                    <div className="font-mono text-[10px] uppercase text-[#6B655F]">
                       1-Page Spickzettel · Vorderseite (A4)
                     </div>
-                    <h2 className="font-serif text-lg font-bold text-[#1C1B19]">
+                    <h2 className="font-serif text-lg font-bold text-[#292524]">
                       {subject.germanName} {subject.klasse} · {subject.unitName}
                     </h2>
                   </div>
-                  <span className="font-mono text-[11px] text-[#57534C]">
+                  <span className="font-mono text-[11px] text-[#6B655F]">
                     {cleanSpickzettelShare ? 'Clean Share' : subject.teacherDna.teacherName}
                   </span>
                 </header>
 
                 <div className="space-y-3">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#1C1B19]">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#292524]">
                     Kernwissen & Grundgesetze
                   </h3>
                   {safeArray(subject.sources).slice(0, 3).map((src) =>
                     safeArray(src.pages).map((pg) => (
                       <div
                         key={`${src.id}-${pg.pageNumber}`}
-                        className="border-b border-[#E6E3DC] pb-2.5 last:border-b-0 space-y-1"
+                        className="border-b border-[#EAE2D8] pb-2.5 last:border-b-0 space-y-1"
                       >
                         <div className="flex items-baseline justify-between gap-2">
-                          <span className="text-xs font-semibold text-[#1C1B19]">{pg.heading}</span>
-                          <span className="font-mono text-[10px] text-[#57534C]">
+                          <span className="text-xs font-semibold text-[#292524]">{pg.heading}</span>
+                          <span className="font-mono text-[10px] text-[#6B655F]">
                             [{src.shortCitation}]
                           </span>
                         </div>
-                        <p className="font-serif text-xs text-[#57534C] leading-snug">
+                        <p className="font-serif text-xs text-[#6B655F] leading-snug">
                           {pg.excerptDe}
                         </p>
                         {safeArray(pg.formulas).length > 0 && (
-                          <div className="font-mono text-xs font-semibold text-[#1C1B19]">
+                          <div className="font-mono text-xs font-semibold text-[#292524]">
                             {safeArray(pg.formulas).join('   |   ')}
                           </div>
                         )}
@@ -1000,13 +1000,13 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
               </article>
 
               {/* Back Side: Trap Alerts, Fachbegriffe & Exam Checklist */}
-              <article className="rounded-[8px] border border-[#E6E3DC] exam-paper-surface p-6 space-y-4 text-[#1C1B19]">
-                <header className="border-b-2 border-[#1C1B19] pb-2 flex items-baseline justify-between">
+              <article className="rounded-[8px] border border-[#EAE2D8] exam-paper-surface p-6 space-y-4 text-[#292524]">
+                <header className="border-b-2 border-[#292524] pb-2 flex items-baseline justify-between">
                   <div>
-                    <div className="font-mono text-[10px] uppercase text-[#57534C]">
+                    <div className="font-mono text-[10px] uppercase text-[#6B655F]">
                       1-Page Spickzettel · Rückseite (A4)
                     </div>
-                    <h2 className="font-serif text-lg font-bold text-[#1C1B19]">
+                    <h2 className="font-serif text-lg font-bold text-[#292524]">
                       Fachbegriffe, Fallen & Operatoren-Check
                     </h2>
                   </div>
@@ -1018,9 +1018,9 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                     Classic Trap Alerts
                   </h3>
                   {safeArray(subject.trapAlerts).map((trap) => (
-                    <div key={trap.id} className="text-xs space-y-0.5 border-b border-[#E6E3DC] pb-2">
-                      <div className="font-semibold text-[#1C1B19]">{trap.titleDe}</div>
-                      <div className="text-[#57534C]">{trap.counterMoveDe}</div>
+                    <div key={trap.id} className="text-xs space-y-0.5 border-b border-[#EAE2D8] pb-2">
+                      <div className="font-semibold text-[#292524]">{trap.titleDe}</div>
+                      <div className="text-[#6B655F]">{trap.counterMoveDe}</div>
                     </div>
                   ))}
                 </div>
@@ -1033,7 +1033,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                     <div className="font-semibold text-[#C62828]">
                       Persönliche Checkliste vor Abgabe ({subject.teacherDna.teacherName})
                     </div>
-                    <ul className="list-disc pl-4 text-[#57534C] space-y-0.5">
+                    <ul className="list-disc pl-4 text-[#6B655F] space-y-0.5">
                       {(safeArray(subject.teacherDna.freePointsChecklist).length > 0
                         ? safeArray(subject.teacherDna.freePointsChecklist).slice(0, 4)
                         : safeArray(subject.teacherDna.recurringPatterns).length > 0
@@ -1055,13 +1055,13 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
       {subTab === 'archive_map' && (
         <div className="space-y-6">
           {/* Topic Connection Map (Minimal Mastery-Colored SVG Node Graph) */}
-          <section className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-3">
+          <section className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6] flex items-center gap-1.5">
-                <Network className="w-4 h-4 text-[#57534C] dark:text-[#A39E93]" />
+              <h2 className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0] flex items-center gap-1.5">
+                <Network className="w-4 h-4 text-[#6B655F] dark:text-[#C8BFB5]" />
                 <span>Topic Connection Map ({subject.name})</span>
               </h2>
-              <div className="flex items-center gap-3 text-[11px] text-[#57534C] dark:text-[#A39E93]">
+              <div className="flex items-center gap-3 text-[11px] text-[#6B655F] dark:text-[#C8BFB5]">
                 <span className="inline-flex items-center gap-1">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#9A958B]" /> New
                 </span>
@@ -1074,7 +1074,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
               </div>
             </div>
 
-            <div className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#161513] p-3">
+            <div className="rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#292524] p-3">
               <svg viewBox="0 0 680 300" className="w-full h-auto" aria-label="Topic connection map">
                 {/* Edges */}
                 {safeArray(subject.predictorTopics).map((topic) =>
@@ -1088,7 +1088,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                         y1={topic.mapPos.y}
                         x2={target.mapPos.x}
                         y2={target.mapPos.y}
-                        className="stroke-[#D5D1C7] dark:stroke-[#33302A]"
+                        className="stroke-[#D5D1C7] dark:stroke-[#443E3A]"
                         strokeWidth="1.8"
                       />
                     );
@@ -1109,7 +1109,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                         cx={topic.mapPos.x}
                         cy={topic.mapPos.y}
                         r={active ? 22 : 18}
-                        className="fill-white dark:fill-[#1F1E1B]"
+                        className="fill-white dark:fill-[#332F2D]"
                         stroke={fill}
                         strokeWidth={active ? 4 : 3}
                       />
@@ -1121,7 +1121,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                         fontSize="11"
                         fontFamily="Plus Jakarta Sans, sans-serif"
                         fontWeight={active ? '600' : '500'}
-                        className="fill-[#1C1B19] dark:fill-[#F0EDE6]"
+                        className="fill-[#292524] dark:fill-[#FFF8F0]"
                       >
                         {topic.titleDe.slice(0, 24)}
                       </text>
@@ -1132,12 +1132,12 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
             </div>
 
             {selectedNode && (
-              <div className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-2">
+              <div className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span className="font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">{selectedNode.titleDe}</span>
-                  <span className="text-[#57534C] dark:text-[#A39E93]"> — {selectedNode.whyDe}</span>
+                  <span className="font-semibold text-[#292524] dark:text-[#FFF8F0]">{selectedNode.titleDe}</span>
+                  <span className="text-[#6B655F] dark:text-[#C8BFB5]"> — {selectedNode.whyDe}</span>
                 </div>
-                <span className="font-mono text-[11px] uppercase text-[#57534C] dark:text-[#A39E93]">
+                <span className="font-mono text-[11px] uppercase text-[#6B655F] dark:text-[#C8BFB5]">
                   Mastery: {selectedNode.mastery.replace('_', ' ')}
                 </span>
               </div>
@@ -1145,8 +1145,8 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
           </section>
 
           {/* Paper Archive & Grade Climb (Country-Aware + German Note 1–6 Line Graph) */}
-          <section className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-4">
-            <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6] flex items-center gap-1.5">
+          <section className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 space-y-4">
+            <h2 className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0] flex items-center gap-1.5">
               <TrendingUp className="w-4 h-4 text-[#3A5F4C] dark:text-[#86C79C]" />
               <span>
                 Paper Archive & Grade Climb{' '}
@@ -1156,7 +1156,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
               {/* SVG Grade Climb Line Chart */}
-              <div className="lg:col-span-6 rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#161513] p-3">
+              <div className="lg:col-span-6 rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#292524] p-3">
                 <svg viewBox={`0 0 ${chartW} ${chartH}`} className="w-full h-auto" aria-label="Grade climb chart">
                   {[1, 2, 3, 4, 5, 6].map((grade) => {
                     const y = noteToY(grade);
@@ -1167,7 +1167,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                           y1={y}
                           x2={chartW - 18}
                           y2={y}
-                          className="stroke-[#ECE9E2] dark:stroke-[#33302A]"
+                          className="stroke-[#ECE9E2] dark:stroke-[#443E3A]"
                           strokeWidth="1"
                         />
                         <text
@@ -1175,7 +1175,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                           y={y + 3.5}
                           fontSize="10"
                           fontFamily="IBM Plex Mono, monospace"
-                          className="fill-[#57534C] dark:fill-[#A39E93]"
+                          className="fill-[#6B655F] dark:fill-[#C8BFB5]"
                         >
                           {grade}
                         </text>
@@ -1198,7 +1198,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                         cx={pt.x}
                         cy={pt.y}
                         r="5"
-                        className="fill-white dark:fill-[#1F1E1B]"
+                        className="fill-white dark:fill-[#332F2D]"
                         stroke={subject.accentColor}
                         strokeWidth="2.5"
                       />
@@ -1208,7 +1208,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                         textAnchor="middle"
                         fontSize="10"
                         fontFamily="IBM Plex Mono, monospace"
-                        className="fill-[#1C1B19] dark:fill-[#F0EDE6]"
+                        className="fill-[#292524] dark:fill-[#FFF8F0]"
                         fontWeight="600"
                       >
                         {formatGermanNumber(pt.entry.note)}
@@ -1222,7 +1222,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
               <div className="lg:col-span-6 overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-[#E6E3DC] dark:border-[#33302A] text-[#57534C] dark:text-[#A39E93]">
+                    <tr className="border-b border-[#EAE2D8] dark:border-[#443E3A] text-[#6B655F] dark:text-[#C8BFB5]">
                       <th className="py-2 pr-2 font-semibold">Paper</th>
                       <th className="py-2 pr-2 font-semibold">Date</th>
                       <th className="py-2 pr-2 font-semibold text-right">Points</th>
@@ -1231,7 +1231,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E6E3DC]/60 dark:divide-[#33302A] font-mono tabular-nums">
+                  <tbody className="divide-y divide-[#EAE2D8]/60 dark:divide-[#443E3A] font-mono tabular-nums">
                     {archive.map((entry) => {
                       const countryGrade = userProfile
                         ? computeCountryGrade(
@@ -1248,14 +1248,14 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                         : null;
                       return (
                         <tr key={entry.id}>
-                          <td className="py-2 pr-2 font-sans font-medium text-[#1C1B19] dark:text-[#F0EDE6]">
+                          <td className="py-2 pr-2 font-sans font-medium text-[#292524] dark:text-[#FFF8F0]">
                             {entry.title}
                           </td>
-                          <td className="py-2 pr-2 text-[#57534C] dark:text-[#A39E93]">{entry.date}</td>
-                          <td className="py-2 pr-2 text-right text-[#1C1B19] dark:text-[#F0EDE6]">
+                          <td className="py-2 pr-2 text-[#6B655F] dark:text-[#C8BFB5]">{entry.date}</td>
+                          <td className="py-2 pr-2 text-right text-[#292524] dark:text-[#FFF8F0]">
                             {formatGermanNumber(entry.awardedPoints)}/{formatGermanNumber(entry.maxPoints)}
                           </td>
-                          <td className="py-2 text-right font-bold text-[#1C1B19] dark:text-[#F0EDE6]">
+                          <td className="py-2 text-right font-bold text-[#292524] dark:text-[#FFF8F0]">
                             {showNonGermanGrade && countryGrade
                               ? `${countryGrade.label} (${formatGermanNumber(entry.note)})`
                               : formatGermanNumber(entry.note)}
@@ -1275,18 +1275,18 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
       {subTab === 'catchup_drive' && (
         <div className="space-y-6">
           {/* "I Missed That Class" Catch-Up Pack */}
-          <section className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-4">
+          <section className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                <h2 className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0]">
                   “I Missed That Class” Catch-Up Pack (10-Min Card)
                 </h2>
-                <p className="text-xs text-[#57534C] dark:text-[#A39E93] mt-0.5">
+                <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5] mt-0.5">
                   Upload a photo of a classmate’s notes to build what you missed, 3 worked examples, and 2 quick checks.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6] hover:border-[#1C1B19] dark:hover:border-[#F0EDE6] cursor-pointer">
+                <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-xs font-medium text-[#292524] dark:text-[#FFF8F0] hover:border-[#292524] dark:hover:border-[#FFF8F0] cursor-pointer">
                   <Upload className="w-3.5 h-3.5" />
                   <span>Upload Classmate Notes</span>
                   <input
@@ -1300,7 +1300,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                   type="button"
                   onClick={handleGenerateSampleCatchUp}
                   disabled={catchUpBusy}
-                  className="px-3.5 py-2 rounded bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513] text-xs font-semibold"
+                  className="px-3.5 py-2 rounded bg-[#292524] text-white dark:bg-[#FFF8F0] dark:text-[#292524] text-xs font-semibold"
                 >
                   {catchUpBusy ? 'Building Pack…' : 'Generate Sample Catch-Up'}
                 </button>
@@ -1310,36 +1310,36 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
             {subject.catchUpPacks.map((pack) => (
               <div
                 key={pack.id}
-                className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-4 space-y-3 text-xs"
+                className="rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-4 space-y-3 text-xs"
               >
                 <div className="flex items-baseline justify-between gap-2">
-                  <h3 className="text-sm font-bold text-[#1C1B19] dark:text-[#F0EDE6]">{pack.title}</h3>
-                  <span className="font-mono text-[11px] text-[#57534C] dark:text-[#A39E93]">{pack.date}</span>
+                  <h3 className="text-sm font-bold text-[#292524] dark:text-[#FFF8F0]">{pack.title}</h3>
+                  <span className="font-mono text-[11px] text-[#6B655F] dark:text-[#C8BFB5]">{pack.date}</span>
                 </div>
-                <p className="text-[#1C1B19] dark:text-[#F0EDE6] leading-relaxed">{pack.missedSummary}</p>
+                <p className="text-[#292524] dark:text-[#FFF8F0] leading-relaxed">{pack.missedSummary}</p>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-1">
                   {pack.workedExamples.map((ex, i) => (
                     <div
                       key={i}
-                      className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-3 space-y-1"
+                      className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-3 space-y-1"
                     >
-                      <div className="font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">{ex.heading}</div>
-                      <div className="font-mono text-[11px] text-[#57534C] dark:text-[#A39E93]">{ex.steps}</div>
+                      <div className="font-semibold text-[#292524] dark:text-[#FFF8F0]">{ex.heading}</div>
+                      <div className="font-mono text-[11px] text-[#6B655F] dark:text-[#C8BFB5]">{ex.steps}</div>
                     </div>
                   ))}
                 </div>
 
-                <div className="pt-2 border-t border-[#E6E3DC] dark:border-[#33302A] space-y-2">
-                  <div className="font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">2 Quick Checks</div>
+                <div className="pt-2 border-t border-[#EAE2D8] dark:border-[#443E3A] space-y-2">
+                  <div className="font-semibold text-[#292524] dark:text-[#FFF8F0]">2 Quick Checks</div>
                   {pack.quickChecks.map((qc, i) => {
                     const key = `${pack.id}-${i}`;
                     return (
                       <div
                         key={key}
-                        className="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-[#1F1E1B] rounded border border-[#E6E3DC] dark:border-[#33302A] px-3 py-2"
+                        className="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-[#332F2D] rounded border border-[#EAE2D8] dark:border-[#443E3A] px-3 py-2"
                       >
-                        <span className="text-[#1C1B19] dark:text-[#F0EDE6]">{qc.question}</span>
+                        <span className="text-[#292524] dark:text-[#FFF8F0]">{qc.question}</span>
                         {revealedCheck[key] ? (
                           <span className="font-mono text-[#3A5F4C] dark:text-[#86C79C] font-semibold">
                             {qc.answer}
@@ -1363,51 +1363,51 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
 
           {/* Honest Feature Roadmap: Offline Packs & Study Rooms (Coming soon) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <section className="lg:col-span-5 rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-3">
+            <section className="lg:col-span-5 rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6] flex items-center gap-1.5">
-                  <WifiOff className="w-4 h-4 text-[#57534C] dark:text-[#A39E93]" />
+                <h2 className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0] flex items-center gap-1.5">
+                  <WifiOff className="w-4 h-4 text-[#6B655F] dark:text-[#C8BFB5]" />
                   <span>Offline Bus-Ride Packs</span>
                 </h2>
-                <span className="px-2 py-0.5 rounded border border-[#E6E3DC] dark:border-[#33302A] font-mono text-[10px] uppercase text-[#57534C] dark:text-[#A39E93]">
+                <span className="px-2 py-0.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] font-mono text-[10px] uppercase text-[#6B655F] dark:text-[#C8BFB5]">
                   Coming soon
                 </span>
               </div>
-              <p className="text-xs text-[#57534C] dark:text-[#A39E93] leading-relaxed">
+              <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5] leading-relaxed">
                 Service-worker offline bundle caching for zero-Wi-Fi commutes is planned for a future release. Your flashcards and notes are already saved locally in this browser.
               </p>
             </section>
 
-            <section className="lg:col-span-7 rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-3">
+            <section className="lg:col-span-7 rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6] flex items-center gap-1.5">
-                  <Users className="w-4 h-4 text-[#57534C] dark:text-[#A39E93]" />
+                <h2 className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0] flex items-center gap-1.5">
+                  <Users className="w-4 h-4 text-[#6B655F] dark:text-[#C8BFB5]" />
                   <span>Private Study Rooms</span>
                 </h2>
-                <span className="px-2 py-0.5 rounded border border-[#E6E3DC] dark:border-[#33302A] font-mono text-[10px] uppercase text-[#57534C] dark:text-[#A39E93]">
+                <span className="px-2 py-0.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] font-mono text-[10px] uppercase text-[#6B655F] dark:text-[#C8BFB5]">
                   Coming soon
                 </span>
               </div>
-              <p className="text-xs text-[#57534C] dark:text-[#A39E93] leading-relaxed">
+              <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5] leading-relaxed">
                 Invite-only study groups without public feeds or leaderboards are not active yet. Use Clean Share in Tutor Chat to export redacted study notes safely.
               </p>
             </section>
           </div>
 
           {/* Local Backup & Export (Google Drive Sync gated as Coming soon) */}
-          <section className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-4">
+          <section className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6] flex items-center gap-1.5">
+                  <h2 className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0] flex items-center gap-1.5">
                     <FolderSync className="w-4 h-4 text-[#3A5F4C] dark:text-[#86C79C]" />
                     <span>Local Backup & Export</span>
                   </h2>
-                  <span className="px-2 py-0.5 rounded border border-[#E6E3DC] dark:border-[#33302A] font-mono text-[10px] uppercase text-[#57534C] dark:text-[#A39E93]">
+                  <span className="px-2 py-0.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] font-mono text-[10px] uppercase text-[#6B655F] dark:text-[#C8BFB5]">
                     Drive Sync: Coming soon
                   </span>
                 </div>
-                <p className="text-xs text-[#57534C] dark:text-[#A39E93] mt-0.5">
+                <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5] mt-0.5">
                   All Subject Hubs persist locally in your browser. Export or restore a local JSON snapshot anytime.
                 </p>
               </div>
@@ -1415,12 +1415,12 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                 <button
                   type="button"
                   onClick={handleDownloadJsonBackup}
-                  className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6]"
+                  className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-xs font-medium text-[#292524] dark:text-[#FFF8F0]"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Export JSON</span>
                 </button>
-                <label className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-xs font-medium text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6] cursor-pointer">
+                <label className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] text-xs font-medium text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0] cursor-pointer">
                   <Upload className="w-3.5 h-3.5" />
                   <span>Import JSON</span>
                   <input type="file" accept=".json" onChange={handleImportJson} className="hidden" />
@@ -1429,19 +1429,19 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
             </div>
 
             {syncNotice && (
-              <div className="rounded border border-[#3A5F4C]/40 bg-[#FDFCF9] dark:bg-[#262420] px-3 py-2 text-xs text-[#3A5F4C] dark:text-[#86C79C] flex items-center gap-2">
+              <div className="rounded border border-[#3A5F4C]/40 bg-[#FDFCF9] dark:bg-[#3D3835] px-3 py-2 text-xs text-[#3A5F4C] dark:text-[#86C79C] flex items-center gap-2">
                 <Check className="w-3.5 h-3.5 shrink-0" />
                 <span>{syncNotice}</span>
               </div>
             )}
 
             {/* Local Subject Archive Summary */}
-            <div className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-4 font-mono text-xs space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E3DC] dark:border-[#33302A] pb-2">
-                <span className="font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+            <div className="rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-4 font-mono text-xs space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EAE2D8] dark:border-[#443E3A] pb-2">
+                <span className="font-semibold text-[#292524] dark:text-[#FFF8F0]">
                   /Lernheft_Local/&lt;student&gt;/
                 </span>
-                <span className="text-[11px] text-[#57534C] dark:text-[#A39E93]">
+                <span className="text-[11px] text-[#6B655F] dark:text-[#C8BFB5]">
                   Storage: Local Browser Only
                 </span>
               </div>
@@ -1449,13 +1449,13 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                 {safeArray(appState.subjects).map((hub) => (
                   <div
                     key={hub.id}
-                    className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-2.5 space-y-1"
+                    className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-2.5 space-y-1"
                   >
-                    <div className="font-sans font-semibold text-[#1C1B19] dark:text-[#F0EDE6] flex items-center gap-1.5">
+                    <div className="font-sans font-semibold text-[#292524] dark:text-[#FFF8F0] flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full" style={{ backgroundColor: hub.accentColor }} />
                       <span>{hub.germanName}/</span>
                     </div>
-                    <div className="text-[11px] text-[#57534C] dark:text-[#A39E93] pl-3 space-y-0.5">
+                    <div className="text-[11px] text-[#6B655F] dark:text-[#C8BFB5] pl-3 space-y-0.5">
                       <div className="flex items-center gap-1">
                         <FileText className="w-3 h-3" /> Worksheets ({hub.sources.length})
                       </div>

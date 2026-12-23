@@ -53,6 +53,7 @@ export type MainView =
   | 'whiteboard'
   | 'quiz'
   | 'timetable'
+  | 'login'
   | 'legal_impressum'
   | 'legal_datenschutz';
 

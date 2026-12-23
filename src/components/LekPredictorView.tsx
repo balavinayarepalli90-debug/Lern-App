@@ -153,8 +153,8 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
       key: 'wildcard',
       title: 'Wildcard / Joker',
       subtitle: 'Transfer twist or syllabus edge case observed on returned papers',
-      borderClass: 'border-[#E6E3DC] dark:border-[#33302A]',
-      labelColor: 'text-[#57534C] dark:text-[#A39E93]',
+      borderClass: 'border-[#EAE2D8] dark:border-[#443E3A]',
+      labelColor: 'text-[#6B655F] dark:text-[#C8BFB5]',
     },
   ];
 
@@ -167,14 +167,14 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6 animate-page-enter">
       {/* Header + One-Click Generate Predicted Probe-LEK */}
-      <header className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[#E6E3DC] dark:border-[#33302A]">
+      <header className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[#EAE2D8] dark:border-[#443E3A]">
         <div>
-          <h1 className="font-serif text-xl font-bold text-[#1C1B19] dark:text-[#F0EDE6] tracking-tight">
+          <h1 className="font-serif text-xl font-bold text-[#292524] dark:text-[#FFF8F0] tracking-tight">
             {languageMode === 'de_only'
               ? `LEK-Vorhersage · ${subject.germanName}`
               : `LEK Predictor (Next-Test Forecaster) · ${subject.name}`}
           </h1>
-          <p className="text-xs text-[#57534C] dark:text-[#A39E93] mt-1">
+          <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5] mt-1">
             3-layer weighted forecast with honest qualitative tiers — Layer 2 real corrections override raw notebook topics.
           </p>
         </div>
@@ -193,13 +193,13 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
       </header>
 
       {/* Global Predictor Motto Banner (aligned heading copy, zero PII) */}
-      <section className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] border-l-[3px] border-l-[#C62828] dark:border-l-[#E05252] bg-[#FDFCF9] dark:bg-[#262420] px-4 py-3">
+      <section className="rounded-md border border-[#EAE2D8] dark:border-[#443E3A] border-l-[3px] border-l-[#C62828] dark:border-l-[#E05252] bg-[#FDFCF9] dark:bg-[#3D3835] px-4 py-3">
         <div className="text-[10px] font-semibold uppercase tracking-wider text-[#C62828] dark:text-[#E05252]">
           {subProfiles.length === 2
             ? `Zwei Lehrer-Muster · Pro Fach eine Regel · ${TEACHER_DNA_METADATA.klasse}`
             : `Pro Fach eine Regel · ${TEACHER_DNA_METADATA.klasse}`}
         </div>
-        <p className="text-xs text-[#1C1B19] dark:text-[#F0EDE6] font-medium mt-0.5 leading-relaxed">
+        <p className="text-xs text-[#292524] dark:text-[#FFF8F0] font-medium mt-0.5 leading-relaxed">
           {TEACHER_DNA_METADATA.globalPredictorBanner}
         </p>
       </section>
@@ -208,7 +208,7 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
       <div
         role="tablist"
         aria-label="LEK Predictor sections"
-        className="flex flex-wrap items-center gap-1.5 border-b border-[#E6E3DC] dark:border-[#33302A] pb-3"
+        className="flex flex-wrap items-center gap-1.5 border-b border-[#EAE2D8] dark:border-[#443E3A] pb-3"
       >
         {(
           [
@@ -228,8 +228,8 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
               onClick={() => setActiveTab(id)}
               className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
                 selected
-                  ? 'bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513]'
-                  : 'border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]'
+                  ? 'bg-[#292524] text-white dark:bg-[#FFF8F0] dark:text-[#292524]'
+                  : 'border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]'
               }`}
             >
               {label}
@@ -243,7 +243,7 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
       {activeTab === 'traps' && activeCardProfile && cardHeading && (
         <section
           data-testid="ready-predictor-card"
-          className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] border-l-[4px] border-l-[#C62828] dark:border-l-[#E05252] bg-white dark:bg-[#1F1E1B] p-5 space-y-4"
+          className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] border-l-[4px] border-l-[#C62828] dark:border-l-[#E05252] bg-white dark:bg-[#332F2D] p-5 space-y-4"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -252,18 +252,18 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
                   {cardHeading}
                 </h2>
                 {!activeCardProfile.nameOnPaper && (
-                  <span className="font-mono text-[10px] px-1.5 py-0.5 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-[#57534C] dark:text-[#A39E93]">
+                  <span className="font-mono text-[10px] px-1.5 py-0.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-[#6B655F] dark:text-[#C8BFB5]">
                     Kein Lehrername auf dem Blatt
                   </span>
                 )}
               </div>
               {activeCardProfile.context && (
-                <p className="text-[11px] text-[#57534C] dark:text-[#A39E93] mt-0.5">{activeCardProfile.context}</p>
+                <p className="text-[11px] text-[#6B655F] dark:text-[#C8BFB5] mt-0.5">{activeCardProfile.context}</p>
               )}
             </div>
 
             {subProfiles.length > 1 && (
-              <div className="inline-flex flex-wrap items-center gap-1 p-0.5 rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420]">
+              <div className="inline-flex flex-wrap items-center gap-1 p-0.5 rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835]">
                 {subProfiles.map((profile) => {
                   const active = profile.id === activeCardProfile.id;
                   const shortLabel =
@@ -277,8 +277,8 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
                       onClick={() => setSelectedCardId(profile.id)}
                       className={`px-2.5 py-1 rounded-[4px] text-[11px] font-medium ${
                         active
-                          ? 'bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513]'
-                          : 'text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]'
+                          ? 'bg-[#292524] text-white dark:bg-[#FFF8F0] dark:text-[#292524]'
+                          : 'text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]'
                       }`}
                     >
                       {shortLabel}
@@ -290,44 +290,44 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-            <div className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-3 space-y-1">
+            <div className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-3 space-y-1">
               <div className="font-semibold text-[#C62828] dark:text-[#E05252] text-[11px] uppercase tracking-wider">
                 Falle (Was Punkte kostet)
               </div>
-              <p className="text-[#1C1B19] dark:text-[#F0EDE6] leading-relaxed">
+              <p className="text-[#292524] dark:text-[#FFF8F0] leading-relaxed">
                 {activeCardTraps.slice(0, 3).join(' · ')}
               </p>
             </div>
 
-            <div className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-3 space-y-1">
-              <div className="font-semibold text-[#1C1B19] dark:text-[#F0EDE6] text-[11px] uppercase tracking-wider">
+            <div className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-3 space-y-1">
+              <div className="font-semibold text-[#292524] dark:text-[#FFF8F0] text-[11px] uppercase tracking-wider">
                 Letzter Pflichtteil
               </div>
-              <p className="text-[#1C1B19] dark:text-[#F0EDE6] leading-relaxed">
+              <p className="text-[#292524] dark:text-[#FFF8F0] leading-relaxed">
                 {activeCardProfile.lastMandatoryPart}
               </p>
             </div>
 
-            <div className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-3 space-y-1">
-              <div className="font-semibold text-[#57534C] dark:text-[#A39E93] text-[11px] uppercase tracking-wider">
+            <div className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-3 space-y-1">
+              <div className="font-semibold text-[#6B655F] dark:text-[#C8BFB5] text-[11px] uppercase tracking-wider">
                 Halber Punkt & Korrekturstil
               </div>
-              <p className="text-[#57534C] dark:text-[#A39E93] leading-relaxed">
+              <p className="text-[#6B655F] dark:text-[#C8BFB5] leading-relaxed">
                 {activeCardProfile.halfPointHabit}
               </p>
             </div>
 
-            <div className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-3 space-y-1">
-              <div className="font-semibold text-[#57534C] dark:text-[#A39E93] text-[11px] uppercase tracking-wider">
+            <div className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-3 space-y-1">
+              <div className="font-semibold text-[#6B655F] dark:text-[#C8BFB5] text-[11px] uppercase tracking-wider">
                 Notenspiegel & Gesehene Noten
               </div>
-              <p className="text-[#1C1B19] dark:text-[#F0EDE6] leading-relaxed">{activeCardProfile.curve}</p>
+              <p className="text-[#292524] dark:text-[#FFF8F0] leading-relaxed">{activeCardProfile.curve}</p>
             </div>
           </div>
 
-          <div className="rounded border border-[#3A5F4C]/30 dark:border-[#86C79C]/35 bg-[#FDFCF9] dark:bg-[#262420] px-3.5 py-2.5 text-xs">
+          <div className="rounded border border-[#3A5F4C]/30 dark:border-[#86C79C]/35 bg-[#FDFCF9] dark:bg-[#3D3835] px-3.5 py-2.5 text-xs">
             <span className="font-semibold text-[#3A5F4C] dark:text-[#86C79C]">Gratis-Punkte sichern: </span>
-            <span className="text-[#1C1B19] dark:text-[#F0EDE6]">
+            <span className="text-[#292524] dark:text-[#FFF8F0]">
               {activeCardFreePoints.join(' · ')}
             </span>
           </div>
@@ -390,82 +390,82 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
 
       {/* TAB 1: Optional Technical 3-Layer Weighted Forecast Pipeline + F09 Coherence Gate */}
       {activeTab === 'predictions' && showPipelineDetails && (
-      <section className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5">
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-[#57534C] dark:text-[#A39E93] mb-3">
+      <section className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5">
+        <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6B655F] dark:text-[#C8BFB5] mb-3">
           3-Layer Weighted Forecast Pipeline
         </div>
         <div className="grid grid-cols-1 md:grid-cols-11 gap-3 items-center">
           <div className="md:col-span-4 space-y-2">
-            <div className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] px-3 py-2 text-xs">
-              <div className="font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">1. Uploaded Sources</div>
-              <div className="text-[11px] text-[#57534C] dark:text-[#A39E93]">
+            <div className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] px-3 py-2 text-xs">
+              <div className="font-semibold text-[#292524] dark:text-[#FFF8F0]">1. Uploaded Sources</div>
+              <div className="text-[11px] text-[#6B655F] dark:text-[#C8BFB5]">
                 {sources.length} worksheets, board scans & voice hints
               </div>
             </div>
-            <div className="rounded border border-[#C62828]/40 dark:border-[#E05252]/40 bg-[#FDFCF9] dark:bg-[#262420] px-3 py-2 text-xs">
+            <div className="rounded border border-[#C62828]/40 dark:border-[#E05252]/40 bg-[#FDFCF9] dark:bg-[#3D3835] px-3 py-2 text-xs">
               <div className="font-semibold text-[#C62828] dark:text-[#E05252]">
                 2. Teacher DNA Profile (Overrides Layer 1)
               </div>
-              <div className="text-[11px] text-[#57534C] dark:text-[#A39E93]">
+              <div className="text-[11px] text-[#6B655F] dark:text-[#C8BFB5]">
                 {subject.teacherDna.nameOnPaper === false
                   ? `${subject.germanName} (ohne Namen)`
                   : subject.teacherDna.teacherName}{' '}
                 · real returned-paper weights
               </div>
             </div>
-            <div className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] px-3 py-2 text-xs">
-              <div className="font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">3. Rahmenlehrplan Gymnasium</div>
-              <div className="text-[11px] text-[#57534C] dark:text-[#A39E93]">
+            <div className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] px-3 py-2 text-xs">
+              <div className="font-semibold text-[#292524] dark:text-[#FFF8F0]">3. Rahmenlehrplan Gymnasium</div>
+              <div className="text-[11px] text-[#6B655F] dark:text-[#C8BFB5]">
                 {curriculumTopics.length} grade-level core exam patterns
               </div>
             </div>
           </div>
 
-          <div className="md:col-span-1 flex justify-center text-[#57534C] dark:text-[#A39E93]">
+          <div className="md:col-span-1 flex justify-center text-[#6B655F] dark:text-[#C8BFB5]">
             <ArrowRight className="w-4 h-4 rotate-90 md:rotate-0" />
           </div>
 
-          <div className="md:col-span-3 rounded-md bg-[#1C1B19] dark:bg-[#262420] dark:border dark:border-[#33302A] text-white dark:text-[#F0EDE6] p-4 text-center space-y-1">
+          <div className="md:col-span-3 rounded-md bg-[#292524] dark:bg-[#3D3835] dark:border dark:border-[#443E3A] text-white dark:text-[#FFF8F0] p-4 text-center space-y-1">
             <Layers className="w-4 h-4 mx-auto opacity-80" />
             <div className="text-xs font-semibold">Weighted LEK Forecaster</div>
-            <div className="text-[11px] text-[#E6E3DC]/80 dark:text-[#A39E93]">
+            <div className="text-[11px] text-[#EAE2D8]/80 dark:text-[#C8BFB5]">
               Auto-bumps 2× struggled homework topics · no fake %
             </div>
           </div>
 
-          <div className="md:col-span-1 flex justify-center text-[#57534C] dark:text-[#A39E93]">
+          <div className="md:col-span-1 flex justify-center text-[#6B655F] dark:text-[#C8BFB5]">
             <ArrowRight className="w-4 h-4 rotate-90 md:rotate-0" />
           </div>
 
           <div className="md:col-span-2 space-y-1.5 text-xs">
-            <div className="rounded border border-[#C62828]/40 dark:border-[#E05252]/40 bg-[#FDFCF9] dark:bg-[#262420] px-2.5 py-1.5 font-semibold text-[#C62828] dark:text-[#E05252]">
+            <div className="rounded border border-[#C62828]/40 dark:border-[#E05252]/40 bg-[#FDFCF9] dark:bg-[#3D3835] px-2.5 py-1.5 font-semibold text-[#C62828] dark:text-[#E05252]">
               High ({predictorTopics.filter((t) => t.tier === 'high').length})
             </div>
-            <div className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] px-2.5 py-1.5 font-medium text-[#1C1B19] dark:text-[#F0EDE6]">
+            <div className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] px-2.5 py-1.5 font-medium text-[#292524] dark:text-[#FFF8F0]">
               Medium ({predictorTopics.filter((t) => t.tier === 'medium').length})
             </div>
-            <div className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] px-2.5 py-1.5 text-[#57534C] dark:text-[#A39E93]">
+            <div className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] px-2.5 py-1.5 text-[#6B655F] dark:text-[#C8BFB5]">
               Wildcard ({predictorTopics.filter((t) => t.tier === 'wildcard').length})
             </div>
           </div>
         </div>
 
         {/* F09 Coherence Gate Bar */}
-        <div className="pt-3 mt-4 border-t border-[#E6E3DC] dark:border-[#33302A] space-y-2">
+        <div className="pt-3 mt-4 border-t border-[#EAE2D8] dark:border-[#443E3A] space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-[#3A5F4C] dark:text-[#86C79C] shrink-0" />
               <span className="font-semibold text-[#3A5F4C] dark:text-[#86C79C]">
                 Coherence Gate: {coherence.passedCount}/{coherence.totalCount} tasks verified
               </span>
-              <span className="text-[#57534C] dark:text-[#A39E93]">
+              <span className="text-[#6B655F] dark:text-[#C8BFB5]">
                 (prerequisite → rule → application · fresh variation, zero verbatim copy-paste)
               </span>
             </div>
             <button
               type="button"
               onClick={() => setShowCoherenceDetails((v) => !v)}
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]"
+              className="inline-flex items-center gap-1 text-[11px] font-medium text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]"
             >
               <span>{showCoherenceDetails ? 'Hide check' : 'Inspect gate'}</span>
               {showCoherenceDetails ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -477,10 +477,10 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
               {coherence.checks.map((item) => (
                 <div
                   key={item.aufgabeId}
-                  className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] px-3 py-2 text-[11px] space-y-0.5"
+                  className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] px-3 py-2 text-[11px] space-y-0.5"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                    <span className="font-mono font-semibold text-[#292524] dark:text-[#FFF8F0]">
                       Aufgabe {item.aufgabeId}
                     </span>
                     <span
@@ -493,10 +493,10 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
                       {item.passed ? '✓ Passed' : 'Needs variation'}
                     </span>
                   </div>
-                  <div className="text-[#57534C] dark:text-[#A39E93]">
+                  <div className="text-[#6B655F] dark:text-[#C8BFB5]">
                     {item.prerequisite} → {item.rule} → {item.application}
                   </div>
-                  <div className="text-[10px] text-[#57534C] dark:text-[#A39E93]">
+                  <div className="text-[10px] text-[#6B655F] dark:text-[#C8BFB5]">
                     {item.isFreshVariation ? 'Fresh variation verified' : item.warning}
                   </div>
                 </div>
@@ -515,42 +515,42 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
           return (
             <section
               key={tier.key}
-              className={`rounded-lg border ${tier.borderClass} bg-white dark:bg-[#1F1E1B] p-5 space-y-3`}
+              className={`rounded-lg border ${tier.borderClass} bg-white dark:bg-[#332F2D] p-5 space-y-3`}
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className={`text-xs font-bold uppercase tracking-wider ${tier.labelColor}`}>
                   {tier.title} ({items.length})
                 </h2>
-                <span className="text-xs text-[#57534C] dark:text-[#A39E93]">{tier.subtitle}</span>
+                <span className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">{tier.subtitle}</span>
               </div>
 
               {items.length === 0 ? (
-                <p className="text-xs text-[#57534C] dark:text-[#A39E93]">
+                <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
                   Thin notebook — add another worksheet or review Source Gaps to populate this tier.
                 </p>
               ) : (
-                <div className="divide-y divide-[#E6E3DC] dark:divide-[#33302A]">
+                <div className="divide-y divide-[#EAE2D8] dark:divide-[#443E3A]">
                   {items.map((topic) => (
                     <div
                       key={topic.id}
                       className="py-3 first:pt-1 last:pb-0 flex flex-wrap items-start justify-between gap-3"
                     >
                       <div className="space-y-1 max-w-2xl">
-                        <div className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                        <div className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0]">
                           {languageMode === 'de_only' ? topic.titleDe : topic.titleEn}
                         </div>
-                        <p className="text-xs text-[#57534C] dark:text-[#A39E93]">
-                          <strong className="text-[#1C1B19] dark:text-[#F0EDE6]">Why: </strong>
+                        <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
+                          <strong className="text-[#292524] dark:text-[#FFF8F0]">Why: </strong>
                           {languageMode === 'de_only' ? topic.whyDe : topic.whyEn}
                         </p>
-                        <div className="text-[11px] text-[#57534C] dark:text-[#A39E93] flex flex-wrap items-center gap-2 font-mono">
+                        <div className="text-[11px] text-[#6B655F] dark:text-[#C8BFB5] flex flex-wrap items-center gap-2 font-mono">
                           <span>Sources: {topic.sourceHits}</span>
                           <span>·</span>
                           <span>Homework struggles: {topic.homeworkStruggles}×</span>
                           {topic.teacherDnaMatch && (
                             <>
                               <span>·</span>
-                              <span className="text-[#1C1B19] dark:text-[#F0EDE6]">Teacher DNA match</span>
+                              <span className="text-[#292524] dark:text-[#FFF8F0]">Teacher DNA match</span>
                             </>
                           )}
                         </div>
@@ -560,7 +560,7 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onBumpHomeworkStruggle(topic.id)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6] hover:border-[#C62828] dark:hover:border-[#E05252] hover:text-[#C62828] dark:hover:text-[#E05252]"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-xs font-medium text-[#292524] dark:text-[#FFF8F0] hover:border-[#C62828] dark:hover:border-[#E05252] hover:text-[#C62828] dark:hover:text-[#E05252]"
                         >
                           <Flag className="w-3 h-3" />
                           <span>Log HW Struggle</span>
@@ -578,10 +578,10 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
 
       {/* TAB 2: Classic Trap Alert (3-4 Sneaky Question Twists) */}
       {activeTab === 'traps' && (
-      <section className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-3.5">
+      <section className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 space-y-3.5">
         <div className="flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 text-[#C62828] dark:text-[#E05252]" />
-          <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+          <h2 className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0]">
             Classic Trap Alert ({trapAlerts.length} Teacher Twists)
           </h2>
         </div>
@@ -590,17 +590,17 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
           {trapAlerts.map((trap) => (
             <div
               key={trap.id}
-              className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-4 space-y-1.5"
+              className="rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-4 space-y-1.5"
             >
               <div className="flex items-baseline justify-between gap-2">
-                <h3 className="text-xs font-bold text-[#1C1B19] dark:text-[#F0EDE6]">
+                <h3 className="text-xs font-bold text-[#292524] dark:text-[#FFF8F0]">
                   {languageMode === 'de_only' ? trap.titleDe : trap.titleEn}
                 </h3>
-                <span className="font-mono text-[10px] text-[#57534C] dark:text-[#A39E93] shrink-0">
+                <span className="font-mono text-[10px] text-[#6B655F] dark:text-[#C8BFB5] shrink-0">
                   [{trap.sourceCitation}]
                 </span>
               </div>
-              <p className="text-xs text-[#57534C] dark:text-[#A39E93]">
+              <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
                 {languageMode === 'de_only' ? trap.twistDe : trap.twistEn}
               </p>
               <p className="text-xs text-[#3A5F4C] dark:text-[#86C79C] font-medium pt-1">
@@ -615,20 +615,20 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
       {/* TAB 4: Error-Based Practice Drills from Real Returned Papers */}
       {activeTab === 'drills' && (
         activeCardProfile && activeCardDrills.length > 0 ? (
-        <section className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-3.5">
+        <section className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6] flex items-center gap-1.5">
+              <h2 className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0] flex items-center gap-1.5">
                 <CheckSquare className="w-4 h-4 text-[#3A5F4C] dark:text-[#86C79C]" />
                 <span>
                   Aufgaben aus deinen echten Fehlern ({activeCardDrills.length} Drills)
                 </span>
               </h2>
-              <p className="text-xs text-[#57534C] dark:text-[#A39E93] mt-0.5">
+              <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5] mt-0.5">
                 Gleiche Falle, neue Zahlen oder neuer Fall — hake ab, was du sauber durchgerechnet hast.
               </p>
             </div>
-            <span className="font-mono text-xs text-[#57534C] dark:text-[#A39E93]">
+            <span className="font-mono text-xs text-[#6B655F] dark:text-[#C8BFB5]">
               {
                 activeCardDrills.filter((_, i) =>
                   completedDrills.has(`${activeCardProfile.id}-${i}`)
@@ -647,8 +647,8 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
                   key={key}
                   className={`flex items-start gap-2.5 rounded border px-3.5 py-2.5 text-xs cursor-pointer transition-colors ${
                     done
-                      ? 'border-[#3A5F4C]/40 dark:border-[#86C79C]/40 bg-[#FDFCF9] dark:bg-[#262420] text-[#57534C] dark:text-[#A39E93] line-through'
-                      : 'border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-[#1C1B19] dark:text-[#F0EDE6] hover:bg-[#FDFCF9] dark:hover:bg-[#262420]'
+                      ? 'border-[#3A5F4C]/40 dark:border-[#86C79C]/40 bg-[#FDFCF9] dark:bg-[#3D3835] text-[#6B655F] dark:text-[#C8BFB5] line-through'
+                      : 'border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] text-[#292524] dark:text-[#FFF8F0] hover:bg-[#FDFCF9] dark:hover:bg-[#3D3835]'
                   }`}
                 >
                   <input
@@ -664,7 +664,7 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
           </div>
         </section>
         ) : (
-          <section className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 text-xs text-[#57534C] dark:text-[#A39E93]">
+          <section className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 text-xs text-[#6B655F] dark:text-[#C8BFB5]">
             Thin notebook — upload a returned test or complete a Probe-LEK to unlock error-based drills for {subject.name}.
           </section>
         )
@@ -672,38 +672,38 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
 
       {/* TAB 3: Cross-Subject Weighting Table */}
       {activeTab === 'weights' && (
-      <section className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-3">
-        <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6] flex items-center gap-1.5">
-          <Scale className="w-4 h-4 text-[#57534C] dark:text-[#A39E93]" />
+      <section className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 space-y-3">
+        <h2 className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0] flex items-center gap-1.5">
+          <Scale className="w-4 h-4 text-[#6B655F] dark:text-[#C8BFB5]" />
           <span>Fachübergreifende Predictor-Gewichte (Schicht 2 aus zurückgegebenen Blättern)</span>
         </h2>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#E6E3DC] dark:border-[#33302A] text-[#57534C] dark:text-[#A39E93]">
+              <tr className="border-b border-[#EAE2D8] dark:border-[#443E3A] text-[#6B655F] dark:text-[#C8BFB5]">
                 <th className="py-2 pr-4 font-semibold">Signal auf künftigen Blättern</th>
                 <th className="py-2 pr-4 font-semibold">Gewicht</th>
                 <th className="py-2 font-semibold">Warum, aus den echten Korrekturen</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E6E3DC]/60 dark:divide-[#33302A]/60">
+            <tbody className="divide-y divide-[#EAE2D8]/60 dark:divide-[#443E3A]/60">
               {crossSubjectWeights.map((row) => (
                 <tr key={row.signal}>
-                  <td className="py-2 pr-4 font-medium text-[#1C1B19] dark:text-[#F0EDE6]">{row.signal}</td>
+                  <td className="py-2 pr-4 font-medium text-[#292524] dark:text-[#FFF8F0]">{row.signal}</td>
                   <td className="py-2 pr-4 whitespace-nowrap">
                     <span
                       className={`font-mono text-[11px] font-semibold ${
                         row.weight === 'sehr hoch'
                           ? 'text-[#C62828] dark:text-[#E05252]'
                           : row.weight === 'Gewicht 0'
-                          ? 'text-[#57534C] dark:text-[#A39E93]'
-                          : 'text-[#1C1B19] dark:text-[#F0EDE6]'
+                          ? 'text-[#6B655F] dark:text-[#C8BFB5]'
+                          : 'text-[#292524] dark:text-[#FFF8F0]'
                       }`}
                     >
                       {row.weight}
                     </span>
                   </td>
-                  <td className="py-2 text-[#57534C] dark:text-[#A39E93]">{row.why}</td>
+                  <td className="py-2 text-[#6B655F] dark:text-[#C8BFB5]">{row.why}</td>
                 </tr>
               ))}
             </tbody>
@@ -714,21 +714,21 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
 
       {/* TAB 1: Post-Test Feedback Loop */}
       {activeTab === 'predictions' && (
-      <section className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-3.5">
+      <section className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6] flex items-center gap-1.5">
-              <FileText className="w-4 h-4 text-[#57534C] dark:text-[#A39E93]" />
+            <h2 className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0] flex items-center gap-1.5">
+              <FileText className="w-4 h-4 text-[#6B655F] dark:text-[#C8BFB5]" />
               <span>Post-Test Feedback Loop</span>
             </h2>
-            <p className="text-xs text-[#57534C] dark:text-[#A39E93] mt-0.5">
+            <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5] mt-0.5">
               Nach der nächsten echten LEK nur vier Dinge zurückmelden: Operator, 0/0,5-Zeile, gedruckter Spiegel, und ob ein letzter Pflichtteil die Note bewegt hat.
             </p>
           </div>
           <button
             type="button"
             onClick={handleSaveFeedback}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513] text-xs font-semibold hover:opacity-90"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#292524] text-white dark:bg-[#FFF8F0] dark:text-[#292524] text-xs font-semibold hover:opacity-90"
           >
             <Check className="w-3.5 h-3.5" />
             <span>{feedbackSaved ? 'Forecast Weights Updated' : 'Update Forecast Weights'}</span>
@@ -743,15 +743,15 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
                 key={topic.id}
                 className={`flex items-center gap-2.5 p-2.5 rounded border text-xs cursor-pointer transition-colors ${
                   checked
-                    ? 'border-[#1C1B19] dark:border-[#F0EDE6] bg-[#FDFCF9] dark:bg-[#262420] font-medium text-[#1C1B19] dark:text-[#F0EDE6]'
-                    : 'border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-[#57534C] dark:text-[#A39E93]'
+                    ? 'border-[#292524] dark:border-[#FFF8F0] bg-[#FDFCF9] dark:bg-[#3D3835] font-medium text-[#292524] dark:text-[#FFF8F0]'
+                    : 'border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] text-[#6B655F] dark:text-[#C8BFB5]'
                 }`}
               >
                 <input
                   type="checkbox"
                   checked={checked}
                   onChange={() => toggleAppeared(topic.id)}
-                  className="accent-[#1C1B19] dark:accent-[#F0EDE6]"
+                  className="accent-[#292524] dark:accent-[#FFF8F0]"
                 />
                 <span>{languageMode === 'de_only' ? topic.titleDe : topic.titleEn}</span>
               </label>

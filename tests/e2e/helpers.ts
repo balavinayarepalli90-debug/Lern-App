@@ -49,7 +49,7 @@ export async function openMenuIfNeeded(page: Page) {
 
 async function navScope(page: Page) {
   await openMenuIfNeeded(page);
-  const mobile = page.getByRole('navigation', { name: 'Mobile Lernheft navigation' });
+  const mobile = page.getByRole('navigation', { name: 'Mobile Zeno navigation' });
   if (await mobile.count()) return mobile;
   return page.getByRole('navigation', { name: 'Primary navigation' });
 }

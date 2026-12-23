@@ -327,28 +327,28 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
   return (
     <div data-testid="teacher-dna" className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6 animate-page-enter">
       {/* Header & Grading Mode Toggle */}
-      <header className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[#E6E3DC] dark:border-[#33302A]">
+      <header className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[#EAE2D8] dark:border-[#443E3A]">
         <div>
-          <h1 className="text-xl font-bold text-[#1C1B19] dark:text-[#F0EDE6] tracking-tight">
+          <h1 className="text-xl font-bold text-[#292524] dark:text-[#FFF8F0] tracking-tight">
             {languageMode === 'de_only'
               ? `Lehrer-DNA & Echte Korrekturgewohnheiten · ${subject.germanName}`
               : `Grade Like My Teacher & Teacher DNA · ${subject.name}`}
           </h1>
-          <p className="text-xs text-[#57534C] dark:text-[#A39E93] mt-1">
+          <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5] mt-1">
             {teacherDnaHeaderLabel}
             {' · '}
-            <span className="font-medium text-[#1C1B19] dark:text-[#F0EDE6]">{displayAttributionTitle}</span>
+            <span className="font-medium text-[#292524] dark:text-[#FFF8F0]">{displayAttributionTitle}</span>
           </p>
         </div>
 
-        <div className="inline-flex items-center p-0.5 rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B]">
+        <div className="inline-flex items-center p-0.5 rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D]">
           <button
             type="button"
             onClick={() => onToggleGradingMode('my_teacher')}
             className={`px-3 py-1.5 text-xs font-medium rounded-[4px] ${
               subject.activeExam.gradingMode === 'my_teacher'
                 ? 'bg-[#C62828] dark:bg-[#E05252] text-white'
-                : 'text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]'
+                : 'text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]'
             }`}
           >
             My Teacher
@@ -358,8 +358,8 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
             onClick={() => onToggleGradingMode('standard')}
             className={`px-3 py-1.5 text-xs font-medium rounded-[4px] ${
               subject.activeExam.gradingMode === 'standard'
-                ? 'bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513]'
-                : 'text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]'
+                ? 'bg-[#292524] text-white dark:bg-[#FFF8F0] dark:text-[#292524]'
+                : 'text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]'
             }`}
           >
             Standard Gymnasium
@@ -398,18 +398,18 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
       </section>
 
       {/* Provenance & Returned-Paper Boundary Bar (Zero PII) */}
-      <section className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <section className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-0.5 min-w-0">
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+            <span className="font-semibold text-[#292524] dark:text-[#FFF8F0]">
               {teacherDnaHeaderLabel}
             </span>
-            <span className="text-[#57534C] dark:text-[#A39E93]">· {TEACHER_DNA_METADATA.builtFrom}</span>
-            <span className="font-mono text-[10px] px-1.5 py-0.5 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-[#57534C] dark:text-[#A39E93]">
+            <span className="text-[#6B655F] dark:text-[#C8BFB5]">· {TEACHER_DNA_METADATA.builtFrom}</span>
+            <span className="font-mono text-[10px] px-1.5 py-0.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] text-[#6B655F] dark:text-[#C8BFB5]">
               Returned papers only
             </span>
           </div>
-          <p className="text-[11px] text-[#57534C] dark:text-[#A39E93]">
+          <p className="text-[11px] text-[#6B655F] dark:text-[#C8BFB5]">
             Teacher DNA comes from returned papers only — never from AI-added fill-ins.
             {dna.nameOnPaper === false
               ? ` This returned sheet has no instructor name, so only the subject (${subject.germanName}) is recorded.`
@@ -422,7 +422,7 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
             href={TEACHER_DNA_METADATA.pdfAssetUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6] hover:border-[#1C1B19] dark:hover:border-[#F0EDE6]"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] text-xs font-medium text-[#292524] dark:text-[#FFF8F0] hover:border-[#292524] dark:hover:border-[#FFF8F0]"
           >
             <BookOpen className="w-3.5 h-3.5 text-[#C62828] dark:text-[#E05252]" />
             <span>Korrektur-Heft (PDF)</span>
@@ -493,13 +493,13 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
       {subProfiles.length > 1 && (
         <section
           aria-label="Paper profile switcher"
-          className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-3.5 flex flex-wrap items-center justify-between gap-3"
+          className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-3.5 flex flex-wrap items-center justify-between gap-3"
         >
-          <div className="text-xs text-[#57534C] dark:text-[#A39E93]">
-            <span className="font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">Zwei getrennte Korrekturprofile in {subject.germanName}:</span>{' '}
+          <div className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
+            <span className="font-semibold text-[#292524] dark:text-[#FFF8F0]">Zwei getrennte Korrekturprofile in {subject.germanName}:</span>{' '}
             Blätter ohne Lehrerunterschrift bleiben strikt getrennt.
           </div>
-          <div className="inline-flex flex-wrap items-center gap-1 p-0.5 rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420]">
+          <div className="inline-flex flex-wrap items-center gap-1 p-0.5 rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835]">
             {subProfiles.map((profile) => {
               const active = activeSubProfile?.id === profile.id;
               const label =
@@ -513,8 +513,8 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
                   onClick={() => handleSwitchSubProfile(profile)}
                   className={`px-3 py-1.5 rounded-[4px] text-xs font-medium transition-colors ${
                     active
-                      ? 'bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513]'
-                      : 'text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]'
+                      ? 'bg-[#292524] text-white dark:bg-[#FFF8F0] dark:text-[#292524]'
+                      : 'text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]'
                   }`}
                 >
                   {label}
@@ -528,18 +528,18 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
       {/* Row 1: Teacher DNA Profile + Penalty Calibration + Auto-Read Grade Curve */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Profile & Calibration (7 cols) */}
-        <section className="lg:col-span-7 rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-4">
+        <section className="lg:col-span-7 rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+              <h2 className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0]">
                 Teacher DNA Profile · {displayAttributionTitle}
               </h2>
-              <div className="text-xs text-[#57534C] dark:text-[#A39E93] mt-0.5">
+              <div className="text-xs text-[#6B655F] dark:text-[#C8BFB5] mt-0.5">
                 {dna.pastPapersUploaded.length} zurückgegebene Arbeit(en) · {dna.typicalPointWeights}
               </div>
             </div>
 
-            <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6] hover:border-[#1C1B19] dark:hover:border-[#F0EDE6] cursor-pointer">
+            <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-xs font-medium text-[#292524] dark:text-[#FFF8F0] hover:border-[#292524] dark:hover:border-[#FFF8F0] cursor-pointer">
               <Upload className="w-3.5 h-3.5" />
               <span>{analyzingPaper ? 'Analyzing Paper…' : 'Upload Past Graded Test'}</span>
               <input
@@ -553,7 +553,7 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
           </div>
 
           {uploadConfirm && (
-            <div className="rounded border border-[#3A5F4C]/40 dark:border-[#86C79C]/40 bg-[#FDFCF9] dark:bg-[#262420] px-3 py-2 text-xs text-[#3A5F4C] dark:text-[#86C79C] flex items-center gap-2 animate-ink-reveal">
+            <div className="rounded border border-[#3A5F4C]/40 dark:border-[#86C79C]/40 bg-[#FDFCF9] dark:bg-[#3D3835] px-3 py-2 text-xs text-[#3A5F4C] dark:text-[#86C79C] flex items-center gap-2 animate-ink-reveal">
               <Check className="w-3.5 h-3.5 shrink-0" />
               <span>{uploadConfirm}</span>
             </div>
@@ -561,17 +561,17 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
 
           {/* Observed Returned Grades & Half-Point Habit */}
           {(dna.gradesSeen?.length || dna.halfPointHabitText) && (
-            <div className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-3.5 space-y-2.5 text-xs">
+            <div className="rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-3.5 space-y-2.5 text-xs">
               {dna.gradesSeen && dna.gradesSeen.length > 0 && (
                 <div className="space-y-1">
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-[#57534C] dark:text-[#A39E93]">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-[#6B655F] dark:text-[#C8BFB5]">
                     Was auf den zurückgegebenen Blättern steht
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {dna.gradesSeen.map((g) => (
                       <span
                         key={g}
-                        className="font-mono text-[11px] px-2 py-0.5 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-[#1C1B19] dark:text-[#F0EDE6]"
+                        className="font-mono text-[11px] px-2 py-0.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] text-[#292524] dark:text-[#FFF8F0]"
                       >
                         {g}
                       </span>
@@ -581,21 +581,21 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
               )}
 
               {dna.halfPointHabitText && (
-                <div className="pt-2 border-t border-[#E6E3DC] dark:border-[#33302A]">
-                  <span className="font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">Halber-Punkt-Gewohnheit: </span>
-                  <span className="text-[#57534C] dark:text-[#A39E93]">{dna.halfPointHabitText}</span>
+                <div className="pt-2 border-t border-[#EAE2D8] dark:border-[#443E3A]">
+                  <span className="font-semibold text-[#292524] dark:text-[#FFF8F0]">Halber-Punkt-Gewohnheit: </span>
+                  <span className="text-[#6B655F] dark:text-[#C8BFB5]">{dna.halfPointHabitText}</span>
                 </div>
               )}
 
               {dna.marginCodesSeen && dna.marginCodesSeen.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#57534C] dark:text-[#A39E93] mr-1">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6B655F] dark:text-[#C8BFB5] mr-1">
                     Echte Randzeichen:
                   </span>
                   {dna.marginCodesSeen.map((code) => (
                     <span
                       key={code}
-                      className="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded border border-[#C62828]/35 dark:border-[#E05252]/40 bg-white dark:bg-[#1F1E1B] text-[#C62828] dark:text-[#E05252]"
+                      className="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded border border-[#C62828]/35 dark:border-[#E05252]/40 bg-white dark:bg-[#332F2D] text-[#C62828] dark:text-[#E05252]"
                     >
                       {code}
                     </span>
@@ -607,23 +607,23 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
 
           {/* Operator Weightings (Deduplicated) */}
           <div className="space-y-2">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#57534C] dark:text-[#A39E93]">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6B655F] dark:text-[#C8BFB5]">
               {operatorsHeading}
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {uniqueOperators.map((op) => (
                 <div
                   key={op.operator}
-                  className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] px-3 py-2 flex items-center justify-between text-xs"
+                  className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] px-3 py-2 flex items-center justify-between text-xs"
                 >
-                  <span className="font-mono font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">{op.operator}</span>
+                  <span className="font-mono font-semibold text-[#292524] dark:text-[#FFF8F0]">{op.operator}</span>
                   <span
                     className={`text-[11px] font-medium capitalize ${
                       op.weight === 'high'
                         ? 'text-[#C62828] dark:text-[#E05252]'
                         : op.weight === 'medium'
-                        ? 'text-[#1C1B19] dark:text-[#F0EDE6]'
-                        : 'text-[#57534C] dark:text-[#A39E93]'
+                        ? 'text-[#292524] dark:text-[#FFF8F0]'
+                        : 'text-[#6B655F] dark:text-[#C8BFB5]'
                     }`}
                   >
                     {op.weight}
@@ -634,8 +634,8 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
           </div>
 
           {/* Partial-Credit & Penalty Calibration (Subject-Category Decoupled — BUG-004) */}
-          <div className="pt-3 border-t border-[#E6E3DC] dark:border-[#33302A] space-y-3">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#57534C] dark:text-[#A39E93]">
+          <div className="pt-3 border-t border-[#EAE2D8] dark:border-[#443E3A] space-y-3">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6B655F] dark:text-[#C8BFB5]">
               {schema.hasNumericGrade
                 ? 'Partial-Credit & Penalty Habits'
                 : 'Qualitative Language & Content Criteria'}
@@ -645,7 +645,7 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
               <div className="space-y-3">
                 <div
                   data-testid="qualitative-dna-notice"
-                  className="rounded border border-[#4D6660]/40 bg-[#FDFCF9] dark:bg-[#262420] px-3 py-2.5 text-xs text-[#1C1B19] dark:text-[#F0EDE6]"
+                  className="rounded border border-[#4D6660]/40 bg-[#FDFCF9] dark:bg-[#3D3835] px-3 py-2.5 text-xs text-[#292524] dark:text-[#FFF8F0]"
                 >
                   {schema.qualitativeNotice ||
                     'Printed worksheet has no total numerical grade — showing qualitative language & content rules.'}
@@ -654,17 +654,17 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
                   {safeArray(schema.teacherPenalties).map((rule) => (
                     <div
                       key={rule.id}
-                      className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-3 space-y-1"
+                      className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-3 space-y-1"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                        <span className="font-semibold text-[#292524] dark:text-[#FFF8F0]">
                           {rule.label}
                         </span>
-                        <span className="font-mono text-[10px] px-1.5 py-0.5 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-[#57534C] dark:text-[#A39E93] shrink-0">
+                        <span className="font-mono text-[10px] px-1.5 py-0.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] text-[#6B655F] dark:text-[#C8BFB5] shrink-0">
                           {rule.severityTag ?? 'Key rule'}
                         </span>
                       </div>
-                      <p className="text-[11px] text-[#57534C] dark:text-[#A39E93] leading-relaxed">
+                      <p className="text-[11px] text-[#6B655F] dark:text-[#C8BFB5] leading-relaxed">
                         {rule.description}
                       </p>
                     </div>
@@ -675,28 +675,28 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
               <>
                 <div className="flex flex-wrap gap-4 text-xs">
                   {schema.supportsRechenweg && (
-                    <label className="inline-flex items-center gap-2 text-[#1C1B19] dark:text-[#F0EDE6] cursor-pointer">
+                    <label className="inline-flex items-center gap-2 text-[#292524] dark:text-[#FFF8F0] cursor-pointer">
                       <input
                         type="checkbox"
                         checked={dna.rechenwegHalfPoint}
                         onChange={(e) =>
                           onUpdateTeacherDna({ ...dna, rechenwegHalfPoint: e.target.checked })
                         }
-                        className="accent-[#1C1B19] dark:accent-[#F0EDE6]"
+                        className="accent-[#292524] dark:accent-[#FFF8F0]"
                       />
                       <span>{partialCreditLabel}</span>
                     </label>
                   )}
 
                   {schema.supportsRechenweg && (
-                    <label className="inline-flex items-center gap-2 text-[#1C1B19] dark:text-[#F0EDE6] cursor-pointer">
+                    <label className="inline-flex items-center gap-2 text-[#292524] dark:text-[#FFF8F0] cursor-pointer">
                       <input
                         type="checkbox"
                         checked={dna.folgefehlerFriendly}
                         onChange={(e) =>
                           onUpdateTeacherDna({ ...dna, folgefehlerFriendly: e.target.checked })
                         }
-                        className="accent-[#1C1B19] dark:accent-[#F0EDE6]"
+                        className="accent-[#292524] dark:accent-[#FFF8F0]"
                       />
                       <span>Folgefehler (F) follow-through credit active</span>
                     </label>
@@ -707,19 +707,19 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
                   {penaltyRows.map(([key, label]) => (
                     <div
                       key={key}
-                      className="flex items-center justify-between gap-2 rounded border border-[#E6E3DC] dark:border-[#33302A] px-3 py-2 bg-white dark:bg-[#262420]"
+                      className="flex items-center justify-between gap-2 rounded border border-[#EAE2D8] dark:border-[#443E3A] px-3 py-2 bg-white dark:bg-[#3D3835]"
                     >
-                      <span className="text-[#57534C] dark:text-[#A39E93]">{label}</span>
+                      <span className="text-[#6B655F] dark:text-[#C8BFB5]">{label}</span>
                       <select
                         aria-label={label}
                         value={dna.penalties[key]}
                         onChange={(e) => handlePenaltyChange(key, Number(e.target.value))}
-                        className="font-mono text-xs font-semibold text-[#C62828] dark:text-[#E05252] bg-transparent dark:bg-[#1F1E1B] rounded px-1 focus:outline-none"
+                        className="font-mono text-xs font-semibold text-[#C62828] dark:text-[#E05252] bg-transparent dark:bg-[#332F2D] rounded px-1 focus:outline-none"
                       >
-                        <option value={0} className="dark:bg-[#1F1E1B]">0,0 P.</option>
-                        <option value={-0.5} className="dark:bg-[#1F1E1B]">−0,5 P.</option>
-                        <option value={-1} className="dark:bg-[#1F1E1B]">−1,0 P.</option>
-                        <option value={-1.5} className="dark:bg-[#1F1E1B]">−1,5 P.</option>
+                        <option value={0} className="dark:bg-[#332F2D]">0,0 P.</option>
+                        <option value={-0.5} className="dark:bg-[#332F2D]">−0,5 P.</option>
+                        <option value={-1} className="dark:bg-[#332F2D]">−1,0 P.</option>
+                        <option value={-1.5} className="dark:bg-[#332F2D]">−1,5 P.</option>
                       </select>
                     </div>
                   ))}
@@ -729,12 +729,12 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
           </div>
 
           {/* Learned Teacher Patterns & Free Points */}
-          <div className="pt-3 border-t border-[#E6E3DC] dark:border-[#33302A] grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="pt-3 border-t border-[#EAE2D8] dark:border-[#443E3A] grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <div className="text-[11px] font-semibold uppercase tracking-wider text-[#C62828] dark:text-[#E05252]">
                 Echte Fallen auf diesen Blättern
               </div>
-              <ul className="space-y-1 text-xs text-[#57534C] dark:text-[#A39E93] list-disc pl-4">
+              <ul className="space-y-1 text-xs text-[#6B655F] dark:text-[#C8BFB5] list-disc pl-4">
                 {safeArray(dna.recurringPatterns).map((pattern) => (
                   <li key={pattern}>{pattern}</li>
                 ))}
@@ -746,7 +746,7 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-[#3A5F4C] dark:text-[#86C79C]">
                   Gratis-Punkte, die sicher liegen
                 </div>
-                <ul className="space-y-1 text-xs text-[#57534C] dark:text-[#A39E93] list-disc pl-4">
+                <ul className="space-y-1 text-xs text-[#6B655F] dark:text-[#C8BFB5] list-disc pl-4">
                   {safeArray(dna.freePointsChecklist).map((pt) => (
                     <li key={pt}>{pt}</li>
                   ))}
@@ -758,10 +758,10 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
 
         {/* Auto-Read Grade Curve, Do-Not-Weight Guardrail & Silly-Mistake Guard (5 cols) */}
         <div className="lg:col-span-5 space-y-4">
-          <section className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-3.5">
+          <section className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 space-y-3.5">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6] flex items-center gap-1.5">
-                <Scale className="w-4 h-4 text-[#57534C] dark:text-[#A39E93]" />
+              <h2 className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0] flex items-center gap-1.5">
+                <Scale className="w-4 h-4 text-[#6B655F] dark:text-[#C8BFB5]" />
                 <span>{schema.hasNumericGrade ? 'Gedruckter Notenspiegel' : 'Qualitative Bewertungsbasis'}</span>
               </h2>
               {schema.hasNumericGrade ? (
@@ -769,7 +769,7 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
                   {formatGermanNumber(dna.autoReadCurveStrictness)}% = 1
                 </span>
               ) : (
-                <span className="font-mono text-[11px] px-2 py-0.5 rounded border border-[#E6E3DC] dark:border-[#33302A] text-[#57534C] dark:text-[#A39E93]">
+                <span className="font-mono text-[11px] px-2 py-0.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] text-[#6B655F] dark:text-[#C8BFB5]">
                   Keine Gesamtnote
                 </span>
               )}
@@ -785,34 +785,34 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
                   value={dna.autoReadCurveStrictness}
                   onChange={(e) => handleCurveChange(Number(e.target.value))}
                   aria-label="Teacher auto-read Note 1 percentage threshold"
-                  className="w-full accent-[#1C1B19] dark:accent-[#F0EDE6]"
+                  className="w-full accent-[#292524] dark:accent-[#FFF8F0]"
                 />
 
-                <div className="flex justify-between text-[10px] text-[#57534C] dark:text-[#A39E93] font-mono">
+                <div className="flex justify-between text-[10px] text-[#6B655F] dark:text-[#C8BFB5] font-mono">
                   <span>Mild (80% = 1)</span>
                   <span>Streng (98% = 1)</span>
                 </div>
 
                 {dna.printedCurveNote && (
-                  <div className="rounded border border-[#C62828]/30 dark:border-[#E05252]/35 bg-[#FDFCF9] dark:bg-[#262420] px-3 py-2 text-[11px] text-[#1C1B19] dark:text-[#F0EDE6] leading-relaxed">
+                  <div className="rounded border border-[#C62828]/30 dark:border-[#E05252]/35 bg-[#FDFCF9] dark:bg-[#3D3835] px-3 py-2 text-[11px] text-[#292524] dark:text-[#FFF8F0] leading-relaxed">
                     {dna.printedCurveNote}
                   </div>
                 )}
 
                 <table className="w-full text-xs border-collapse">
                   <thead>
-                    <tr className="border-b border-[#E6E3DC] dark:border-[#33302A] text-[#57534C] dark:text-[#A39E93]">
+                    <tr className="border-b border-[#EAE2D8] dark:border-[#443E3A] text-[#6B655F] dark:text-[#C8BFB5]">
                       <th className="py-1.5 text-left font-medium">Note</th>
                       <th className="py-1.5 text-left font-medium">Bezeichnung</th>
                       <th className="py-1.5 text-right font-medium">Min. %</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E6E3DC]/60 dark:divide-[#33302A]/60 font-mono tabular-nums">
+                  <tbody className="divide-y divide-[#EAE2D8]/60 dark:divide-[#443E3A]/60 font-mono tabular-nums">
                     {safeArray(dna.autoReadTable).map((row) => (
                       <tr key={row.note}>
-                        <td className="py-1.5 font-bold text-[#1C1B19] dark:text-[#F0EDE6]">{row.note}</td>
-                        <td className="py-1.5 font-sans text-[#57534C] dark:text-[#A39E93]">{row.label}</td>
-                        <td className="py-1.5 text-right text-[#1C1B19] dark:text-[#F0EDE6]">
+                        <td className="py-1.5 font-bold text-[#292524] dark:text-[#FFF8F0]">{row.note}</td>
+                        <td className="py-1.5 font-sans text-[#6B655F] dark:text-[#C8BFB5]">{row.label}</td>
+                        <td className="py-1.5 text-right text-[#292524] dark:text-[#FFF8F0]">
                           ≥ {formatGermanNumber(row.minPercent)} %
                         </td>
                       </tr>
@@ -821,13 +821,13 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
                 </table>
               </>
             ) : (
-              <div className="space-y-2 text-xs text-[#57534C] dark:text-[#A39E93] leading-relaxed">
+              <div className="space-y-2 text-xs text-[#6B655F] dark:text-[#C8BFB5] leading-relaxed">
                 <p>
                   {schema.qualitativeNotice ||
                     'Printed worksheet has no total numerical grade — showing qualitative language & content rules.'}
                 </p>
                 {dna.printedCurveNote && (
-                  <div className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] px-3 py-2 text-[11px] text-[#1C1B19] dark:text-[#F0EDE6]">
+                  <div className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] px-3 py-2 text-[11px] text-[#292524] dark:text-[#FFF8F0]">
                     {dna.printedCurveNote}
                   </div>
                 )}
@@ -836,12 +836,12 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
           </section>
 
           {/* Do-Not-Weight Guardrail */}
-          <section className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-4 space-y-2">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+          <section className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-4 space-y-2">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#292524] dark:text-[#FFF8F0]">
               <Ban className="w-3.5 h-3.5 text-[#C62828] dark:text-[#E05252]" />
               <span>Gewicht 0 — Was der Predictor nicht hochrechnen darf</span>
             </div>
-            <ul className="space-y-1 text-[11px] text-[#57534C] dark:text-[#A39E93] list-disc pl-4">
+            <ul className="space-y-1 text-[11px] text-[#6B655F] dark:text-[#C8BFB5] list-disc pl-4">
               {doNotWeightList.map((rule) => (
                 <li key={rule}>{rule}</li>
               ))}
@@ -849,28 +849,28 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
           </section>
 
           {/* Silly-Mistake Guard ("Free Points" Radar) */}
-          <section className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-2.5">
-            <div className="flex items-center gap-1.5 text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+          <section className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 space-y-2.5">
+            <div className="flex items-center gap-1.5 text-sm font-semibold text-[#292524] dark:text-[#FFF8F0]">
               <ShieldAlert className="w-4 h-4 text-[#C62828] dark:text-[#E05252]" />
               <span>Silly-Mistake Guard (“Free Points” Radar)</span>
             </div>
-            <p className="text-xs text-[#57534C] dark:text-[#A39E93]">
+            <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
               Splits true concept gaps from avoidable half-point losses in {subject.activeExam.title}:
             </p>
             <div className="grid grid-cols-2 gap-3 pt-1">
-              <div className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-3">
-                <div className="text-[11px] text-[#57534C] dark:text-[#A39E93]">Free Points Lost</div>
+              <div className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-3">
+                <div className="text-[11px] text-[#6B655F] dark:text-[#C8BFB5]">Free Points Lost</div>
                 <div className="font-mono tabular-nums text-lg font-bold text-[#C62828] dark:text-[#E05252]">
                   −{formatGermanNumber(examSummary.sillyPointsLost)} P.
                 </div>
-                <div className="text-[10px] text-[#57534C] dark:text-[#A39E93]">{sillyFreePointsCaption}</div>
+                <div className="text-[10px] text-[#6B655F] dark:text-[#C8BFB5]">{sillyFreePointsCaption}</div>
               </div>
-              <div className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-3">
-                <div className="text-[11px] text-[#57534C] dark:text-[#A39E93]">Real Concept Gaps</div>
-                <div className="font-mono tabular-nums text-lg font-bold text-[#1C1B19] dark:text-[#F0EDE6]">
+              <div className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-3">
+                <div className="text-[11px] text-[#6B655F] dark:text-[#C8BFB5]">Real Concept Gaps</div>
+                <div className="font-mono tabular-nums text-lg font-bold text-[#292524] dark:text-[#FFF8F0]">
                   −{formatGermanNumber(examSummary.conceptPointsLost)} P.
                 </div>
-                <div className="text-[10px] text-[#57534C] dark:text-[#A39E93]">{conceptGapsCaption}</div>
+                <div className="text-[10px] text-[#6B655F] dark:text-[#C8BFB5]">{conceptGapsCaption}</div>
               </div>
             </div>
           </section>
@@ -878,41 +878,41 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
       </div>
 
       {/* Row 2: Real German Korrekturzeichen Matrix (Observed on Returned Papers) */}
-      <section className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-3">
+      <section className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6] flex items-center gap-1.5">
-            <FileText className="w-4 h-4 text-[#57534C] dark:text-[#A39E93]" />
+          <h2 className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0] flex items-center gap-1.5">
+            <FileText className="w-4 h-4 text-[#6B655F] dark:text-[#C8BFB5]" />
             <span>Zeichen, die auf den Seiten wirklich vorkommen (Korrekturzeichen Matrix)</span>
           </h2>
-          <span className="text-[11px] text-[#57534C] dark:text-[#A39E93]">
+          <span className="text-[11px] text-[#6B655F] dark:text-[#C8BFB5]">
             Knapp am Rand — kein Aufsatz, sondern ein Code & ein Ersatz.
           </span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#E6E3DC] dark:border-[#33302A] text-[#57534C] dark:text-[#A39E93]">
+              <tr className="border-b border-[#EAE2D8] dark:border-[#443E3A] text-[#6B655F] dark:text-[#C8BFB5]">
                 <th className="py-2 pr-4 font-semibold">Mark</th>
                 <th className="py-2 pr-4 font-semibold">Wo gesehen</th>
                 <th className="py-2 pr-4 font-semibold">Meaning</th>
                 <th className="py-2 font-semibold">Exact Grading Behavior & Margin Style</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E6E3DC]/60 dark:divide-[#33302A]/60">
+            <tbody className="divide-y divide-[#EAE2D8]/60 dark:divide-[#443E3A]/60">
               {KORREKTUR_MATRIX.map((row) => (
                 <tr key={row.mark}>
                   <td className="py-2.5 pr-4">
-                    <span className="inline-block font-mono font-bold text-[#C62828] dark:text-[#E05252] px-2 py-0.5 rounded border border-[#C62828]/40 dark:border-[#E05252]/40 bg-[#FDFCF9] dark:bg-[#262420] whitespace-nowrap">
+                    <span className="inline-block font-mono font-bold text-[#C62828] dark:text-[#E05252] px-2 py-0.5 rounded border border-[#C62828]/40 dark:border-[#E05252]/40 bg-[#FDFCF9] dark:bg-[#3D3835] whitespace-nowrap">
                       {row.mark}
                     </span>
                   </td>
-                  <td className="py-2.5 pr-4 font-mono text-[11px] text-[#57534C] dark:text-[#A39E93] whitespace-nowrap">
+                  <td className="py-2.5 pr-4 font-mono text-[11px] text-[#6B655F] dark:text-[#C8BFB5] whitespace-nowrap">
                     {row.where}
                   </td>
-                  <td className="py-2.5 pr-4 font-medium text-[#1C1B19] dark:text-[#F0EDE6] whitespace-nowrap">
+                  <td className="py-2.5 pr-4 font-medium text-[#292524] dark:text-[#FFF8F0] whitespace-nowrap">
                     {row.meaning}
                   </td>
-                  <td className="py-2.5 text-[#57534C] dark:text-[#A39E93]">{row.behavior}</td>
+                  <td className="py-2.5 text-[#6B655F] dark:text-[#C8BFB5]">{row.behavior}</td>
                 </tr>
               ))}
             </tbody>
@@ -921,19 +921,19 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
       </section>
 
       {/* Row 3: Real-Test Point-Check (Addition & Folgefehler Finder) */}
-      <section className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-4">
+      <section className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6] flex items-center gap-1.5">
+            <h2 className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0] flex items-center gap-1.5">
               <Calculator className="w-4 h-4 text-[#C62828] dark:text-[#E05252]" />
               <span>Real-Test Point-Check (Addition & Folgefehler Audit)</span>
             </h2>
-            <p className="text-xs text-[#57534C] dark:text-[#A39E93] mt-0.5">
+            <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5] mt-0.5">
               Double-check teacher point addition on a returned test ({audit.paperTitle}) and flag fair Folgefehler or missed half-points.
             </p>
           </div>
           <div className="flex items-center gap-2 text-xs">
-            <label htmlFor="teacher-written-total" className="text-[#57534C] dark:text-[#A39E93]">
+            <label htmlFor="teacher-written-total" className="text-[#6B655F] dark:text-[#C8BFB5]">
               Teacher Written Total:
             </label>
             <input
@@ -947,26 +947,26 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
                   teacherWrittenTotal: Number(e.target.value) || 0,
                 })
               }
-              className="w-20 px-2 py-1 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#262420] font-mono tabular-nums text-xs font-bold text-[#1C1B19] dark:text-[#F0EDE6]"
+              className="w-20 px-2 py-1 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#3D3835] font-mono tabular-nums text-xs font-bold text-[#292524] dark:text-[#FFF8F0]"
             />
-            <span className="font-mono text-[#57534C] dark:text-[#A39E93]">/ {formatGermanNumber(auditResult.totalMax)} P.</span>
+            <span className="font-mono text-[#6B655F] dark:text-[#C8BFB5]">/ {formatGermanNumber(auditResult.totalMax)} P.</span>
           </div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#E6E3DC] dark:border-[#33302A] text-[#57534C] dark:text-[#A39E93]">
+              <tr className="border-b border-[#EAE2D8] dark:border-[#443E3A] text-[#6B655F] dark:text-[#C8BFB5]">
                 <th className="py-2 pr-3 font-semibold">Aufgabe</th>
                 <th className="py-2 pr-3 font-semibold">Awarded / Max</th>
                 <th className="py-2 pr-3 font-semibold">Folgefehler?</th>
                 <th className="py-2 font-semibold">Returned Paper Note</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E6E3DC]/60 dark:divide-[#33302A]/60">
+            <tbody className="divide-y divide-[#EAE2D8]/60 dark:divide-[#443E3A]/60">
               {auditItems.map((item, idx) => (
                 <tr key={item.aufgabeId}>
-                  <td className="py-2 pr-3 font-mono font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                  <td className="py-2 pr-3 font-mono font-semibold text-[#292524] dark:text-[#FFF8F0]">
                     {item.aufgabeId}
                   </td>
                   <td className="py-2 pr-3 font-mono tabular-nums">
@@ -980,12 +980,12 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
                       onChange={(e) =>
                         updateAuditItem(idx, { teacherAwarded: Number(e.target.value) || 0 })
                       }
-                      className="w-16 px-1.5 py-0.5 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#262420] text-xs font-mono text-[#1C1B19] dark:text-[#F0EDE6]"
+                      className="w-16 px-1.5 py-0.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#3D3835] text-xs font-mono text-[#292524] dark:text-[#FFF8F0]"
                     />{' '}
-                    <span className="text-[#57534C] dark:text-[#A39E93]">/ {formatGermanNumber(item.maxPoints)} P.</span>
+                    <span className="text-[#6B655F] dark:text-[#C8BFB5]">/ {formatGermanNumber(item.maxPoints)} P.</span>
                   </td>
                   <td className="py-2 pr-3">
-                    <label className="inline-flex items-center gap-1.5 text-[11px] text-[#57534C] dark:text-[#A39E93]">
+                    <label className="inline-flex items-center gap-1.5 text-[11px] text-[#6B655F] dark:text-[#C8BFB5]">
                       <input
                         type="checkbox"
                         checked={item.dependsOnPreviousWrongResult && item.methodCorrectAfterPreviousError}
@@ -1000,7 +1000,7 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
                       <span>Valid follow-through</span>
                     </label>
                   </td>
-                  <td className="py-2 text-[#57534C] dark:text-[#A39E93]">{item.note}</td>
+                  <td className="py-2 text-[#6B655F] dark:text-[#C8BFB5]">{item.note}</td>
                 </tr>
               ))}
             </tbody>
@@ -1008,9 +1008,9 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
         </div>
 
         {/* Deterministic Audit Findings */}
-        <div className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-4 space-y-2.5 text-xs">
+        <div className="rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-4 space-y-2.5 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+            <span className="font-semibold text-[#292524] dark:text-[#FFF8F0]">
               Deterministic Sum: {formatGermanNumber(auditResult.computedSum)} P. vs. Written{' '}
               {formatGermanNumber(auditResult.teacherWrittenTotal)} P.
             </span>

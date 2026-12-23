@@ -26,7 +26,7 @@ export const RevealLabel: React.FC<RevealLabelProps> = ({
         e.stopPropagation();
         setExpanded((v) => !v);
       }}
-      className={`text-left max-w-full cursor-pointer transition-colors hover:text-[#1C1B19] dark:hover:text-[#F0EDE6] focus:outline-none focus-visible:underline ${
+      className={`text-left max-w-full cursor-pointer transition-colors hover:text-[#292524] dark:hover:text-[#FFF8F0] focus:outline-none focus-visible:underline ${
         expanded ? 'whitespace-normal break-words' : collapsedClass
       } ${className}`}
     >

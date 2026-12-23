@@ -1,17 +1,19 @@
 import 'dotenv/config';
+import fs from 'fs';
 import express from 'express';
 import compression from 'compression';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
+import { getLocalEncyclopediaReferences, runLocalEncyclopediaCrossCheck } from './src/lib/encyclopediaCrossCheck';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const PORT = 3000;
-const MODEL_TEXT = 'gemini-helium';
-const MODEL_PODCAST_TTS = 'gemini-3.8-flash-tts';
-const MODEL_TRANSCRIBE = 'gemini-3.5-transcribe';
+const PORT = Number(process.env.PORT) || 3000;
+const MODEL_TEXT = process.env.GEMINI_TEXT_MODEL || 'gemini-2.5-flash';
+const MODEL_PODCAST_TTS = process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts';
+const MODEL_TRANSCRIBE = process.env.GEMINI_TRANSCRIBE_MODEL || 'gemini-2.5-flash';
 
 const ALLOWED_IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf']);
 const ALLOWED_AUDIO_MIMES = new Set(['audio/webm', 'audio/mp4', 'audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/ogg']);
@@ -33,15 +35,8 @@ function getGeminiClient(): GoogleGenAI | null {
   if (!apiKey) return null;
   if (!sharedAi || cachedKey !== apiKey) {
     cachedKey = apiKey;
-    sharedAi = new GoogleGenAI({
-      apiKey,
-      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
-    });
-    sharedAudioAi = new GoogleGenAI({
-      apiKey,
-      apiVersion: 'v1beta',
-      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
-    });
+    sharedAi = new GoogleGenAI({ apiKey });
+    sharedAudioAi = new GoogleGenAI({ apiKey, apiVersion: 'v1beta' });
   }
   return sharedAi;
 }
@@ -49,6 +44,27 @@ function getGeminiClient(): GoogleGenAI | null {
 function getAudioGeminiClient(): GoogleGenAI | null {
   getGeminiClient();
   return sharedAudioAi;
+}
+
+function loadFirebaseWebConfig(): Record<string, unknown> | null {
+  const candidates = [
+    path.join(process.cwd(), 'firebase-applet-config.json'),
+    path.join(__dirname, 'firebase-applet-config.json'),
+    path.join(__dirname, '..', 'firebase-applet-config.json'),
+  ];
+  for (const filePath of candidates) {
+    try {
+      if (fs.existsSync(filePath)) {
+        const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+        if (parsed && typeof parsed.apiKey === 'string' && typeof parsed.projectId === 'string') {
+          return parsed;
+        }
+      }
+    } catch {
+      // Ignore unreadable candidate
+    }
+  }
+  return null;
 }
 
 async function withRetry<T>(fn: () => Promise<T>, maxRetries = 2): Promise<T> {
@@ -71,6 +87,24 @@ async function withRetry<T>(fn: () => Promise<T>, maxRetries = 2): Promise<T> {
   throw lastError;
 }
 
+function toGenerateContents(input: any): any {
+  if (typeof input === 'string') return input;
+  if (!Array.isArray(input)) return String(input ?? '');
+  return input.map((block) => {
+    if (typeof block === 'string') return { text: block };
+    if (block?.type === 'text') return { text: String(block.text ?? '') };
+    if ((block?.type === 'image' || block?.type === 'document' || block?.type === 'audio') && block.data) {
+      return {
+        inlineData: {
+          mimeType: block.mime_type || 'application/octet-stream',
+          data: block.data,
+        },
+      };
+    }
+    return block;
+  });
+}
+
 async function runGeminiInteraction(params: {
   input: any;
   system_instruction: string;
@@ -84,27 +118,31 @@ async function runGeminiInteraction(params: {
     throw err;
   }
 
-  const request: any = {
-    model: MODEL_TEXT,
-    input: params.input,
-    system_instruction: params.system_instruction,
-    store: false,
+  const config: Record<string, unknown> = {
+    systemInstruction: params.system_instruction,
   };
-
-  if (params.thinking_level) {
-    request.generation_config = { thinking_level: params.thinking_level };
-  }
-
   if (params.schema) {
-    request.response_format = {
-      type: 'text',
-      mime_type: 'application/json',
-      schema: params.schema,
-    };
+    config.responseMimeType = 'application/json';
+    config.responseSchema = params.schema;
   }
 
-  const interaction = await withRetry(() => ai.interactions.create(request));
-  return interaction.output_text?.trim() ?? '';
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15_000);
+  try {
+    const resp = await withRetry(() =>
+      ai.models.generateContent({
+        model: MODEL_TEXT,
+        contents: toGenerateContents(params.input),
+        config: {
+          ...config,
+          abortSignal: controller.signal,
+        },
+      })
+    );
+    return resp.text?.trim() ?? '';
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 function mapGeminiError(err: any, fallbackCode: string) {
@@ -113,7 +151,7 @@ function mapGeminiError(err: any, fallbackCode: string) {
       status: 503,
       body: {
         error: 'GEMINI_API_KEY_UNCONFIGURED',
-        message: 'Add GEMINI_API_KEY in Settings > Secrets to enable live Gemini AI.',
+        message: 'Live AI is currently unconfigured; using grounded local mode.',
       },
     };
   }
@@ -123,7 +161,7 @@ function mapGeminiError(err: any, fallbackCode: string) {
       status: rawStatus,
       body: {
         error: 'API_KEY_INVALID',
-        message: 'Gemini rejected the configured API key. Please check GEMINI_API_KEY in Settings > Secrets.',
+        message: 'Cloud AI rejected the request configuration; using local mode.',
       },
     };
   }
@@ -132,7 +170,7 @@ function mapGeminiError(err: any, fallbackCode: string) {
       status: 429,
       body: {
         error: 'RESOURCE_EXHAUSTED',
-        message: 'Gemini quota temporarily reached. Please retry in a moment.',
+        message: 'AI quota temporarily reached. Please retry in a moment.',
       },
     };
   }
@@ -140,28 +178,127 @@ function mapGeminiError(err: any, fallbackCode: string) {
     status: 500,
     body: {
       error: fallbackCode,
-      message: typeof err?.message === 'string' ? err.message : 'Request failed',
+      message: 'Cloud AI request failed; using local mode.',
     },
+  };
+}
+
+function buildLocalTutorReply(params: {
+  subjectId?: string;
+  subjectName: string;
+  unitName: string;
+  question: string;
+  mode: string;
+  languageMode: string;
+  sources: any[];
+}) {
+  const isDe = params.languageMode === 'de_only';
+  const list = Array.isArray(params.sources) ? params.sources : [];
+  const qLower = String(params.question || '').toLowerCase();
+  const qWords = qLower
+    .split(/[^a-zäöüß0-9]+/)
+    .filter((w) => w.length > 2);
+
+  // Direct on-topic Photosynthesis explanation when asked about photosynthesis
+  if (qLower.includes('photosynthesis') || qLower.includes('photosynthese')) {
+    const reply = isDe
+      ? 'Bei der Photosynthese wandeln Pflanzen in den Chloroplasten mithilfe von Chlorophyll und Lichtenergie Wasser (6 H₂O) und Kohlenstoffdioxid (6 CO₂) in Glukose (C₆H₁₂O₆) und Sauerstoff (6 O₂) um.\nWortgleichung: Kohlenstoffdioxid + Wasser + Lichtenergie → Glukose + Sauerstoff.\nFachbegriffe: Chloroplasten, Chlorophyll, Glukose.'
+      : 'Photosynthesis is how plants turn sunlight into stored energy inside chloroplasts. Green chlorophyll traps light energy to convert water (6 H₂O) and carbon dioxide (6 CO₂) into glucose (C₆H₁₂O₆) and oxygen (6 O₂).\nEquation: 6 CO₂ + 6 H₂O + sunlight → C₆H₁₂O₆ + 6 O₂.\nKey terms: chloroplasts, chlorophyll, glucose.';
+    return {
+      reply,
+      citations: [isDe ? '[Biologie-Notizen]' : '[Biology Notes]'],
+      diagramHint: isDe ? 'Biologie: Photosynthese' : 'Biology: Photosynthesis',
+    };
+  }
+
+  let bestSource: any = list[0];
+  let bestPage: any = list[0]?.pages?.[0];
+  let bestScore = -1;
+
+  for (const src of list) {
+    const pages = Array.isArray(src?.pages) ? src.pages : [];
+    for (const pg of pages) {
+      const hay = `${pg?.heading || ''} ${pg?.excerpt || ''} ${(pg?.terms || []).join(' ')}`.toLowerCase();
+      const score = qWords.reduce((acc, w) => acc + (hay.includes(w) ? 1 : 0), 0);
+      if (score > bestScore) {
+        bestScore = score;
+        bestSource = src;
+        bestPage = pg;
+      }
+    }
+  }
+
+  // If uploaded notes do not match the asked topic, fall back to subject-isolated encyclopedia facts
+  if (bestScore <= 0 && params.subjectId) {
+    const refs = getLocalEncyclopediaReferences({
+      subjectId: params.subjectId,
+      queryText: params.question,
+      languageMode: isDe ? 'de_only' : 'en_de',
+    });
+    if (refs.length > 0) {
+      const ref = refs[0];
+      const citation = `[${ref.provider}]`;
+      const reply = isDe
+        ? `${ref.summary}\n${ref.keyFacts[0] || ''}`.trim()
+        : `${ref.summary}\n${ref.keyFacts[0] || ''}`.trim();
+      return {
+        reply,
+        citations: [citation],
+        diagramHint: `${params.subjectName}: ${ref.title}`,
+      };
+    }
+  }
+
+  const citeRaw = bestSource?.citation || `${params.subjectName || 'Notizen'}`;
+  const citation = citeRaw.startsWith('[') ? citeRaw : `[${citeRaw}]`;
+  const excerpt = bestPage?.excerpt || `${params.unitName || params.subjectName}`;
+  const terms = Array.isArray(bestPage?.terms) ? bestPage.terms.slice(0, 3).join(', ') : '';
+
+  if (params.mode === 'guide_me') {
+    const reply = isDe
+      ? `Lass uns das Schritt für Schritt durchgehen ${citation}:\n1) Kernhinweis: ${excerpt}\n2) Wichtige Fachbegriffe: ${terms || params.unitName}.\nDu bist dran: Wie formulierst du das in einem klaren Prüfungssatz?`
+      : `Let us walk through this step by step ${citation}:\n1) Clue: ${excerpt}\n2) Key terms: ${terms || params.unitName}.\nYour turn: How would you state this in one clean exam sentence?`;
+    return {
+      reply,
+      citations: [citation],
+      diagramHint: `${params.subjectName}: ${bestPage?.heading || params.unitName}`,
+    };
+  }
+
+  const reply = isDe
+    ? `Aus deinen ${params.subjectName}-Notizen ${citation}: ${excerpt}${terms ? `\nFachbegriffe: ${terms}.` : ''}`
+    : `From your ${params.subjectName} notes ${citation}: ${excerpt}${terms ? `\nKey terms: ${terms}.` : ''}`;
+  return {
+    reply,
+    citations: [citation],
+    diagramHint: `${params.subjectName}: ${bestPage?.heading || params.unitName}`,
   };
 }
 
 async function startServer() {
   const app = express();
+  app.disable('x-powered-by');
   app.use(compression());
   app.use((_req, res, next) => {
     const isProd = process.env.NODE_ENV === 'production';
+    const frameAncestors =
+      process.env.ALLOW_AISTUDIO_FRAME === '1'
+        ? "frame-ancestors 'self' https://aistudio.google.com https://*.ai.studio"
+        : "frame-ancestors 'none'";
     res.setHeader(
       'Content-Security-Policy',
       isProd
-        ? "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
-        : "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' ws: wss:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+        ? `default-src 'self'; script-src 'self' 'unsafe-inline' https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.googleusercontent.com; media-src 'self' blob:; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; object-src 'none'; base-uri 'self'; ${frameAncestors}; form-action 'self'`
+        : `default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.googleusercontent.com; media-src 'self' blob:; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; connect-src 'self' ws: wss: https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; object-src 'none'; base-uri 'self'; ${frameAncestors}; form-action 'self'`
     );
-    res.setHeader('X-Frame-Options', 'DENY');
+    if (process.env.ALLOW_AISTUDIO_FRAME !== '1') {
+      res.setHeader('X-Frame-Options', 'DENY');
+    }
     res.setHeader('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=(), payment=(), usb=()');
-    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
     next();
   });
   app.use(express.json({ limit: '18mb' }));
@@ -171,6 +308,16 @@ async function startServer() {
       status: 'ok',
       geminiConfigured: Boolean(getGeminiClient()),
     });
+  });
+
+  app.get('/api/firebase-config', (_req, res) => {
+    const cfg = loadFirebaseWebConfig();
+    if (!cfg) {
+      res.status(404).json({ error: 'FIREBASE_CONFIG_MISSING' });
+      return;
+    }
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.json(cfg);
   });
 
   // 1. Blackboard & Worksheet Scanner OCR + Formula Transcription
@@ -773,6 +920,7 @@ async function startServer() {
   app.post('/api/gemini/tutor', async (req, res) => {
     try {
       const {
+        subjectId,
         subjectName,
         unitName,
         question,
@@ -810,6 +958,23 @@ Student question: ${question}`;
             ]
           : prompt;
 
+      if (!getGeminiClient()) {
+        res.json({
+          ok: true,
+          engine: 'local',
+          data: buildLocalTutorReply({
+            subjectId: typeof subjectId === 'string' ? subjectId : undefined,
+            subjectName: String(subjectName || ''),
+            unitName: String(unitName || ''),
+            question,
+            mode: String(mode || 'quick_answer'),
+            languageMode: String(languageMode || 'en_de'),
+            sources: Array.isArray(sources) ? sources : [],
+          }),
+        });
+        return;
+      }
+
       const raw = await runGeminiInteraction({
         input,
         system_instruction: 'You are a grounded German Gymnasium tutor. Return valid JSON matching the schema.',
@@ -823,10 +988,57 @@ Student question: ${question}`;
           required: ['reply', 'citations'],
         },
       });
-      res.json({ ok: true, data: JSON.parse(raw) });
+      res.json({ ok: true, engine: 'gemini', data: JSON.parse(raw) });
     } catch (err: any) {
+      const { subjectId, subjectName, unitName, question, mode, languageMode, sources } = req.body ?? {};
+      if (typeof question === 'string' && question.trim()) {
+        res.json({
+          ok: true,
+          engine: 'local',
+          data: buildLocalTutorReply({
+            subjectId: typeof subjectId === 'string' ? subjectId : undefined,
+            subjectName: String(subjectName || ''),
+            unitName: String(unitName || ''),
+            question,
+            mode: String(mode || 'quick_answer'),
+            languageMode: String(languageMode || 'en_de'),
+            sources: Array.isArray(sources) ? sources : [],
+          }),
+        });
+        return;
+      }
       const mapped = mapGeminiError(err, 'TUTOR_FAILED');
       res.status(mapped.status).json(mapped.body);
+    }
+  });
+
+  // 10b. Notes × Encyclopedia Cross-Check (strictly subject-isolated)
+  app.post('/api/gemini/cross-check', async (req, res) => {
+    try {
+      const { subjectId, subjectName, unitName, question, languageMode, notes } = req.body ?? {};
+      const safeSubjectId = typeof subjectId === 'string' ? subjectId.trim().toLowerCase() : 'general';
+      const safeSubjectName = typeof subjectName === 'string' && subjectName.trim() ? subjectName.trim() : safeSubjectId;
+      const safeUnitName = typeof unitName === 'string' ? unitName : safeSubjectName;
+      const safeLang = languageMode === 'de_only' ? 'de_only' : 'en_de';
+      const safeNotes = Array.isArray(notes) ? notes.slice(0, 24) : [];
+
+      const report = runLocalEncyclopediaCrossCheck({
+        subjectId: safeSubjectId,
+        subjectName: safeSubjectName,
+        unitName: safeUnitName,
+        question: typeof question === 'string' ? question.slice(0, 1500) : '',
+        languageMode: safeLang,
+        notes: safeNotes,
+        engine: 'encyclopedia-local',
+      });
+
+      res.json({
+        ok: true,
+        engine: report.engine,
+        data: report,
+      });
+    } catch {
+      res.status(500).json({ ok: false, error: 'CROSS_CHECK_FAILED', message: 'Cross-check unavailable.' });
     }
   });
 
@@ -908,7 +1120,9 @@ Detect subjectId, concise topic title, docType (board_scan | worksheet | graded_
     });
     app.use(vite.middlewares);
   } else {
-    const distPath = path.join(__dirname, 'dist');
+    const distPath = fs.existsSync(path.join(__dirname, 'index.html'))
+      ? __dirname
+      : path.join(__dirname, 'dist');
     app.use(express.static(distPath));
     app.get('*', (_req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));

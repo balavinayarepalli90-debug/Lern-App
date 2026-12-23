@@ -808,21 +808,21 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5">
-      <header className="pb-4 border-b border-[#E6E3DC] dark:border-[#33302A] flex flex-wrap items-end justify-between gap-3">
+      <header className="pb-4 border-b border-[#EAE2D8] dark:border-[#443E3A] flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-[#1C1B19] dark:text-[#F0EDE6] tracking-tight">
+          <h1 className="text-xl font-bold text-[#292524] dark:text-[#FFF8F0] tracking-tight">
             {languageMode === 'de_only'
               ? `Aktiv-Training & Behalten · ${subject.germanName}`
               : `Active Learning & Practice · ${subject.name}`}
           </h1>
-          <p className="text-xs text-[#57534C] dark:text-[#A39E93] mt-1">
+          <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5] mt-1">
             Every drill stays grounded in {subject.name} sources, respects EN+DE / DE Only, and feeds mastery rings & Weak Spots.
           </p>
         </div>
         <button
           type="button"
           onClick={() => setShowAllModes((v) => !v)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6] hover:border-[#1C1B19] dark:hover:border-[#F0EDE6]"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] text-xs font-medium text-[#292524] dark:text-[#FFF8F0] hover:border-[#292524] dark:hover:border-[#FFF8F0]"
         >
           {showAllModes ? (
             <>
@@ -847,8 +847,8 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
             onClick={() => setMode(m.id)}
             className={`flex items-center gap-2 px-3 py-2.5 rounded-md border text-xs font-medium text-left transition-colors ${
               mode === m.id
-                ? 'border-[#1C1B19] bg-[#1C1B19] text-white dark:border-[#F0EDE6] dark:bg-[#F0EDE6] dark:text-[#161513]'
-                : 'border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-[#57534C] dark:text-[#A39E93] hover:border-[#1C1B19]/40 dark:hover:border-[#F0EDE6]/40 hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]'
+                ? 'border-[#292524] bg-[#292524] text-white dark:border-[#FFF8F0] dark:bg-[#FFF8F0] dark:text-[#292524]'
+                : 'border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] text-[#6B655F] dark:text-[#C8BFB5] hover:border-[#292524]/40 dark:hover:border-[#FFF8F0]/40 hover:text-[#292524] dark:hover:text-[#FFF8F0]'
             }`}
           >
             {m.icon}
@@ -860,23 +860,23 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
       {/* Active Mode Panel */}
       <section
         key={`${subject.id}-${mode}`}
-        className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-6 animate-page-enter"
+        className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-6 animate-page-enter"
       >
         {/* MODE 1: PLAY THE TEACHER */}
         {mode === 'play_teacher' && challenge && (
           <div className="space-y-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-base font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+              <h2 className="text-base font-semibold text-[#292524] dark:text-[#FFF8F0]">
                 {languageMode === 'de_only' ? challenge.titleDe : challenge.titleEn}
               </h2>
-              <span className="font-mono text-xs text-[#57534C] dark:text-[#A39E93]">[{challenge.sourceCitation}]</span>
+              <span className="font-mono text-xs text-[#6B655F] dark:text-[#C8BFB5]">[{challenge.sourceCitation}]</span>
             </div>
-            <p className="text-sm font-serif text-[#1C1B19] dark:text-[#F0EDE6]">{challenge.promptDe}</p>
-            <p className="text-xs text-[#57534C] dark:text-[#A39E93]">
+            <p className="text-sm font-serif text-[#292524] dark:text-[#FFF8F0]">{challenge.promptDe}</p>
+            <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
               Tap the student lines containing classic hidden errors to circle them in red pen, then write your fix.
             </p>
 
-            <div className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] exam-grid-paper p-4 space-y-2">
+            <div className="rounded-md border border-[#EAE2D8] dark:border-[#443E3A] exam-grid-paper p-4 space-y-2">
               {challenge.workedLines.map((line) => {
                 const isCircled = circledLines.has(line.id);
                 return (
@@ -894,8 +894,8 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                     }}
                     className={`w-full text-left px-3 py-2 rounded font-mono text-xs transition-colors flex items-center justify-between gap-3 ${
                       isCircled
-                        ? 'border-2 border-[#C62828] dark:border-[#E05252] bg-[#FDFCF9] dark:bg-[#262420] text-[#C62828] dark:text-[#E05252] font-semibold'
-                        : 'border border-transparent bg-white/85 dark:bg-[#1F1E1B]/90 text-[#1C1B19] dark:text-[#F0EDE6] hover:border-[#E6E3DC] dark:hover:border-[#33302A]'
+                        ? 'border-2 border-[#C62828] dark:border-[#E05252] bg-[#FDFCF9] dark:bg-[#3D3835] text-[#C62828] dark:text-[#E05252] font-semibold'
+                        : 'border border-transparent bg-white/85 dark:bg-[#332F2D]/90 text-[#292524] dark:text-[#FFF8F0] hover:border-[#EAE2D8] dark:hover:border-[#443E3A]'
                     }`}
                   >
                     <span>{line.text}</span>
@@ -919,7 +919,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                 onChange={(e) => setTeacherFixText(e.target.value)}
                 placeholder={teacherPlaceholder}
                 aria-label="Teacher fix explanation"
-                className="flex-1 min-w-[240px] px-3 py-2 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#161513] text-xs text-[#1C1B19] dark:text-[#F0EDE6]"
+                className="flex-1 min-w-[240px] px-3 py-2 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#292524] text-xs text-[#292524] dark:text-[#FFF8F0]"
               />
               <button
                 type="button"
@@ -931,7 +931,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
             </div>
 
             {teacherChecked && (
-              <div className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-4 space-y-2 text-xs">
+              <div className="rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-4 space-y-2 text-xs">
                 {challenge.workedLines
                   .filter((l) => l.hasError)
                   .map((errLine) => {
@@ -947,8 +947,8 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                         >
                           {caught ? 'Caught!' : 'Missed error:'} [{errLine.errorType}] {errLine.text}
                         </div>
-                        <div className="text-[#57534C] dark:text-[#A39E93]">
-                          Fix: <span className="font-mono text-[#1C1B19] dark:text-[#F0EDE6]">{errLine.correctFix}</span> — {errLine.explanation}
+                        <div className="text-[#6B655F] dark:text-[#C8BFB5]">
+                          Fix: <span className="font-mono text-[#292524] dark:text-[#FFF8F0]">{errLine.correctFix}</span> — {errLine.explanation}
                         </div>
                       </div>
                     );
@@ -963,10 +963,10 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
           <div className="space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="text-base font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                <h2 className="text-base font-semibold text-[#292524] dark:text-[#FFF8F0]">
                   {subject.lastPodcast?.title || 'Mistake-to-Podcast Mode (2–3 Min Audio)'}
                 </h2>
-                <p className="text-xs text-[#57534C] dark:text-[#A39E93]">
+                <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
                   Two-host conversational recap strictly targeting the red-pen deductions from your last Probe-LEK.
                 </p>
               </div>
@@ -975,7 +975,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                   type="button"
                   onClick={handleGenerateFreshPodcast}
                   disabled={podcastLoading}
-                  className="px-3 py-1.5 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6] hover:border-[#1C1B19] dark:hover:border-[#F0EDE6]"
+                  className="px-3 py-1.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-xs font-medium text-[#292524] dark:text-[#FFF8F0] hover:border-[#292524] dark:hover:border-[#FFF8F0]"
                 >
                   {podcastLoading ? 'Generating Script…' : 'Regenerate Script'}
                 </button>
@@ -983,7 +983,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                   type="button"
                   onClick={handleSynthesizeStudioPodcast}
                   disabled={!subject.lastPodcast || studioAudioBusy}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-[#1C1B19]/35 dark:border-[#F0EDE6]/35 bg-white dark:bg-[#1F1E1B] text-xs font-semibold text-[#1C1B19] dark:text-[#F0EDE6] hover:border-[#1C1B19] dark:hover:border-[#F0EDE6] disabled:opacity-45"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-[#292524]/35 dark:border-[#FFF8F0]/35 bg-white dark:bg-[#332F2D] text-xs font-semibold text-[#292524] dark:text-[#FFF8F0] hover:border-[#292524] dark:hover:border-[#FFF8F0] disabled:opacity-45"
                 >
                   <Headphones className="w-3.5 h-3.5" />
                   <span>{studioAudioBusy ? 'Synthesizing WAV…' : 'Studio Dual-Host Audio'}</span>
@@ -993,7 +993,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                     type="button"
                     onClick={() => subject.lastPodcast && handlePlayPodcast(subject.lastPodcast.lines)}
                     disabled={!subject.lastPodcast}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-[#1C1B19] dark:bg-[#F0EDE6] text-white dark:text-[#161513] text-xs font-semibold hover:bg-[#33312E]"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-[#292524] dark:bg-[#FFF8F0] text-white dark:text-[#292524] text-xs font-semibold hover:bg-[#33312E]"
                   >
                     <Play className="w-3.5 h-3.5" />
                     <span>Quick Voice ({subject.lastPodcast?.durationLabel || '2:10'})</span>
@@ -1012,8 +1012,8 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
             </div>
 
             {studioAudioUrl && (
-              <div className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-3.5 space-y-1.5 animate-ink-reveal">
-                <div className="text-[11px] font-mono text-[#57534C] dark:text-[#A39E93]">
+              <div className="rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-3.5 space-y-1.5 animate-ink-reveal">
+                <div className="text-[11px] font-mono text-[#6B655F] dark:text-[#C8BFB5]">
                   Dual-Speaker WAV · Lina & Ben
                 </div>
                 <audio controls src={studioAudioUrl} className="w-full h-9" />
@@ -1021,7 +1021,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
             )}
 
             {studioAudioNotice && (
-              <div className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] px-3 py-2 text-xs text-[#57534C] dark:text-[#A39E93] animate-ink-reveal">
+              <div className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] px-3 py-2 text-xs text-[#6B655F] dark:text-[#C8BFB5] animate-ink-reveal">
                 {studioAudioNotice}
               </div>
             )}
@@ -1033,19 +1033,19 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                     key={idx}
                     className={`rounded-md border p-3.5 text-xs leading-relaxed transition-colors ${
                       speakingIndex === idx
-                        ? 'border-[#1C1B19] dark:border-[#F0EDE6] bg-[#FDFCF9] dark:bg-[#262420]'
-                        : 'border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B]'
+                        ? 'border-[#292524] dark:border-[#FFF8F0] bg-[#FDFCF9] dark:bg-[#3D3835]'
+                        : 'border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D]'
                     }`}
                   >
-                    <span className="font-mono font-bold text-[#1C1B19] dark:text-[#F0EDE6] mr-2">
+                    <span className="font-mono font-bold text-[#292524] dark:text-[#FFF8F0] mr-2">
                       {line.speaker}:
                     </span>
-                    <span className="text-[#1C1B19] dark:text-[#F0EDE6]">{line.text}</span>
+                    <span className="text-[#292524] dark:text-[#FFF8F0]">{line.text}</span>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-[#57534C] dark:text-[#A39E93]">
+              <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
                 Click “Regenerate Script” to create a two-host mistake recap for {subject.name}.
               </p>
             )}
@@ -1056,11 +1056,11 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
         {mode === 'feynman' && (
           <div className="space-y-4">
             <div>
-              <h2 className="text-base font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+              <h2 className="text-base font-semibold text-[#292524] dark:text-[#FFF8F0]">
                 Feynman “Explain It Back” Box
               </h2>
-              <p className="text-xs text-[#57534C] dark:text-[#A39E93]">
-                Explain <strong className="text-[#1C1B19] dark:text-[#F0EDE6]">{subject.flashcards[1]?.topicLabel || subject.unitName}</strong> in your own words by typing or speaking. We check teacher keywords nailed vs. skipped.
+              <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
+                Explain <strong className="text-[#292524] dark:text-[#FFF8F0]">{subject.flashcards[1]?.topicLabel || subject.unitName}</strong> in your own words by typing or speaking. We check teacher keywords nailed vs. skipped.
               </p>
             </div>
 
@@ -1070,7 +1070,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
               onChange={(e) => setFeynmanText(e.target.value)}
               placeholder={feynmanPlaceholder}
               aria-label="Feynman explanation input"
-              className="w-full rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#161513] p-3 text-xs text-[#1C1B19] dark:text-[#F0EDE6] focus:outline-none focus:border-[#1C1B19] dark:focus:border-[#F0EDE6]"
+              className="w-full rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#292524] p-3 text-xs text-[#292524] dark:text-[#FFF8F0] focus:outline-none focus:border-[#292524] dark:focus:border-[#FFF8F0]"
             />
 
             <div className="flex flex-wrap items-center gap-2">
@@ -1083,7 +1083,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                     () => setListeningFeynman(false)
                   );
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6]"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-xs font-medium text-[#292524] dark:text-[#FFF8F0]"
               >
                 <Mic className="w-3.5 h-3.5" />
                 <span>{listeningFeynman ? 'Listening…' : 'Speak (Web Speech)'}</span>
@@ -1092,21 +1092,21 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
               <button
                 type="button"
                 onClick={handleRunFeynmanCheck}
-                className="px-4 py-2 rounded bg-[#1C1B19] dark:bg-[#F0EDE6] text-white dark:text-[#161513] text-xs font-semibold hover:bg-[#33312E]"
+                className="px-4 py-2 rounded bg-[#292524] dark:bg-[#FFF8F0] text-white dark:text-[#292524] text-xs font-semibold hover:bg-[#33312E]"
               >
                 Check Against Teacher Notes
               </button>
             </div>
 
             {feynmanResult && (
-              <div className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-4 space-y-3 text-xs">
-                <p className="font-medium text-[#1C1B19] dark:text-[#F0EDE6]">{feynmanResult.feedback}</p>
+              <div className="rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-4 space-y-3 text-xs">
+                <p className="font-medium text-[#292524] dark:text-[#FFF8F0]">{feynmanResult.feedback}</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <div className="font-semibold text-[#3A5F4C] dark:text-[#86C79C] mb-1">
                       Teacher Keywords Nailed ({feynmanResult.nailedKeywords.length})
                     </div>
-                    <div className="text-[#1C1B19] dark:text-[#F0EDE6] font-mono text-[11px]">
+                    <div className="text-[#292524] dark:text-[#FFF8F0] font-mono text-[11px]">
                       {feynmanResult.nailedKeywords.length > 0
                         ? feynmanResult.nailedKeywords.join(' · ')
                         : 'None detected yet'}
@@ -1116,14 +1116,14 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                     <div className="font-semibold text-[#C62828] dark:text-[#E05252] mb-1">
                       Teacher Keywords Skipped ({feynmanResult.skippedKeywords.length})
                     </div>
-                    <div className="text-[#57534C] dark:text-[#A39E93] font-mono text-[11px]">
+                    <div className="text-[#6B655F] dark:text-[#C8BFB5] font-mono text-[11px]">
                       {feynmanResult.skippedKeywords.length > 0
                         ? feynmanResult.skippedKeywords.join(' · ')
                         : 'All nailed!'}
                     </div>
                   </div>
                 </div>
-                <div className="text-[#57534C] dark:text-[#A39E93] border-t border-[#E6E3DC] dark:border-[#33302A] pt-2">
+                <div className="text-[#6B655F] dark:text-[#C8BFB5] border-t border-[#EAE2D8] dark:border-[#443E3A] pt-2">
                   {feynmanResult.modelSentenceDe}
                 </div>
               </div>
@@ -1134,8 +1134,8 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
         {/* MODE 4: VAIA-STYLE SMART FLASHCARDS + F56 CONFIDENCE CALIBRATION + F80 WALK MODE */}
         {mode === 'flashcards' && currentDeckCard && (
           <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534C] dark:text-[#A39E93]">
-              <span className="font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6B655F] dark:text-[#C8BFB5]">
+              <span className="font-semibold text-[#292524] dark:text-[#FFF8F0]">
                 Smart Flashcards · {currentDeckCard.topicLabel}
               </span>
               <div className="flex items-center gap-2">
@@ -1155,7 +1155,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded border text-[11px] font-medium transition-colors ${
                     walkModeActive
                       ? 'border-[#3A5F4C] bg-[#3A5F4C] text-white'
-                      : 'border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-[#1C1B19] dark:text-[#F0EDE6]'
+                      : 'border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-[#292524] dark:text-[#FFF8F0]'
                   }`}
                 >
                   <Headphones className="w-3.5 h-3.5" />
@@ -1168,14 +1168,14 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
             </div>
 
             {walkStatus && (
-              <div className="rounded border border-[#3A5F4C]/40 bg-[#F7F6F2] dark:bg-[#262420] px-3 py-1.5 text-[11px] font-mono text-[#3A5F4C] dark:text-[#86C79C]">
+              <div className="rounded border border-[#3A5F4C]/40 bg-[#FFF8F0] dark:bg-[#3D3835] px-3 py-1.5 text-[11px] font-mono text-[#3A5F4C] dark:text-[#86C79C]">
                 Walk Mode · {walkStatus}
               </div>
             )}
 
             {/* F56 Confidence Calibration strip before flipping */}
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="text-[11px] font-mono uppercase tracking-wider text-[#57534C] dark:text-[#A39E93]">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-[#6B655F] dark:text-[#C8BFB5]">
                 Before flipping — how sure?
               </span>
               {(
@@ -1194,8 +1194,8 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                   }}
                   className={`px-2.5 py-1 rounded border text-[11px] font-medium transition-colors ${
                     confidencePick === opt.id
-                      ? 'border-[#1C1B19] bg-[#1C1B19] text-white dark:border-[#F0EDE6] dark:bg-[#F0EDE6] dark:text-[#161513]'
-                      : 'border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#161513] text-[#57534C] dark:text-[#A39E93]'
+                      ? 'border-[#292524] bg-[#292524] text-white dark:border-[#FFF8F0] dark:bg-[#FFF8F0] dark:text-[#292524]'
+                      : 'border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#292524] text-[#6B655F] dark:text-[#C8BFB5]'
                   }`}
                 >
                   {opt.label}
@@ -1204,7 +1204,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
             </div>
 
             {blindSpotAlert && (
-              <div className="rounded-md border border-[#C62828]/50 dark:border-[#E05252]/50 bg-[#FDFCF9] dark:bg-[#262420] px-3.5 py-2 text-xs text-[#C62828] dark:text-[#E05252] font-medium">
+              <div className="rounded-md border border-[#C62828]/50 dark:border-[#E05252]/50 bg-[#FDFCF9] dark:bg-[#3D3835] px-3.5 py-2 text-xs text-[#C62828] dark:text-[#E05252] font-medium">
                 {blindSpotAlert}
               </div>
             )}
@@ -1213,12 +1213,12 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
               key={`${currentDeckCard.id}-${deckFlipped ? 'back' : 'front'}`}
               type="button"
               onClick={() => setDeckFlipped((f) => !f)}
-              className="w-full min-h-[160px] rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-6 text-left flex flex-col justify-between hover:border-[#1C1B19]/40 dark:hover:border-[#F0EDE6]/40 animate-card-flip"
+              className="w-full min-h-[160px] rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-6 text-left flex flex-col justify-between hover:border-[#292524]/40 dark:hover:border-[#FFF8F0]/40 animate-card-flip"
             >
-              <div className="text-[11px] font-mono uppercase text-[#57534C] dark:text-[#A39E93]">
+              <div className="text-[11px] font-mono uppercase text-[#6B655F] dark:text-[#C8BFB5]">
                 {deckFlipped ? 'Answer / Fachbegriffe' : 'Prompt (Tap to Flip)'}
               </div>
-              <div className="text-lg font-semibold text-[#1C1B19] dark:text-[#F0EDE6] py-3">
+              <div className="text-lg font-semibold text-[#292524] dark:text-[#FFF8F0] py-3">
                 {deckFlipped
                   ? languageMode === 'de_only'
                     ? currentDeckCard.backDe
@@ -1227,7 +1227,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                   ? currentDeckCard.frontDe
                   : currentDeckCard.frontEn}
               </div>
-              <div className="text-xs text-[#57534C] dark:text-[#A39E93]">
+              <div className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
                 Fachbegriffe: {currentDeckCard.fachbegriffe.join(' · ')}
               </div>
             </button>
@@ -1253,8 +1253,8 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                     }}
                     className={`px-3 py-1.5 rounded border text-xs font-medium capitalize transition-colors ${
                       lvl === 'exam_ready'
-                        ? 'border-[#3A5F4C]/50 text-[#3A5F4C] dark:text-[#86C79C] bg-white dark:bg-[#161513] hover:bg-[#F7F6F2] dark:hover:bg-[#262420]'
-                        : 'border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#161513] text-[#1C1B19] dark:text-[#F0EDE6] hover:bg-[#F7F6F2] dark:hover:bg-[#262420]'
+                        ? 'border-[#3A5F4C]/50 text-[#3A5F4C] dark:text-[#86C79C] bg-white dark:bg-[#292524] hover:bg-[#FFF8F0] dark:hover:bg-[#3D3835]'
+                        : 'border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#292524] text-[#292524] dark:text-[#FFF8F0] hover:bg-[#FFF8F0] dark:hover:bg-[#3D3835]'
                     }`}
                   >
                     {lvl.replace('_', '-')}
@@ -1268,7 +1268,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                   setDeckFlipped(false);
                   setDeckIdx((i) => i + 1);
                 }}
-                className="px-3.5 py-1.5 rounded bg-[#1C1B19] dark:bg-[#F0EDE6] text-white dark:text-[#161513] text-xs font-semibold"
+                className="px-3.5 py-1.5 rounded bg-[#292524] dark:bg-[#FFF8F0] text-white dark:text-[#292524] text-xs font-semibold"
               >
                 Next Card
               </button>
@@ -1281,14 +1281,14 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
           <div className="space-y-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div>
-                <h2 className="text-base font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                <h2 className="text-base font-semibold text-[#292524] dark:text-[#FFF8F0]">
                   {languageMode === 'de_only' ? diagram.titleDe : diagram.titleEn}
                 </h2>
-                <p className="text-xs text-[#57534C] dark:text-[#A39E93]">
+                <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
                   Select a label below and tap any blank box on the diagram (or drag on desktop), plus sketch notes below.
                 </p>
               </div>
-              <span className="font-mono text-xs text-[#57534C] dark:text-[#A39E93]">[{diagram.sourceCitation}]</span>
+              <span className="font-mono text-xs text-[#6B655F] dark:text-[#C8BFB5]">[{diagram.sourceCitation}]</span>
             </div>
 
             {/* Label Bank */}
@@ -1304,10 +1304,10 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                     onClick={() => setSelectedLabelChip(chip === selectedLabelChip ? null : chip)}
                     className={`px-3 py-1.5 rounded border text-xs font-mono transition-colors ${
                       selectedLabelChip === chip
-                        ? 'border-[#1C1B19] bg-[#1C1B19] text-white dark:border-[#F0EDE6] dark:bg-[#F0EDE6] dark:text-[#161513]'
+                        ? 'border-[#292524] bg-[#292524] text-white dark:border-[#FFF8F0] dark:bg-[#FFF8F0] dark:text-[#292524]'
                         : isUsed
-                        ? 'border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-[#57534C] dark:text-[#A39E93] line-through'
-                        : 'border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#161513] text-[#1C1B19] dark:text-[#F0EDE6] hover:border-[#1C1B19] dark:hover:border-[#F0EDE6]'
+                        ? 'border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-[#6B655F] dark:text-[#C8BFB5] line-through'
+                        : 'border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#292524] text-[#292524] dark:text-[#FFF8F0] hover:border-[#292524] dark:hover:border-[#FFF8F0]'
                     }`}
                   >
                     {chip}
@@ -1317,15 +1317,15 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
             </div>
 
             {/* Interactive SVG Diagram with Drop Targets */}
-            <div className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#161513] p-4 relative">
+            <div className="rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#292524] p-4 relative">
               <svg viewBox="0 0 520 300" className="w-full max-w-[520px] mx-auto h-auto">
                 {diagram.diagramType === 'flaschenzug' ? (
                   <>
                     {/* Support Beam */}
-                    <line x1="120" y1="24" x2="380" y2="24" stroke="currentColor" strokeWidth="3" className="text-[#1C1B19] dark:text-[#F0EDE6]" />
+                    <line x1="120" y1="24" x2="380" y2="24" stroke="currentColor" strokeWidth="3" className="text-[#292524] dark:text-[#FFF8F0]" />
                     {/* Fixed Pulley */}
-                    <circle cx="250" cy="70" r="24" fill="#FFFFFF" stroke="#1C1B19" strokeWidth="2.2" />
-                    <line x1="250" y1="24" x2="250" y2="70" stroke="currentColor" strokeWidth="2" className="text-[#1C1B19] dark:text-[#F0EDE6]" />
+                    <circle cx="250" cy="70" r="24" fill="#FFFFFF" stroke="#292524" strokeWidth="2.2" />
+                    <line x1="250" y1="24" x2="250" y2="70" stroke="currentColor" strokeWidth="2" className="text-[#292524] dark:text-[#FFF8F0]" />
                     {/* Movable Pulley */}
                     <circle cx="250" cy="176" r="24" fill="#FFFFFF" stroke="#3B5B7A" strokeWidth="2.2" />
                     {/* Ropes */}
@@ -1333,8 +1333,8 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                     <line x1="274" y1="70" x2="274" y2="176" stroke="#3B5B7A" strokeWidth="2" />
                     <line x1="274" y1="70" x2="365" y2="155" stroke="#C62828" strokeWidth="2.5" />
                     {/* Load Block */}
-                    <rect x="220" y="216" width="60" height="36" rx="3" fill="#FFFFFF" stroke="#1C1B19" strokeWidth="2" />
-                    <line x1="250" y1="200" x2="250" y2="216" stroke="currentColor" strokeWidth="2" className="text-[#1C1B19] dark:text-[#F0EDE6]" />
+                    <rect x="220" y="216" width="60" height="36" rx="3" fill="#FFFFFF" stroke="#292524" strokeWidth="2" />
+                    <line x1="250" y1="200" x2="250" y2="216" stroke="currentColor" strokeWidth="2" className="text-[#292524] dark:text-[#FFF8F0]" />
                   </>
                 ) : (
                   <>
@@ -1397,7 +1397,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                               ? '#3A5F4C'
                               : '#C62828'
                             : placed
-                            ? '#1C1B19'
+                            ? '#292524'
                             : '#8B6D38'
                         }
                         strokeDasharray={placed ? undefined : '4 3'}
@@ -1414,7 +1414,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                             ? isCorrect
                               ? '#3A5F4C'
                               : '#C62828'
-                            : '#1C1B19'
+                            : '#292524'
                         }
                       >
                         {placed || 'Tap / Drop Label'}
@@ -1431,7 +1431,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                     setPlacedLabels({});
                     setDiagramChecked(false);
                   }}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-xs text-[#57534C] dark:text-[#A39E93]"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] text-xs text-[#6B655F] dark:text-[#C8BFB5]"
                 >
                   <RotateCcw className="w-3 h-3" />
                   <span>Reset</span>
@@ -1439,7 +1439,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setDiagramChecked(true)}
-                  className="px-3.5 py-1.5 rounded bg-[#1C1B19] dark:bg-[#F0EDE6] text-white dark:text-[#161513] text-xs font-semibold"
+                  className="px-3.5 py-1.5 rounded bg-[#292524] dark:bg-[#FFF8F0] text-white dark:text-[#292524] text-xs font-semibold"
                 >
                   Check Labels
                 </button>
@@ -1463,10 +1463,10 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
         {mode === 'weak_spots' && (
           <div className="space-y-4">
             <div>
-              <h2 className="text-base font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+              <h2 className="text-base font-semibold text-[#292524] dark:text-[#FFF8F0]">
                 Mistake Boss Loop (Weak Spots Deck)
               </h2>
-              <p className="text-xs text-[#57534C] dark:text-[#A39E93]">
+              <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
                 Missed Probe-LEK questions stay locked here until you defeat a fresh variation with new numbers or phrasing.
               </p>
             </div>
@@ -1477,16 +1477,16 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                   key={ws.id}
                   className={`rounded-md border p-4 space-y-2.5 ${
                     ws.cleared
-                      ? 'border-[#3A5F4C]/40 bg-[#FDFCF9] dark:bg-[#262420] opacity-85'
-                      : 'border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B]'
+                      ? 'border-[#3A5F4C]/40 bg-[#FDFCF9] dark:bg-[#3D3835] opacity-85'
+                      : 'border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D]'
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold text-[#C62828] dark:text-[#E05252] px-1.5 py-0.5 rounded border border-[#C62828]/40 dark:border-[#E05252]/40 bg-[#FDFCF9] dark:bg-[#161513]">
+                      <span className="font-mono font-bold text-[#C62828] dark:text-[#E05252] px-1.5 py-0.5 rounded border border-[#C62828]/40 dark:border-[#E05252]/40 bg-[#FDFCF9] dark:bg-[#292524]">
                         {ws.korrekturzeichen}
                       </span>
-                      <span className="text-[#57534C] dark:text-[#A39E93]">
+                      <span className="text-[#6B655F] dark:text-[#C8BFB5]">
                         From {ws.originExam} · Aufgabe {ws.aufgabeId}
                       </span>
                     </div>
@@ -1498,10 +1498,10 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                     )}
                   </div>
 
-                  <p className="text-sm font-medium text-[#1C1B19] dark:text-[#F0EDE6]">
+                  <p className="text-sm font-medium text-[#292524] dark:text-[#FFF8F0]">
                     {languageMode === 'de_only' ? ws.variationPromptDe : ws.variationPromptEn}
                   </p>
-                  <p className="text-[11px] text-[#57534C] dark:text-[#A39E93]">Hint: {ws.hint}</p>
+                  <p className="text-[11px] text-[#6B655F] dark:text-[#C8BFB5]">Hint: {ws.hint}</p>
 
                   {!ws.cleared && (
                     <div className="flex flex-wrap gap-2 pt-1">
@@ -1513,14 +1513,14 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                         }
                         placeholder="Type your full-point variation answer..."
                         aria-label={`Answer for weak spot ${ws.aufgabeId}`}
-                        className="flex-1 min-w-[200px] px-3 py-1.5 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#161513] text-xs font-mono text-[#1C1B19] dark:text-[#F0EDE6]"
+                        className="flex-1 min-w-[200px] px-3 py-1.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#292524] text-xs font-mono text-[#292524] dark:text-[#FFF8F0]"
                       />
                       {onUpdateWeakSpotVariation && (
                         <button
                           type="button"
                           disabled={bossRefreshingId === ws.id}
                           onClick={() => handleRefreshWeakSpotVariation(ws)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6] hover:border-[#1C1B19] dark:hover:border-[#F0EDE6] disabled:opacity-45"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-xs font-medium text-[#292524] dark:text-[#FFF8F0] hover:border-[#292524] dark:hover:border-[#FFF8F0] disabled:opacity-45"
                         >
                           <RotateCcw className="w-3 h-3" />
                           <span>{bossRefreshingId === ws.id ? 'Generating…' : 'New Variation'}</span>
@@ -1558,33 +1558,33 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
         {mode === 'hint_ladder' && ladderCard && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+              <h2 className="text-base font-semibold text-[#292524] dark:text-[#FFF8F0]">
                 2-Step Hint Ladder (Guided Problem Solving)
               </h2>
-              <span className="font-mono text-xs text-[#57534C] dark:text-[#A39E93]">[{ladderCard.sourceCitation}]</span>
+              <span className="font-mono text-xs text-[#6B655F] dark:text-[#C8BFB5]">[{ladderCard.sourceCitation}]</span>
             </div>
-            <p className="text-base font-medium text-[#1C1B19] dark:text-[#F0EDE6]">
+            <p className="text-base font-medium text-[#292524] dark:text-[#FFF8F0]">
               {languageMode === 'de_only' ? ladderCard.frontDe : ladderCard.frontEn}
             </p>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => setLadderStep(1)}
-                className="px-3 py-1.5 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6]"
+                className="px-3 py-1.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-xs font-medium text-[#292524] dark:text-[#FFF8F0]"
               >
                 Step 1: Rule / Concept
               </button>
               <button
                 type="button"
                 onClick={() => setLadderStep(2)}
-                className="px-3 py-1.5 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6]"
+                className="px-3 py-1.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-xs font-medium text-[#292524] dark:text-[#FFF8F0]"
               >
                 Step 2: First Setup Step
               </button>
               <button
                 type="button"
                 onClick={() => setLadderStep(3)}
-                className="px-3.5 py-1.5 rounded bg-[#1C1B19] dark:bg-[#F0EDE6] text-white dark:text-[#161513] text-xs font-semibold"
+                className="px-3.5 py-1.5 rounded bg-[#292524] dark:bg-[#FFF8F0] text-white dark:text-[#292524] text-xs font-semibold"
               >
                 Step 3: Full Solution
               </button>
@@ -1594,13 +1594,13 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                   setLadderIdx((i) => i + 1);
                   setLadderStep(0);
                 }}
-                className="ml-auto text-xs font-medium text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]"
+                className="ml-auto text-xs font-medium text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]"
               >
                 Next Question →
               </button>
             </div>
             {ladderStep >= 1 && (
-              <div className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-4 space-y-2 text-xs text-[#1C1B19] dark:text-[#F0EDE6]">
+              <div className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-4 space-y-2 text-xs text-[#292524] dark:text-[#FFF8F0]">
                 <div>
                   <strong>Hint 1:</strong> {ladderCard.hint1De}
                 </div>
@@ -1610,7 +1610,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                   </div>
                 )}
                 {ladderStep >= 3 && (
-                  <div className="pt-2 border-t border-[#E6E3DC] dark:border-[#33302A] font-semibold">
+                  <div className="pt-2 border-t border-[#EAE2D8] dark:border-[#443E3A] font-semibold">
                     Solution: {ladderCard.backDe}
                   </div>
                 )}
@@ -1624,14 +1624,14 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-base font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                <h2 className="text-base font-semibold text-[#292524] dark:text-[#FFF8F0]">
                   {bootcampTitle}
                 </h2>
-                <p className="text-xs text-[#57534C] dark:text-[#A39E93]">{bootcampSubtitle}</p>
+                <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">{bootcampSubtitle}</p>
               </div>
-              <div className="flex items-center gap-3 font-mono text-xs tabular-nums text-[#1C1B19] dark:text-[#F0EDE6]">
+              <div className="flex items-center gap-3 font-mono text-xs tabular-nums text-[#292524] dark:text-[#FFF8F0]">
                 <span>Score: {bootcampScore}</span>
-                <span className="px-2.5 py-1 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] font-bold">
+                <span className="px-2.5 py-1 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] font-bold">
                   {Math.floor(bootcampSec / 60)}:{String(bootcampSec % 60).padStart(2, '0')}
                 </span>
                 <button
@@ -1641,7 +1641,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                     setBootcampScore(0);
                     setBootcampRunning((r) => !r);
                   }}
-                  className="px-3 py-1 rounded bg-[#1C1B19] dark:bg-[#F0EDE6] text-white dark:text-[#161513] font-sans font-semibold"
+                  className="px-3 py-1 rounded bg-[#292524] dark:bg-[#FFF8F0] text-white dark:text-[#292524] font-sans font-semibold"
                 >
                   {bootcampRunning ? 'Pause' : 'Start 2-Min Drill'}
                 </button>
@@ -1650,12 +1650,12 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
 
             <form
               onSubmit={handleBootcampSubmit}
-              className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-5 space-y-3"
+              className="rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-5 space-y-3"
             >
-              <div className="text-[11px] font-mono uppercase text-[#57534C] dark:text-[#A39E93]">
+              <div className="text-[11px] font-mono uppercase text-[#6B655F] dark:text-[#C8BFB5]">
                 {currentBootcampQ.category} Trap Drill
               </div>
-              <div className="text-lg font-bold text-[#1C1B19] dark:text-[#F0EDE6] font-mono">
+              <div className="text-lg font-bold text-[#292524] dark:text-[#FFF8F0] font-mono">
                 {currentBootcampQ.prompt}
               </div>
               <div className="flex flex-wrap gap-2">
@@ -1665,7 +1665,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                   onChange={(e) => setBootcampInput(e.target.value)}
                   placeholder="Type answer fast & press Enter..."
                   aria-label="Silly error drill answer"
-                  className="flex-1 min-w-[200px] px-3 py-2 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#161513] font-mono text-sm text-[#1C1B19] dark:text-[#F0EDE6]"
+                  className="flex-1 min-w-[200px] px-3 py-2 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#292524] font-mono text-sm text-[#292524] dark:text-[#FFF8F0]"
                 />
                 <button
                   type="submit"
@@ -1701,10 +1701,10 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
         {mode === 'voice_dump' && (
           <div className="space-y-4">
             <div>
-              <h2 className="text-base font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+              <h2 className="text-base font-semibold text-[#292524] dark:text-[#FFF8F0]">
                 Voice-to-Flashcard Brain Dump (30-Sec Post-Class)
               </h2>
-              <p className="text-xs text-[#57534C] dark:text-[#A39E93]">
+              <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
                 Record a quick note when the teacher drops a hint (“That will be on the LEK”). Automatically turns it into a flashcard and bumps LEK Predictor priority.
               </p>
             </div>
@@ -1714,7 +1714,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
               value={voiceTranscript}
               onChange={(e) => setVoiceTranscript(e.target.value)}
               aria-label="Post-class voice note transcript"
-              className="w-full rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#161513] p-3 text-xs text-[#1C1B19] dark:text-[#F0EDE6]"
+              className="w-full rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#292524] p-3 text-xs text-[#292524] dark:text-[#FFF8F0]"
             />
 
             <div className="flex flex-wrap items-center gap-2">
@@ -1727,7 +1727,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                     () => setRecordingDump(false)
                   );
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6]"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-xs font-medium text-[#292524] dark:text-[#FFF8F0]"
               >
                 <Mic className="w-3.5 h-3.5 text-[#C62828] dark:text-[#E05252]" />
                 <span>{recordingDump ? 'Recording & Transcribing…' : 'Record Voice Note'}</span>
@@ -1736,14 +1736,14 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
               <button
                 type="button"
                 onClick={handleProcessVoiceDump}
-                className="px-4 py-2 rounded bg-[#1C1B19] dark:bg-[#F0EDE6] text-white dark:text-[#161513] text-xs font-semibold hover:bg-[#33312E]"
+                className="px-4 py-2 rounded bg-[#292524] dark:bg-[#FFF8F0] text-white dark:text-[#292524] text-xs font-semibold hover:bg-[#33312E]"
               >
                 File into {subject.name} + Create Flashcard + Bump Predictor
               </button>
             </div>
 
             {dumpSavedMsg && (
-              <div className="rounded border border-[#3A5F4C]/40 bg-[#FDFCF9] dark:bg-[#262420] px-3.5 py-2.5 text-xs text-[#3A5F4C] dark:text-[#86C79C] flex items-center gap-2">
+              <div className="rounded border border-[#3A5F4C]/40 bg-[#FDFCF9] dark:bg-[#3D3835] px-3.5 py-2.5 text-xs text-[#3A5F4C] dark:text-[#86C79C] flex items-center gap-2">
                 <Check className="w-4 h-4 shrink-0" />
                 <span>{dumpSavedMsg}</span>
               </div>
@@ -1755,10 +1755,10 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
         {mode === 'memory_hooks' && (
           <div className="space-y-4">
             <div>
-              <h2 className="text-base font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+              <h2 className="text-base font-semibold text-[#292524] dark:text-[#FFF8F0]">
                 Weird-But-Sticky Memory Hooks (1-Sentence Mnemonics)
               </h2>
-              <p className="text-xs text-[#57534C] dark:text-[#A39E93]">
+              <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
                 Short, memorable hooks anchored to your uploaded notes for formulas, dates, Biology terms, and rules.
               </p>
             </div>
@@ -1770,12 +1770,12 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                 onChange={(e) => setHookTerm(e.target.value)}
                 placeholder={hookPlaceholder}
                 aria-label="Term for memory hook"
-                className="flex-1 min-w-[220px] px-3 py-2 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#161513] text-xs text-[#1C1B19] dark:text-[#F0EDE6]"
+                className="flex-1 min-w-[220px] px-3 py-2 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#292524] text-xs text-[#292524] dark:text-[#FFF8F0]"
               />
               <button
                 type="submit"
                 disabled={hookBusy}
-                className="px-4 py-2 rounded bg-[#1C1B19] dark:bg-[#F0EDE6] text-white dark:text-[#161513] text-xs font-semibold"
+                className="px-4 py-2 rounded bg-[#292524] dark:bg-[#FFF8F0] text-white dark:text-[#292524] text-xs font-semibold"
               >
                 {hookBusy ? 'Building…' : 'Build Sticky Hook'}
               </button>
@@ -1785,13 +1785,13 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
               {safeArray(subject.memoryHooks).map((mh) => (
                 <div
                   key={mh.id}
-                  className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-3.5 space-y-1"
+                  className="rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-3.5 space-y-1"
                 >
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">{mh.term}</span>
-                    <span className="font-mono text-[10px] text-[#57534C] dark:text-[#A39E93]">[{mh.sourceCitation}]</span>
+                    <span className="font-semibold text-[#292524] dark:text-[#FFF8F0]">{mh.term}</span>
+                    <span className="font-mono text-[10px] text-[#6B655F] dark:text-[#C8BFB5]">[{mh.sourceCitation}]</span>
                   </div>
-                  <p className="text-xs text-[#57534C] dark:text-[#A39E93] leading-relaxed">{mh.hook}</p>
+                  <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5] leading-relaxed">{mh.hook}</p>
                 </div>
               ))}
             </div>
@@ -1803,10 +1803,10 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-base font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                <h2 className="text-base font-semibold text-[#292524] dark:text-[#FFF8F0]">
                   Oral Exam / Mitarbeit Simulator (3-Min Cold-Call)
                 </h2>
-                <p className="text-xs text-[#57534C] dark:text-[#A39E93]">
+                <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
                   Practice answering real teacher cold-call questions clearly to boost your mündliche Note.
                 </p>
               </div>
@@ -1817,21 +1817,21 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                   setOralAnswer('');
                   setOralFeedback(null);
                 }}
-                className="text-xs font-medium text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]"
+                className="text-xs font-medium text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]"
               >
                 Next Cold-Call →
               </button>
             </div>
 
-            <div className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-4 space-y-1">
-              <div className="text-[11px] font-mono text-[#57534C] dark:text-[#A39E93]">
+            <div className="rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-4 space-y-1">
+              <div className="text-[11px] font-mono text-[#6B655F] dark:text-[#C8BFB5]">
                 {subject.teacherDna.teacherName} asks · [{activeOral.sourceCitation}]
               </div>
-              <p className="font-serif text-base font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+              <p className="font-serif text-base font-semibold text-[#292524] dark:text-[#FFF8F0]">
                 {activeOral.promptDe}
               </p>
               {languageMode === 'en_de' && (
-                <p className="text-xs text-[#57534C] dark:text-[#A39E93]">{activeOral.promptEn}</p>
+                <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">{activeOral.promptEn}</p>
               )}
             </div>
 
@@ -1841,7 +1841,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
               onChange={(e) => setOralAnswer(e.target.value)}
               placeholder="Speak or type your spoken classroom answer..."
               aria-label="Oral exam response"
-              className="w-full rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#161513] p-3 text-xs text-[#1C1B19] dark:text-[#F0EDE6]"
+              className="w-full rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#292524] p-3 text-xs text-[#292524] dark:text-[#FFF8F0]"
             />
 
             <div className="flex flex-wrap gap-2">
@@ -1853,7 +1853,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                     () => {}
                   )
                 }
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6]"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-xs font-medium text-[#292524] dark:text-[#FFF8F0]"
               >
                 <Mic className="w-3.5 h-3.5" />
                 <span>Answer by Voice</span>
@@ -1862,16 +1862,16 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                 type="button"
                 onClick={handleCheckOral}
                 disabled={oralBusy}
-                className="px-4 py-2 rounded bg-[#1C1B19] dark:bg-[#F0EDE6] text-white dark:text-[#161513] text-xs font-semibold disabled:opacity-45"
+                className="px-4 py-2 rounded bg-[#292524] dark:bg-[#FFF8F0] text-white dark:text-[#292524] text-xs font-semibold disabled:opacity-45"
               >
                 {oralBusy ? 'Evaluating…' : 'Evaluate Mitarbeit Response'}
               </button>
             </div>
 
             {oralFeedback && (
-              <div className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-4 space-y-2 text-xs animate-ink-reveal">
+              <div className="rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-4 space-y-2 text-xs animate-ink-reveal">
                 {oralFeedback.clarityFeedback && (
-                  <p className="font-medium text-[#1C1B19] dark:text-[#F0EDE6]">{oralFeedback.clarityFeedback}</p>
+                  <p className="font-medium text-[#292524] dark:text-[#FFF8F0]">{oralFeedback.clarityFeedback}</p>
                 )}
                 <div className="text-[#3A5F4C] dark:text-[#86C79C] font-semibold">
                   Used Fachbegriffe: {oralFeedback.nailed.join(', ') || 'None yet'}
@@ -1882,9 +1882,9 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                   </div>
                 )}
                 {oralFeedback.upgradeTip && (
-                  <p className="text-[#57534C] dark:text-[#A39E93]">{oralFeedback.upgradeTip}</p>
+                  <p className="text-[#6B655F] dark:text-[#C8BFB5]">{oralFeedback.upgradeTip}</p>
                 )}
-                <div className="text-[#57534C] dark:text-[#A39E93] pt-1 border-t border-[#E6E3DC] dark:border-[#33302A]">
+                <div className="text-[#6B655F] dark:text-[#C8BFB5] pt-1 border-t border-[#EAE2D8] dark:border-[#443E3A]">
                   <strong>Model spoken answer: </strong>
                   {activeOral.modelAnswerDe}
                 </div>

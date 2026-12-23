@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import type { LanguageMode, MainView } from '../types/study';
+import { ZenoLogo } from './brand/ZenoLogo';
 
 export interface SidebarNavItem {
   id: MainView;
@@ -146,7 +147,7 @@ export const SubjectSidebar: React.FC<SubjectSidebarProps> = ({
       label: 'Account & Scales',
       labelDe: 'Konto & Noten',
       icon: <Settings aria-hidden="true" />,
-      matchesViews: ['settings', 'legal_impressum', 'legal_datenschutz'],
+      matchesViews: ['settings', 'login', 'legal_impressum', 'legal_datenschutz'],
     },
   ];
 
@@ -206,7 +207,7 @@ export const SubjectSidebar: React.FC<SubjectSidebarProps> = ({
         className="lh-drawer no-print animate-backdrop-in"
         role="dialog"
         aria-modal="true"
-        aria-label="Lernheft Navigation"
+        aria-label="Zeno Navigation"
         onClick={(e) => {
           if (e.target === e.currentTarget) onCloseMobile?.();
         }}
@@ -217,15 +218,13 @@ export const SubjectSidebar: React.FC<SubjectSidebarProps> = ({
             style={{ borderColor: 'var(--border)' }}
           >
             <div className="flex items-center gap-2.5">
-              <div className="lh-mark" aria-hidden="true">
-                L
-              </div>
+              <ZenoLogo variant="icon" size={28} />
               <div className="leading-tight">
                 <strong className="block font-serif text-[16px]" style={{ color: 'var(--ink)' }}>
-                  Lernheft
+                  Zeno
                 </strong>
                 <span className="block text-[11px]" style={{ color: 'var(--subtle)' }}>
-                  Editorial Study Desk
+                  {isDe ? 'Ruhiger Lernplatz' : 'Calm Study Desk'}
                 </span>
               </div>
             </div>
@@ -254,7 +253,7 @@ export const SubjectSidebar: React.FC<SubjectSidebarProps> = ({
             </button>
           )}
 
-          <nav aria-label="Mobile Lernheft navigation" className="flex-1 overflow-y-auto flex flex-col gap-0.5">
+          <nav aria-label="Mobile Zeno navigation" className="flex-1 overflow-y-auto flex flex-col gap-0.5">
             {renderSection('core', isDe ? 'Start' : 'Core', true)}
             {renderSection('exam', isDe ? 'Prüfung' : 'Exam Tools', true)}
             {renderSection('system', isDe ? 'System' : 'System', true)}
@@ -266,7 +265,7 @@ export const SubjectSidebar: React.FC<SubjectSidebarProps> = ({
 
   return (
     <aside
-      aria-label="Lernheft Navigation"
+      aria-label="Zeno Navigation"
       className={`lh-rail no-print ${pinned ? 'pinned' : ''}`}
     >
       <button
@@ -274,14 +273,12 @@ export const SubjectSidebar: React.FC<SubjectSidebarProps> = ({
         disabled={strictExamLocked}
         onClick={() => onSelectView('home')}
         className="lh-brand-row w-full text-left bg-transparent border-0"
-        title="Lernheft Home"
+        title="Zeno Home"
       >
-        <div className="lh-mark" aria-hidden="true">
-          L
-        </div>
+        <ZenoLogo variant="icon" size={28} />
         <div className="lh-brand-txt">
-          <strong>Lernheft</strong>
-          <span>Editorial Study Desk</span>
+          <strong>Zeno</strong>
+          <span>{isDe ? 'Ruhiger Lernplatz' : 'Calm Study Desk'}</span>
         </div>
       </button>
 

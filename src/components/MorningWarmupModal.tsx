@@ -51,15 +51,15 @@ export const MorningWarmupModal: React.FC<MorningWarmupModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="5-Minute Morning Warm-Up"
-      className="fixed inset-0 z-50 bg-[#1C1B19]/45 dark:bg-black/70 flex items-center justify-center p-4 animate-backdrop-in"
+      className="fixed inset-0 z-50 bg-[#292524]/45 dark:bg-black/70 flex items-center justify-center p-4 animate-backdrop-in"
     >
-      <div className="w-full max-w-xl rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] overflow-hidden shadow-[0_18px_48px_rgba(28,27,25,0.16)] dark:shadow-[0_20px_56px_rgba(0,0,0,0.48)] animate-modal-in">
-        <div className="px-5 py-3.5 border-b border-[#E6E3DC] dark:border-[#33302A] flex items-center justify-between">
+      <div className="w-full max-w-xl rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] overflow-hidden shadow-[0_18px_48px_rgba(28,27,25,0.16)] dark:shadow-[0_20px_56px_rgba(0,0,0,0.48)] animate-modal-in">
+        <div className="px-5 py-3.5 border-b border-[#EAE2D8] dark:border-[#443E3A] flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+            <h2 className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0]">
               5-Minute Morning Warm-Up · {closestSubject.name}
             </h2>
-            <p className="text-[11px] text-[#57534C] dark:text-[#A39E93]">
+            <p className="text-[11px] text-[#6B655F] dark:text-[#C8BFB5]">
               Closest upcoming LEK: {closestSubject.upcomingLekDate} ({days} days away)
             </p>
           </div>
@@ -70,21 +70,21 @@ export const MorningWarmupModal: React.FC<MorningWarmupModalProps> = ({
               onClose();
             }}
             aria-label="Close morning warm-up"
-            className="p-1 text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]"
+            className="p-1 text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <div className="p-5 space-y-4">
-          <div className="flex items-center justify-between text-xs text-[#57534C] dark:text-[#A39E93]">
+          <div className="flex items-center justify-between text-xs text-[#6B655F] dark:text-[#C8BFB5]">
             <span className="font-mono tabular-nums">
               Card {Math.min(idx + 1, cards.length)} / {cards.length}
             </span>
             <button
               type="button"
               onClick={handleAudioRecap}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6]"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-xs font-medium text-[#292524] dark:text-[#FFF8F0]"
             >
               {speaking ? <Square className="w-3 h-3 text-[#C62828] dark:text-[#E05252]" /> : <Volume2 className="w-3 h-3" />}
               <span>{speaking ? 'Stop 2-Min Audio Recap' : 'Play 2-Min Audio Recap'}</span>
@@ -92,23 +92,23 @@ export const MorningWarmupModal: React.FC<MorningWarmupModalProps> = ({
           </div>
 
           {current ? (
-            <div className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-5 space-y-3">
-              <div className="text-[11px] font-mono text-[#57534C] dark:text-[#A39E93]">
+            <div className="rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-5 space-y-3">
+              <div className="text-[11px] font-mono text-[#6B655F] dark:text-[#C8BFB5]">
                 {current.topicLabel} · [{current.sourceCitation}]
               </div>
-              <div className="text-base font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+              <div className="text-base font-semibold text-[#292524] dark:text-[#FFF8F0]">
                 {languageMode === 'de_only' ? current.frontDe : current.frontEn}
               </div>
 
               {revealed ? (
-                <div className="pt-3 border-t border-[#E6E3DC] dark:border-[#33302A] text-xs text-[#1C1B19] dark:text-[#F0EDE6] leading-relaxed">
+                <div className="pt-3 border-t border-[#EAE2D8] dark:border-[#443E3A] text-xs text-[#292524] dark:text-[#FFF8F0] leading-relaxed">
                   {languageMode === 'de_only' ? current.backDe : current.backEn}
                 </div>
               ) : (
                 <button
                   type="button"
                   onClick={() => setRevealed(true)}
-                  className="px-3.5 py-1.5 rounded bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513] text-xs font-semibold"
+                  className="px-3.5 py-1.5 rounded bg-[#292524] text-white dark:bg-[#FFF8F0] dark:text-[#292524] text-xs font-semibold"
                 >
                   Reveal Answer
                 </button>
@@ -117,8 +117,8 @@ export const MorningWarmupModal: React.FC<MorningWarmupModalProps> = ({
           ) : (
             <div className="text-center py-6 space-y-2">
               <Check className="w-6 h-6 text-[#3A5F4C] dark:text-[#86C79C] mx-auto" />
-              <div className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">Warm-Up Complete</div>
-              <p className="text-xs text-[#57534C] dark:text-[#A39E93]">Ready for class or your next study block.</p>
+              <div className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0]">Warm-Up Complete</div>
+              <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">Ready for class or your next study block.</p>
             </div>
           )}
 
@@ -139,7 +139,7 @@ export const MorningWarmupModal: React.FC<MorningWarmupModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513] text-xs font-semibold"
+                className="px-4 py-2 rounded bg-[#292524] text-white dark:bg-[#FFF8F0] dark:text-[#292524] text-xs font-semibold"
               >
                 Close
               </button>

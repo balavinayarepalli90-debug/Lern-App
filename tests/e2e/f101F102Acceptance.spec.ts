@@ -15,7 +15,7 @@ test('Biology sources drawer renders without an API key and exam mode locks navi
   await page.getByRole('menuitem', { name: 'Strict Exam Mode (Timer Lock)' }).click();
   await page.getByRole('button', { name: 'Lock Paper & Start Timer' }).click();
   await openMenuIfNeeded(page);
-  const navName = (page.viewportSize()?.width ?? 1365) <= 720 ? 'Mobile Lernheft navigation' : 'Primary navigation';
+  const navName = (page.viewportSize()?.width ?? 1365) <= 720 ? 'Mobile Zeno navigation' : 'Primary navigation';
   await expect(page.getByRole('navigation', { name: navName }).getByRole('button', { name: /Subjects$/ })).toBeDisabled();
 });
 
