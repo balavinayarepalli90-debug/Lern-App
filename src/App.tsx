@@ -42,7 +42,16 @@ import { SubjectSidebar } from './components/SubjectSidebar';
 import { HomeChatView } from './components/HomeChatView';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { safeArray } from './lib/safeArray';
-import { pathForView, viewFromPath } from './lib/appRoutes';
+import { pathForView, surfaceFromPath, viewFromPath, type AppSurface } from './lib/appRoutes';
+import {
+  applyDocumentLang,
+  languageModeFromLang,
+  langFromLanguageMode,
+  persistLang,
+  readStoredLang,
+  type ZenoLang,
+} from './lib/i18n';
+import { applyTheme, persistThemePreference, readThemePreference, resolveTheme } from './lib/zenoTheme';
 import {
   CONSENT_CHANGED_EVENT,
   readDsgvoConsent,
@@ -121,6 +130,7 @@ const FocusedQuizRunner = React.lazy(() =>
 const LegalPagesView = React.lazy(() =>
   import('./components/LegalPagesView').then((m) => ({ default: m.LegalPagesView }))
 );
+const LandingPage = React.lazy(() => import('./pages/LandingPage'));
 const ConsentGateModal = React.lazy(() =>
   import('./components/ConsentGateModal').then((m) => ({ default: m.ConsentGateModal }))
 );
@@ -162,6 +172,7 @@ const SIDEBAR_PINNED_STORAGE_KEY = 'lernheft_sidebar_pinned';
 function loadPersistedState(): AppState {
   // New installs start empty (no fake grades/inbox/folders). Tests still use createInitialAppState().
   const defaults = createFreshAppState();
+  defaults.languageMode = languageModeFromLang(readStoredLang());
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaults;
@@ -170,6 +181,7 @@ function loadPersistedState(): AppState {
       return {
         ...defaults,
         ...parsed,
+        languageMode: languageModeFromLang(readStoredLang()),
         userProfile: {
           ...defaults.userProfile,
           ...(parsed.userProfile ?? {}),
@@ -310,13 +322,12 @@ function buildSubjectAwareHomeworkWeakSpot(subject: SubjectHub, src: GroundedSou
 export default function App() {
   const [state, setState] = useState<AppState>(() => loadPersistedState());
   const [strictExamLocked, setStrictExamLocked] = useState(false);
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    try {
-      return localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
-    } catch {
-      return 'light';
-    }
-  });
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => resolveTheme(readThemePreference()));
+  const [surface, setSurface] = useState<AppSurface>(() =>
+    typeof window === 'undefined'
+      ? 'landing'
+      : surfaceFromPath(window.location.pathname, window.location.hash)
+  );
   const [sidebarPinned, setSidebarPinned] = useState<boolean>(() => {
     try {
       return localStorage.getItem(SIDEBAR_PINNED_STORAGE_KEY) === 'true';
@@ -580,14 +591,19 @@ export default function App() {
     };
   }, [state, theme, cloudUser]);
 
-  // Sync <html lang="de" | "en"> dynamically for WCAG 2.1 AA
+  // i18n + surface: initialize AFTER all useState declarations (avoid TDZ on boot)
+  const zenoLang: ZenoLang = langFromLanguageMode(state.languageMode);
+
   useEffect(() => {
-    document.documentElement.lang = state.languageMode === 'de_only' ? 'de' : 'en';
-  }, [state.languageMode]);
+    applyDocumentLang(zenoLang);
+    persistLang(zenoLang);
+  }, [zenoLang]);
 
   // Sync every sidebar/tool view with browser URL history (pushState / popstate)
   useEffect(() => {
     const syncRouteFromLocation = () => {
+      const nextSurface = surfaceFromPath(window.location.pathname, window.location.hash);
+      setSurface(nextSurface);
       const target = viewFromPath(window.location.pathname, window.location.hash);
       if (!target) return;
       setState((prev) => (prev.activeView === target ? prev : { ...prev, activeView: target }));
@@ -615,11 +631,7 @@ export default function App() {
     root.setAttribute('data-reduced', String(state.accessibility.reducedMotion));
     root.classList.toggle('a11y-large-buttons', state.accessibility.largeButtons);
     root.setAttribute('data-bigtap', String(state.accessibility.largeButtons));
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, theme);
-    } catch {
-      // Ignore storage errors
-    }
+    applyTheme(theme);
   }, [theme, state.accessibility]);
 
   // Reading Ruler cursor tracker (F86)
@@ -835,6 +847,7 @@ export default function App() {
       if (nextPath && current !== nextPath) {
         window.history.pushState({ view }, '', nextPath);
       }
+      setSurface(surfaceFromPath(nextPath));
     }
   }, [strictExamLocked]);
 
@@ -1826,6 +1839,112 @@ export default function App() {
   };
 
   const showRightSourcesRail = !distractionFree && state.activeView === 'workspace';
+
+  const goToLanding = () => {
+    setSurface('landing');
+    if (typeof window !== 'undefined' && window.history?.pushState) {
+      window.history.pushState({}, '', '/');
+    }
+  };
+
+  if (surface === 'landing') {
+    return (
+      <>
+        <Suspense fallback={<PaperSkeleton />}>
+          <LandingPage
+            lang={zenoLang}
+            onLangChange={(next) => {
+              persistLang(next);
+              applyDocumentLang(next);
+              setState((prev) => ({
+                ...prev,
+                languageMode: languageModeFromLang(next),
+              }));
+            }}
+            theme={theme}
+            onThemeChange={(next) => {
+              setTheme(next);
+              persistThemePreference(next);
+            }}
+            onSignIn={() => handleSelectView('login')}
+            onCreateAccount={() => handleSelectView('login')}
+            onOpenApp={() => handleSelectView('home')}
+            onOpenLegal={(page) =>
+              handleSelectView(page === 'impressum' ? 'legal_impressum' : 'legal_datenschutz')
+            }
+            onOpenPrivacySettings={() => {
+              setConsentReason('settings');
+              setConsentOpen(true);
+            }}
+          />
+        </Suspense>
+        {consentOpen && (
+          <Suspense fallback={null}>
+            <ConsentGateModal
+              open={consentOpen}
+              languageMode={state.languageMode}
+              currentConsent={dsgvoConsent}
+              contextReason={consentReason}
+              onSaveConsent={(next) => {
+                setDsgvoConsent(next);
+                setConsentOpen(false);
+                if (consentResolverRef.current) {
+                  const resolve = consentResolverRef.current;
+                  consentResolverRef.current = null;
+                  resolve(next);
+                }
+              }}
+              onOpenLegal={(page) => {
+                setConsentOpen(false);
+                handleSelectView(page === 'impressum' ? 'legal_impressum' : 'legal_datenschutz');
+              }}
+              onClose={() => setConsentOpen(false)}
+            />
+          </Suspense>
+        )}
+      </>
+    );
+  }
+
+  if (surface === 'legal_impressum' || surface === 'legal_datenschutz') {
+    return (
+      <div className="min-h-dvh bg-[var(--bg)] text-[var(--ink)] px-4">
+        <Suspense fallback={<PaperSkeleton />}>
+          <LegalPagesView
+            page={surface === 'legal_impressum' ? 'impressum' : 'datenschutz'}
+            languageMode={state.languageMode}
+            onSwitchPage={(p) =>
+              handleSelectView(p === 'impressum' ? 'legal_impressum' : 'legal_datenschutz')
+            }
+            onBack={goToLanding}
+            onOpenConsent={() => {
+              setConsentReason('settings');
+              setConsentOpen(true);
+            }}
+          />
+        </Suspense>
+        {consentOpen && (
+          <Suspense fallback={null}>
+            <ConsentGateModal
+              open={consentOpen}
+              languageMode={state.languageMode}
+              currentConsent={dsgvoConsent}
+              contextReason={consentReason}
+              onSaveConsent={(next) => {
+                setDsgvoConsent(next);
+                setConsentOpen(false);
+              }}
+              onOpenLegal={(page) => {
+                setConsentOpen(false);
+                handleSelectView(page === 'impressum' ? 'legal_impressum' : 'legal_datenschutz');
+              }}
+              onClose={() => setConsentOpen(false)}
+            />
+          </Suspense>
+        )}
+      </div>
+    );
+  }
 
   return (
     <>
