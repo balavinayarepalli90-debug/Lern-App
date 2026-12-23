@@ -393,7 +393,7 @@ const DISCREPANCY_RULES: DiscrepancyRule[] = [
     issueType: 'wrong_formula',
     severity: 'error',
     pattern: /\(\s*a\s*\+\s*b\s*\)\s*(?:\^2|²)\s*=\s*a\s*(?:\^2|²)\s*\+\s*b\s*(?:\^2|²)(?!\s*\+\s*2)/i,
-    encyclopediaFact: 'First binomial formula: (a + b)² = a² + 2ab + b² — the middle term + 2ab is mandatory.',
+    encyclopediaFact: 'First binomial formula: (a + b)² = a² + 2ab + b² - the middle term + 2ab is mandatory.',
     encyclopediaSource: 'Wikipedia (DE) / Duden Basiswissen Mathematik',
     fixSuggestion: 'Rewrite (a + b)² = a² + 2ab + b².',
   },
@@ -470,7 +470,7 @@ export function extractNoteSnippets(sources: GroundedSource[]): CrossCheckNoteSn
           ...(pg.fachbegriffe ?? []),
         ]
           .filter(Boolean)
-          .join(' — ');
+          .join(' - ');
         out.push({
           citation: `${src.shortCitation} S. ${pg.pageNumber}`,
           fileName: src.fileName,
@@ -633,8 +633,8 @@ export function runLocalEncyclopediaCrossCheck(params: {
   const summary =
     discrepancies.length > 0
       ? isDe
-        ? `${discrepancies.length} Abweichung(en) zwischen deinen Notizen und den Fachquellen gefunden — bitte vor der Arbeit korrigieren.`
-        : `Found ${discrepancies.length} discrepancy(ies) between your notes and encyclopedia references — fix these before your test.`
+        ? `${discrepancies.length} Abweichung(en) zwischen deinen Notizen und den Fachquellen gefunden - bitte vor der Arbeit korrigieren.`
+        : `Found ${discrepancies.length} discrepancy(ies) between your notes and encyclopedia references - fix these before your test.`
       : verifiedMatches.length > 0
         ? isDe
           ? `Deine ${params.subjectName}-Notizen stimmen in ${verifiedMatches.length} Kernpunkt(en) mit den Fachquellen überein.${

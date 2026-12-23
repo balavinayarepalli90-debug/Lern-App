@@ -65,7 +65,7 @@ function getReverseQuizItems(subjectId: string): ReverseQuizItem[] {
           hiddenTarget: 'Bedeutung von n',
           options: ['y-Achsenabschnitt (0 | n)', 'Steigung der Geraden', 'Nullstelle auf der x-Achse', 'Radius des Kreises'],
           correctIndex: 0,
-          explanation: 'Setzt man x = 0 ein, erhält man f(0) = n — dort schneidet die Gerade die y-Achse.',
+          explanation: 'Setzt man x = 0 ein, erhält man f(0) = n - dort schneidet die Gerade die y-Achse.',
         },
         {
           id: 'rq-math-2',
@@ -430,7 +430,7 @@ export const ActiveLabAddons: React.FC<ActiveLabAddonsProps> = ({ subject, langu
             </div>
             <p className="leading-relaxed">
               {subject.id === 'biology'
-                ? 'Picture each digestive enzyme as a specialized pair of scissors whose handle only fits one exact nutrient shape — after cutting, the scissors stay intact and keep working.'
+                ? 'Picture each digestive enzyme as a specialized pair of scissors whose handle only fits one exact nutrient shape - after cutting, the scissors stay intact and keep working.'
                 : subject.id === 'math'
                 ? 'Read f(x) = m·x + n like walking up stairs: start on floor n on the y-axis, then every step right moves you up or down by m.'
                 : subject.id === 'german' || subject.id === 'english'
@@ -699,7 +699,7 @@ export const ActiveLabAddons: React.FC<ActiveLabAddonsProps> = ({ subject, langu
                   {essayClaim.trim().length >= 8 &&
                   essayEvidence.trim().length >= 8 &&
                   essayExplanation.trim().length >= 8
-                    ? 'Complete 3-B paragraph — full credit structure!'
+                    ? 'Complete 3-B paragraph - full credit structure!'
                     : 'Fill all 3 steps (min. 1 full phrase each) to avoid half-point deductions.'}
                 </span>
               )}

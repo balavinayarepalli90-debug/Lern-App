@@ -499,8 +499,8 @@ export async function generateMistakePodcast(subject: SubjectHub): Promise<
       speaker: 'Ben',
       text:
         deductions.length > 0
-          ? `Wir schauen uns deine ${deductions.length} Rotstift-Stellen an — angefangen bei Aufgabe ${deductions[0].aufgabe} (${deductions[0].mark}).`
-          : 'Diesmal gab es keine Rotstift-Abzüge — wir wiederholen kurz deine wichtigsten Fachbegriffe!',
+          ? `Wir schauen uns deine ${deductions.length} Rotstift-Stellen an - angefangen bei Aufgabe ${deductions[0].aufgabe} (${deductions[0].mark}).`
+          : 'Diesmal gab es keine Rotstift-Abzüge - wir wiederholen kurz deine wichtigsten Fachbegriffe!',
     },
     ...deductions.slice(0, 3).map((d, idx) => ({
       speaker: (idx % 2 === 0 ? 'Lina' : 'Ben') as 'Lina' | 'Ben',
@@ -573,7 +573,7 @@ export async function evaluateFeynmanExplanation(params: {
       feedback:
         skippedKeywords.length === 0
           ? 'Stark erklärt! Alle erwarteten Lehrer-Fachbegriffe sind sauber eingebaut.'
-          : `Guter Ansatz — für volle Punkte bei ${params.subject.teacherDna.teacherName} fehlen noch: ${skippedKeywords.join(', ')}.`,
+          : `Guter Ansatz - für volle Punkte bei ${params.subject.teacherDna.teacherName} fehlen noch: ${skippedKeywords.join(', ')}.`,
       modelSentenceDe: `Volle Punkte: Verknüpfe ${params.expectedKeywords.join(' + ')} klar in einem Ursache-Wirkungs-Satz.`,
     },
   };
@@ -714,7 +714,7 @@ export async function createMemoryHook(params: {
     data: {
       id: `mh-${Date.now()}`,
       term: params.term,
-      hook: `Eselsbrücke für „${params.term}“: Stell dir ein übertriebenes Klassenzimmer-Schild mit genau diesem Begriff in leuchtender Kreide vor — wer ihn beim Namen nennt, kassiert den halben Punkt sofort.`,
+      hook: `Eselsbrücke für „${params.term}“: Stell dir ein übertriebenes Klassenzimmer-Schild mit genau diesem Begriff in leuchtender Kreide vor - wer ihn beim Namen nennt, kassiert den halben Punkt sofort.`,
       sourceCitation: params.subject.sources[0]?.shortCitation || 'AB S. 1',
     },
   };
@@ -908,8 +908,8 @@ export async function generateFreshWeakSpotVariation(params: {
   if (subjId === 'biology') {
     const bioBank = [
       {
-        variationPromptDe: `Neue Variation (${params.weakSpot.korrekturzeichen}): Formuliere für die Iodprobe an einer gekochten Nudel getrennt (1) Beobachtung und (2) Auswertung — ohne „ich“ und mit exakter Tropfenanzahl.`,
-        variationPromptEn: `Fresh Biology variation (${params.weakSpot.korrekturzeichen}): Write separate (1) Observation and (2) Interpretation for the iodine test on cooked pasta — no "ich", exact drop count.`,
+        variationPromptDe: `Neue Variation (${params.weakSpot.korrekturzeichen}): Formuliere für die Iodprobe an einer gekochten Nudel getrennt (1) Beobachtung und (2) Auswertung - ohne „ich“ und mit exakter Tropfenanzahl.`,
+        variationPromptEn: `Fresh Biology variation (${params.weakSpot.korrekturzeichen}): Write separate (1) Observation and (2) Interpretation for the iodine test on cooked pasta - no "ich", exact drop count.`,
         expectedAnswerKey: 'blauschwarz',
         hint: 'Beobachtung: Man tropft 2–3 Tropfen Iodlösung auf die Nudel; sie färbt sich blauschwarz. Auswertung: Stärke ist nachgewiesen.',
       },
@@ -996,7 +996,7 @@ export async function generateFreshWeakSpotVariation(params: {
       variationPromptDe: `Neue Variation (${params.weakSpot.korrekturzeichen}): Eine Feder mit D = ${dVal} N/cm wird um s = ${sVal} cm gedehnt. Berechne F inkl. Einheit und kurzem Antwortsatz.`,
       variationPromptEn: `Fresh variation (${params.weakSpot.korrekturzeichen}): A spring with D = ${dVal} N/cm stretches by s = ${sVal} cm. Calculate F with unit and a short Antwortsatz.`,
       expectedAnswerKey: `${forceVal} N`,
-      hint: `F = D · s = ${dVal} · ${sVal} — write the unit N and a 1-sentence Antwortsatz!`,
+      hint: `F = D · s = ${dVal} · ${sVal} - write the unit N and a 1-sentence Antwortsatz!`,
     },
   };
 }
@@ -1045,14 +1045,14 @@ export async function evaluateOralResponse(params: {
     data: {
       clarityFeedback:
         missingFachbegriffe.length === 0
-          ? 'Klar und strukturiert beantwortet — alle erwarteten Fachbegriffe sauber eingebaut.'
+          ? 'Klar und strukturiert beantwortet - alle erwarteten Fachbegriffe sauber eingebaut.'
           : 'Guter mündlicher Ansatz! Baue die fehlenden Fachbegriffe direkt im Hauptsatz ein.',
       usedFachbegriffe,
       missingFachbegriffe,
       upgradeTip:
         missingFachbegriffe.length > 0
           ? `Für Note 1 mündlich unbedingt nennen: ${missingFachbegriffe.join(', ')}.`
-          : 'Sehr sicherer Vortrag — genau so im Unterricht melden!',
+          : 'Sehr sicherer Vortrag - genau so im Unterricht melden!',
     },
   };
 }
@@ -1376,7 +1376,7 @@ export async function defineHighlightedWord(params: {
   return {
     engine: 'local',
     data: {
-      definition: `Key ${params.subject.name} term for Grade ${params.classGrade}: "${params.word}" — check its exact classroom wording in ${params.subject.sources[0]?.shortCitation || 'your unit notes'}.`,
+      definition: `Key ${params.subject.name} term for Grade ${params.classGrade}: "${params.word}" - check its exact classroom wording in ${params.subject.sources[0]?.shortCitation || 'your unit notes'}.`,
       example: `Exam tip: use "${params.word}" explicitly in your full-sentence explanation.`,
     },
   };

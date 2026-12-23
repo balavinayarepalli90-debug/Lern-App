@@ -2142,10 +2142,25 @@ export default function App() {
     ) : zenoView === 'spickzettel' ? (
       <div className="view active">
         <div className="view-wrap">
-          <h1 className="editorial-title">Spickzettel</h1>
-          <button type="button" className="btn" onClick={() => setSpickzettelOpen(true)}>
-            {zenoLang === 'de' ? 'A4 Spickzettel öffnen' : 'Open A4 Spickzettel'}
-          </button>
+          <header className="page-header">
+            <div>
+              <p className="page-kicker">{zenoLang === 'de' ? 'Einseitig A4' : 'One-page A4'}</p>
+              <h1 className="editorial-title">Spickzettel</h1>
+              <p className="page-desc">
+                {zenoLang === 'de'
+                  ? 'Öffne das A4-Blatt, lege Formeln und Stichpunkte an und drucke bei Bedarf.'
+                  : 'Open the A4 sheet, collect formulas and bullets, and print when you need it.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              className="btn btn-primary"
+              style={{ minHeight: 44 }}
+              onClick={() => setSpickzettelOpen(true)}
+            >
+              {zenoLang === 'de' ? 'A4 Spickzettel öffnen' : 'Open A4 Spickzettel'}
+            </button>
+          </header>
         </div>
       </div>
     ) : null;

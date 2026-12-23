@@ -785,7 +785,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                   sourceDiff.missing.map((item) => (
                     <div key={item} className="flex items-start gap-1.5 text-[#292524] dark:text-[#FFF8F0]">
                       <AlertTriangle className="w-3.5 h-3.5 text-[#C62828] dark:text-[#E05252] mt-0.5 shrink-0" />
-                      <span>{item} — ask a classmate or upload the missing handout!</span>
+                      <span>{item} - ask a classmate or upload the missing handout!</span>
                     </div>
                   ))
                 )}
@@ -901,7 +901,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                       {TEACHER_DNA_METADATA.school} · {TEACHER_DNA_METADATA.klasse} · 1 Seite A4
                     </div>
                     <h2 className="font-serif text-xl font-bold text-[#292524]">
-                      Nacht-davor-Liste — {formatProfileCountLabel(safeArray(appState.subjects).length)}
+                      Nacht-davor-Liste - {formatProfileCountLabel(safeArray(appState.subjects).length)}
                     </h2>
                   </div>
                   <span className="font-mono text-[11px] text-[#6B655F]">
@@ -1138,7 +1138,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
               <div className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span className="font-semibold text-[#292524] dark:text-[#FFF8F0]">{selectedNode.titleDe}</span>
-                  <span className="text-[#6B655F] dark:text-[#C8BFB5]"> — {selectedNode.whyDe}</span>
+                  <span className="text-[#6B655F] dark:text-[#C8BFB5]"> - {selectedNode.whyDe}</span>
                 </div>
                 <span className="font-mono text-[11px] uppercase text-[#6B655F] dark:text-[#C8BFB5]">
                   Mastery: {selectedNode.mastery.replace('_', ' ')}

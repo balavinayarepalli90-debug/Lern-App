@@ -22,8 +22,7 @@ export type LandingDictKey =
   | 'authNote'
   | 'authWelcomeBack'
   | 'authWelcomeCreate'
-  | 'billMonthly'
-  | 'billYearly'
+  | 'planComingSoonNote'
   | 'brandDesc'
   | 'brandLabel'
   | 'brandTitle'
@@ -115,7 +114,6 @@ export type LandingDictKey =
   | 'planClass'
   | 'planDesk'
   | 'planFocus'
-  | 'planPlaceholderNote'
   | 'planScholar'
   | 'plansDesc'
   | 'plansLabel'
@@ -128,7 +126,7 @@ export type LandingDictKey =
   | 'poseNailedTitle'
   | 'poseThinkingDesc'
   | 'poseThinkingTitle'
-  | 'pricePlaceholder'
+  | 'priceComingSoon'
   | 'prin1'
   | 'prin2'
   | 'prin3'
@@ -189,8 +187,7 @@ export const LANDING_DICT: Record<LandingLang, LandingStrings> = {
     authNote: "Continue to sign in with Google or email. Guest study stays on this device until you sign in.",
     authWelcomeBack: "Welcome back",
     authWelcomeCreate: "Create your Zeno account",
-    billMonthly: "Monthly",
-    billYearly: "Yearly",
+    planComingSoonNote: "Plans and prices are coming soon. No billing or checkout yet.",
     brandDesc: "Cleanly cropped, background-removed, and paired with the Sunlit Coral color tokens. Click any swatch below to copy its hex value.",
     brandLabel: "Identity System",
     brandTitle: "All six Zeno brand assets.",
@@ -282,9 +279,8 @@ export const LANDING_DICT: Record<LandingLang, LandingStrings> = {
     planClass: "Class",
     planDesk: "Desk",
     planFocus: "Focus",
-    planPlaceholderNote: "Pricing placeholder · No billing or payment required",
     planScholar: "Scholar",
-    plansDesc: "Placeholder overview of how Zeno will scale from a free study desk to school-safe classrooms.",
+    plansDesc: "A quiet look at how Zeno will scale from a free study desk to school-safe classrooms. Prices will appear here when ready.",
     plansLabel: "Plans Preview",
     plansTitle: "Simple tiers. No checkout yet.",
     poseHintDesc: "Gentle nudge in the right direction",
@@ -295,7 +291,7 @@ export const LANDING_DICT: Record<LandingLang, LandingStrings> = {
     poseNailedTitle: "Nailed It",
     poseThinkingDesc: "Checking your notes and pages",
     poseThinkingTitle: "Thinking",
-    pricePlaceholder: "Pricing placeholder",
+    priceComingSoon: "Price coming soon",
     prin1: "<strong>Zero XP spam:</strong> No loud leaderboards, streaks pressure, or distracting rewards.",
     prin2: "<strong>Local-first privacy:</strong> Settings and study preferences stay cleanly on your device in this preview.",
     prin3: "<strong>Built around your classes:</strong> Create as many folders as you need for every subject, exam, or project with clear rubric-style exam prep.",
@@ -353,8 +349,7 @@ export const LANDING_DICT: Record<LandingLang, LandingStrings> = {
     authNote: "Weiter zur Anmeldung mit Google oder E-Mail. Gastlernen bleibt auf diesem Gerät, bis du dich anmeldest.",
     authWelcomeBack: "Willkommen zurück",
     authWelcomeCreate: "Erstelle dein Zeno-Konto",
-    billMonthly: "Monatlich",
-    billYearly: "Jährlich",
+    planComingSoonNote: "Tarife und Preise folgen in Kürze. Noch keine Abrechnung und kein Checkout.",
     brandDesc: "Sauber freigestellt und abgestimmt auf die Sunlit Coral Farbwerte. Klicke auf eine Farbkachel, um den Hex-Wert zu kopieren.",
     brandLabel: "Identitätssystem",
     brandTitle: "Alle sechs Zeno-Markenassets.",
@@ -446,9 +441,8 @@ export const LANDING_DICT: Record<LandingLang, LandingStrings> = {
     planClass: "Class",
     planDesk: "Desk",
     planFocus: "Focus",
-    planPlaceholderNote: "Preis-Platzhalter · Keine Zahlung oder Abrechnung aktiv",
     planScholar: "Scholar",
-    plansDesc: "Platzhalter-Übersicht, wie Zeno vom kostenlosen Lerntisch bis zur schulsicheren Klasse wächst.",
+    plansDesc: "Ein ruhiger Blick darauf, wie Zeno vom kostenlosen Lerntisch bis zur schulsicheren Klasse wächst. Preise erscheinen hier, sobald sie feststehen.",
     plansLabel: "Tarif-Vorschau",
     plansTitle: "Klare Stufen. Noch kein Checkout.",
     poseHintDesc: "Sanfter Stups in die richtige Richtung",
@@ -459,7 +453,7 @@ export const LANDING_DICT: Record<LandingLang, LandingStrings> = {
     poseNailedTitle: "Geschafft",
     poseThinkingDesc: "Prüft deine Notizen und Seiten",
     poseThinkingTitle: "Nachdenken",
-    pricePlaceholder: "Preis-Platzhalter",
+    priceComingSoon: "Preis folgt in Kürze",
     prin1: "<strong>Kein XP-Spam:</strong> Keine lauten Ranglisten, kein Streak-Druck und keine störenden Belohnungen.",
     prin2: "<strong>Local-First-Datenschutz:</strong> Einstellungen und Lernpräferenzen bleiben in dieser Vorschau direkt auf deinem Gerät.",
     prin3: "<strong>Passend zu deinen Fächern:</strong> Erstelle so viele Ordner, wie du brauchst, für jedes Fach, jede Prüfung oder jedes Projekt.",

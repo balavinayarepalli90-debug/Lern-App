@@ -86,7 +86,6 @@ export default function LandingPage({
   const [folderFormOpen, setFolderFormOpen] = useState(false);
   const [folderDraft, setFolderDraft] = useState('');
 
-  const [billYearly, setBillYearly] = useState(false);
   const [pen, setPen] = useState<PenId>('charcoal');
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const drawingRef = useRef(false);
@@ -909,15 +908,7 @@ export default function LandingPage({
               <p>{t('plansDesc')}</p>
             </div>
             <div className="plans-toggle-row">
-              <div className="segmented" role="group" aria-label="Billing cycle preview">
-                <button type="button" className={!billYearly ? 'active' : ''} onClick={() => setBillYearly(false)}>
-                  {t('billMonthly')}
-                </button>
-                <button type="button" className={billYearly ? 'active' : ''} onClick={() => setBillYearly(true)}>
-                  {t('billYearly')}
-                </button>
-              </div>
-              <span className="plan-price-note">{t('planPlaceholderNote')}</span>
+              <span className="plan-price-note">{t('planComingSoonNote')}</span>
             </div>
             <div className="plans-grid">
               {(
@@ -934,9 +925,7 @@ export default function LandingPage({
                     <span className={`plan-badge${popular ? ' accent' : ''}`}>{t(badgeKey)}</span>
                   </div>
                   <p className="plan-sub">{t(descKey)}</p>
-                  <div className="plan-price-box">
-                    {t('pricePlaceholder')} {billYearly ? `· ${t('billYearly')}` : `· ${t('billMonthly')}`}
-                  </div>
+                  <div className="plan-price-box">{t('priceComingSoon')}</div>
                 </article>
               ))}
             </div>

@@ -275,7 +275,9 @@ export function ZenoAppShell({
             />
           )}
           {!mainOverride && view === 'whiteboard' && <ZenoWhiteboard lang={resolvedLang} globalSubject={globalSubject} />}
-          {!mainOverride && view === 'quiz' && <ZenoQuizzes lang={resolvedLang} globalSubject={globalSubject} />}
+          {!mainOverride && view === 'quiz' && (
+            <ZenoQuizzes lang={resolvedLang} globalSubject={globalSubject} isSignedIn={resolvedSignedIn} />
+          )}
           {!mainOverride && view === 'plan' && (
             <ZenoStudyPlan lang={resolvedLang} isSignedIn={resolvedSignedIn} globalSubject={globalSubject} gradingScale={gradingScale} />
           )}

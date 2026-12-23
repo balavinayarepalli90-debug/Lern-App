@@ -882,7 +882,7 @@ function createSubjectNotesLesson(subject: SubjectHub, isDe: boolean): Whiteboar
         );
       }
 
-      // Landscape (680 x 300) — generous boxes with word-wrapped multi-line text, zero clipping
+      // Landscape (680 x 300) - generous boxes with word-wrapped multi-line text, zero clipping
       const l1Lines = wrapSvgText(displayName, 20, 2);
       const l2Lines = wrapSvgText(formula, 24, 4);
       const l3Lines = wrapSvgText(term, 20, 4);
@@ -938,7 +938,7 @@ function createSubjectNotesLesson(subject: SubjectHub, isDe: boolean): Whiteboar
           React.createElement('text', { x: 568, y: 54, textAnchor: 'middle', fontFamily: 'Georgia, serif', fontSize: 14, fontWeight: 700, fill: 'var(--sage)' }, box3Title),
           React.createElement('text', { fontFamily: 'ui-monospace, monospace', fontSize: 11, fill: 'var(--ink)' }, renderLines(l3Lines, 568, 82, 16))
         ),
-        // Box 4 — full stroke guaranteed via pathLength={1}
+        // Box 4 - full stroke guaranteed via pathLength={1}
         React.createElement('rect', {
           pathLength: 1,
           className: `wb-stroke ${curStep >= 4 ? 'drawn' : ''}`,

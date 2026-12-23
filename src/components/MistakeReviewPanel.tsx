@@ -91,7 +91,7 @@ export const MistakeReviewPanel: React.FC<MistakeReviewPanelProps> = ({
           <button
             type="button"
             onClick={() => {
-              onAutoRebuildPlan(missedNodes.map((n) => `Aufgabe ${n.aufgabeId}: ${n.code} — ${n.ruleToRemember}`));
+              onAutoRebuildPlan(missedNodes.map((n) => `Aufgabe ${n.aufgabeId}: ${n.code} - ${n.ruleToRemember}`));
               setRebuiltNotice(true);
             }}
             className="inline-flex items-center gap-1.5 rounded-md bg-[#292524] text-[#FFF8F0] dark:bg-[#FFF8F0] dark:text-[#292524] px-3 py-1.5 text-xs font-medium"

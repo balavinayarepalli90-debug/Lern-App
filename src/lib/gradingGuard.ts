@@ -1,7 +1,7 @@
 const EMPTY_SENTINELS = new Set([
   '',
   '-',
-  '—',
+  '-',
   '–',
   '?',
   '...',
@@ -149,8 +149,8 @@ export function getExamBanner(tasks: TaskGradeResult[]): {
   const answered = tasks.filter((t) => !t.isUnanswered);
   if (answered.length === 0) {
     return {
-      label: 'Not yet answered — 0.0 points awarded.',
-      labelDe: 'Noch nicht beantwortet — 0,0 Punkte vergeben.',
+      label: 'Not yet answered - 0.0 points awarded.',
+      labelDe: 'Noch nicht beantwortet - 0,0 Punkte vergeben.',
       tone: 'neutral',
     };
   }

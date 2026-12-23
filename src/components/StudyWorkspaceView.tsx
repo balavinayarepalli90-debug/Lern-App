@@ -404,7 +404,7 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
           <div className="flex items-center gap-2.5 text-xs text-[#292524] dark:text-[#FFF8F0]">
             <BatteryLow className="w-4 h-4 text-[#8B6D38] dark:text-[#E2B866] shrink-0" />
             <span>
-              Low-energy mode active — skip heavy tests today and try a calm Audio Flashcard Walk or 5-Min Warm-Up instead.
+              Low-energy mode active - skip heavy tests today and try a calm Audio Flashcard Walk or 5-Min Warm-Up instead.
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -564,7 +564,7 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
             )}
             <div className="pt-1 text-xs text-[#6B655F] dark:text-[#C8BFB5]">
               <span className="font-semibold text-[#292524] dark:text-[#FFF8F0]">Fachbegriffe: </span>
-              <span>{safeArray(currentCard.fachbegriffe).join(' · ') || '—'}</span>
+              <span>{safeArray(currentCard.fachbegriffe).join(' · ') || '-'}</span>
             </div>
 
             {/* F57 "Why Should I Care?" Bridge */}
@@ -702,7 +702,7 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
                   {blindSpotAlert && (
                     <div className="rounded border border-[#C62828]/40 dark:border-[#E05252]/40 bg-white dark:bg-[#332F2D] px-3 py-2 text-xs text-[#C62828] dark:text-[#E05252] font-medium flex items-center gap-2">
                       <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                      <span>Blind Spot Alert: Marked Sure but rated Shaky — flagged for extra review.</span>
+                      <span>Blind Spot Alert: Marked Sure but rated Shaky - flagged for extra review.</span>
                     </div>
                   )}
 

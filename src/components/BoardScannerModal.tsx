@@ -78,7 +78,7 @@ export const BoardScannerModal: React.FC<BoardScannerModalProps> = ({
       ctx.fillStyle = '#F4F3EE';
       ctx.font = 'bold 18px "Source Serif 4", Georgia, serif';
       if (subject.id === 'biology') {
-        ctx.fillText('Biologie 8 — Nährstoffe & Verdauung', -drawW / 2 + 22, -drawH / 2 + 38);
+        ctx.fillText('Biologie 8 - Nährstoffe & Verdauung', -drawW / 2 + 22, -drawH / 2 + 38);
         ctx.font = '13px "IBM Plex Mono", monospace';
         ctx.fillText('1) Stärke -> Amylase -> Maltose -> Glukose', -drawW / 2 + 22, -drawH / 2 + 78);
         ctx.fillText('2) Eiweiß -> Pepsin (salzsauer!) -> Aminosäuren', -drawW / 2 + 22, -drawH / 2 + 112);
@@ -87,7 +87,7 @@ export const BoardScannerModal: React.FC<BoardScannerModalProps> = ({
         ctx.fillStyle = '#E6D6A8';
         ctx.fillText('Merke: Beobachtung ≠ Deutung · Bleistift & Lineal!', -drawW / 2 + 22, -drawH / 2 + 222);
       } else if (['german', 'english', 'history', 'politische_bildung'].includes(subject.id)) {
-        ctx.fillText(`${subject.germanName} 8 — ${subject.unitName.slice(0, 26)}`, -drawW / 2 + 22, -drawH / 2 + 38);
+        ctx.fillText(`${subject.germanName} 8 - ${subject.unitName.slice(0, 26)}`, -drawW / 2 + 22, -drawH / 2 + 38);
         ctx.font = '13px "IBM Plex Mono", monospace';
         ctx.fillText('1) BBB-3: Behauptung · Begründung · Beispiel', -drawW / 2 + 22, -drawH / 2 + 78);
         ctx.fillText('2) Textbeleg: Seite & Zeile angeben (S./Z.)', -drawW / 2 + 22, -drawH / 2 + 116);
@@ -95,7 +95,7 @@ export const BoardScannerModal: React.FC<BoardScannerModalProps> = ({
         ctx.fillStyle = '#E6D6A8';
         ctx.fillText('Merke: Fachbegriffe + klarer Schlusssatz!', -drawW / 2 + 22, -drawH / 2 + 222);
       } else if (subject.id === 'math') {
-        ctx.fillText(`Mathematik 8 — ${subject.unitName.slice(0, 26)}`, -drawW / 2 + 22, -drawH / 2 + 38);
+        ctx.fillText(`Mathematik 8 - ${subject.unitName.slice(0, 26)}`, -drawW / 2 + 22, -drawH / 2 + 38);
         ctx.font = '13px "IBM Plex Mono", monospace';
         ctx.fillText('1) Lineare Funktion: f(x) = m · x + n', -drawW / 2 + 22, -drawH / 2 + 78);
         ctx.fillText('2) Steigung: m = (y2 - y1) / (x2 - x1)', -drawW / 2 + 22, -drawH / 2 + 116);
@@ -103,7 +103,7 @@ export const BoardScannerModal: React.FC<BoardScannerModalProps> = ({
         ctx.fillStyle = '#E6D6A8';
         ctx.fillText('Merke: Rechenweg + Einheit + Antwortsatz!', -drawW / 2 + 22, -drawH / 2 + 222);
       } else {
-        ctx.fillText(`${subject.germanName} 8 — ${subject.unitName.slice(0, 26)}`, -drawW / 2 + 22, -drawH / 2 + 38);
+        ctx.fillText(`${subject.germanName} 8 - ${subject.unitName.slice(0, 26)}`, -drawW / 2 + 22, -drawH / 2 + 38);
         ctx.font = '14px "IBM Plex Mono", monospace';
         ctx.fillText('1) Hookesches Gesetz:  F = D · s   (D in N/cm)', -drawW / 2 + 22, -drawH / 2 + 78);
         ctx.fillText('   Umstellen:          s = F / D', -drawW / 2 + 22, -drawH / 2 + 104);

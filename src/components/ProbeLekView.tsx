@@ -162,7 +162,7 @@ function getDefaultStitchedPages(subject: SubjectHub): StitchedPage[] {
         detectedAufgaben: 'Task 1 (Civil Rights)',
         rotationDeg: 0,
         mappedAnswerSnippet:
-          'Little Rock Nine (1957, Central High School, Arkansas) — President Eisenhower sent troops ...',
+          'Little Rock Nine (1957, Central High School, Arkansas) - President Eisenhower sent troops ...',
       },
       {
         id: 'pg-en-3',
@@ -319,7 +319,7 @@ function renderAnswerWithInlineRedPen(
         key={`red-${span.mark.id}`}
         type="button"
         onClick={() => onSelectMark(span.mark)}
-        title={`${span.mark.korrekturzeichen} (${formatGermanNumber(span.mark.penalty)} P.) — Click for red-pen note`}
+        title={`${span.mark.korrekturzeichen} (${formatGermanNumber(span.mark.penalty)} P.) - Click for red-pen note`}
         className={`red-pen-wavy inline font-semibold text-[#C62828] px-0.5 rounded-sm transition-colors cursor-pointer ${
           isSelected ? 'bg-[#C62828]/15' : 'hover:bg-[#C62828]/10'
         }`}
@@ -1301,7 +1301,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                   <div className="hidden print:block mt-10 pt-8 border-t-2 border-[#292524] space-y-8 break-before-page">
                     <div>
                       <h3 className="font-serif text-lg font-bold text-[#292524]">
-                        1-Page Spickzettel — {subject.germanName} ({subject.unitName})
+                        1-Page Spickzettel - {subject.germanName} ({subject.unitName})
                       </h3>
                       <div className="grid grid-cols-2 gap-3 mt-3">
                         {subject.flashcards.slice(0, 6).map((c) => (
@@ -1315,7 +1315,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
 
                     <div className="break-before-page">
                       <h3 className="font-serif text-lg font-bold text-[#292524]">
-                        Lösungsschlüssel (Answer Key) — {exam.title}
+                        Lösungsschlüssel (Answer Key) - {exam.title}
                       </h3>
                       <div className="space-y-3 mt-3">
                         {exam.tasks.map((t) => (
@@ -1603,12 +1603,12 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                 {fixableDeductions.length === 0 ? (
                   isAllUnanswered ? (
                     <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
-                      No answered tasks to simulate yet — enter answers in Strict Exam Mode first.
+                      No answered tasks to simulate yet - enter answers in Strict Exam Mode first.
                     </p>
                   ) : (
                     <p className="text-xs text-[#3A5F4C] dark:text-[#86C79C] font-medium inline-flex items-center gap-1.5">
                       <Check className="w-3.5 h-3.5" />
-                      <span>Zero deductions on this paper — clean full score!</span>
+                      <span>Zero deductions on this paper - clean full score!</span>
                     </p>
                   )
                 ) : (
@@ -1785,7 +1785,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                 <div className="rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-4 space-y-2.5 animate-ink-reveal">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-[#292524] dark:text-[#FFF8F0]">
-                      Pre-Task Rubric Preview — How Points Are Won
+                      Pre-Task Rubric Preview - How Points Are Won
                     </span>
                     <button
                       type="button"
@@ -1894,7 +1894,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                   ) : (
                     <div className="flex items-center gap-2 text-xs text-[#3A5F4C] dark:text-[#86C79C] font-medium">
                       <Check className="w-4 h-4" />
-                      <span>{masteredSampleCard.backDe} — You know this. Ready to start!</span>
+                      <span>{masteredSampleCard.backDe} - You know this. Ready to start!</span>
                     </div>
                   )}
                 </div>
