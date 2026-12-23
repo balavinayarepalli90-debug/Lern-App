@@ -2175,6 +2175,7 @@ export default function App() {
             isSignedIn={Boolean(cloudUser)}
             view={shellView}
             onViewChange={(view) => {
+              setSpickzettelOpen(false);
               setZenoView(view);
               if (view === 'probelek') handleSelectView('probe_lek');
               else if (view === 'teacherdna') handleSelectView('teacher_dna');
@@ -2195,20 +2196,26 @@ export default function App() {
             chatThreads={zenoThreads}
             activeChatId={zenoActiveChatId}
             onChatSelect={(id) => {
+              setSpickzettelOpen(false);
               setZenoActiveChatId(id);
               setZenoChatActive(true);
               setZenoView('home');
               handleSelectView('home');
             }}
             onNewChat={() => {
+              setSpickzettelOpen(false);
               setZenoActiveChatId(null);
               setZenoChatActive(false);
               setChatResetVersion((n) => n + 1);
               setZenoView('home');
               handleSelectView('home');
             }}
-            onSignIn={() => handleSelectView('login')}
+            onSignIn={() => {
+              setSpickzettelOpen(false);
+              handleSelectView('login');
+            }}
             onSignOut={() => {
+              setSpickzettelOpen(false);
               void handleCloudSignOut();
             }}
             userDisplayName={cloudUser?.displayName || cloudUser?.email || undefined}
@@ -2342,10 +2349,12 @@ export default function App() {
           <Suspense fallback={null}>
             <SpickzettelBuilderModal
               open={spickzettelOpen}
+              lang={zenoLang}
               subjects={state.subjects}
               activeSubjectId={activeSubject.id}
               onClose={() => setSpickzettelOpen(false)}
               onOpenFullA4Sheet={() => {
+                setSpickzettelOpen(false);
                 setDailyFlowInitialTab('spickzettel');
                 handleSelectView('daily_flow');
               }}
@@ -2926,10 +2935,12 @@ export default function App() {
         {spickzettelOpen && (
           <SpickzettelBuilderModal
             open={spickzettelOpen}
+            lang={zenoLang}
             subjects={state.subjects}
             activeSubjectId={activeSubject.id}
             onClose={() => setSpickzettelOpen(false)}
             onOpenFullA4Sheet={() => {
+              setSpickzettelOpen(false);
               setDailyFlowInitialTab('spickzettel');
               handleSelectView('daily_flow');
             }}

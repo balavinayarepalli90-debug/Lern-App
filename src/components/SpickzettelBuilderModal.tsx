@@ -2,9 +2,11 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import type { SubjectHub } from '../types/study';
 import { EMPTY_SUBJECT_PLACEHOLDER } from '../data/seedData';
+import type { AppLang } from '../lib/i18n/appDict';
 
 interface SpickzettelBuilderModalProps {
   open: boolean;
+  lang: AppLang;
   subjects: SubjectHub[];
   activeSubjectId: string;
   onClose: () => void;
@@ -50,14 +52,71 @@ function loadFormulasMap(): Record<string, string> {
   return {};
 }
 
+function subjectDisplayName(subject: SubjectHub, lang: AppLang): string {
+  if (subject.id === EMPTY_SUBJECT_PLACEHOLDER.id) {
+    return lang === 'de' ? 'Ohne Fach' : 'Unassigned';
+  }
+  if (lang === 'de' && subject.germanName) return subject.germanName;
+  return subject.name;
+}
+
+const COPY = {
+  en: {
+    title: 'Spickzettel Builder (A4)',
+    close: 'Close',
+    selectSubject: 'Select Spickzettel subject',
+    compactOn: 'Compact: ON',
+    compactOff: 'Compact: OFF',
+    print: 'Print A4',
+    keyFormula: 'Key formula',
+    formulaPlaceholder: 'e.g. F = D · s',
+    formulaAria: 'Key formula for Spickzettel',
+    save: 'Save',
+    formulaPrefix: 'Key Formula:',
+    formulaEmpty: 'Add your key formula above',
+    blankHint:
+      'Your sheet starts empty. Add formulas and bullets from your notes, or create subject folders first so they appear in the list above.',
+    removeBullet: 'Remove bullet',
+    bulletPlaceholder: 'Add your own note bullet...',
+    bulletAria: 'Add note bullet to Spickzettel',
+    add: 'Add',
+    openFull: 'Open full 2-page A4 and night-before list',
+    toastAdded: 'Added bullet to Spickzettel',
+  },
+  de: {
+    title: 'Spickzettel-Baukasten (A4)',
+    close: 'Schließen',
+    selectSubject: 'Spickzettel-Fach wählen',
+    compactOn: 'Kompakt: AN',
+    compactOff: 'Kompakt: AUS',
+    print: 'A4 drucken',
+    keyFormula: 'Schlüsselformel',
+    formulaPlaceholder: 'z. B. F = D · s',
+    formulaAria: 'Schlüsselformel für den Spickzettel',
+    save: 'Speichern',
+    formulaPrefix: 'Schlüsselformel:',
+    formulaEmpty: 'Trage oben deine Schlüsselformel ein',
+    blankHint:
+      'Dein Blatt startet leer. Ergänze Formeln und Stichpunkte aus deinen Notizen, oder lege zuerst Fachordner an, damit sie in der Liste oben erscheinen.',
+    removeBullet: 'Stichpunkt entfernen',
+    bulletPlaceholder: 'Eigenen Stichpunkt hinzufügen...',
+    bulletAria: 'Stichpunkt zum Spickzettel hinzufügen',
+    add: 'Hinzufügen',
+    openFull: 'Volle 2-seitige A4-Liste und Nacht-davor-Liste öffnen',
+    toastAdded: 'Stichpunkt zum Spickzettel hinzugefügt',
+  },
+} as const;
+
 export const SpickzettelBuilderModal: React.FC<SpickzettelBuilderModalProps> = ({
   open,
+  lang,
   subjects,
   activeSubjectId,
   onClose,
   onOpenFullA4Sheet,
   onToast,
 }) => {
+  const copy = COPY[lang === 'de' ? 'de' : 'en'];
   const subjectOptions = useMemo(
     () => (subjects.length > 0 ? subjects : [EMPTY_SUBJECT_PLACEHOLDER]),
     [subjects]
@@ -119,8 +178,8 @@ export const SpickzettelBuilderModal: React.FC<SpickzettelBuilderModalProps> = (
     DEFAULT_FORMULAS[currentSubject.id] ||
     formulaDraft ||
     (currentSubject.unitName
-      ? `${currentSubject.name}: ${currentSubject.unitName}`
-      : 'Add your key formula above');
+      ? `${subjectDisplayName(currentSubject, lang)}: ${currentSubject.unitName}`
+      : copy.formulaEmpty);
 
   const currentBullets = bulletsBySubj[currentSubject.id] ?? [];
 
@@ -133,7 +192,7 @@ export const SpickzettelBuilderModal: React.FC<SpickzettelBuilderModalProps> = (
       [currentSubject.id]: [...currentBullets, cleaned],
     }));
     setBulletInput('');
-    onToast('Added bullet to Spickzettel');
+    onToast(copy.toastAdded);
   };
 
   const handleSaveFormula = () => {
@@ -159,11 +218,11 @@ export const SpickzettelBuilderModal: React.FC<SpickzettelBuilderModalProps> = (
 
   return (
     <div
-      className="spick-print-root fixed inset-0 z-[210] flex items-center justify-center p-4 animate-backdrop-in"
+      className="spick-print-root fixed inset-0 z-[220] flex items-center justify-center p-4 animate-backdrop-in"
       style={{ background: 'rgba(28, 27, 25, 0.45)' }}
       role="dialog"
       aria-modal="true"
-      aria-label="Spickzettel Builder (A4)"
+      aria-label={copy.title}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -179,16 +238,16 @@ export const SpickzettelBuilderModal: React.FC<SpickzettelBuilderModalProps> = (
       >
         <div className="no-print flex items-center justify-between mb-3 gap-2">
           <h3 className="m-0 font-serif text-[20px]" style={{ color: 'var(--ink, #292524)' }}>
-            Spickzettel Builder (A4)
+            {copy.title}
           </h3>
-          <button type="button" onClick={onClose} aria-label="Close" className="icon-btn">
+          <button type="button" onClick={onClose} aria-label={copy.close} className="icon-btn">
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <div className="no-print flex flex-wrap gap-2 mb-3">
           <select
-            aria-label="Select Spickzettel subject"
+            aria-label={copy.selectSubject}
             className="subj-select flex-1 min-w-[160px]"
             style={{ minHeight: '44px' }}
             value={currentSubject.id}
@@ -200,7 +259,7 @@ export const SpickzettelBuilderModal: React.FC<SpickzettelBuilderModalProps> = (
           >
             {subjectOptions.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.name}
+                {subjectDisplayName(s, lang)}
                 {s.unitName ? ` · ${s.unitName.slice(0, 26)}` : ''}
               </option>
             ))}
@@ -212,7 +271,7 @@ export const SpickzettelBuilderModal: React.FC<SpickzettelBuilderModalProps> = (
             className="lh-btn sm"
             style={{ minHeight: '44px' }}
           >
-            Compact: {compact ? 'ON' : 'OFF'}
+            {compact ? copy.compactOn : copy.compactOff}
           </button>
 
           <button
@@ -221,18 +280,18 @@ export const SpickzettelBuilderModal: React.FC<SpickzettelBuilderModalProps> = (
             className="lh-btn red sm"
             style={{ minHeight: '44px' }}
           >
-            Print A4
+            {copy.print}
           </button>
         </div>
 
         <div className={compact ? 'spick-compact' : ''}>
           <h4 className="hidden print:block font-serif text-xl font-bold mb-2">
-            Spickzettel · {currentSubject.name}
+            Spickzettel · {subjectDisplayName(currentSubject, lang)}
             {currentSubject.unitName ? ` (${currentSubject.unitName})` : ''}
           </h4>
 
           <label className="no-print block text-[12px] mb-1" style={{ color: 'var(--muted, #6B655F)' }}>
-            Key formula
+            {copy.keyFormula}
           </label>
           <div className="no-print flex gap-2 mb-3">
             <input
@@ -240,8 +299,8 @@ export const SpickzettelBuilderModal: React.FC<SpickzettelBuilderModalProps> = (
               value={formulaDraft}
               onChange={(e) => setFormulaDraft(e.target.value)}
               onBlur={handleSaveFormula}
-              placeholder="e.g. F = D · s"
-              aria-label="Key formula for Spickzettel"
+              placeholder={copy.formulaPlaceholder}
+              aria-label={copy.formulaAria}
               className="subj-select flex-1 min-w-0"
               style={{ minHeight: '44px', fontWeight: 400, background: 'var(--bg, #FFF8F0)' }}
             />
@@ -251,7 +310,7 @@ export const SpickzettelBuilderModal: React.FC<SpickzettelBuilderModalProps> = (
               className="lh-btn sm"
               style={{ minHeight: '44px' }}
             >
-              Save
+              {copy.save}
             </button>
           </div>
 
@@ -264,14 +323,13 @@ export const SpickzettelBuilderModal: React.FC<SpickzettelBuilderModalProps> = (
               color: 'var(--ink, #292524)',
             }}
           >
-            <strong>Key Formula:</strong>{' '}
+            <strong>{copy.formulaPrefix}</strong>{' '}
             <code className="font-mono text-[12.5px]">{keyFormula}</code>
           </div>
 
           {blankHint && (
             <p className="no-print text-[13px] mt-3 mb-0" style={{ color: 'var(--muted, #6B655F)' }}>
-              Your sheet starts empty. Add formulas and bullets from your notes, or create subject
-              folders first so they appear in the list above.
+              {copy.blankHint}
             </p>
           )}
 
@@ -291,7 +349,7 @@ export const SpickzettelBuilderModal: React.FC<SpickzettelBuilderModalProps> = (
                     }
                     className="no-print text-[11px] px-1.5 opacity-60 hover:opacity-100"
                     style={{ color: 'var(--red, #F06449)' }}
-                    aria-label="Remove bullet"
+                    aria-label={copy.removeBullet}
                   >
                     ×
                   </button>
@@ -306,13 +364,13 @@ export const SpickzettelBuilderModal: React.FC<SpickzettelBuilderModalProps> = (
             type="text"
             value={bulletInput}
             onChange={(e) => setBulletInput(e.target.value)}
-            placeholder="Add your own note bullet..."
-            aria-label="Add note bullet to Spickzettel"
+            placeholder={copy.bulletPlaceholder}
+            aria-label={copy.bulletAria}
             className="subj-select flex-1 min-w-0"
             style={{ minHeight: '44px', fontWeight: 400, background: 'var(--bg, #FFF8F0)' }}
           />
           <button type="submit" className="lh-btn primary sm" style={{ minHeight: '44px' }}>
-            Add
+            {copy.add}
           </button>
         </form>
 
@@ -329,7 +387,7 @@ export const SpickzettelBuilderModal: React.FC<SpickzettelBuilderModalProps> = (
             }}
             className="mini-act"
           >
-            Open Full 2-Page A4 &amp; Nacht-davor-Liste &rarr;
+            {copy.openFull} →
           </button>
         </div>
       </div>

@@ -276,7 +276,17 @@ export function ZenoQuizzes({ lang, globalSubject = 'ALL', isSignedIn = false }:
                 </div>
                 <div>
                   <div className="mono-tag" style={{ color: 'var(--accent)', marginBottom: 4 }}>
-                    {pose === 'nailed' ? 'NAILED IT' : pose === 'hint' ? 'HINT' : 'THINKING'}
+                    {pose === 'nailed'
+                      ? lang === 'de'
+                        ? 'GESCHAFFT'
+                        : 'NAILED IT'
+                      : pose === 'hint'
+                        ? lang === 'de'
+                          ? 'HINWEIS'
+                          : 'HINT'
+                        : lang === 'de'
+                          ? 'DENKT NACH'
+                          : 'THINKING'}
                   </div>
                   <p style={{ fontSize: '0.88rem', color: 'var(--muted)', margin: 0 }}>
                     {pose === 'nailed'
