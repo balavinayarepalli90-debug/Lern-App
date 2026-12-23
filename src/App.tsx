@@ -26,7 +26,7 @@ import type {
   UserProfile,
 } from './types/study';
 import type { ActiveModeId } from './components/ActiveLearningView';
-import { createInitialAppState } from './data/seedData';
+import { createFreshAppState, createInitialAppState } from './data/seedData';
 import {
   applyHomeworkStruggleBump,
   applyPostTestFeedback,
@@ -160,7 +160,8 @@ const THEME_STORAGE_KEY = 'lernheft_theme';
 const SIDEBAR_PINNED_STORAGE_KEY = 'lernheft_sidebar_pinned';
 
 function loadPersistedState(): AppState {
-  const defaults = createInitialAppState();
+  // New installs start empty (no fake grades/inbox/folders). Tests still use createInitialAppState().
+  const defaults = createFreshAppState();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaults;
@@ -965,7 +966,7 @@ export default function App() {
       } catch {
         // Ignore IndexedDB wipe errors
       }
-      const clean = createInitialAppState();
+      const clean = createFreshAppState();
       clean.languageMode = currentLang;
       clean.activeView = 'home';
       setCloudUser(null);
@@ -1723,7 +1724,7 @@ export default function App() {
     }
     setTheme('light');
     setSidebarPinned(false);
-    setState(createInitialAppState());
+    setState(createFreshAppState());
     showToast('Saved settings & tasks cleared');
   };
 

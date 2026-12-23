@@ -30,8 +30,15 @@
   --accent-spark: #F4B942;    /* Marigold (subtle wins/highlights only) */
   --accent-error: #C62828;    /* Red strictly for mistakes/warnings */
 
-  /* Compatibility aliases mapped to Zeno tokens */
+  /* Spec aliases (Sunlit Coral landing/app) */
   --bg: var(--bg-canvas);
+  --surface: var(--bg-surface);
+  --subtle-surface: var(--bg-subtle);
+  --hairline: var(--border-hairline);
+  --accent: var(--accent-primary);
+  --spark: var(--accent-spark);
+
+  /* Compatibility aliases mapped to Zeno tokens */
   --paper: var(--bg-surface);
   --paper-subtle: var(--bg-subtle);
   --border: var(--border-hairline);
@@ -85,6 +92,12 @@ html[data-theme="dark"] {
   --accent-error: #E05252;
 
   --bg: var(--bg-canvas);
+  --surface: var(--bg-surface);
+  --subtle-surface: var(--bg-subtle);
+  --hairline: var(--border-hairline);
+  --accent: var(--accent-primary);
+  --spark: var(--accent-spark);
+
   --paper: var(--bg-surface);
   --paper-subtle: var(--bg-subtle);
   --border: var(--border-hairline);
@@ -104,6 +117,22 @@ html[data-theme="dark"] {
   --shadow-pop: 0 14px 36px rgba(0, 0, 0, 0.44);
   color-scheme: dark;
   scrollbar-color: #57504B #332F2D;
+}
+
+/* Folded-ribbon logo auto-swap */
+html[data-theme="dark"] .zeno-logo-light,
+html.dark .zeno-logo-light {
+  display: none !important;
+}
+html[data-theme="dark"] .zeno-logo-dark,
+html.dark .zeno-logo-dark {
+  display: block !important;
+}
+
+/* Whiteboard paper locked to sunlit cream even in dark mode */
+.wb-paper {
+  background-color: #FFF8F0 !important;
+  color: #292524 !important;
 }
 
 html.dark ::-webkit-scrollbar,

@@ -20,9 +20,22 @@
     <script>
       (function () {
         try {
-          const isDark = localStorage.getItem('lernheft_theme') === 'dark';
+          var pref = localStorage.getItem('zeno-theme-pref');
+          var saved = localStorage.getItem('lernheft_theme');
+          var isDark;
+          if (pref === 'dark' || pref === 'light') {
+            isDark = pref === 'dark';
+          } else if (saved === 'dark' || saved === 'light') {
+            isDark = saved === 'dark';
+          } else {
+            isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          }
           document.documentElement.classList.toggle('dark', isDark);
           document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+          var lang = localStorage.getItem('zeno-lang');
+          if (lang === 'de' || lang === 'en') {
+            document.documentElement.lang = lang;
+          }
         } catch (e) {}
       })();
     </script>

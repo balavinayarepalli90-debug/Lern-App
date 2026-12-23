@@ -4368,3 +4368,62 @@ export function createInitialAppState(): AppState {
   };
 }
 
+/**
+ * Fresh user / signed-in start: zero subjects, folders, inbox, grades, homework, study rooms.
+ * Demo seed remains available via createInitialAppState() for unit tests.
+ */
+export function createFreshAppState(): AppState {
+  return {
+    activeSubjectId: '',
+    activeView: 'home',
+    languageMode: 'en_de',
+    streakDays: 0,
+    subjects: [],
+    driveBackup: {
+      connectedAccount: '',
+      autoMirrorEnabled: false,
+      lastSyncedAt: '',
+      rootFolderName: '',
+    },
+    survivalModeOverride: null,
+    userProfile: {
+      name: '',
+      age: 0,
+      classGrade: 8,
+      school: '',
+      country: 'DE',
+      useOberstufePoints: false,
+      useUkALevel: false,
+      currentGrades: [],
+      parentQuietSnapshotEnabled: false,
+      parentEmail: '',
+      onboardingCompleted: false,
+    },
+    accessibility: {
+      dyslexiaSpacing: false,
+      highContrastInk: false,
+      reducedMotion: false,
+      largeButtons: false,
+      readingRulerActive: false,
+      foreignBridgeLanguage: 'English',
+    },
+    energyLevel: 'normal',
+    complexityOverride: 'my_grade',
+    planTier: 'free',
+    showPowerTools: false,
+    streakFreezeActive: false,
+    inboxItems: [],
+    studyRooms: [],
+    homeworkEstimates: [],
+    lernzettelLock: {
+      active: false,
+      subjectId: '',
+      title: '',
+      allowedPages: [],
+      allowedTopics: [],
+    },
+    offlinePackCachedAt: null,
+    tutorHistoryBySubject: {},
+  };
+}
+

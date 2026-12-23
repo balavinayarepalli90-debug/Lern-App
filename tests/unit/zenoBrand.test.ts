@@ -8,42 +8,47 @@ import { ZenoAvatar, type ZenoAvatarState } from '@/components/brand/ZenoAvatar'
 import { CONSENT_STORAGE_KEY } from '@/lib/consentGate';
 
 describe('Zeno rebrand components, assets, and storage compatibility', () => {
-  it('renders ZenoLogo icon and wordmark variants with Sunlit Coral and theme ink planes', () => {
+  it('renders ZenoLogo icon and wordmark from brand webp assets', () => {
     const iconHtml = renderToStaticMarkup(React.createElement(ZenoLogo, { variant: 'icon', size: 28 }));
-    expect(iconHtml).toContain('<svg');
-    expect(iconHtml).toContain('var(--text-primary, #292524)');
-    expect(iconHtml).toContain('var(--accent-primary, #F06449)');
-    expect(iconHtml).not.toContain('Zeno');
+    expect(iconHtml).toContain('/assets/zeno/zeno-logo-light.webp');
+    expect(iconHtml).toContain('/assets/zeno/zeno-logo-dark.webp');
+    expect(iconHtml).not.toContain('>Zeno<');
 
     const wordmarkHtml = renderToStaticMarkup(React.createElement(ZenoLogo, { variant: 'wordmark', size: 28 }));
-    expect(wordmarkHtml).toContain('<svg');
+    expect(wordmarkHtml).toContain('/assets/zeno/zeno-logo-light.webp');
     expect(wordmarkHtml).toContain('Zeno');
   });
 
-  it('renders all 4 ZenoAvatar states (idle, thinking, happy, error) with expected tilts and colors', () => {
-    const states: Array<{ state: ZenoAvatarState; tilt: string; ribbon: string }> = [
-      { state: 'idle', tilt: 'rotate(-5deg)', ribbon: '#F06449' },
-      { state: 'thinking', tilt: 'rotate(-8deg)', ribbon: '#F06449' },
-      { state: 'happy', tilt: 'rotate(-2deg)', ribbon: '#F06449' },
-      { state: 'error', tilt: 'rotate(4deg)', ribbon: '#C62828' },
+  it('renders ZenoAvatar states with owner pose / squircle assets', () => {
+    const states: Array<{ state: ZenoAvatarState; srcPart: string }> = [
+      { state: 'idle', srcPart: 'zeno-squircle-avatar.webp' },
+      { state: 'thinking', srcPart: 'zeno-pose-thinking.webp' },
+      { state: 'happy', srcPart: 'zeno-pose-nailed.webp' },
+      { state: 'hint', srcPart: 'zeno-pose-hint.webp' },
+      { state: 'error', srcPart: 'zeno-pose-thinking.webp' },
     ];
 
-    for (const { state, tilt, ribbon } of states) {
+    for (const { state, srcPart } of states) {
       const html = renderToStaticMarkup(React.createElement(ZenoAvatar, { size: 32, state }));
       expect(html).toContain(`data-zeno-avatar-state="${state}"`);
-      expect(html).toContain(tilt);
-      expect(html).toContain(`fill="${ribbon}"`);
-      expect(html).toContain('#292524');
-      expect(html).toContain('#FFF8F0');
+      expect(html).toContain(srcPart);
     }
+  });
 
-    const thinkingHtml = renderToStaticMarkup(React.createElement(ZenoAvatar, { state: 'thinking' }));
-    expect(thinkingHtml).toContain('scaleY(0.62)');
-    expect(thinkingHtml).toContain('zeno-ribbon-pulse');
-
-    // Happy maps NAILED IT curved eyes (paths rather than rectangular pills)
-    const happyHtml = renderToStaticMarkup(React.createElement(ZenoAvatar, { state: 'happy' }));
-    expect(happyHtml).toContain('translateY(-1.5px)');
+  it('ships all six core brand assets under public/assets/zeno', () => {
+    const root = path.resolve(__dirname, '../..');
+    const dir = path.join(root, 'public/assets/zeno');
+    const required = [
+      'zeno-logo-light.webp',
+      'zeno-logo-dark.webp',
+      'zeno-squircle-avatar.webp',
+      'zeno-fullbody.webp',
+      'zeno-4pose-sheet.webp',
+      'zeno-fox-emblem.webp',
+    ];
+    for (const name of required) {
+      expect(fs.existsSync(path.join(dir, name))).toBe(true);
+    }
   });
 
   it('keeps legacy localStorage, IndexedDB, and Firestore identifiers compatible', () => {
