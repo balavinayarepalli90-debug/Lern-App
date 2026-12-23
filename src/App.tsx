@@ -36,13 +36,17 @@ import {
   getGradeCurveThresholds,
   shouldAutoTriggerSurvivalMode,
 } from './utils/gradingEngine';
-import { generatePredictedProbeLek } from './services/geminiService';
+import { askGroundedTutor, generatePredictedProbeLek } from './services/geminiService';
+import type { ZenoView } from './components/zeno/types';
+import { gradesStorageKey, loadJSON, loadString, saveJSON } from './lib/zenoStorage';
+import type { GradeEntry } from './components/zeno/ZenoStudyPlan';
 import { TopBar } from './components/TopBar';
 import { SubjectSidebar } from './components/SubjectSidebar';
 import { HomeChatView } from './components/HomeChatView';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { safeArray } from './lib/safeArray';
 import { pathForView, surfaceFromPath, viewFromPath, type AppSurface } from './lib/appRoutes';
+import { globalSubjectStorageKey } from './lib/zenoStorage';
 import {
   applyDocumentLang,
   languageModeFromLang,
@@ -60,6 +64,27 @@ import {
 } from './lib/consentGate';
 import { LegalFooter } from './components/LegalFooter';
 import type { CloudSyncStatus, CloudUserProfile } from './services/cloudSync';
+
+function zenoViewFromMain(view: MainView | null): ZenoView {
+  if (view === 'inbox' || view === 'subjects') return 'notes';
+  if (view === 'timetable') return 'plan';
+  if (view === 'settings') return 'settings';
+  if (view === 'whiteboard') return 'whiteboard';
+  if (view === 'quiz') return 'quiz';
+  if (view === 'probe_lek' || view === 'lek_predictor') return 'probelek';
+  if (view === 'teacher_dna') return 'teacherdna';
+  if (view === 'daily_flow') return 'focus';
+  return 'home';
+}
+
+function zenoViewFromLocation(pathname: string, hash = ''): ZenoView {
+  const path = pathname.replace(/\/+$/, '').toLowerCase() || '/';
+  if (path === '/app/focus' || path === '/focus') return 'focus';
+  if (path === '/app/spickzettel' || path === '/spickzettel') return 'spickzettel';
+  if (path === '/app/notes') return 'notes';
+  if (path === '/app/plan') return 'plan';
+  return zenoViewFromMain(viewFromPath(pathname, hash));
+}
 
 function detectEmbeddedIframe(): boolean {
   if (typeof window === 'undefined') return false;
@@ -131,6 +156,9 @@ const LegalPagesView = React.lazy(() =>
   import('./components/LegalPagesView').then((m) => ({ default: m.LegalPagesView }))
 );
 const LandingPage = React.lazy(() => import('./pages/LandingPage'));
+const ZenoAppShell = React.lazy(() =>
+  import('./components/zeno/ZenoAppShell').then((m) => ({ default: m.ZenoAppShell }))
+);
 const ConsentGateModal = React.lazy(() =>
   import('./components/ConsentGateModal').then((m) => ({ default: m.ConsentGateModal }))
 );
@@ -359,6 +387,20 @@ export default function App() {
   const [chatResetVersion, setChatResetVersion] = useState(0);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = React.useRef<number | null>(null);
+  const [zenoView, setZenoView] = useState<ZenoView>(() => {
+    if (typeof window === 'undefined') return 'home';
+    return zenoViewFromMain(viewFromPath(window.location.pathname, window.location.hash));
+  });
+  const [zenoChatActive, setZenoChatActive] = useState(false);
+  const [zenoThreads, setZenoThreads] = useState<{ id: string; title: string }[]>(() => {
+    try {
+      const raw = localStorage.getItem('zeno-chat-threads-v1');
+      return raw ? (JSON.parse(raw) as { id: string; title: string }[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [zenoActiveChatId, setZenoActiveChatId] = useState<string | null>(null);
 
   // Cloud Sync / Auth state (lazy-loaded so Firebase never blocks initial paint)
   const [authReady, setAuthReady] = useState(false);
@@ -604,8 +646,15 @@ export default function App() {
     const syncRouteFromLocation = () => {
       const nextSurface = surfaceFromPath(window.location.pathname, window.location.hash);
       setSurface(nextSurface);
+      const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+      if (path === '/app/focus' || path === '/focus' || path === '/app/spickzettel' || path === '/spickzettel') {
+        setZenoView(zenoViewFromLocation(window.location.pathname, window.location.hash));
+        setState((prev) => (prev.activeView === 'home' ? prev : { ...prev, activeView: 'home' }));
+        return;
+      }
       const target = viewFromPath(window.location.pathname, window.location.hash);
       if (!target) return;
+      setZenoView(zenoViewFromLocation(window.location.pathname, window.location.hash));
       setState((prev) => (prev.activeView === target ? prev : { ...prev, activeView: target }));
     };
     syncRouteFromLocation();
@@ -992,10 +1041,12 @@ export default function App() {
       setState(clean);
       setWbResetVersion((n) => n + 1);
       setChatResetVersion((n) => n + 1);
-      if (typeof window !== 'undefined' && window.history?.pushState && window.location.pathname !== '/') {
-        window.history.pushState({ view: 'home' }, '', '/');
+      if (typeof window !== 'undefined' && window.history?.pushState && !window.location.pathname.startsWith('/app')) {
+        window.history.pushState({ view: 'home' }, '', '/app');
       }
-      showToast(isDe ? 'Abgemeldet — Gast-Modus aktiv' : 'Signed out — guest mode active');
+      setSurface('app');
+      setZenoView('home');
+      showToast(isDe ? 'Abgemeldet. Gast-Modus aktiv' : 'Signed out. Guest mode active');
     } finally {
       signingOutRef.current = false;
     }
@@ -1943,6 +1994,356 @@ export default function App() {
           </Suspense>
         )}
       </div>
+    );
+  }
+
+  if (surface === 'app') {
+    const legacyViews: MainView[] = [
+      'login',
+      'probe_lek',
+      'teacher_dna',
+      'lek_predictor',
+      'daily_flow',
+      'overview',
+      'workspace',
+      'active_learning',
+    ];
+    const showLegacy = legacyViews.includes(state.activeView);
+    const shellView: ZenoView = showLegacy
+      ? state.activeView === 'probe_lek' || state.activeView === 'lek_predictor'
+        ? 'probelek'
+        : state.activeView === 'teacher_dna'
+          ? 'teacherdna'
+          : state.activeView === 'daily_flow'
+            ? 'focus'
+            : zenoView
+      : zenoView;
+
+    const legacyMain = showLegacy ? (
+      <Suspense fallback={<PaperSkeleton />}>
+        {state.activeView === 'login' && (
+          <LoginView
+            languageMode={state.languageMode}
+            authReady={authReady}
+            cloudUser={cloudUser}
+            cloudStatus={cloudStatus}
+            cloudLastSyncedAt={cloudLastSyncedAt}
+            cloudError={cloudError}
+            cloudNeedsBrowserLink={cloudNeedsBrowserLink}
+            standaloneUrl={standaloneUrl}
+            isEmbeddedIframe={embeddedIframe}
+            onSignInGoogle={handleCloudSignInGoogle}
+            onSignInEmail={handleCloudSignInEmail}
+            onSignUpEmail={handleCloudSignUpEmail}
+            onSignOut={handleCloudSignOut}
+            onSyncNow={handleCloudSyncNow}
+            onClearError={() => setCloudError(null)}
+            onSelectView={handleSelectView}
+          />
+        )}
+        {state.activeView === 'probe_lek' && (
+          <ProbeLekView
+            subject={activeSubject}
+            allSubjects={state.subjects}
+            languageMode={state.languageMode}
+            strictExamLocked={strictExamLocked}
+            onSetStrictExamLocked={setStrictExamLocked}
+            onUpdateExam={handleUpdateExam}
+            userProfile={state.userProfile}
+            onOpenMistakePodcast={() => {
+              setActiveLearningMode('podcast');
+              handleSelectView('active_learning');
+            }}
+            onAutoRebuildPlan={handleAutoRebuildPlan}
+          />
+        )}
+        {state.activeView === 'teacher_dna' && (
+          <TeacherDnaView
+            subject={activeSubject}
+            languageMode={state.languageMode}
+            onUpdateTeacherDna={handleUpdateTeacherDna}
+            onToggleGradingMode={(mode) =>
+              updateActiveSubject((subj) => ({
+                ...subj,
+                activeExam: { ...subj.activeExam, gradingMode: mode },
+              }))
+            }
+            onUpdateReturnedAudit={(audit) =>
+              updateActiveSubject((subj) => ({
+                ...subj,
+                returnedTestAudit: audit,
+              }))
+            }
+            onImportTeacherDnaProfiles={(profiles) =>
+              handleImportTeacherDnaProfiles(profiles, 'Imported Teacher DNA')
+            }
+          />
+        )}
+        {state.activeView === 'lek_predictor' && (
+          <LekPredictorView
+            subject={activeSubject}
+            languageMode={state.languageMode}
+            onGeneratePredictedExam={handleGeneratePredictedExam}
+            onBumpHomeworkStruggle={handleBumpHomeworkStruggleTopic}
+            onSubmitPostTestFeedback={handleSubmitPostTestFeedback}
+            generatingExam={generatingExam}
+          />
+        )}
+        {state.activeView === 'daily_flow' && (
+          <DailyFlowView
+            appState={state}
+            subject={activeSubject}
+            languageMode={state.languageMode}
+            survivalModeActive={survivalModeActive}
+            onToggleSurvivalMode={() =>
+              setState((prev) => ({
+                ...prev,
+                survivalModeOverride: !survivalModeActive,
+              }))
+            }
+            onUpdateLekDate={(date) =>
+              updateActiveSubject((subj) => ({ ...subj, upcomingLekDate: date }))
+            }
+            studyPhase={studyPhase}
+            studySecondsLeft={studySecondsLeft}
+            studyRunning={studyRunning}
+            onSelectStudyPhase={(phase) => {
+              setStudyPhase(phase);
+              setStudyRunning(false);
+              setStudySecondsLeft(STUDY_PHASE_SECONDS[phase]);
+            }}
+            onToggleStudyRunning={() => setStudyRunning((r) => !r)}
+            onResetStudyBlock={() => {
+              setStudyRunning(false);
+              setStudySecondsLeft(STUDY_PHASE_SECONDS[studyPhase]);
+            }}
+            onOpenMorningWarmup={() => setMorningWarmupOpen(true)}
+            onAddCatchUpPack={handleAddCatchUpPack}
+            onUpdateDriveBackup={handleUpdateDriveBackup}
+            onImportBackupJson={handleImportBackupJson}
+            lernzettelLock={state.lernzettelLock}
+            onUpdateLernzettelLock={handleUpdateLernzettelLock}
+            streakFreezeActive={state.streakFreezeActive}
+            onToggleStreakFreeze={handleToggleStreakFreeze}
+            studyRooms={state.studyRooms}
+            onCreateStudyRoom={handleCreateStudyRoom}
+            onJoinStudyRoom={handleJoinStudyRoom}
+            offlinePackSavedAt={state.offlinePackCachedAt}
+            onSaveOfflinePack={handleSaveOfflinePack}
+            userProfile={state.userProfile}
+            homeworkEstimates={state.homeworkEstimates}
+            onUpdateHomeworkEstimates={handleUpdateHomeworkEstimates}
+            initialSubTab={dailyFlowInitialTab}
+            onSubTabChange={setDailyFlowInitialTab}
+            onSelectSubject={handleSelectSubject}
+          />
+        )}
+      </Suspense>
+    ) : zenoView === 'spickzettel' ? (
+      <div className="view active">
+        <div className="view-wrap">
+          <h1 className="editorial-title">Spickzettel</h1>
+          <button type="button" className="btn" onClick={() => setSpickzettelOpen(true)}>
+            {zenoLang === 'de' ? 'A4 Spickzettel öffnen' : 'Open A4 Spickzettel'}
+          </button>
+        </div>
+      </div>
+    ) : null;
+
+    return (
+      <>
+        <Suspense fallback={<PaperSkeleton />}>
+          <ZenoAppShell
+            lang={zenoLang}
+            theme={theme}
+            grade={state.userProfile.classGrade || 8}
+            isSignedIn={Boolean(cloudUser)}
+            view={shellView}
+            onViewChange={(view) => {
+              setZenoView(view);
+              if (view === 'probelek') handleSelectView('probe_lek');
+              else if (view === 'teacherdna') handleSelectView('teacher_dna');
+              else if (view === 'focus') {
+                handleSelectView('home');
+                window.history.pushState({ view: 'focus' }, '', '/app/focus');
+              } else if (view === 'spickzettel') {
+                handleSelectView('home');
+                window.history.pushState({ view: 'spickzettel' }, '', '/app/spickzettel');
+              } else if (view === 'settings') handleSelectView('settings');
+              else if (view === 'home') handleSelectView('home');
+              else if (view === 'whiteboard') handleSelectView('whiteboard');
+              else if (view === 'quiz') handleSelectView('quiz');
+              else if (view === 'plan') handleSelectView('timetable');
+              else if (view === 'notes') handleSelectView('inbox');
+              else handleSelectView('home');
+            }}
+            chatThreads={zenoThreads}
+            activeChatId={zenoActiveChatId}
+            onChatSelect={(id) => {
+              setZenoActiveChatId(id);
+              setZenoChatActive(true);
+              setZenoView('home');
+              handleSelectView('home');
+            }}
+            onNewChat={() => {
+              setZenoActiveChatId(null);
+              setZenoChatActive(false);
+              setChatResetVersion((n) => n + 1);
+              setZenoView('home');
+              handleSelectView('home');
+            }}
+            onSignIn={() => handleSelectView('login')}
+            onSignOut={() => {
+              void handleCloudSignOut();
+            }}
+            userDisplayName={cloudUser?.displayName || cloudUser?.email || undefined}
+            chatActive={zenoChatActive}
+            chatResetKey={chatResetVersion}
+            onGradeChange={(g) => {
+              setState((prev) => ({
+                ...prev,
+                userProfile: { ...prev.userProfile, classGrade: g },
+              }));
+            }}
+            onClearChats={() => {
+              setZenoThreads([]);
+              setZenoActiveChatId(null);
+              setZenoChatActive(false);
+              try {
+                localStorage.removeItem('zeno-chat-threads-v1');
+              } catch {
+                /* ignore */
+              }
+            }}
+            onLangChange={(next) => {
+              persistLang(next);
+              applyDocumentLang(next);
+              setState((prev) => ({ ...prev, languageMode: languageModeFromLang(next) }));
+            }}
+            onThemeChange={(next) => {
+              setTheme(next);
+              persistThemePreference(next);
+            }}
+            onAsk={async (prompt, mode) => {
+              setZenoChatActive(true);
+              const title = prompt.slice(0, 42);
+              const id = zenoActiveChatId ?? `chat-${Date.now()}`;
+              setZenoActiveChatId(id);
+              setZenoThreads((prev) => {
+                const next = prev.some((t) => t.id === id) ? prev : [{ id, title }, ...prev];
+                try {
+                  localStorage.setItem('zeno-chat-threads-v1', JSON.stringify(next));
+                } catch {
+                  /* ignore */
+                }
+                return next;
+              });
+              const tutorMode = mode === 'Quick' ? 'quick_answer' : 'guide_me';
+              const scoped = loadString(globalSubjectStorageKey(Boolean(cloudUser)), 'ALL');
+              const question =
+                scoped && scoped !== 'ALL'
+                  ? `${zenoLang === 'de' ? 'Fach' : 'Subject'}: ${scoped}. ${prompt}`
+                  : prompt;
+              const result = await askGroundedTutor({
+                subject: activeSubject,
+                question,
+                mode: tutorMode,
+                adaptiveMode,
+                complexityOverride: state.complexityOverride,
+                languageMode: state.languageMode,
+              });
+              const reply = result.data.reply || '';
+              if (!reply.trim() || /no matching note|keinen passenden Abschnitt|could not find a matching/i.test(reply)) {
+                return '';
+              }
+              return reply;
+            }}
+            onGradeLogged={(payload) => {
+              const signedIn = Boolean(cloudUser);
+              const key = gradesStorageKey(signedIn);
+              const existing = loadJSON<GradeEntry[]>(key, []);
+              const now = new Date();
+              const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+              const entry: GradeEntry = {
+                id: `g-${Date.now()}`,
+                subject: (payload.subject || 'GEN').slice(0, 8).toUpperCase(),
+                title: zenoLang === 'de' ? 'Aus dem Chat' : 'Logged from chat',
+                category: 'quiz',
+                weight: 1,
+                value: payload.value,
+                date,
+              };
+              const next = [...(Array.isArray(existing) ? existing : []), entry];
+              saveJSON(key, next);
+              window.dispatchEvent(new Event('zeno-grades-changed'));
+              const avg =
+                next.reduce((s, g) => s + g.value * g.weight, 0) /
+                Math.max(0.001, next.reduce((s, g) => s + g.weight, 0));
+              const rounded = Math.round(avg);
+              return zenoLang === 'de'
+                ? `Note ${payload.value} in ${entry.subject} gespeichert. Gewichteter Schnitt: ${avg.toFixed(2)}. Prognose: Note ${rounded}.`
+                : `Saved grade ${payload.value} in ${entry.subject}. Weighted average: ${avg.toFixed(2)}. Prediction: Note ${rounded}.`;
+            }}
+            mainOverride={legacyMain}
+          />
+        </Suspense>
+        {consentOpen && (
+          <Suspense fallback={null}>
+            <ConsentGateModal
+              open={consentOpen}
+              languageMode={state.languageMode}
+              currentConsent={dsgvoConsent}
+              contextReason={consentReason}
+              onSaveConsent={(next) => {
+                setDsgvoConsent(next);
+                setConsentOpen(false);
+                if (consentResolverRef.current) {
+                  const resolve = consentResolverRef.current;
+                  consentResolverRef.current = null;
+                  resolve(next);
+                }
+              }}
+              onOpenLegal={(page) => {
+                setConsentOpen(false);
+                if (consentResolverRef.current) {
+                  const resolve = consentResolverRef.current;
+                  consentResolverRef.current = null;
+                  resolve(null);
+                }
+                handleSelectView(page === 'impressum' ? 'legal_impressum' : 'legal_datenschutz');
+              }}
+              onClose={() => {
+                setConsentOpen(false);
+                if (consentResolverRef.current) {
+                  const resolve = consentResolverRef.current;
+                  consentResolverRef.current = null;
+                  resolve(null);
+                }
+              }}
+            />
+          </Suspense>
+        )}
+        {spickzettelOpen && (
+          <Suspense fallback={null}>
+            <SpickzettelBuilderModal
+              open={spickzettelOpen}
+              subjects={state.subjects}
+              activeSubjectId={activeSubject.id}
+              onClose={() => setSpickzettelOpen(false)}
+              onOpenFullA4Sheet={() => {
+                setDailyFlowInitialTab('spickzettel');
+                handleSelectView('daily_flow');
+              }}
+              onToast={showToast}
+            />
+          </Suspense>
+        )}
+        {toastMsg && (
+          <div role="status" aria-live="polite" className="lh-toast no-print">
+            {toastMsg}
+          </div>
+        )}
+      </>
     );
   }
 

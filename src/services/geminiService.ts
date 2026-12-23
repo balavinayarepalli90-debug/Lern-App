@@ -1207,8 +1207,12 @@ export async function askGroundedTutor(params: {
       notice: 'Offline study mode: answering from local notes only.',
       data: {
         reply: isDe
-          ? `Ich finde dazu keinen passenden Abschnitt in deinen ${params.subject.germanName}-Notizen. Stelle die Frage mit einem Fachbegriff aus ${params.subject.unitName}.`
-          : `I could not find a matching section in your ${params.subject.name} notes. Retry with a Fachbegriff from ${params.subject.unitName}.`,
+          ? params.subject.unitName
+            ? `Ich finde dazu keinen passenden Abschnitt in deinen ${params.subject.germanName}-Notizen. Stelle die Frage mit einem Fachbegriff aus ${params.subject.unitName}.`
+            : 'Dazu liegt noch keine passende Notiz auf deinem Schreibtisch. Lade eine Notiz hoch oder frage mit einem konkreten Fachbegriff.'
+          : params.subject.unitName
+            ? `I could not find a matching section in your ${params.subject.name} notes. Try a term from ${params.subject.unitName}.`
+            : 'No matching note is on your desk yet. Upload a note, or ask with a specific subject term.',
         citations: [],
         diagramHint: params.subject.germanName,
       },

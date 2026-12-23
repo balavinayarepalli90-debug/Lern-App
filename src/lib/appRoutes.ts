@@ -53,6 +53,10 @@ const PATH_TO_VIEW: Record<string, MainView> = {
 
 PATH_TO_VIEW['/app/home'] = 'home';
 PATH_TO_VIEW['/app/'] = 'home';
+PATH_TO_VIEW['/app/notes'] = 'inbox';
+PATH_TO_VIEW['/app/plan'] = 'timetable';
+PATH_TO_VIEW['/app/focus'] = 'home';
+PATH_TO_VIEW['/app/spickzettel'] = 'home';
 
 export function pathForView(view: MainView): string {
   return VIEW_TO_PATH[view] ?? '/app';

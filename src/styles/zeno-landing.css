@@ -1473,14 +1473,19 @@
       .zeno-landing .mini-previews-row, .about-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 680px) {
-      .zeno-landing .nav-actions { gap: 6px; }
+      .zeno-landing .nav-inner { gap: 8px; }
+      .zeno-landing .nav-actions { gap: 6px; min-width: 0; }
       .zeno-landing .nav-actions .btn {
         min-height: 44px;
         padding: 0 11px;
         font-size: 0.8rem;
       }
+    }
+    @media (max-width: 420px) {
+      .zeno-landing .brand span { display: none; }
+      .zeno-landing .icon-btn { min-width: 44px; padding: 0 8px; }
       .zeno-landing .mini-wb-dock input { min-height: 44px; }
-      .zeno-landing .mini-wb-send { width: 42px; height: 42px; }
+      .zeno-landing .mini-wb-send { width: 44px; height: 44px; }
     }
 
     /* Responsive */
@@ -1504,6 +1509,12 @@
       }
     }
 
+    @media (max-width: 980px) {
+      .zeno-landing .nav-links {
+        display: none;
+      }
+    }
+
     @media (max-width: 680px) {
       .zeno-landing .nav-links {
         display: none;
@@ -1520,7 +1531,33 @@
       .zeno-landing .btn {
         padding: 0 14px;
       }
+    }
 
+    @media (max-width: 420px) {
+      .zeno-landing .container { padding: 0 10px; }
+      .zeno-landing .navbar .container { padding: 0 10px; }
+      .zeno-landing .nav-inner { gap: 4px; }
+      .zeno-landing .nav-actions { gap: 4px; flex-wrap: nowrap; }
+      .zeno-landing .lang-pill button {
+        min-width: 32px;
+        min-height: 44px;
+        padding: 0 6px;
+      }
+      .zeno-landing .nav-actions .btn {
+        min-height: 44px;
+        padding: 0 8px;
+        font-size: 0.72rem;
+        white-space: nowrap;
+      }
+      .zeno-landing .icon-btn {
+        width: 44px;
+        min-width: 44px;
+        height: 44px;
+        padding: 0;
+      }
+    }
+
+    @media (max-width: 680px) {
       .zeno-landing .hero {
         padding: 36px 0 44px;
       }
@@ -1941,6 +1978,18 @@
       .zeno-landing .hero-capsule-float {
         bottom: 8px;
         font-size: 0.76rem;
+        min-height: 52px;
+        padding: 4px 6px 4px 12px;
+      }
+      .zeno-landing .hero-capsule-input {
+        min-height: 44px;
+      }
+      .zeno-landing .hero-capsule-send {
+        width: 44px;
+        height: 44px;
+      }
+      .zeno-landing .hero-chat-reply {
+        bottom: 68px;
       }
     }
     @media (prefers-reduced-motion: reduce) {

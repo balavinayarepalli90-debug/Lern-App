@@ -16,7 +16,6 @@ import {
   PEN_STYLES,
   SWATCHES,
   TOPICS,
-  TUTOR_CHIPS,
   UNLOCK_CHIPS,
   answerHeroQuery,
   detectTopic,
@@ -69,19 +68,20 @@ export default function LandingPage({
   const [heroReplyOpen, setHeroReplyOpen] = useState(false);
   const [heroReplySubject, setHeroReplySubject] = useState('');
   const [heroReplyText, setHeroReplyText] = useState('');
+  const [heroQuery, setHeroQuery] = useState('');
 
   const [tutorTopic, setTutorTopic] = useState<TutorTopicId>('bio');
   const [tutorMode, setTutorMode] = useState<TutorMode>('socratic');
-  const [tutorInput, setTutorInput] = useState('Explain Photosynthesis');
+  const [tutorInput, setTutorInput] = useState(() => landingT(lang, 'chipPhotosynthesis'));
 
   const [poseId, setPoseId] = useState<PoseId>('idle');
 
   const [grade, setGrade] = useState(8);
   const [folders, setFolders] = useState<MiniFolder[]>([
-    { name: 'Math', dot: '#4A6FA5' },
-    { name: 'Biology', dot: '#3B7D6D' },
-    { name: 'German', dot: '#F06449' },
-    { name: 'History', dot: '#F4B942' },
+    { name: landingT(lang, 'folderMath'), dot: '#4A6FA5' },
+    { name: landingT(lang, 'folderBiology'), dot: '#3B7D6D' },
+    { name: landingT(lang, 'folderGerman'), dot: '#F06449' },
+    { name: landingT(lang, 'folderHistory'), dot: '#F4B942' },
   ]);
   const [folderFormOpen, setFolderFormOpen] = useState(false);
   const [folderDraft, setFolderDraft] = useState('');
@@ -129,6 +129,35 @@ export default function LandingPage({
   }, [lang]);
 
   useEffect(() => {
+    if (!heroReplyOpen || !heroQuery.trim()) return;
+    const result = answerHeroQuery(heroQuery, lang);
+    if (!result) return;
+    setHeroReplySubject(result.subject);
+    setHeroReplyText(result.answer);
+  }, [lang, heroReplyOpen, heroQuery]);
+
+  useEffect(() => {
+    setTutorInput((prev) => {
+      const chips = [landingT('en', 'chipPhotosynthesis'), landingT('de', 'chipPhotosynthesis')];
+      return chips.includes(prev) ? landingT(lang, 'chipPhotosynthesis') : prev;
+    });
+    setFolders((prev) => {
+      const defaults = [
+        [landingT('en', 'folderMath'), landingT('de', 'folderMath')],
+        [landingT('en', 'folderBiology'), landingT('de', 'folderBiology')],
+        [landingT('en', 'folderGerman'), landingT('de', 'folderGerman')],
+        [landingT('en', 'folderHistory'), landingT('de', 'folderHistory')],
+      ];
+      const keys = ['folderMath', 'folderBiology', 'folderGerman', 'folderHistory'] as const;
+      return prev.map((folder, i) => {
+        const pair = defaults[i];
+        if (pair && pair.includes(folder.name)) return { ...folder, name: landingT(lang, keys[i]!) };
+        return folder;
+      });
+    });
+  }, [lang]);
+
+  useEffect(() => {
     if (!authOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setAuthOpen(false);
@@ -161,8 +190,10 @@ export default function LandingPage({
     e.preventDefault();
     const form = e.currentTarget as HTMLFormElement;
     const input = form.elements.namedItem('heroQuestion') as HTMLInputElement;
-    const result = answerHeroQuery(input?.value ?? '', lang);
+    const asked = input?.value ?? '';
+    const result = answerHeroQuery(asked, lang);
     if (!result) return;
+    setHeroQuery(asked);
     setHeroReplySubject(result.subject);
     setHeroReplyText(result.answer);
     setHeroReplyOpen(true);
@@ -427,7 +458,7 @@ export default function LandingPage({
                   <button
                     className="hero-chat-close"
                     type="button"
-                    aria-label="Close reply"
+                    aria-label={t('closeReply')}
                     onClick={() => setHeroReplyOpen(false)}
                   >
                     ×
@@ -435,12 +466,12 @@ export default function LandingPage({
                 </div>
                 <div>{heroReplyText}</div>
               </div>
-              <form className="hero-capsule-float" aria-label="Ask Zeno" onSubmit={onHeroSubmit}>
+              <form className="hero-capsule-float" aria-label={t('askZeno')} onSubmit={onHeroSubmit}>
                 <span className="auto-pill" style={{ padding: '2px 8px', fontSize: '0.68rem', flexShrink: 0 }}>
                   Auto
                 </span>
                 <label htmlFor={heroInputId} className="sr-only">
-                  Ask Zeno
+                  {t('askZeno')}
                 </label>
                 <input
                   className="hero-capsule-input"
@@ -450,7 +481,7 @@ export default function LandingPage({
                   placeholder={t('heroCapsuleText')}
                   autoComplete="off"
                 />
-                <button className="hero-capsule-send" type="submit" aria-label="Send question">
+                <button className="hero-capsule-send" type="submit" aria-label={t('sendQuestion')}>
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
                     <line x1="12" y1="19" x2="12" y2="5" />
                     <polyline points="5 12 12 5 19 12" />
@@ -520,7 +551,7 @@ export default function LandingPage({
                 </form>
 
                 <div className="chip-row" aria-label="Example prompts">
-                  {TUTOR_CHIPS.map((chip) => (
+                  {[t('chipPhotosynthesis'), t('chipOhm'), t('chipPasse')].map((chip) => (
                     <button
                       key={chip}
                       className={`chip${tutorInput.trim().toLowerCase() === chip.toLowerCase() ? ' active' : ''}`}
@@ -537,7 +568,7 @@ export default function LandingPage({
 
                 <div className="source-strip" aria-label="Source priority">
                   <span className="source-step active">
-                    <span className="source-dot" /> Your Notes
+                    <span className="source-dot" /> {t('yourNotes')}
                   </span>
                   <span className="source-arrow">→</span>
                   <span className="source-step active">
@@ -545,7 +576,7 @@ export default function LandingPage({
                   </span>
                   <span className="source-arrow">→</span>
                   <span className="source-step">
-                    <span className="source-dot" /> Web
+                    <span className="source-dot" /> {t('sourceWeb')}
                   </span>
                 </div>
 
@@ -662,15 +693,15 @@ export default function LandingPage({
               <div className="mini-grade-ledger">
                 <div className="mini-grade-line">
                   <span>
-                    <strong>PHYS</strong> · Ohm&apos;s Law LEK (2.0 cr)
+                    <strong>PHYS</strong> · {t('gradePhysLine')}
                   </span>
-                  <span className="mini-grade-badge">Note 2 ↑</span>
+                  <span className="mini-grade-badge">{t('gradePhysBadge')}</span>
                 </div>
                 <div className="mini-grade-line">
                   <span>
-                    <strong>BIO</strong> · Photosynthesis Oral (1.5 cr)
+                    <strong>BIO</strong> · {t('gradeBioLine')}
                   </span>
-                  <span className="mini-grade-badge">Note 1 →</span>
+                  <span className="mini-grade-badge">{t('gradeBioBadge')}</span>
                 </div>
               </div>
             </div>
@@ -1024,7 +1055,7 @@ export default function LandingPage({
             <button
               className="icon-btn"
               type="button"
-              aria-label="Close modal"
+              aria-label={t('closeReply')}
               style={{ minWidth: 36, minHeight: 36, padding: 0 }}
               onClick={() => setAuthOpen(false)}
             >

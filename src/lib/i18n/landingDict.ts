@@ -147,7 +147,22 @@ export type LandingDictKey =
   | 'wbDesc'
   | 'wbLabel'
   | 'wbPlaceholder'
-  | 'wbTitle';
+  | 'wbTitle'
+  | 'yourNotes'
+  | 'sourceWeb'
+  | 'closeReply'
+  | 'sendQuestion'
+  | 'gradePhysLine'
+  | 'gradeBioLine'
+  | 'gradePhysBadge'
+  | 'gradeBioBadge'
+  | 'folderMath'
+  | 'folderBiology'
+  | 'folderGerman'
+  | 'folderHistory'
+  | 'chipPhotosynthesis'
+  | 'chipOhm'
+  | 'chipPasse';
 
 export type LandingStrings = Record<LandingDictKey, string>;
 
@@ -234,8 +249,8 @@ export const LANDING_DICT: Record<LandingLang, LandingStrings> = {
     foldersDesc: "Create as many folders as you need. Start with a clean slate and add a folder for every subject, exam, or project.",
     foldersTitle: "Unlimited Custom Folders",
     footerCopy: "Sunlit Coral Identity Showcase",
-    footerDatenschutz: "Privacy Policy",
-    footerImpressum: "Imprint",
+    footerDatenschutz: "Datenschutz",
+    footerImpressum: "Impressum",
     footerPrivacySettings: "Privacy Settings",
     googleBtn: "Continue with Google",
     gradeDesc: "Tools scale calmly with your grade, with manual overrides anytime.",
@@ -300,6 +315,21 @@ export const LANDING_DICT: Record<LandingLang, LandingStrings> = {
     wbLabel: "Scratchpad Surface",
     wbPlaceholder: "Type Photosynthesis, Ohm's Law, Quadratic...",
     wbTitle: "True warm paper, day or night.",
+    yourNotes: "Your Notes",
+    sourceWeb: "Web",
+    closeReply: "Close reply",
+    sendQuestion: "Send question",
+    gradePhysLine: "Ohm's Law LEK (2.0 cr)",
+    gradeBioLine: "Photosynthesis Oral (1.5 cr)",
+    gradePhysBadge: "Note 2 ↑",
+    gradeBioBadge: "Note 1 →",
+    folderMath: "Math",
+    folderBiology: "Biology",
+    folderGerman: "German",
+    folderHistory: "History",
+    chipPhotosynthesis: "Explain Photosynthesis",
+    chipOhm: "Ohm's Law formula",
+    chipPasse: "Passé composé rules",
   },
   de: {
     aboutCardBody: "Viele Lern-Apps wirken wie Spielhallen voller Popups, Münzen und blinkender Erinnerungen. Zeno geht den ruhigen Weg: warmes Cremepapier, guter Kontrast und klare Erklärungen passend zu deinen Fächern.",
@@ -449,6 +479,21 @@ export const LANDING_DICT: Record<LandingLang, LandingStrings> = {
     wbLabel: "Skizzenfläche",
     wbPlaceholder: "Fotosynthese, Ohmsches Gesetz, Quadratisch...",
     wbTitle: "Echtes warmes Papier, Tag und Nacht.",
+    yourNotes: "Deine Notizen",
+    sourceWeb: "Web",
+    closeReply: "Antwort schließen",
+    sendQuestion: "Frage senden",
+    gradePhysLine: "Ohmsches Gesetz LEK (2,0 Cr)",
+    gradeBioLine: "Fotosynthese mündlich (1,5 Cr)",
+    gradePhysBadge: "Note 2 ↑",
+    gradeBioBadge: "Note 1 →",
+    folderMath: "Mathe",
+    folderBiology: "Biologie",
+    folderGerman: "Deutsch",
+    folderHistory: "Geschichte",
+    chipPhotosynthesis: "Erkläre Fotosynthese",
+    chipOhm: "Formel Ohmsches Gesetz",
+    chipPasse: "Regeln passé composé",
   },
 };
 
