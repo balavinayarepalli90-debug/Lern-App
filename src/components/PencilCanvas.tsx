@@ -1,5 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Eraser, PenTool, Undo2 } from 'lucide-react';
+import {
+  appendPoint,
+  clearStrokes,
+  commitStroke,
+  createStroke,
+  pointerToCanvasPoint,
+  undoLastStroke,
+  type DrawStroke,
+} from '../lib/pencilDrawing';
 
 interface PencilCanvasProps {
   width?: number;
@@ -9,12 +18,8 @@ interface PencilCanvasProps {
   backgroundStyle?: 'grid' | 'lined' | 'transparent';
   className?: string;
   testId?: string;
-}
-
-interface Stroke {
-  color: string;
-  width: number;
-  points: { x: number; y: number }[];
+  /** Bumping this key clears all strokes (e.g. Whiteboard Reset). */
+  clearVersion?: number;
 }
 
 export const PencilCanvas: React.FC<PencilCanvasProps> = ({
@@ -25,10 +30,11 @@ export const PencilCanvas: React.FC<PencilCanvasProps> = ({
   backgroundStyle = 'grid',
   className = '',
   testId,
+  clearVersion = 0,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [strokes, setStrokes] = useState<Stroke[]>([]);
-  const activeStrokeRef = useRef<Stroke | null>(null);
+  const [strokes, setStrokes] = useState<DrawStroke[]>([]);
+  const activeStrokeRef = useRef<DrawStroke | null>(null);
   const [penColor, setPenColor] = useState(defaultColor);
   const [drawing, setDrawing] = useState(false);
   const [isDark, setIsDark] = useState<boolean>(() =>
@@ -45,6 +51,12 @@ export const PencilCanvas: React.FC<PencilCanvasProps> = ({
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    setStrokes(clearStrokes());
+    activeStrokeRef.current = null;
+    setDrawing(false);
+  }, [clearVersion]);
+
   const resolveStrokeColor = (rawColor: string, darkMode: boolean) => {
     if (!darkMode) return rawColor;
     if (rawColor.toUpperCase() === '#292524') return '#F2EFE9';
@@ -52,7 +64,7 @@ export const PencilCanvas: React.FC<PencilCanvasProps> = ({
     return rawColor;
   };
 
-  const redraw = (list: Stroke[], current?: Stroke | null, darkMode = isDark) => {
+  const redraw = (list: DrawStroke[], current?: DrawStroke | null, darkMode = isDark) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -83,30 +95,22 @@ export const PencilCanvas: React.FC<PencilCanvasProps> = ({
     const canvas = canvasRef.current;
     if (!canvas) return { x: 0, y: 0 };
     const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
-    return {
-      x: (e.clientX - rect.left) * scaleX,
-      y: (e.clientY - rect.top) * scaleY,
-    };
+    return pointerToCanvasPoint(e.clientX, e.clientY, rect, canvas.width, canvas.height);
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
     const pt = getPoint(e);
-    const stroke: Stroke = {
-      color: penColor,
-      width: e.pointerType === 'pen' ? 2.2 : 2.6,
-      points: [pt],
-    };
+    const stroke = createStroke(penColor, e.pointerType === 'pen' ? 2.2 : 2.6, pt);
     activeStrokeRef.current = stroke;
     setDrawing(true);
+    redraw(strokes, stroke, isDark);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!drawing || !activeStrokeRef.current) return;
     const pt = getPoint(e);
-    activeStrokeRef.current.points.push(pt);
+    activeStrokeRef.current = appendPoint(activeStrokeRef.current, pt);
     redraw(strokes, activeStrokeRef.current, isDark);
   };
 
@@ -115,15 +119,21 @@ export const PencilCanvas: React.FC<PencilCanvasProps> = ({
     const finished = activeStrokeRef.current;
     activeStrokeRef.current = null;
     setDrawing(false);
-    setStrokes((prev) => [...prev, finished]);
+    setStrokes((prev) => commitStroke(prev, finished));
+  };
+
+  const handleClear = () => {
+    activeStrokeRef.current = null;
+    setDrawing(false);
+    setStrokes(clearStrokes());
   };
 
   const bgClass =
     backgroundStyle === 'grid'
       ? 'exam-grid-paper bg-[#FDFCF9] dark:bg-[#22201C] print:bg-white'
       : backgroundStyle === 'lined'
-      ? 'exam-ruled-lines bg-[#FDFCF9] dark:bg-[#22201C] print:bg-white'
-      : 'bg-transparent';
+        ? 'exam-ruled-lines bg-[#FDFCF9] dark:bg-[#22201C] print:bg-white'
+        : 'bg-transparent';
 
   return (
     <div className={`space-y-1.5 ${className}`}>
@@ -137,7 +147,7 @@ export const PencilCanvas: React.FC<PencilCanvasProps> = ({
             type="button"
             onClick={() => setPenColor('#292524')}
             aria-label="Use charcoal ink pen"
-            className={`px-2 py-0.5 rounded border text-[10px] font-medium transition-colors ${
+            className={`min-h-[44px] px-2 rounded border text-[10px] font-medium transition-colors ${
               penColor === '#292524'
                 ? 'border-[#292524] bg-[#292524] text-white dark:border-[#F2EFE9] dark:bg-[#F2EFE9] dark:text-[#141412]'
                 : 'border-[#EAE2D8] dark:border-[#322F29] bg-white dark:bg-[#1D1C19] text-[#292524] dark:text-[#F2EFE9]'
@@ -149,7 +159,7 @@ export const PencilCanvas: React.FC<PencilCanvasProps> = ({
             type="button"
             onClick={() => setPenColor('#C62828')}
             aria-label="Use classic red pen"
-            className={`px-2 py-0.5 rounded border text-[10px] font-medium transition-colors ${
+            className={`min-h-[44px] px-2 rounded border text-[10px] font-medium transition-colors ${
               penColor === '#C62828'
                 ? 'border-[#C62828] bg-[#C62828] text-white dark:border-[#D84040] dark:bg-[#D84040]'
                 : 'border-[#EAE2D8] dark:border-[#322F29] bg-white dark:bg-[#1D1C19] text-[#C62828] dark:text-[#F06A6A]'
@@ -159,19 +169,20 @@ export const PencilCanvas: React.FC<PencilCanvasProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => setStrokes((s) => s.slice(0, -1))}
+            onClick={() => setStrokes((s) => undoLastStroke(s))}
             disabled={strokes.length === 0}
             aria-label="Undo last stroke"
-            className="p-1 rounded border border-[#EAE2D8] dark:border-[#322F29] bg-white dark:bg-[#1D1C19] text-[#6B655F] dark:text-[#B0AA9F] hover:text-[#292524] dark:hover:text-[#F2EFE9] disabled:opacity-40"
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-1 rounded border border-[#EAE2D8] dark:border-[#322F29] bg-white dark:bg-[#1D1C19] text-[#6B655F] dark:text-[#B0AA9F] hover:text-[#292524] dark:hover:text-[#F2EFE9] disabled:opacity-40"
           >
             <Undo2 className="w-3 h-3" />
           </button>
           <button
             type="button"
-            onClick={() => setStrokes([])}
+            onClick={handleClear}
             disabled={strokes.length === 0}
             aria-label="Clear drawing canvas"
-            className="p-1 rounded border border-[#EAE2D8] dark:border-[#322F29] bg-white dark:bg-[#1D1C19] text-[#6B655F] dark:text-[#B0AA9F] hover:text-[#292524] dark:hover:text-[#F2EFE9] disabled:opacity-40"
+            data-testid={testId ? `${testId}-clear` : 'pencil-clear'}
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-1 rounded border border-[#EAE2D8] dark:border-[#322F29] bg-white dark:bg-[#1D1C19] text-[#6B655F] dark:text-[#B0AA9F] hover:text-[#292524] dark:hover:text-[#F2EFE9] disabled:opacity-40"
           >
             <Eraser className="w-3 h-3" />
           </button>
@@ -182,7 +193,7 @@ export const PencilCanvas: React.FC<PencilCanvasProps> = ({
         ref={canvasRef}
         width={width}
         height={height}
-        data-testid={testId}
+        data-testid={testId ?? 'pencil-canvas'}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={finishStroke}

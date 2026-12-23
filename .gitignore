@@ -3,6 +3,28 @@ build/
 dist/
 coverage/
 .DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
 *.log
-.env*
+
+# Tests / coverage
+playwright-report
+test-results
+blob-report
+*.tsbuildinfo
+.vite
+
+# Env & secrets (never commit real values)
+.env
+.env.*
 !.env.example
+.env.local
+.env.pii
+
+# Binary / credential dumps
+*.pdf
+*serviceAccount*.json
+**/serviceAccountKey.json

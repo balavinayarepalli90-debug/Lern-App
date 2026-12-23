@@ -7,8 +7,6 @@ import {
   Scale,
   ShieldAlert,
   FileText,
-  FileJson,
-  BookOpen,
   Ban,
 } from 'lucide-react';
 import type {
@@ -118,7 +116,6 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
   const schema = getSubjectSchema(subject.id);
   const [uploadConfirm, setUploadConfirm] = useState<string | null>(null);
   const [analyzingPaper, setAnalyzingPaper] = useState(false);
-  const [showRawJson, setShowRawJson] = useState(false);
 
   const isBio = schema.category === 'science_lab';
   const isLanguage = schema.category === 'language';
@@ -191,6 +188,18 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
   const handleSwitchSubProfile = (profile: RealTeacherCardProfile) => {
     const strictName =
       profile.nameOnPaper && profile.teacher ? profile.teacher : profile.subject;
+    const validOps = ['Nenne', 'Beschreibe', 'Erkläre', 'Begründe', 'Berechne', 'Beurteile'] as const;
+    const mappedOps = deduplicateFavoredOperators(
+      (profile.operators || []).map((op, i) => {
+        const found =
+          validOps.find((v) => op.toLowerCase().includes(v.toLowerCase().slice(0, 5))) ?? 'Erkläre';
+        return {
+          operator: found,
+          weight: i < 2 ? ('high' as const) : i < 4 ? ('medium' as const) : ('low' as const),
+        };
+      })
+    );
+    // Reset stale card fields from the previous profile, then apply the switched card fully.
     onUpdateTeacherDna({
       ...dna,
       activeSubProfileId: profile.id,
@@ -199,10 +208,25 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
       gradesSeen: profile.gradesSeen,
       halfPointHabitText: profile.halfPointHabit,
       printedCurveNote: profile.curve,
-      marginCodesSeen: profile.marginCodes,
+      marginCodesSeen: profile.marginCodes ?? [],
       freePointsChecklist: profile.freePoints,
-      recurringPatterns: profile.traps.slice(0, 5),
-      favoredOperators: deduplicateFavoredOperators(dna.favoredOperators),
+      recurringPatterns: [
+        profile.highLikelihood,
+        ...(profile.traps || []).slice(0, 4),
+      ].filter(Boolean),
+      favoredOperators: mappedOps.length > 0 ? mappedOps : dna.favoredOperators,
+      // Keep numeric penalty keys from DNA; UI edits still apply via penalty rows.
+      // Switching cards must not leave the previous teacher's name/patterns/ops behind.
+      penalties: { ...dna.penalties },
+    });
+  };
+
+  const handleResetActiveProfile = () => {
+    const seed = subject.teacherDna;
+    onUpdateTeacherDna({
+      ...seed,
+      activeSubProfileId: seed.activeSubProfileId ?? seed.subProfiles?.[0]?.id,
+      penalties: { ...seed.penalties },
     });
   };
 
@@ -418,76 +442,34 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <a
-            href={TEACHER_DNA_METADATA.pdfAssetUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] text-xs font-medium text-[#292524] dark:text-[#FFF8F0] hover:border-[#292524] dark:hover:border-[#FFF8F0]"
-          >
-            <BookOpen className="w-3.5 h-3.5 text-[#C62828] dark:text-[#E05252]" />
-            <span>Korrektur-Heft (PDF)</span>
-          </a>
+          <label className="lh-btn sm cursor-pointer min-h-[44px]">
+            <Upload className="w-3.5 h-3.5" />
+            <span>
+              {languageMode === 'de_only'
+                ? 'Lehrer-DNA JSON importieren'
+                : 'Import Teacher-DNA JSON'}
+            </span>
+            <input
+              type="file"
+              accept=".json,application/json"
+              onChange={handleImportDnaJson}
+              className="hidden"
+            />
+          </label>
           <button
             type="button"
-            onClick={() => setShowRawJson((v) => !v)}
-            className="lh-btn sm"
+            onClick={handleResetActiveProfile}
+            className="lh-btn sm min-h-[44px]"
+            aria-label={
+              languageMode === 'de_only'
+                ? 'Aktives Lehrer-DNA-Profil zurücksetzen'
+                : 'Reset active Teacher DNA profile'
+            }
           >
-            <FileJson className="w-3.5 h-3.5" />
-            <span>{showRawJson ? 'Hide Advanced JSON' : 'Advanced JSON View'}</span>
+            {languageMode === 'de_only' ? 'Profil zurücksetzen' : 'Reset profile'}
           </button>
         </div>
       </section>
-
-      {showRawJson && (
-        <div className="lh-card space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <strong className="font-serif text-[15px]" style={{ color: 'var(--ink)' }}>
-              Advanced Teacher-DNA JSON Tools
-            </strong>
-            <div className="flex flex-wrap items-center gap-2">
-              <a
-                href={TEACHER_DNA_METADATA.jsonAssetUrl}
-                download="Lehrer-DNA_LEK-Predictor.json"
-                className="lh-btn sm"
-              >
-                <FileJson className="w-3.5 h-3.5" />
-                <span>Download DNA JSON</span>
-              </a>
-              <label className="lh-btn sm cursor-pointer">
-                <Upload className="w-3.5 h-3.5" />
-                <span>Import Teacher-DNA JSON</span>
-                <input
-                  type="file"
-                  accept=".json,application/json"
-                  onChange={handleImportDnaJson}
-                  className="hidden"
-                />
-              </label>
-            </div>
-          </div>
-          <pre
-            className="m-0 rounded-[8px] border p-3 font-mono text-[11.5px] overflow-x-auto"
-            style={{
-              background: 'var(--paper-subtle)',
-              borderColor: 'var(--border)',
-              color: 'var(--ink)',
-            }}
-          >
-            {JSON.stringify(
-              {
-                subject: subject.id,
-                mode: subject.activeExam.gradingMode,
-                rechenwegHalfPoint: dna.rechenwegHalfPoint,
-                folgefehlerFriendly: dna.folgefehlerFriendly,
-                curveStrictness: dna.autoReadCurveStrictness,
-                penalties: dna.penalties,
-              },
-              null,
-              2
-            )}
-          </pre>
-        </div>
-      )}
 
       {/* Dual Sub-Profile Switcher */}
       {subProfiles.length > 1 && (
@@ -504,7 +486,7 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
               const active = activeSubProfile?.id === profile.id;
               const label =
                 profile.nameOnPaper && profile.teacher
-                  ? `${profile.teacher} — ${profile.subject}`
+                  ? `${profile.teacher} · ${profile.subject}`
                   : `${profile.subject} · ${profile.context?.split('(')[0].trim() || 'ohne Namen'} [kein Name]`;
               return (
                 <button

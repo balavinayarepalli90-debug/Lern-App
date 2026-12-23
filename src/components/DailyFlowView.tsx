@@ -503,7 +503,10 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                 <div className="text-[11px] font-mono text-[#6B655F] dark:text-[#C8BFB5]">
                   {daysUntil >= 0
                     ? `${daysUntil} ${daysUntil === 1 ? 'day' : 'days'} remaining`
-                    : 'Date passed'} ·{' '}
+                    : languageMode === 'de_only'
+                      ? 'Prüfungsdatum vorbei'
+                      : 'Exam date passed'}{' '}
+                  ·{' '}
                   {daysUntil >= 0 && daysUntil <= 3
                     ? 'Within 3-day auto-trigger window'
                     : 'Outside 3-day window'}

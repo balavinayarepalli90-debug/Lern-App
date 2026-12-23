@@ -24,6 +24,8 @@ export interface MistakeReplayState {
   phase: 'primary' | 'replay' | 'complete';
   missedIds: string[];
   masteredIds: string[];
+  /** Question IDs answered correctly on the first primary pass (before replay). */
+  firstPassCorrectIds: string[];
   replayedIds: string[];
   selectedOption: number | null;
   revealed: boolean;
@@ -46,12 +48,17 @@ export function createInitialQuizState(questionIds: string[]): MistakeReplayStat
     phase: questionIds.length === 0 ? 'complete' : 'primary',
     missedIds: [],
     masteredIds: [],
+    firstPassCorrectIds: [],
     replayedIds: [],
     selectedOption: null,
     revealed: false,
     eliminatedOptions: [],
     hintShown: false,
   };
+}
+
+export function getFirstPassMasteryCount(state: MistakeReplayState): number {
+  return state.firstPassCorrectIds.length;
 }
 
 export function mistakeReplayReducer(
@@ -97,6 +104,10 @@ export function mistakeReplayReducer(
       const missedIds = isCorrect
         ? state.missedIds.filter((id) => id !== action.questionId)
         : Array.from(new Set([...state.missedIds, action.questionId]));
+      const firstPassCorrectIds =
+        state.phase === 'primary' && isCorrect
+          ? Array.from(new Set([...state.firstPassCorrectIds, action.questionId]))
+          : state.firstPassCorrectIds;
       const replayedIds =
         state.phase === 'replay' && isCorrect
           ? Array.from(new Set([...state.replayedIds, action.questionId]))
@@ -108,6 +119,7 @@ export function mistakeReplayReducer(
         revealed: true,
         masteredIds,
         missedIds,
+        firstPassCorrectIds,
         replayedIds,
       };
     }
