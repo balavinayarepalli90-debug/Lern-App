@@ -291,10 +291,10 @@ export const QuickJumpModal: React.FC<QuickJumpModalProps> = ({
       <div
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
-        className="w-full max-w-lg rounded-[8px] border border-[#1C1B19]/25 dark:border-[#F0EDE6]/25 bg-[#FFFFFF] dark:bg-[#1F1E1B] overflow-hidden shadow-[0_18px_48px_rgba(28,27,25,0.16)] dark:shadow-[0_20px_56px_rgba(0,0,0,0.48)] animate-modal-in"
+        className="w-full max-w-lg rounded-[8px] border border-[#292524]/25 dark:border-[#FFF8F0]/25 bg-[#FFFFFF] dark:bg-[#332F2D] overflow-hidden shadow-[0_18px_48px_rgba(28,27,25,0.16)] dark:shadow-[0_20px_56px_rgba(0,0,0,0.48)] animate-modal-in"
       >
-        <div className="flex items-center gap-2.5 px-4 py-3 border-b border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420]">
-          <Search className="w-4 h-4 text-[#57534C] dark:text-[#A39E93] shrink-0" />
+        <div className="flex items-center gap-2.5 px-4 py-3 border-b border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835]">
+          <Search className="w-4 h-4 text-[#6B655F] dark:text-[#C8BFB5] shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -302,13 +302,13 @@ export const QuickJumpModal: React.FC<QuickJumpModalProps> = ({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Jump to subject, Probe-LEK, active drill, or source..."
             aria-label="Quick jump search"
-            className="flex-1 bg-transparent text-sm text-[#1C1B19] dark:text-[#F0EDE6] placeholder:text-[#57534C] dark:placeholder:text-[#A39E93] focus:outline-none"
+            className="flex-1 bg-transparent text-sm text-[#292524] dark:text-[#FFF8F0] placeholder:text-[#6B655F] dark:placeholder:text-[#C8BFB5] focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close Quick Jump"
-            className="text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]"
+            className="text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -317,10 +317,10 @@ export const QuickJumpModal: React.FC<QuickJumpModalProps> = ({
         <div
           role="listbox"
           aria-label="Quick jump results"
-          className="max-h-[340px] overflow-y-auto divide-y divide-[#E6E3DC]/60 dark:divide-[#33302A]"
+          className="max-h-[340px] overflow-y-auto divide-y divide-[#EAE2D8]/60 dark:divide-[#443E3A]"
         >
           {filtered.length === 0 ? (
-            <div className="px-4 py-8 text-center text-xs text-[#57534C] dark:text-[#A39E93]">
+            <div className="px-4 py-8 text-center text-xs text-[#6B655F] dark:text-[#C8BFB5]">
               No matching subjects, tools, or uploaded sources.
             </div>
           ) : (
@@ -339,24 +339,24 @@ export const QuickJumpModal: React.FC<QuickJumpModalProps> = ({
                   }}
                   className={`w-full min-h-[44px] px-4 py-2.5 flex items-center justify-between gap-3 text-left transition-colors ${
                     active
-                      ? 'bg-[#F7F6F2] dark:bg-[#262420]'
-                      : 'bg-white dark:bg-[#1F1E1B]'
+                      ? 'bg-[#FFF8F0] dark:bg-[#3D3835]'
+                      : 'bg-white dark:bg-[#332F2D]'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="text-[#57534C] dark:text-[#A39E93] shrink-0">{item.icon}</span>
+                    <span className="text-[#6B655F] dark:text-[#C8BFB5] shrink-0">{item.icon}</span>
                     <div className="min-w-0">
-                      <div className="text-xs font-semibold text-[#1C1B19] dark:text-[#F0EDE6] truncate">
+                      <div className="text-xs font-semibold text-[#292524] dark:text-[#FFF8F0] truncate">
                         {item.label}
                       </div>
-                      <div className="text-[11px] text-[#57534C] dark:text-[#A39E93] truncate">{item.meta}</div>
+                      <div className="text-[11px] text-[#6B655F] dark:text-[#C8BFB5] truncate">{item.meta}</div>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="font-mono text-[10px] text-[#57534C] dark:text-[#A39E93] uppercase">
+                    <span className="font-mono text-[10px] text-[#6B655F] dark:text-[#C8BFB5] uppercase">
                       {item.group}
                     </span>
-                    {active && <CornerDownLeft className="w-3 h-3 text-[#1C1B19] dark:text-[#F0EDE6]" />}
+                    {active && <CornerDownLeft className="w-3 h-3 text-[#292524] dark:text-[#FFF8F0]" />}
                   </div>
                 </button>
               );
@@ -364,7 +364,7 @@ export const QuickJumpModal: React.FC<QuickJumpModalProps> = ({
           )}
         </div>
 
-        <div className="px-4 py-2 border-t border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] flex items-center justify-between text-[10px] font-mono text-[#57534C] dark:text-[#A39E93]">
+        <div className="px-4 py-2 border-t border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] flex items-center justify-between text-[10px] font-mono text-[#6B655F] dark:text-[#C8BFB5]">
           <span>↑↓ Navigate · Enter Open · Esc Close</span>
           <span>⌘K Quick Jump</span>
         </div>

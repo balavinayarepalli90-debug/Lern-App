@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import type { LanguageMode, MainView } from '../types/study';
 import type { CloudSyncStatus, CloudUserProfile } from '../services/cloudSync';
 import { AuthPanel } from './AuthPanel';
+import { ZenoLogo } from './brand/ZenoLogo';
 
 interface LoginViewProps {
   languageMode: LanguageMode;
@@ -60,7 +61,8 @@ export const LoginView: React.FC<LoginViewProps> = ({
       </div>
 
       <div className="lh-card space-y-4">
-        <div className="space-y-1">
+        <div className="space-y-2">
+          <ZenoLogo variant="wordmark" size={28} />
           <div className="eyebrow">{isDe ? 'Optionale Anmeldung' : 'Optional Sign-In'}</div>
           <h2 className="font-serif text-[26px] leading-tight m-0" style={{ color: 'var(--ink)' }}>
             {cloudUser
@@ -68,12 +70,12 @@ export const LoginView: React.FC<LoginViewProps> = ({
                 ? 'Dein Lernkonto'
                 : 'Your Study Account'
               : isDe
-                ? 'Bei Lernheft anmelden'
-                : 'Sign in to Lernheft'}
+                ? 'Bei Zeno anmelden'
+                : 'Sign in to Zeno'}
           </h2>
           <p className="text-[13.5px] leading-relaxed m-0" style={{ color: 'var(--muted)' }}>
             {isDe
-              ? 'Du brauchst kein Konto, um Lernheft, das Whiteboard oder deine Notizen zu nutzen. Melde dich nur an, wenn du deine Hefte auf mehreren Geräten sichern möchtest.'
+              ? 'Du brauchst kein Konto, um Zeno, das Whiteboard oder deine Notizen zu nutzen. Melde dich nur an, wenn du deine Hefte auf mehreren Geräten sichern möchtest.'
               : 'You never need an account to browse Home, use the Whiteboard, or study locally. Sign in only if you want to back up your notebooks across devices.'}
           </p>
         </div>
@@ -105,7 +107,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
             e.preventDefault();
             onSelectView('whiteboard');
           }}
-          className="inline-flex items-center justify-center min-h-[44px] px-3 rounded-[6px] underline underline-offset-2 hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]"
+          className="inline-flex items-center justify-center min-h-[44px] px-3 rounded-[6px] underline underline-offset-2 hover:text-[#292524] dark:hover:text-[#FFF8F0]"
         >
           Whiteboard
         </a>
@@ -115,7 +117,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
             e.preventDefault();
             onSelectView('legal_impressum');
           }}
-          className="inline-flex items-center justify-center min-h-[44px] px-3 rounded-[6px] underline underline-offset-2 hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]"
+          className="inline-flex items-center justify-center min-h-[44px] px-3 rounded-[6px] underline underline-offset-2 hover:text-[#292524] dark:hover:text-[#FFF8F0]"
         >
           Impressum
         </a>
@@ -125,7 +127,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
             e.preventDefault();
             onSelectView('legal_datenschutz');
           }}
-          className="inline-flex items-center justify-center min-h-[44px] px-3 rounded-[6px] underline underline-offset-2 hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]"
+          className="inline-flex items-center justify-center min-h-[44px] px-3 rounded-[6px] underline underline-offset-2 hover:text-[#292524] dark:hover:text-[#FFF8F0]"
         >
           Datenschutz
         </a>

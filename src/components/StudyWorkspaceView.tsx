@@ -125,7 +125,7 @@ const MasteryRing: React.FC<MasteryRingProps> = ({ count, total, label, color })
             cy="28"
             r={radius}
             fill="none"
-            className="stroke-[#E6E3DC] dark:stroke-[#33302A]"
+            className="stroke-[#EAE2D8] dark:stroke-[#443E3A]"
             strokeWidth="5.5"
           />
           <circle
@@ -143,12 +143,12 @@ const MasteryRing: React.FC<MasteryRingProps> = ({ count, total, label, color })
         </svg>
         <span
           key={count}
-          className="absolute font-mono tabular-nums text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6] animate-quiet-check"
+          className="absolute font-mono tabular-nums text-sm font-semibold text-[#292524] dark:text-[#FFF8F0] animate-quiet-check"
         >
           {count}
         </span>
       </div>
-      <span className="text-[11px] font-medium text-[#57534C] dark:text-[#A39E93]">{label}</span>
+      <span className="text-[11px] font-medium text-[#6B655F] dark:text-[#C8BFB5]">{label}</span>
     </div>
   );
 };
@@ -317,11 +317,11 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
     if (explanationWay === 'story') {
       return (
         <div className="space-y-1.5">
-          <div className="text-sm font-medium text-[#1C1B19] dark:text-[#F0EDE6] leading-relaxed">
+          <div className="text-sm font-medium text-[#292524] dark:text-[#FFF8F0] leading-relaxed">
             {baseText}
           </div>
           {languageMode === 'en_de' && (
-            <div className="text-xs font-serif text-[#57534C] dark:text-[#A39E93]">
+            <div className="text-xs font-serif text-[#6B655F] dark:text-[#C8BFB5]">
               Prüfungsformulierung (DE): {card.backDe}
             </div>
           )}
@@ -330,13 +330,13 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
     }
     if (explanationWay === 'visual_steps') {
       return (
-        <ol className="space-y-1.5 text-xs text-[#1C1B19] dark:text-[#F0EDE6]">
+        <ol className="space-y-1.5 text-xs text-[#292524] dark:text-[#FFF8F0]">
           <li className="flex items-start gap-2">
-            <span className="font-mono font-semibold text-[#57534C] dark:text-[#A39E93]">01</span>
+            <span className="font-mono font-semibold text-[#6B655F] dark:text-[#C8BFB5]">01</span>
             <span>{languageMode === 'de_only' ? card.hint1De : card.hint1En}</span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="font-mono font-semibold text-[#57534C] dark:text-[#A39E93]">02</span>
+            <span className="font-mono font-semibold text-[#6B655F] dark:text-[#C8BFB5]">02</span>
             <span>{languageMode === 'de_only' ? card.hint2De : card.hint2En}</span>
           </li>
           <li className="flex items-start gap-2">
@@ -351,21 +351,21 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <tbody>
-              <tr className="border-b border-[#E6E3DC] dark:border-[#33302A]">
-                <th className="py-1.5 pr-3 font-semibold text-[#57534C] dark:text-[#A39E93] w-32">Topic</th>
-                <td className="py-1.5 text-[#1C1B19] dark:text-[#F0EDE6]">{card.topicLabel}</td>
+              <tr className="border-b border-[#EAE2D8] dark:border-[#443E3A]">
+                <th className="py-1.5 pr-3 font-semibold text-[#6B655F] dark:text-[#C8BFB5] w-32">Topic</th>
+                <td className="py-1.5 text-[#292524] dark:text-[#FFF8F0]">{card.topicLabel}</td>
               </tr>
-              <tr className="border-b border-[#E6E3DC] dark:border-[#33302A]">
-                <th className="py-1.5 pr-3 font-semibold text-[#57534C] dark:text-[#A39E93]">Fachbegriffe</th>
-                <td className="py-1.5 font-mono text-[#1C1B19] dark:text-[#F0EDE6]">{card.fachbegriffe.join(' · ')}</td>
+              <tr className="border-b border-[#EAE2D8] dark:border-[#443E3A]">
+                <th className="py-1.5 pr-3 font-semibold text-[#6B655F] dark:text-[#C8BFB5]">Fachbegriffe</th>
+                <td className="py-1.5 font-mono text-[#292524] dark:text-[#FFF8F0]">{card.fachbegriffe.join(' · ')}</td>
               </tr>
-              <tr className="border-b border-[#E6E3DC] dark:border-[#33302A]">
-                <th className="py-1.5 pr-3 font-semibold text-[#57534C] dark:text-[#A39E93]">Core Rule</th>
-                <td className="py-1.5 text-[#1C1B19] dark:text-[#F0EDE6]">{baseText}</td>
+              <tr className="border-b border-[#EAE2D8] dark:border-[#443E3A]">
+                <th className="py-1.5 pr-3 font-semibold text-[#6B655F] dark:text-[#C8BFB5]">Core Rule</th>
+                <td className="py-1.5 text-[#292524] dark:text-[#FFF8F0]">{baseText}</td>
               </tr>
               <tr>
-                <th className="py-1.5 pr-3 font-semibold text-[#57534C] dark:text-[#A39E93]">Source</th>
-                <td className="py-1.5 font-mono text-[#57534C] dark:text-[#A39E93]">[{card.sourceCitation}]</td>
+                <th className="py-1.5 pr-3 font-semibold text-[#6B655F] dark:text-[#C8BFB5]">Source</th>
+                <td className="py-1.5 font-mono text-[#6B655F] dark:text-[#C8BFB5]">[{card.sourceCitation}]</td>
               </tr>
             </tbody>
           </table>
@@ -374,24 +374,24 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
     }
     if (explanationWay === 'quick_formula') {
       return (
-        <div className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] px-3 py-2.5 font-mono text-xs text-[#1C1B19] dark:text-[#F0EDE6] space-y-1">
-          <div className="text-[10px] uppercase tracking-wider text-[#57534C] dark:text-[#A39E93]">
+        <div className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] px-3 py-2.5 font-mono text-xs text-[#292524] dark:text-[#FFF8F0] space-y-1">
+          <div className="text-[10px] uppercase tracking-wider text-[#6B655F] dark:text-[#C8BFB5]">
             Key Rule / Formula Line
           </div>
           <div className="font-semibold">{card.fachbegriffe.join(' → ')}</div>
-          <div className="text-[#57534C] dark:text-[#A39E93] font-sans">
+          <div className="text-[#6B655F] dark:text-[#C8BFB5] font-sans">
             {languageMode === 'de_only' ? card.hint1De : card.hint1En}
           </div>
         </div>
       );
     }
     return (
-      <div className="space-y-1.5 text-xs text-[#1C1B19] dark:text-[#F0EDE6]">
+      <div className="space-y-1.5 text-xs text-[#292524] dark:text-[#FFF8F0]">
         <div className="font-semibold text-[#3A5F4C] dark:text-[#86C79C]">
           Exam-Ready Model Answer ({subject.teacherDna.teacherName}):
         </div>
         <p className="font-serif leading-relaxed">{card.backDe}</p>
-        <p className="text-[#57534C] dark:text-[#A39E93]">{getWhyShouldICareFallback(subject, card)}</p>
+        <p className="text-[#6B655F] dark:text-[#C8BFB5]">{getWhyShouldICareFallback(subject, card)}</p>
       </div>
     );
   };
@@ -400,8 +400,8 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6 animate-page-enter">
       {/* F76 Energy Check-In Calm Banner when Fried */}
       {energyLevel === 'fried' && (
-        <div className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 text-xs text-[#1C1B19] dark:text-[#F0EDE6]">
+        <div className="rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 text-xs text-[#292524] dark:text-[#FFF8F0]">
             <BatteryLow className="w-4 h-4 text-[#8B6D38] dark:text-[#E2B866] shrink-0" />
             <span>
               Low-energy mode active — skip heavy tests today and try a calm Audio Flashcard Walk or 5-Min Warm-Up instead.
@@ -411,7 +411,7 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
             <button
               type="button"
               onClick={() => onJumpToActiveMode('flashcards')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6] hover:border-[#1C1B19] dark:hover:border-[#F0EDE6]"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-xs font-medium text-[#292524] dark:text-[#FFF8F0] hover:border-[#292524] dark:hover:border-[#FFF8F0]"
             >
               <Headphones className="w-3.5 h-3.5" />
               <span>Audio Walk Mode</span>
@@ -419,7 +419,7 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
             <button
               type="button"
               onClick={onOpenMorningWarmup}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513] text-xs font-semibold"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#292524] text-white dark:bg-[#FFF8F0] dark:text-[#292524] text-xs font-semibold"
             >
               <Sunrise className="w-3.5 h-3.5" />
               <span>5-Min Warm-Up</span>
@@ -430,16 +430,16 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
 
       {/* Night-Before Survival Mode Banner (auto-triggers <= 3 days before LEK) */}
       {daysUntilLek >= 0 && daysUntilLek <= 3 && (
-        <div className="rounded-md border border-[#C62828]/40 dark:border-[#E05252]/40 bg-white dark:bg-[#1F1E1B] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="rounded-md border border-[#C62828]/40 dark:border-[#E05252]/40 bg-white dark:bg-[#332F2D] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
             <AlertTriangle className="w-4 h-4 text-[#C62828] dark:text-[#E05252] mt-0.5 shrink-0" />
             <div>
-              <div className="text-xs font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+              <div className="text-xs font-semibold text-[#292524] dark:text-[#FFF8F0]">
                 {languageMode === 'de_only'
                   ? `Last-Minute-Modus · LEK in ${daysUntilLek} Tagen (${subject.upcomingLekDate})`
                   : `Night-Before Survival Mode · LEK in ${daysUntilLek} days (${subject.upcomingLekDate})`}
               </div>
-              <p className="text-xs text-[#57534C] dark:text-[#A39E93]">
+              <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
                 {survivalModeActive
                   ? 'Filtering workspace strictly to New/Shaky concepts and open Weak Spots.'
                   : 'Showing full unit deck. Toggle Survival Mode to lock onto shaky concepts only.'}
@@ -452,7 +452,7 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
             className={`px-3 py-1.5 rounded text-xs font-semibold whitespace-nowrap transition-colors ${
               survivalModeActive
                 ? 'bg-[#C62828] dark:bg-[#E05252] text-white'
-                : 'border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-[#1C1B19] dark:text-[#F0EDE6] hover:border-[#1C1B19] dark:hover:border-[#F0EDE6]'
+                : 'border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-[#292524] dark:text-[#FFF8F0] hover:border-[#292524] dark:hover:border-[#FFF8F0]'
             }`}
           >
             {survivalModeActive ? 'Survival Filter: On' : 'Enable Survival Filter'}
@@ -461,12 +461,12 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
       )}
 
       {/* Vaia-Style Unit Mastery Rings + Streak Header */}
-      <section className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5">
+      <section className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
-          <div className="flex items-center gap-2 text-xs font-semibold tracking-wide text-[#57534C] dark:text-[#A39E93] uppercase">
+          <div className="flex items-center gap-2 text-xs font-semibold tracking-wide text-[#6B655F] dark:text-[#C8BFB5] uppercase">
             <span>{languageMode === 'de_only' ? 'Lernstand der Einheit' : 'Unit Mastery'}</span>
             <span aria-hidden="true">·</span>
-            <span className="inline-flex items-center gap-1 text-[#1C1B19] dark:text-[#F0EDE6] font-mono tabular-nums">
+            <span className="inline-flex items-center gap-1 text-[#292524] dark:text-[#FFF8F0] font-mono tabular-nums">
               <Flame className="w-3.5 h-3.5 text-[#8C5638] dark:text-[#D99B66]" />
               Streak {pluralize(streakDays, 'day')}
             </span>
@@ -474,7 +474,7 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
           <button
             type="button"
             onClick={onOpenMorningWarmup}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6] hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#292524] dark:text-[#FFF8F0] hover:underline"
           >
             <Sunrise className="w-3.5 h-3.5 text-[#8B6D38] dark:text-[#E2B866]" />
             <span>5-Min Morning Warm-Up</span>
@@ -491,16 +491,16 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
 
       {/* Active Grounded Study Card (or calm empty state when cards.length === 0) */}
       {!currentCard ? (
-        <section className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-6 space-y-2">
-          <div className="text-xs font-mono uppercase tracking-wider text-[#57534C] dark:text-[#A39E93]">
+        <section className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-6 space-y-2">
+          <div className="text-xs font-mono uppercase tracking-wider text-[#6B655F] dark:text-[#C8BFB5]">
             {subject.name} · Study Cards
           </div>
-          <h2 className="text-base font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+          <h2 className="text-base font-semibold text-[#292524] dark:text-[#FFF8F0]">
             {languageMode === 'de_only'
               ? `Noch keine Lernkarten für ${subject.germanName}`
               : `No study cards in ${subject.name} yet`}
           </h2>
-          <p className="text-xs text-[#57534C] dark:text-[#A39E93] leading-relaxed">
+          <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5] leading-relaxed">
             {languageMode === 'de_only'
               ? `Lade dein ${subject.germanName}-Arbeitsblatt oder ein Tafelfoto hoch, um quellenbasierte Karten zu erstellen.`
               : `Add your ${subject.name} worksheet or board photo to generate grounded flashcards.`}
@@ -509,13 +509,13 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
       ) : (
         <section
           key={currentCard.id}
-          className={`border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] space-y-5 animate-card-flip ${
+          className={`border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] space-y-5 animate-card-flip ${
             isExplorerLike ? 'rounded-[10px] p-7' : isFocusLike ? 'rounded-[6px] p-5' : 'rounded-[8px] p-6'
           }`}
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs text-[#57534C] dark:text-[#A39E93]">
-              <span className="font-semibold text-[#1C1B19] dark:text-[#F0EDE6] tracking-wide">
+            <div className="flex items-center gap-2 text-xs text-[#6B655F] dark:text-[#C8BFB5]">
+              <span className="font-semibold text-[#292524] dark:text-[#FFF8F0] tracking-wide">
                 {currentCard.topicLabel}
               </span>
               <span aria-hidden="true">·</span>
@@ -529,7 +529,7 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
                 <button
                   type="button"
                   onClick={handleReadAloud}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-xs font-medium text-[#1C1B19] dark:text-[#F0EDE6] hover:border-[#1C1B19] dark:hover:border-[#F0EDE6]"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-xs font-medium text-[#292524] dark:text-[#FFF8F0] hover:border-[#292524] dark:hover:border-[#FFF8F0]"
                 >
                   <Volume2 className="w-3.5 h-3.5" />
                   <span>Read Aloud</span>
@@ -541,7 +541,7 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
                 type="button"
                 onClick={handleCitationClick}
                 title="Inspect exact uploaded source page"
-                className="font-mono text-xs px-2 py-1 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-[#1C1B19] dark:text-[#F0EDE6] hover:border-[#1C1B19] dark:hover:border-[#F0EDE6] transition-colors whitespace-nowrap"
+                className="font-mono text-xs px-2 py-1 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-[#292524] dark:text-[#FFF8F0] hover:border-[#292524] dark:hover:border-[#FFF8F0] transition-colors whitespace-nowrap"
               >
                 [{currentCard.sourceCitation}]
               </button>
@@ -551,24 +551,24 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
           {/* Prompt */}
           <div className="space-y-2.5">
             <h1
-              className={`font-serif font-semibold tracking-tight text-[#1C1B19] dark:text-[#F0EDE6] leading-snug ${
+              className={`font-serif font-semibold tracking-tight text-[#292524] dark:text-[#FFF8F0] leading-snug ${
                 isExplorerLike ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl'
               }`}
             >
               {languageMode === 'de_only' ? currentCard.frontDe : currentCard.frontEn}
             </h1>
             {languageMode === 'en_de' && (
-              <p className="text-sm text-[#57534C] dark:text-[#A39E93] font-serif italic">
+              <p className="text-sm text-[#6B655F] dark:text-[#C8BFB5] font-serif italic">
                 DE: {currentCard.frontDe}
               </p>
             )}
-            <div className="pt-1 text-xs text-[#57534C] dark:text-[#A39E93]">
-              <span className="font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">Fachbegriffe: </span>
+            <div className="pt-1 text-xs text-[#6B655F] dark:text-[#C8BFB5]">
+              <span className="font-semibold text-[#292524] dark:text-[#FFF8F0]">Fachbegriffe: </span>
               <span>{safeArray(currentCard.fachbegriffe).join(' · ') || '—'}</span>
             </div>
 
             {/* F57 "Why Should I Care?" Bridge */}
-            <div className="rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] px-3 py-2 text-xs text-[#57534C] dark:text-[#A39E93] flex items-start gap-2">
+            <div className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] px-3 py-2 text-xs text-[#6B655F] dark:text-[#C8BFB5] flex items-start gap-2">
               <Lightbulb className="w-3.5 h-3.5 text-[#8B6D38] dark:text-[#E2B866] mt-0.5 shrink-0" />
               <span>{getWhyShouldICareFallback(subject, currentCard)}</span>
             </div>
@@ -576,13 +576,13 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
 
           {/* F56 Confidence Calibration (before flipping) */}
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="text-[11px] font-medium text-[#57534C] dark:text-[#A39E93]">
+            <span className="text-[11px] font-medium text-[#6B655F] dark:text-[#C8BFB5]">
               {languageMode === 'de_only' ? 'Wie sicher bist du?' : 'Confidence check:'}
             </span>
             <div
               role="group"
               aria-label="Confidence calibration"
-              className="inline-flex items-center p-0.5 rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420]"
+              className="inline-flex items-center p-0.5 rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835]"
             >
               {(
                 [
@@ -598,8 +598,8 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
                   aria-pressed={confidence === lvl}
                   className={`px-2.5 py-1 rounded-[4px] text-[11px] font-medium transition-colors ${
                     confidence === lvl
-                      ? 'bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513]'
-                      : 'text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]'
+                      ? 'bg-[#292524] text-white dark:bg-[#FFF8F0] dark:text-[#292524]'
+                      : 'text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]'
                   }`}
                 >
                   {label}
@@ -615,8 +615,8 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
               onClick={() => onSetHintLevel(hintLevel >= 1 ? hintLevel : 1)}
               className={`px-3.5 py-2 rounded-md text-xs font-semibold border transition-colors ${
                 hintLevel >= 1
-                  ? 'border-[#1C1B19] dark:border-[#F0EDE6] bg-[#F7F6F2] dark:bg-[#262420] text-[#1C1B19] dark:text-[#F0EDE6]'
-                  : 'border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-[#1C1B19] dark:text-[#F0EDE6] hover:bg-[#F7F6F2] dark:hover:bg-[#262420]'
+                  ? 'border-[#292524] dark:border-[#FFF8F0] bg-[#FFF8F0] dark:bg-[#3D3835] text-[#292524] dark:text-[#FFF8F0]'
+                  : 'border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] text-[#292524] dark:text-[#FFF8F0] hover:bg-[#FFF8F0] dark:hover:bg-[#3D3835]'
               }`}
             >
               Hint 1 (Rule)
@@ -626,8 +626,8 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
               onClick={() => onSetHintLevel(hintLevel >= 2 ? hintLevel : 2)}
               className={`px-3.5 py-2 rounded-md text-xs font-semibold border transition-colors ${
                 hintLevel >= 2
-                  ? 'border-[#1C1B19] dark:border-[#F0EDE6] bg-[#F7F6F2] dark:bg-[#262420] text-[#1C1B19] dark:text-[#F0EDE6]'
-                  : 'border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-[#1C1B19] dark:text-[#F0EDE6] hover:bg-[#F7F6F2] dark:hover:bg-[#262420]'
+                  ? 'border-[#292524] dark:border-[#FFF8F0] bg-[#FFF8F0] dark:bg-[#3D3835] text-[#292524] dark:text-[#FFF8F0]'
+                  : 'border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] text-[#292524] dark:text-[#FFF8F0] hover:bg-[#FFF8F0] dark:hover:bg-[#3D3835]'
               }`}
             >
               Hint 2 (Setup)
@@ -635,7 +635,7 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
             <button
               type="button"
               onClick={() => onSetHintLevel(hintLevel === 3 ? 0 : 3)}
-              className="px-4 py-2 rounded-md text-xs font-semibold bg-[#1C1B19] text-white hover:bg-[#33312E] dark:bg-[#F0EDE6] dark:text-[#161513] dark:hover:bg-[#E2DDD4] transition-colors"
+              className="px-4 py-2 rounded-md text-xs font-semibold bg-[#292524] text-white hover:bg-[#33312E] dark:bg-[#FFF8F0] dark:text-[#292524] dark:hover:bg-[#E2DDD4] transition-colors"
             >
               {hintLevel === 3 ? 'Hide Solution' : 'Show Solution'}
             </button>
@@ -643,7 +643,7 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
             <button
               type="button"
               onClick={onNextCard}
-              className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]"
+              className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]"
             >
               <span>Next (N)</span>
               <ChevronRight className="w-3.5 h-3.5" />
@@ -652,24 +652,24 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
 
           {/* Progressive Hint & Solution Area */}
           {hintLevel >= 1 && (
-            <div className="space-y-2.5 pt-2 border-t border-[#E6E3DC] dark:border-[#33302A] animate-ink-reveal">
-              <div className="text-xs text-[#57534C] dark:text-[#A39E93]">
-                <span className="font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">Hint 1 · </span>
+            <div className="space-y-2.5 pt-2 border-t border-[#EAE2D8] dark:border-[#443E3A] animate-ink-reveal">
+              <div className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
+                <span className="font-semibold text-[#292524] dark:text-[#FFF8F0]">Hint 1 · </span>
                 {languageMode === 'de_only' ? currentCard.hint1De : currentCard.hint1En}
               </div>
 
               {hintLevel >= 2 && (
-                <div className="text-xs text-[#57534C] dark:text-[#A39E93] animate-ink-reveal">
-                  <span className="font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">Hint 2 · </span>
+                <div className="text-xs text-[#6B655F] dark:text-[#C8BFB5] animate-ink-reveal">
+                  <span className="font-semibold text-[#292524] dark:text-[#FFF8F0]">Hint 2 · </span>
                   {languageMode === 'de_only' ? currentCard.hint2De : currentCard.hint2En}
                 </div>
               )}
 
               {hintLevel === 3 && (
-                <div className="mt-3 rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-4 space-y-3 animate-ink-reveal">
+                <div className="mt-3 rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-4 space-y-3 animate-ink-reveal">
                   {/* F59 "Different Way" 5-Tab Switcher */}
-                  <div className="flex flex-wrap items-center gap-1 pb-2 border-b border-[#E6E3DC] dark:border-[#33302A]">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#57534C] dark:text-[#A39E93] mr-1">
+                  <div className="flex flex-wrap items-center gap-1 pb-2 border-b border-[#EAE2D8] dark:border-[#443E3A]">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6B655F] dark:text-[#C8BFB5] mr-1">
                       Different Way:
                     </span>
                     {(
@@ -687,8 +687,8 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
                         onClick={() => setExplanationWay(id)}
                         className={`px-2 py-1 rounded text-[11px] font-medium transition-colors ${
                           explanationWay === id
-                            ? 'bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513]'
-                            : 'text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]'
+                            ? 'bg-[#292524] text-white dark:bg-[#FFF8F0] dark:text-[#292524]'
+                            : 'text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]'
                         }`}
                       >
                         {label}
@@ -700,15 +700,15 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
 
                   {/* Blind Spot Warning (Sure + Shaky) */}
                   {blindSpotAlert && (
-                    <div className="rounded border border-[#C62828]/40 dark:border-[#E05252]/40 bg-white dark:bg-[#1F1E1B] px-3 py-2 text-xs text-[#C62828] dark:text-[#E05252] font-medium flex items-center gap-2">
+                    <div className="rounded border border-[#C62828]/40 dark:border-[#E05252]/40 bg-white dark:bg-[#332F2D] px-3 py-2 text-xs text-[#C62828] dark:text-[#E05252] font-medium flex items-center gap-2">
                       <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                       <span>Blind Spot Alert: Marked Sure but rated Shaky — flagged for extra review.</span>
                     </div>
                   )}
 
                   {/* Quiet Mastery Rating */}
-                  <div className="pt-2 border-t border-[#E6E3DC] dark:border-[#33302A] flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[11px] text-[#57534C] dark:text-[#A39E93]">
+                  <div className="pt-2 border-t border-[#EAE2D8] dark:border-[#443E3A] flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[11px] text-[#6B655F] dark:text-[#C8BFB5]">
                       Rate mastery to update rings:
                     </span>
                     {justChecked ? (
@@ -721,14 +721,14 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
                         <button
                           type="button"
                           onClick={() => handleRate('shaky')}
-                          className="px-2.5 py-1 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-xs font-medium text-[#8B6D38] dark:text-[#E2B866] hover:border-[#8B6D38] dark:hover:border-[#E2B866]"
+                          className="px-2.5 py-1 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] text-xs font-medium text-[#8B6D38] dark:text-[#E2B866] hover:border-[#8B6D38] dark:hover:border-[#E2B866]"
                         >
                           Shaky
                         </button>
                         <button
                           type="button"
                           onClick={() => handleRate('solid')}
-                          className="px-2.5 py-1 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-xs font-medium text-[#3B5B7A] dark:text-[#89B4DF] hover:border-[#3B5B7A] dark:hover:border-[#89B4DF]"
+                          className="px-2.5 py-1 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] text-xs font-medium text-[#3B5B7A] dark:text-[#89B4DF] hover:border-[#3B5B7A] dark:hover:border-[#89B4DF]"
                         >
                           Solid
                         </button>
@@ -754,15 +754,15 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
         <button
           type="button"
           onClick={() => onJumpToActiveMode('silly_bootcamp')}
-          className="stationery-card rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-4 text-left hover:border-[#1C1B19]/40 dark:hover:border-[#F0EDE6]/40"
+          className="stationery-card rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-4 text-left hover:border-[#292524]/40 dark:hover:border-[#FFF8F0]/40"
         >
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+            <span className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0]">
               {subjectDrill.title}
             </span>
-            <Zap className="w-4 h-4 text-[#57534C] dark:text-[#A39E93]" />
+            <Zap className="w-4 h-4 text-[#6B655F] dark:text-[#C8BFB5]" />
           </div>
-          <p className="text-xs text-[#57534C] dark:text-[#A39E93]">
+          <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
             {subjectDrill.subtitle}
           </p>
         </button>
@@ -770,22 +770,22 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
         <button
           type="button"
           onClick={() => onJumpToActiveMode('play_teacher')}
-          className="stationery-card rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-4 text-left hover:border-[#1C1B19]/40 dark:hover:border-[#F0EDE6]/40"
+          className="stationery-card rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-4 text-left hover:border-[#292524]/40 dark:hover:border-[#FFF8F0]/40"
         >
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">Play the Teacher</span>
+            <span className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0]">Play the Teacher</span>
             <PenTool className="w-4 h-4 text-[#C62828] dark:text-[#E05252]" />
           </div>
-          <p className="text-xs text-[#57534C] dark:text-[#A39E93]">Spot 2 hidden red-pen errors</p>
+          <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">Spot 2 hidden red-pen errors</p>
         </button>
 
         <button
           type="button"
           onClick={() => onJumpToActiveMode('weak_spots')}
-          className="stationery-card rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-4 text-left hover:border-[#1C1B19]/40 dark:hover:border-[#F0EDE6]/40"
+          className="stationery-card rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-4 text-left hover:border-[#292524]/40 dark:hover:border-[#FFF8F0]/40"
         >
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">Weak Spots</span>
+            <span className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0]">Weak Spots</span>
             <ShieldAlert className="w-4 h-4 text-[#C62828] dark:text-[#E05252]" />
           </div>
           <p className="text-xs text-[#C62828] dark:text-[#E05252] font-medium tabular-nums">
@@ -798,22 +798,22 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
       {allStandardTopics.length > 0 && (
         <section
           data-testid="binder-topics-section"
-          className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-4"
+          className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 space-y-4"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <ListChecks className="w-4 h-4 text-[#1C1B19] dark:text-[#F0EDE6]" />
-                <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                <ListChecks className="w-4 h-4 text-[#292524] dark:text-[#FFF8F0]" />
+                <h2 className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0]">
                   {languageMode === 'de_only'
                     ? `Alle Themen im ${subject.germanName}-Hefter`
                     : `All Topics in Your ${subject.name} Binder`}
                 </h2>
-                <span className="font-mono tabular-nums text-[11px] px-1.5 py-0.5 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-[#57534C] dark:text-[#A39E93]">
+                <span className="font-mono tabular-nums text-[11px] px-1.5 py-0.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-[#6B655F] dark:text-[#C8BFB5]">
                   {allStandardTopics.length}
                 </span>
               </div>
-              <p className="text-xs text-[#57534C] dark:text-[#A39E93]">
+              <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
                 {languageMode === 'de_only'
                   ? 'Vollständige Themenliste aus deinen hochgeladenen Hefter-Fotos & Arbeitsblättern.'
                   : 'Complete topic index from your uploaded school binder photos & returned tests.'}
@@ -824,7 +824,7 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
               <div
                 role="group"
                 aria-label="Filter binder topics"
-                className="inline-flex items-center p-0.5 rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] shrink-0"
+                className="inline-flex items-center p-0.5 rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] shrink-0"
               >
                 <button
                   type="button"
@@ -832,8 +832,8 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
                   aria-pressed={topicsFilter === 'all'}
                   className={`px-2.5 py-1 text-[11px] font-medium rounded-[4px] transition-colors ${
                     topicsFilter === 'all'
-                      ? 'bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513]'
-                      : 'text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]'
+                      ? 'bg-[#292524] text-white dark:bg-[#FFF8F0] dark:text-[#292524]'
+                      : 'text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]'
                   }`}
                 >
                   {languageMode === 'de_only' ? 'Alle' : 'All'} ({subject.standardCurriculumTopics.length})
@@ -844,8 +844,8 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
                   aria-pressed={topicsFilter === 'open'}
                   className={`px-2.5 py-1 text-[11px] font-medium rounded-[4px] transition-colors ${
                     topicsFilter === 'open'
-                      ? 'bg-[#8B6D38] text-white dark:bg-[#E2B866] dark:text-[#161513]'
-                      : 'text-[#8B6D38] dark:text-[#E2B866] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]'
+                      ? 'bg-[#8B6D38] text-white dark:bg-[#E2B866] dark:text-[#292524]'
+                      : 'text-[#8B6D38] dark:text-[#E2B866] hover:text-[#292524] dark:hover:text-[#FFF8F0]'
                   }`}
                 >
                   Offen im Hefter ({openTopicsCount})
@@ -854,7 +854,7 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
             )}
           </div>
 
-          <ol className="divide-y divide-[#E6E3DC]/70 dark:divide-[#33302A] border-t border-[#E6E3DC] dark:border-[#33302A]">
+          <ol className="divide-y divide-[#EAE2D8]/70 dark:divide-[#443E3A] border-t border-[#EAE2D8] dark:border-[#443E3A]">
             {filteredTopics.map(({ index, topic, status }) => (
               <li
                 key={`${subject.id}-topic-${index}`}
@@ -862,10 +862,10 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
                 className="py-2.5 flex items-start justify-between gap-3 text-xs"
               >
                 <div className="flex items-start gap-2.5 min-w-0">
-                  <span className="font-mono tabular-nums text-[11px] text-[#57534C] dark:text-[#A39E93] w-5 shrink-0 pt-0.5">
+                  <span className="font-mono tabular-nums text-[11px] text-[#6B655F] dark:text-[#C8BFB5] w-5 shrink-0 pt-0.5">
                     {String(index + 1).padStart(2, '0')}
                   </span>
-                  <span className="text-[#1C1B19] dark:text-[#F0EDE6] leading-relaxed">{topic}</span>
+                  <span className="text-[#292524] dark:text-[#FFF8F0] leading-relaxed">{topic}</span>
                 </div>
                 <span
                   className={`shrink-0 font-mono text-[10px] font-semibold px-2 py-0.5 rounded border whitespace-nowrap ${
@@ -886,8 +886,8 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
             ))}
           </ol>
 
-          <div className="pt-2 border-t border-[#E6E3DC] dark:border-[#33302A] flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[11px] text-[#57534C] dark:text-[#A39E93]">
+          <div className="pt-2 border-t border-[#EAE2D8] dark:border-[#443E3A] flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] text-[#6B655F] dark:text-[#C8BFB5]">
               {subject.sources.length} {languageMode === 'de_only' ? 'Quellen verknüpft' : 'grounded sources linked'} · {subject.flashcards.length}{' '}
               {languageMode === 'de_only' ? 'Lernkarten' : 'flashcards'}
             </span>
@@ -896,7 +896,7 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onInspectCitation(subject.sources[0], 1)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] text-[11px] font-semibold text-[#1C1B19] dark:text-[#F0EDE6] hover:border-[#1C1B19] dark:hover:border-[#F0EDE6]"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-[11px] font-semibold text-[#292524] dark:text-[#FFF8F0] hover:border-[#292524] dark:hover:border-[#FFF8F0]"
                 >
                   <BookOpen className="w-3.5 h-3.5" />
                   <span>{languageMode === 'de_only' ? 'Hefter-Quelle öffnen' : 'Inspect First Source'}</span>
@@ -906,7 +906,7 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
                 <button
                   type="button"
                   onClick={onOpenPredictor}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-[11px] font-semibold text-[#1C1B19] dark:text-[#F0EDE6] hover:border-[#1C1B19] dark:hover:border-[#F0EDE6]"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] text-[11px] font-semibold text-[#292524] dark:text-[#FFF8F0] hover:border-[#292524] dark:hover:border-[#FFF8F0]"
                 >
                   <TrendingUp className="w-3.5 h-3.5" />
                   <span>{languageMode === 'de_only' ? 'LEK-Vorhersage öffnen' : 'Open LEK Predictor'}</span>
@@ -918,17 +918,17 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
       )}
 
       {/* Grounded Socratic Notes Coach (Streams live strictly from uploaded Subject Hub sources) */}
-      <section className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-3">
+      <section className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <MessageSquare className="w-4 h-4 text-[#1C1B19] dark:text-[#F0EDE6]" />
-            <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+            <MessageSquare className="w-4 h-4 text-[#292524] dark:text-[#FFF8F0]" />
+            <h2 className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0]">
               {languageMode === 'de_only'
                 ? `Quellen-Coach · Frage deine ${subject.germanName}-Unterlagen`
                 : `Grounded Notes Coach · Ask Your ${subject.name} Sources`}
             </h2>
           </div>
-          <span className="font-mono text-[10px] text-[#57534C] dark:text-[#A39E93]">
+          <span className="font-mono text-[10px] text-[#6B655F] dark:text-[#C8BFB5]">
             Locked to {subject.sources.length} uploaded source{subject.sources.length === 1 ? '' : 's'}
           </span>
         </div>
@@ -944,12 +944,12 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
                 : 'Ask about a Fachbegriff, rule, or tricky trap from your uploaded worksheets…'
             }
             aria-label="Ask your grounded notes"
-            className="flex-1 min-w-[220px] px-3 py-2 rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] text-xs text-[#1C1B19] dark:text-[#F0EDE6] placeholder:text-[#57534C]/70 dark:placeholder:text-[#A39E93]/60 focus:outline-none focus:border-[#1C1B19] dark:focus:border-[#F0EDE6]"
+            className="flex-1 min-w-[220px] px-3 py-2 rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] text-xs text-[#292524] dark:text-[#FFF8F0] placeholder:text-[#6B655F]/70 dark:placeholder:text-[#C8BFB5]/60 focus:outline-none focus:border-[#292524] dark:focus:border-[#FFF8F0]"
           />
           <button
             type="submit"
             disabled={coachStreaming || !coachQuestion.trim()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#1C1B19] text-white hover:bg-[#33312E] dark:bg-[#F0EDE6] dark:text-[#161513] dark:hover:bg-[#E2DDD4] text-xs font-semibold disabled:opacity-45"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#292524] text-white hover:bg-[#33312E] dark:bg-[#FFF8F0] dark:text-[#292524] dark:hover:bg-[#E2DDD4] text-xs font-semibold disabled:opacity-45"
           >
             <Send className="w-3.5 h-3.5" />
             <span>{coachStreaming ? 'Streaming…' : 'Ask Notes'}</span>
@@ -957,12 +957,12 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
         </form>
 
         {(coachAnswer || coachStreaming) && (
-          <div className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#FDFCF9] dark:bg-[#262420] p-4 space-y-2.5 animate-ink-reveal">
-            <div className="text-xs text-[#1C1B19] dark:text-[#F0EDE6] leading-relaxed whitespace-pre-wrap">
+          <div className="rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] p-4 space-y-2.5 animate-ink-reveal">
+            <div className="text-xs text-[#292524] dark:text-[#FFF8F0] leading-relaxed whitespace-pre-wrap">
               {coachAnswer.split(/(\*\*[^*]+\*\*|\[[^\]]+\])/g).map((part, idx) => {
                 if (part.startsWith('**') && part.endsWith('**')) {
                   return (
-                    <strong key={idx} className="font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                    <strong key={idx} className="font-semibold text-[#292524] dark:text-[#FFF8F0]">
                       {part.slice(2, -2)}
                     </strong>
                   );
@@ -971,7 +971,7 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
                   return (
                     <span
                       key={idx}
-                      className="font-mono text-[11px] px-1 py-0.5 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-[#1C1B19] dark:text-[#F0EDE6]"
+                      className="font-mono text-[11px] px-1 py-0.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] text-[#292524] dark:text-[#FFF8F0]"
                     >
                       {part}
                     </span>
@@ -983,8 +983,8 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
             </div>
 
             {!coachStreaming && (
-              <div className="pt-2 border-t border-[#E6E3DC] dark:border-[#33302A] flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] text-[#57534C] dark:text-[#A39E93]">
+              <div className="pt-2 border-t border-[#EAE2D8] dark:border-[#443E3A] flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] text-[#6B655F] dark:text-[#C8BFB5]">
                   {coachNotice || `Calibrated for ${subject.teacherDna.teacherName}`}
                 </span>
                 {onAddFlashcard && (
@@ -992,7 +992,7 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
                     type="button"
                     disabled={coachCardSaved}
                     onClick={handleSaveCoachFlashcard}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] text-[11px] font-semibold text-[#1C1B19] dark:text-[#F0EDE6] hover:border-[#1C1B19] dark:hover:border-[#F0EDE6] disabled:text-[#3A5F4C] dark:disabled:text-[#86C79C] disabled:border-[#3A5F4C]/40"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] text-[11px] font-semibold text-[#292524] dark:text-[#FFF8F0] hover:border-[#292524] dark:hover:border-[#FFF8F0] disabled:text-[#3A5F4C] dark:disabled:text-[#86C79C] disabled:border-[#3A5F4C]/40"
                   >
                     {coachCardSaved ? (
                       <>
@@ -1017,16 +1017,16 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
       {allCompareTables.map((table) => (
         <section
           key={table.id}
-          className="rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] p-5 space-y-3"
+          className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 space-y-3"
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-[#57534C] dark:text-[#A39E93]" />
-              <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+              <BookOpen className="w-4 h-4 text-[#6B655F] dark:text-[#C8BFB5]" />
+              <h2 className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0]">
                 {languageMode === 'de_only' ? table.titleDe : table.titleEn}
               </h2>
             </div>
-            <span className="font-mono text-[11px] text-[#57534C] dark:text-[#A39E93]">
+            <span className="font-mono text-[11px] text-[#6B655F] dark:text-[#C8BFB5]">
               [{table.sourceCitation}]
             </span>
           </div>
@@ -1034,23 +1034,23 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[#E6E3DC] dark:border-[#33302A] text-[#57534C] dark:text-[#A39E93]">
+                <tr className="border-b border-[#EAE2D8] dark:border-[#443E3A] text-[#6B655F] dark:text-[#C8BFB5]">
                   <th className="py-2 pr-3 font-semibold">Kriterium</th>
                   {safeArray(table.columns).map((col) => (
-                    <th key={col} className="py-2 px-3 font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+                    <th key={col} className="py-2 px-3 font-semibold text-[#292524] dark:text-[#FFF8F0]">
                       {col}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E6E3DC]/70 dark:divide-[#33302A]">
+              <tbody className="divide-y divide-[#EAE2D8]/70 dark:divide-[#443E3A]">
                 {safeArray(table.rows).map((row) => (
                   <tr key={row.criterion}>
-                    <td className="py-2.5 pr-3 font-medium text-[#1C1B19] dark:text-[#F0EDE6]">
+                    <td className="py-2.5 pr-3 font-medium text-[#292524] dark:text-[#FFF8F0]">
                       {row.criterion}
                     </td>
                     {safeArray(row.values).map((val, idx) => (
-                      <td key={idx} className="py-2.5 px-3 text-[#57534C] dark:text-[#A39E93] font-mono text-[11px]">
+                      <td key={idx} className="py-2.5 px-3 text-[#6B655F] dark:text-[#C8BFB5] font-mono text-[11px]">
                         {val}
                       </td>
                     ))}

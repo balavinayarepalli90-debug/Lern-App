@@ -1,0 +1,17 @@
+{
+  "name": "Zeno",
+  "short_name": "Zeno",
+  "description": "Calm study workspace, grounded notebook, animated whiteboard, and printable Probe-LEK practice.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFF8F0",
+  "theme_color": "#292524",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

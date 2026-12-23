@@ -65,9 +65,9 @@ export const AuthPanel: React.FC<AuthPanelProps> = ({
         aria-label={isDe ? 'Anmeldestatus wird geprüft' : 'Checking sign-in status'}
         className="space-y-3 py-2"
       >
-        <div className="h-5 w-40 rounded bg-[#E6E3DC]/70 dark:bg-[#2F2D28]" />
-        <div className="h-11 w-full rounded-[8px] bg-[#E6E3DC]/60 dark:bg-[#2F2D28]" />
-        <div className="h-11 w-full rounded-[8px] bg-[#E6E3DC]/50 dark:bg-[#2F2D28]" />
+        <div className="h-5 w-40 rounded bg-[#EAE2D8]/70 dark:bg-[#3D3835]" />
+        <div className="h-11 w-full rounded-[8px] bg-[#EAE2D8]/60 dark:bg-[#3D3835]" />
+        <div className="h-11 w-full rounded-[8px] bg-[#EAE2D8]/50 dark:bg-[#3D3835]" />
       </div>
     );
   }

@@ -71,23 +71,23 @@ export const SourcePreviewModal: React.FC<SourcePreviewModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label={`Grounded source preview: ${source.fileName}`}
-      className="fixed inset-0 z-50 bg-[#1C1B19]/45 dark:bg-black/70 flex items-center justify-center p-4 animate-backdrop-in"
+      className="fixed inset-0 z-50 bg-[#292524]/45 dark:bg-black/70 flex items-center justify-center p-4 animate-backdrop-in"
     >
-      <div className="w-full max-w-2xl rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] overflow-hidden shadow-[0_18px_48px_rgba(28,27,25,0.16)] dark:shadow-[0_20px_56px_rgba(0,0,0,0.48)] animate-modal-in">
-        <div className="px-5 py-3.5 border-b border-[#E6E3DC] dark:border-[#33302A] flex items-center justify-between gap-3">
+      <div className="w-full max-w-2xl rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] overflow-hidden shadow-[0_18px_48px_rgba(28,27,25,0.16)] dark:shadow-[0_20px_56px_rgba(0,0,0,0.48)] animate-modal-in">
+        <div className="px-5 py-3.5 border-b border-[#EAE2D8] dark:border-[#443E3A] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
-            <FileText className="w-4 h-4 text-[#57534C] dark:text-[#A39E93] shrink-0" />
+            <FileText className="w-4 h-4 text-[#6B655F] dark:text-[#C8BFB5] shrink-0" />
             <div className="min-w-0">
-              <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6] truncate">
+              <h2 className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0] truncate">
                 {source.fileName}
               </h2>
-              <div className="text-[11px] text-[#57534C] dark:text-[#A39E93] font-mono">
+              <div className="text-[11px] text-[#6B655F] dark:text-[#C8BFB5] font-mono">
                 Citation [{source.shortCitation}] · Uploaded {source.uploadedAt}
               </div>
             </div>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
-            <label className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 rounded-[6px] border border-[#E6E3DC] dark:border-[#33302A] text-[11px] font-medium text-[#1C1B19] dark:text-[#F0EDE6] hover:bg-[#F7F6F2] dark:hover:bg-[#262420] cursor-pointer">
+            <label className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 rounded-[6px] border border-[#EAE2D8] dark:border-[#443E3A] text-[11px] font-medium text-[#292524] dark:text-[#FFF8F0] hover:bg-[#FFF8F0] dark:hover:bg-[#3D3835] cursor-pointer">
               <Upload className="w-3.5 h-3.5" />
               <span>Attach local file</span>
               <input
@@ -101,7 +101,7 @@ export const SourcePreviewModal: React.FC<SourcePreviewModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close source preview"
-              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]"
+              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]"
             >
               <X className="w-4 h-4" />
             </button>
@@ -110,8 +110,8 @@ export const SourcePreviewModal: React.FC<SourcePreviewModalProps> = ({
 
         {/* Page switcher when multi-page */}
         {source.pages.length > 1 && (
-          <div className="px-5 py-2 border-b border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#262420] flex items-center gap-1.5 flex-wrap">
-            <span className="text-[11px] text-[#57534C] dark:text-[#A39E93] mr-1">Page:</span>
+          <div className="px-5 py-2 border-b border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] flex items-center gap-1.5 flex-wrap">
+            <span className="text-[11px] text-[#6B655F] dark:text-[#C8BFB5] mr-1">Page:</span>
             {source.pages.map((p) => (
               <button
                 key={p.pageNumber}
@@ -119,8 +119,8 @@ export const SourcePreviewModal: React.FC<SourcePreviewModalProps> = ({
                 onClick={() => setPageNumber(p.pageNumber)}
                 className={`px-2.5 py-1 rounded text-xs font-mono transition-colors ${
                   p.pageNumber === pageNumber
-                    ? 'bg-[#1C1B19] text-white dark:bg-[#F0EDE6] dark:text-[#161513]'
-                    : 'bg-white dark:bg-[#1F1E1B] border border-[#E6E3DC] dark:border-[#33302A] text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]'
+                    ? 'bg-[#292524] text-white dark:bg-[#FFF8F0] dark:text-[#292524]'
+                    : 'bg-white dark:bg-[#332F2D] border border-[#EAE2D8] dark:border-[#443E3A] text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]'
                 }`}
               >
                 S. {p.pageNumber}
@@ -131,9 +131,9 @@ export const SourcePreviewModal: React.FC<SourcePreviewModalProps> = ({
 
         {/* Academic sheet preview + real IndexedDB file/image preview */}
         {activePage && (
-          <div className="p-6 exam-paper-surface text-[#1C1B19] space-y-4 max-h-[75vh] overflow-y-auto">
+          <div className="p-6 exam-paper-surface text-[#292524] space-y-4 max-h-[75vh] overflow-y-auto">
             {uploadStatus && (
-              <div className="text-xs font-mono text-[#3A5F4C] bg-[#F7F6F2] border border-[#E6E3DC] rounded-[6px] px-3 py-1.5">
+              <div className="text-xs font-mono text-[#3A5F4C] bg-[#FFF8F0] border border-[#EAE2D8] rounded-[6px] px-3 py-1.5">
                 {uploadStatus}
               </div>
             )}
@@ -142,7 +142,7 @@ export const SourcePreviewModal: React.FC<SourcePreviewModalProps> = ({
               <img
                 src={blobUrl}
                 alt={`Local file preview of ${source.fileName}`}
-                className="w-full max-h-72 object-contain rounded-[6px] border border-[#E6E3DC] bg-white"
+                className="w-full max-h-72 object-contain rounded-[6px] border border-[#EAE2D8] bg-white"
               />
             )}
 
@@ -151,7 +151,7 @@ export const SourcePreviewModal: React.FC<SourcePreviewModalProps> = ({
                 data={blobUrl}
                 type="application/pdf"
                 aria-label={`PDF preview of ${source.fileName}`}
-                className="w-full h-72 rounded-[6px] border border-[#E6E3DC] bg-white"
+                className="w-full h-72 rounded-[6px] border border-[#EAE2D8] bg-white"
               >
                 <a href={blobUrl} target="_blank" rel="noreferrer" className="underline text-xs">
                   Open local PDF preview
@@ -163,36 +163,36 @@ export const SourcePreviewModal: React.FC<SourcePreviewModalProps> = ({
               <img
                 src={source.previewImageDataUrl}
                 alt={`Scanned board preview of ${source.fileName}`}
-                className="w-full max-h-56 object-contain rounded-[6px] border border-[#E6E3DC] bg-white"
+                className="w-full max-h-56 object-contain rounded-[6px] border border-[#EAE2D8] bg-white"
               />
             )}
 
-            <div className="flex items-center justify-between border-b border-[#E6E3DC] pb-2">
-              <h3 className="font-serif text-lg font-semibold text-[#1C1B19]">
+            <div className="flex items-center justify-between border-b border-[#EAE2D8] pb-2">
+              <h3 className="font-serif text-lg font-semibold text-[#292524]">
                 {activePage.heading}
               </h3>
-              <span className="font-mono text-xs text-[#57534C]">
+              <span className="font-mono text-xs text-[#6B655F]">
                 Seite {activePage.pageNumber}
               </span>
             </div>
 
-            <p className="font-serif text-sm text-[#1C1B19] leading-relaxed">
+            <p className="font-serif text-sm text-[#292524] leading-relaxed">
               {activePage.excerptDe}
             </p>
 
             {languageMode === 'en_de' && activePage.excerptEn !== activePage.excerptDe && (
-              <p className="text-xs text-[#57534C] leading-relaxed border-t border-[#E6E3DC] pt-3">
-                <strong className="text-[#1C1B19]">EN: </strong>
+              <p className="text-xs text-[#6B655F] leading-relaxed border-t border-[#EAE2D8] pt-3">
+                <strong className="text-[#292524]">EN: </strong>
                 {activePage.excerptEn}
               </p>
             )}
 
             {activePage.formulas.length > 0 && (
-              <div className="rounded-[6px] border border-[#E6E3DC] bg-white px-3.5 py-2.5">
-                <div className="text-[11px] font-semibold text-[#57534C] uppercase mb-1">
+              <div className="rounded-[6px] border border-[#EAE2D8] bg-white px-3.5 py-2.5">
+                <div className="text-[11px] font-semibold text-[#6B655F] uppercase mb-1">
                   Key Formulas
                 </div>
-                <div className="font-mono text-xs text-[#1C1B19] flex flex-wrap gap-x-4 gap-y-1">
+                <div className="font-mono text-xs text-[#292524] flex flex-wrap gap-x-4 gap-y-1">
                   {activePage.formulas.map((f) => (
                     <span key={f}>{f}</span>
                   ))}
@@ -200,8 +200,8 @@ export const SourcePreviewModal: React.FC<SourcePreviewModalProps> = ({
               </div>
             )}
 
-            <div className="text-xs text-[#57534C]">
-              <span className="font-semibold text-[#1C1B19]">Teacher Fachbegriffe: </span>
+            <div className="text-xs text-[#6B655F]">
+              <span className="font-semibold text-[#292524]">Teacher Fachbegriffe: </span>
               {activePage.fachbegriffe.join(' · ')}
             </div>
           </div>

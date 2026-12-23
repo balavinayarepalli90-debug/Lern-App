@@ -28,7 +28,7 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ onClose, onOpenQ
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 bg-[#1C1B19]/45 dark:bg-black/65 flex items-center justify-center p-4 animate-backdrop-in"
+      className="no-print fixed inset-0 z-50 bg-[#292524]/45 dark:bg-black/65 flex items-center justify-center p-4 animate-backdrop-in"
       onClick={onClose}
     >
       <div
@@ -36,12 +36,12 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ onClose, onOpenQ
         aria-modal="true"
         aria-label="Keyboard shortcuts and touch tips"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B] overflow-hidden shadow-[0_18px_48px_rgba(28,27,25,0.16)] dark:shadow-[0_20px_56px_rgba(0,0,0,0.48)] animate-modal-in"
+        className="w-full max-w-md rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] overflow-hidden shadow-[0_18px_48px_rgba(28,27,25,0.16)] dark:shadow-[0_20px_56px_rgba(0,0,0,0.48)] animate-modal-in"
       >
-        <div className="px-5 py-3.5 border-b border-[#E6E3DC] dark:border-[#33302A] flex items-center justify-between">
+        <div className="px-5 py-3.5 border-b border-[#EAE2D8] dark:border-[#443E3A] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Keyboard className="w-4 h-4 text-[#1C1B19] dark:text-[#F0EDE6]" />
-            <h2 className="text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+            <Keyboard className="w-4 h-4 text-[#292524] dark:text-[#FFF8F0]" />
+            <h2 className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0]">
               Mac & iPad Shortcuts
             </h2>
           </div>
@@ -49,31 +49,31 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ onClose, onOpenQ
             type="button"
             onClick={onClose}
             aria-label="Close shortcuts dialog"
-            className="p-1.5 rounded-md text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]"
+            className="p-1.5 rounded-md text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <div className="p-5 space-y-4">
-          <div className="divide-y divide-[#E6E3DC] dark:divide-[#33302A] border border-[#E6E3DC] dark:border-[#33302A] rounded-md">
+          <div className="divide-y divide-[#EAE2D8] dark:divide-[#443E3A] border border-[#EAE2D8] dark:border-[#443E3A] rounded-md">
             {SHORTCUTS.map((s) => (
               <div
                 key={s.keys}
                 className="px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs"
               >
-                <span className="text-[#57534C] dark:text-[#A39E93]">{s.action}</span>
-                <kbd className="font-mono text-[11px] px-2 py-0.5 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#161513] text-[#1C1B19] dark:text-[#F0EDE6] shrink-0">
+                <span className="text-[#6B655F] dark:text-[#C8BFB5]">{s.action}</span>
+                <kbd className="font-mono text-[11px] px-2 py-0.5 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#292524] text-[#292524] dark:text-[#FFF8F0] shrink-0">
                   {s.keys}
                 </kbd>
               </div>
             ))}
           </div>
 
-          <div className="rounded-md border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#161513] p-3 text-xs text-[#57534C] dark:text-[#A39E93] flex items-start gap-2.5">
-            <Tablet className="w-4 h-4 text-[#1C1B19] dark:text-[#F0EDE6] mt-0.5 shrink-0" />
+          <div className="rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#292524] p-3 text-xs text-[#6B655F] dark:text-[#C8BFB5] flex items-start gap-2.5">
+            <Tablet className="w-4 h-4 text-[#292524] dark:text-[#FFF8F0] mt-0.5 shrink-0" />
             <p className="leading-relaxed">
-              <strong className="text-[#1C1B19] dark:text-[#F0EDE6]">Touch &amp; Stylus:</strong>{' '}
+              <strong className="text-[#292524] dark:text-[#FFF8F0]">Touch &amp; Stylus:</strong>{' '}
               Tap any word in notes, sources, or tutor replies to see a grade-tuned definition. Use
               a stylus or mouse directly inside Drag-and-Label Diagrams.
             </p>
@@ -86,7 +86,7 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ onClose, onOpenQ
                 onClose();
                 onOpenQuickJump();
               }}
-              className="w-full py-2 px-3 rounded-md bg-[#1C1B19] dark:bg-[#F0EDE6] text-white dark:text-[#161513] text-xs font-semibold"
+              className="w-full py-2 px-3 rounded-md bg-[#292524] dark:bg-[#FFF8F0] text-white dark:text-[#292524] text-xs font-semibold"
             >
               Open Quick Jump (⌘K)
             </button>

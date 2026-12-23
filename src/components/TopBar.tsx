@@ -68,7 +68,7 @@ export function getViewTitle(view: MainView, subject: SubjectHub, subjectCount: 
     case 'legal_datenschutz':
       return 'Datenschutz';
     default:
-      return 'Lernheft';
+      return 'Zeno';
   }
 }
 
@@ -204,20 +204,20 @@ export const TopBar: React.FC<TopBarProps> = ({
           title={
             theme === 'dark'
               ? isDe
-                ? 'Zu hellem Papier wechseln'
-                : 'Switch to Light Paper theme'
+                ? 'Zu hellem Design wechseln'
+                : 'Switch to Light theme'
               : isDe
-                ? 'Zu dunklem Papier wechseln'
-                : 'Switch to Warm Dark theme'
+                ? 'Zu dunklem Design wechseln'
+                : 'Switch to Dark theme'
           }
           aria-label={
             theme === 'dark'
               ? isDe
-                ? 'Zu hellem Papier wechseln'
-                : 'Switch to light paper theme'
+                ? 'Zu hellem Design wechseln'
+                : 'Switch to light theme'
               : isDe
-                ? 'Zu dunklem Papier wechseln'
-                : 'Switch to warm dark theme'
+                ? 'Zu dunklem Design wechseln'
+                : 'Switch to dark theme'
           }
           className="icon-btn"
         >

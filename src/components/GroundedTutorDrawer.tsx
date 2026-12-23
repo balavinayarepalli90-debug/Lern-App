@@ -20,6 +20,7 @@ import type {
   TutorMessage,
 } from '../types/study';
 import { askGroundedTutor } from '../services/geminiService';
+import { ZenoAvatar } from './brand/ZenoAvatar';
 
 interface GroundedTutorDrawerProps {
   open: boolean;
@@ -258,26 +259,29 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
 
   return (
     <aside
-      className="fixed top-[58px] bottom-0 right-0 z-[65] w-full sm:w-[420px] border-l border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#161513] flex flex-col no-print shadow-[-12px_0_32px_rgba(28,27,25,0.08)] dark:shadow-[-12px_0_32px_rgba(0,0,0,0.34)] animate-drawer-right"
+      className="fixed top-[58px] bottom-0 right-0 z-[65] w-full sm:w-[420px] border-l border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#292524] flex flex-col no-print shadow-[-12px_0_32px_rgba(28,27,25,0.08)] dark:shadow-[-12px_0_32px_rgba(0,0,0,0.34)] animate-drawer-right"
       aria-label="Grounded AI Tutor"
     >
       {/* Header */}
-      <div className="px-4 py-3 border-b border-[#E6E3DC] dark:border-[#33302A] bg-[#FFFFFF] dark:bg-[#1F1E1B] space-y-2.5">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="font-serif text-base font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
-              {isDe ? `Lern-Tutor · ${subject.germanName}` : `Grounded Tutor · ${subject.name}`}
-            </h2>
-            <p className="text-[11px] font-mono tabular-nums text-[#57534C] dark:text-[#A39E93]">
-              {isDe
-                ? `Quellengebunden · ${subject.sources.length} Unterlagen`
-                : `Grounded in ${subject.sources.length} uploaded sources`}
-            </p>
+      <div className="px-4 py-3 border-b border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFFFFF] dark:bg-[#332F2D] space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <ZenoAvatar size={28} state={sending ? 'thinking' : 'idle'} />
+            <div className="min-w-0">
+              <h2 className="font-serif text-base font-semibold text-[#292524] dark:text-[#FFF8F0] truncate">
+                {isDe ? `Zeno Tutor · ${subject.germanName}` : `Zeno Tutor · ${subject.name}`}
+              </h2>
+              <p className="text-[11px] font-mono tabular-nums text-[#6B655F] dark:text-[#C8BFB5]">
+                {isDe
+                  ? `Quellengebunden · ${subject.sources.length} Unterlagen`
+                  : `Grounded in ${subject.sources.length} uploaded sources`}
+              </p>
+            </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-[6px] text-[#57534C] dark:text-[#A39E93] hover:bg-[#F7F6F2] dark:hover:bg-[#262420]"
+            className="p-1.5 rounded-[6px] text-[#6B655F] dark:text-[#C8BFB5] hover:bg-[#FFF8F0] dark:hover:bg-[#3D3835]"
             aria-label="Close Tutor"
           >
             <X className="w-4 h-4" strokeWidth={1.6} />
@@ -285,14 +289,14 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
         </div>
 
         {/* F39: Guide Me (Socratic) vs Quick Answer Toggle */}
-        <div className="grid grid-cols-2 gap-1 rounded-[6px] border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#161513] p-0.5 text-xs">
+        <div className="grid grid-cols-2 gap-1 rounded-[6px] border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#292524] p-0.5 text-xs">
           <button
             type="button"
             onClick={() => setMode('guide_me')}
             className={`flex items-center justify-center gap-1.5 rounded-[5px] py-1.5 font-medium transition-colors ${
               mode === 'guide_me'
-                ? 'bg-[#FFFFFF] dark:bg-[#1F1E1B] text-[#1C1B19] dark:text-[#F0EDE6] border border-[#E6E3DC] dark:border-[#33302A]'
-                : 'text-[#57534C] dark:text-[#A39E93]'
+                ? 'bg-[#FFFFFF] dark:bg-[#332F2D] text-[#292524] dark:text-[#FFF8F0] border border-[#EAE2D8] dark:border-[#443E3A]'
+                : 'text-[#6B655F] dark:text-[#C8BFB5]'
             }`}
           >
             <Compass className="w-3.5 h-3.5" strokeWidth={1.6} />
@@ -303,8 +307,8 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
             onClick={() => setMode('quick_answer')}
             className={`flex items-center justify-center gap-1.5 rounded-[5px] py-1.5 font-medium transition-colors ${
               mode === 'quick_answer'
-                ? 'bg-[#FFFFFF] dark:bg-[#1F1E1B] text-[#1C1B19] dark:text-[#F0EDE6] border border-[#E6E3DC] dark:border-[#33302A]'
-                : 'text-[#57534C] dark:text-[#A39E93]'
+                ? 'bg-[#FFFFFF] dark:bg-[#332F2D] text-[#292524] dark:text-[#FFF8F0] border border-[#EAE2D8] dark:border-[#443E3A]'
+                : 'text-[#6B655F] dark:text-[#C8BFB5]'
             }`}
           >
             <Zap className="w-3.5 h-3.5" strokeWidth={1.6} />
@@ -322,7 +326,7 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
           <div
             role="toolbar"
             aria-label="Highlight-to-Ask actions"
-            className="sticky top-1 z-20 mx-auto w-fit flex items-center gap-1 rounded-[8px] border border-[#1C1B19]/25 dark:border-[#F0EDE6]/25 bg-[#FFFFFF] dark:bg-[#1F1E1B] px-2 py-1 shadow-sm text-xs"
+            className="sticky top-1 z-20 mx-auto w-fit flex items-center gap-1 rounded-[8px] border border-[#292524]/25 dark:border-[#FFF8F0]/25 bg-[#FFFFFF] dark:bg-[#332F2D] px-2 py-1 shadow-sm text-xs"
           >
             <button
               type="button"
@@ -335,29 +339,29 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
                     : `Explain this excerpt simply: "${highlightSelection}"`
                 );
               }}
-              className="px-2 py-1 rounded-[4px] font-medium text-[#1C1B19] dark:text-[#F0EDE6] hover:bg-[#F7F6F2] dark:hover:bg-[#262420]"
+              className="px-2 py-1 rounded-[4px] font-medium text-[#292524] dark:text-[#FFF8F0] hover:bg-[#FFF8F0] dark:hover:bg-[#3D3835]"
             >
               {isDe ? 'Erklären' : 'Explain'}
             </button>
-            <span className="text-[#E6E3DC] dark:text-[#33302A]">|</span>
+            <span className="text-[#EAE2D8] dark:text-[#443E3A]">|</span>
             <button
               type="button"
               onClick={() => {
                 setQuotedContext(highlightSelection);
                 setHighlightSelection(null);
               }}
-              className="px-2 py-1 rounded-[4px] font-medium text-[#1C1B19] dark:text-[#F0EDE6] hover:bg-[#F7F6F2] dark:hover:bg-[#262420]"
+              className="px-2 py-1 rounded-[4px] font-medium text-[#292524] dark:text-[#FFF8F0] hover:bg-[#FFF8F0] dark:hover:bg-[#3D3835]"
             >
               {isDe ? 'Rückfrage stellen' : 'Ask follow-up'}
             </button>
           </div>
         )}
         {messages.length === 0 && (
-          <div className="rounded-[8px] border border-[#E6E3DC] dark:border-[#33302A] bg-[#FFFFFF] dark:bg-[#1F1E1B] p-4 space-y-2.5">
-            <p className="font-serif text-sm font-semibold text-[#1C1B19] dark:text-[#F0EDE6]">
+          <div className="rounded-[8px] border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFFFFF] dark:bg-[#332F2D] p-4 space-y-2.5">
+            <p className="font-serif text-sm font-semibold text-[#292524] dark:text-[#FFF8F0]">
               {isDe ? `Frag dein Heft zu ${subject.unitName}` : `Ask your notes about ${subject.unitName}`}
             </p>
-            <p className="text-xs text-[#57534C] dark:text-[#A39E93] leading-relaxed">
+            <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5] leading-relaxed">
               {isDe
                 ? 'Im Modus „Führ mich“ gebe ich erst Denkanstöße statt der fertigen Lösung. Jede Antwort nennt die passende Seite aus deinen Unterlagen.'
                 : 'In Guide Me mode, I coach you step-by-step instead of spoiling the answer. Every reply cites your uploaded pages.'}
@@ -368,7 +372,7 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
                   key={idx}
                   type="button"
                   onClick={() => void sendQuestion(q)}
-                  className="text-left text-[11px] rounded-[6px] border border-[#E6E3DC] dark:border-[#33302A] px-2.5 py-1.5 text-[#1C1B19] dark:text-[#F0EDE6] hover:bg-[#F7F6F2] dark:hover:bg-[#262420]"
+                  className="text-left text-[11px] rounded-[6px] border border-[#EAE2D8] dark:border-[#443E3A] px-2.5 py-1.5 text-[#292524] dark:text-[#FFF8F0] hover:bg-[#FFF8F0] dark:hover:bg-[#3D3835]"
                 >
                   {q}
                 </button>
@@ -380,13 +384,22 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
         {messages.map((msg) => {
           const isTutor = msg.role === 'tutor';
           const selectedQuizIdx = quizAnswerIdx[msg.id];
+          const avatarState = savedCardMsgIds[msg.id] ? 'happy' : 'idle';
           return (
             <div key={msg.id} className={`flex flex-col ${isTutor ? 'items-start' : 'items-end'}`}>
+              {isTutor && (
+                <div className="flex items-center gap-1.5 mb-1 px-0.5">
+                  <ZenoAvatar size={20} state={avatarState} />
+                  <span className="text-[11px] font-semibold text-[#292524] dark:text-[#FFF8F0]">
+                    Zeno
+                  </span>
+                </div>
+              )}
               <div
                 className={`max-w-[94%] rounded-[8px] px-3.5 py-2.5 text-xs leading-relaxed border ${
                   isTutor
-                    ? 'bg-[#FFFFFF] dark:bg-[#1F1E1B] border-[#E6E3DC] dark:border-[#33302A] text-[#1C1B19] dark:text-[#F0EDE6]'
-                    : 'bg-[#1C1B19] dark:bg-[#F0EDE6] border-transparent text-[#F7F6F2] dark:text-[#161513]'
+                    ? 'bg-[#FFFFFF] dark:bg-[#332F2D] border-[#EAE2D8] dark:border-[#443E3A] text-[#292524] dark:text-[#FFF8F0]'
+                    : 'bg-[#292524] dark:bg-[#FFF8F0] border-transparent text-[#FFF8F0] dark:text-[#292524]'
                 }`}
               >
                 {msg.attachmentName && (
@@ -404,7 +417,7 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
                         key={i}
                         type="button"
                         onClick={() => onInspectCitation(cit)}
-                        className="inline-flex items-center gap-1 font-mono text-[10px] px-1.5 py-0.5 rounded-[5px] border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#161513] text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]"
+                        className="inline-flex items-center gap-1 font-mono text-[10px] px-1.5 py-0.5 rounded-[5px] border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#292524] text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]"
                       >
                         <BookOpen className="w-2.5 h-2.5" strokeWidth={1.6} />
                         {cit}
@@ -415,11 +428,11 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
 
                 {/* F40: Quiet Monochrome Inline Action Strip */}
                 {isTutor && (
-                  <div className="mt-2.5 pt-2 border-t border-[#E6E3DC] dark:border-[#33302A] flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#57534C] dark:text-[#A39E93]">
+                  <div className="mt-2.5 pt-2 border-t border-[#EAE2D8] dark:border-[#443E3A] flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#6B655F] dark:text-[#C8BFB5]">
                     <button
                       type="button"
                       onClick={() => handleTurnIntoCard(msg)}
-                      className="inline-flex items-center gap-1 hover:text-[#1C1B19] dark:hover:text-[#F0EDE6] hover:underline underline-offset-4"
+                      className="inline-flex items-center gap-1 hover:text-[#292524] dark:hover:text-[#FFF8F0] hover:underline underline-offset-4"
                     >
                       {savedCardMsgIds[msg.id] ? (
                         <>
@@ -436,7 +449,7 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
                     <button
                       type="button"
                       onClick={() => setActiveQuizMsgId((prev) => (prev === msg.id ? null : msg.id))}
-                      className="hover:text-[#1C1B19] dark:hover:text-[#F0EDE6] hover:underline underline-offset-4"
+                      className="hover:text-[#292524] dark:hover:text-[#FFF8F0] hover:underline underline-offset-4"
                     >
                       {isDe ? 'Abfragen' : 'Quiz me'}
                     </button>
@@ -446,7 +459,7 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
                     <button
                       type="button"
                       onClick={() => setActiveDiagramMsgId((prev) => (prev === msg.id ? null : msg.id))}
-                      className="hover:text-[#1C1B19] dark:hover:text-[#F0EDE6] hover:underline underline-offset-4"
+                      className="hover:text-[#292524] dark:hover:text-[#FFF8F0] hover:underline underline-offset-4"
                     >
                       {isDe ? 'Schema' : 'Diagram'}
                     </button>
@@ -456,7 +469,7 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
                     <button
                       type="button"
                       onClick={() => void sendQuestion(`Explain this simpler: ${msg.text.slice(0, 90)}`, 'simpler')}
-                      className="hover:text-[#1C1B19] dark:hover:text-[#F0EDE6] hover:underline underline-offset-4"
+                      className="hover:text-[#292524] dark:hover:text-[#FFF8F0] hover:underline underline-offset-4"
                     >
                       {isDe ? 'Einfacher' : 'Simpler'}
                     </button>
@@ -465,8 +478,8 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
 
                 {/* Inline Schematic Diagram */}
                 {isTutor && activeDiagramMsgId === msg.id && (
-                  <div className="mt-2.5 rounded-[6px] border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#161513] p-2.5">
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-[#57534C] dark:text-[#A39E93] mb-1.5">
+                  <div className="mt-2.5 rounded-[6px] border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#292524] p-2.5">
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-[#6B655F] dark:text-[#C8BFB5] mb-1.5">
                       Concept Flow · {msg.diagramHint}
                     </div>
                     <svg viewBox="0 0 320 74" className="w-full h-16">
@@ -501,7 +514,7 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
 
                 {/* Inline Quiz Me */}
                 {isTutor && activeQuizMsgId === msg.id && msg.suggestedQuiz && (
-                  <div className="mt-2.5 rounded-[6px] border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#161513] p-2.5 space-y-1.5">
+                  <div className="mt-2.5 rounded-[6px] border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#292524] p-2.5 space-y-1.5">
                     <p className="text-[11px] font-semibold">{msg.suggestedQuiz.question}</p>
                     {msg.suggestedQuiz.options.map((opt, idx) => {
                       const picked = selectedQuizIdx === idx;
@@ -516,7 +529,7 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
                               ? isCorrect
                                 ? 'border-[#3A5F4C] bg-[#3A5F4C]/15 text-[#3A5F4C] dark:text-[#86C79C]'
                                 : 'border-[#C62828] bg-[#C62828]/10 text-[#C62828] dark:text-[#E05252]'
-                              : 'border-[#E6E3DC] dark:border-[#33302A] bg-[#FFFFFF] dark:bg-[#1F1E1B]'
+                              : 'border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFFFFF] dark:bg-[#332F2D]'
                           }`}
                         >
                           {opt}
@@ -531,7 +544,7 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
                   </div>
                 )}
               </div>
-              <span className="mt-0.5 text-[10px] font-mono tabular-nums text-[#57534C] dark:text-[#A39E93] px-1">
+              <span className="mt-0.5 text-[10px] font-mono tabular-nums text-[#6B655F] dark:text-[#C8BFB5] px-1">
                 {msg.timestamp}
               </span>
             </div>
@@ -539,18 +552,18 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
         })}
 
         {sending && (
-          <div className="inline-flex items-center gap-2 text-xs text-[#57534C] dark:text-[#A39E93] px-2">
-            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            {isDe ? 'Prüfe deine Unterlagen…' : 'Checking your uploaded pages…'}
+          <div className="inline-flex items-center gap-2 text-xs text-[#6B655F] dark:text-[#C8BFB5] px-2">
+            <ZenoAvatar size={22} state="thinking" />
+            {isDe ? 'Zeno prüft deine Unterlagen…' : 'Zeno is checking your uploaded pages…'}
           </div>
         )}
       </div>
 
       {/* Crisp Rectangular Composer (no pill capsule) */}
-      <div className="p-3 border-t border-[#E6E3DC] dark:border-[#33302A] bg-[#FFFFFF] dark:bg-[#1F1E1B] space-y-2">
+      <div className="p-3 border-t border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFFFFF] dark:bg-[#332F2D] space-y-2">
         <input ref={fileRef} type="file" accept="image/*,.pdf" onChange={handleFilePick} className="hidden" />
         {quotedContext && (
-          <div className="flex items-center justify-between gap-2 rounded-[6px] border border-[#C62828]/35 bg-[#FFF8F7] dark:bg-[#2A1D1B] px-2.5 py-1.5 text-[11px] text-[#1C1B19] dark:text-[#F0EDE6]">
+          <div className="flex items-center justify-between gap-2 rounded-[6px] border border-[#C62828]/35 bg-[#FFF8F7] dark:bg-[#2A1D1B] px-2.5 py-1.5 text-[11px] text-[#292524] dark:text-[#FFF8F0]">
             <span className="truncate">
               <strong className="font-mono text-[#C62828] dark:text-[#E05252]">Quote:</strong> “{quotedContext}”
             </span>
@@ -558,14 +571,14 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
               type="button"
               onClick={() => setQuotedContext(null)}
               aria-label="Remove quoted context"
-              className="shrink-0 p-0.5 text-[#57534C] dark:text-[#A39E93]"
+              className="shrink-0 p-0.5 text-[#6B655F] dark:text-[#C8BFB5]"
             >
               <X className="w-3 h-3" strokeWidth={1.6} />
             </button>
           </div>
         )}
         {attachment && (
-          <div className="flex items-center justify-between rounded-[6px] border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#161513] px-2.5 py-1 text-[11px] font-mono">
+          <div className="flex items-center justify-between rounded-[6px] border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#292524] px-2.5 py-1 text-[11px] font-mono">
             <span className="truncate">{attachment.name}</span>
             <button type="button" onClick={() => setAttachment(null)} aria-label="Remove attachment">
               <X className="w-3 h-3" strokeWidth={1.6} />
@@ -577,12 +590,12 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
             e.preventDefault();
             void sendQuestion(input);
           }}
-          className="flex items-center gap-1.5 rounded-[8px] border border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#161513] p-1 focus-within:border-[#1C1B19] dark:focus-within:border-[#F0EDE6] transition-colors"
+          className="flex items-center gap-1.5 rounded-[8px] border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#292524] p-1 focus-within:border-[#292524] dark:focus-within:border-[#FFF8F0] transition-colors"
         >
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="p-1.5 rounded-[6px] text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]"
+            className="p-1.5 rounded-[6px] text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]"
             title="Attach photo or PDF"
             aria-label="Attach photo or PDF"
           >
@@ -594,7 +607,7 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
             className={`p-1.5 rounded-[6px] ${
               listening
                 ? 'text-[#C62828] dark:text-[#E05252]'
-                : 'text-[#57534C] dark:text-[#A39E93] hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]'
+                : 'text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]'
             }`}
             title="Voice input"
             aria-label="Voice input"
@@ -606,12 +619,12 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder={isDe ? 'Frage stellen oder Foto anhängen…' : 'Ask about your notes or attach a photo…'}
-            className="flex-1 bg-transparent px-1.5 py-1 text-xs text-[#1C1B19] dark:text-[#F0EDE6] placeholder:text-[#57534C] dark:placeholder:text-[#A39E93] focus:outline-none"
+            className="flex-1 bg-transparent px-1.5 py-1 text-xs text-[#292524] dark:text-[#FFF8F0] placeholder:text-[#6B655F] dark:placeholder:text-[#C8BFB5] focus:outline-none"
           />
           <button
             type="submit"
             disabled={sending || !input.trim()}
-            className="p-1.5 rounded-[6px] bg-[#1C1B19] text-[#F7F6F2] dark:bg-[#F0EDE6] dark:text-[#161513] disabled:opacity-35"
+            className="p-1.5 rounded-[6px] bg-[#292524] text-[#FFF8F0] dark:bg-[#FFF8F0] dark:text-[#292524] disabled:opacity-35"
             aria-label="Send message"
           >
             <Send className="w-3.5 h-3.5" strokeWidth={1.6} />

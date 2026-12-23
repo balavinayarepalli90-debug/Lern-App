@@ -145,11 +145,11 @@ const PaperSkeleton: React.FC = () => (
     aria-label="Loading view"
     className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-4"
   >
-    <div className="h-7 w-56 rounded border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B]" />
-    <div className="h-36 rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B]" />
+    <div className="h-7 w-56 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D]" />
+    <div className="h-36 rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D]" />
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      <div className="h-28 rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B]" />
-      <div className="h-28 rounded-lg border border-[#E6E3DC] dark:border-[#33302A] bg-white dark:bg-[#1F1E1B]" />
+      <div className="h-28 rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D]" />
+      <div className="h-28 rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D]" />
     </div>
   </div>
 );
@@ -1854,7 +1854,7 @@ export default function App() {
       {/* WCAG 2.1 AA Skip-to-Content Link */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[300] focus:px-3 focus:py-2 focus:rounded-[6px] focus:bg-[#1C1B19] focus:text-[#F7F6F2] focus:text-xs focus:font-semibold"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[300] focus:px-3 focus:py-2 focus:rounded-[6px] focus:bg-[#292524] focus:text-[#FFF8F0] focus:text-xs focus:font-semibold"
       >
         {state.languageMode === 'de_only' ? 'Zum Hauptinhalt springen' : 'Skip to content'}
       </a>

@@ -42,7 +42,7 @@ export const ALLOWLIST: AllowlistedProvider[] = [
   },
   {
     id: 'lernheft-note',
-    name: 'Lernheft study note',
+    name: 'Zeno study note',
     tier: 4,
     hosts: ['lernheft.local'],
     gradeMin: 8,
