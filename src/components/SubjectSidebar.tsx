@@ -146,7 +146,7 @@ export const SubjectSidebar: React.FC<SubjectSidebarProps> = ({
       label: 'Account & Scales',
       labelDe: 'Konto & Noten',
       icon: <Settings aria-hidden="true" />,
-      matchesViews: ['settings', 'legal_impressum', 'legal_datenschutz'],
+      matchesViews: ['settings', 'login', 'legal_impressum', 'legal_datenschutz'],
     },
   ];
 

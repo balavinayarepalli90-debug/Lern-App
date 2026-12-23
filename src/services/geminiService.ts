@@ -9,6 +9,8 @@ import type {
 } from '../types/study';
 import { calculateTaskAwardedPoints } from '../utils/gradingEngine';
 import { isEffectivelyEmptyAnswer } from '../lib/gradingGuard';
+import { ensureCloudAiConsent, isCloudAiPermitted } from '../lib/consentGate';
+import type { EncyclopediaCrossCheckReport } from '../lib/encyclopediaCrossCheck';
 
 export interface ServiceResult<T> {
   data: T;
@@ -17,12 +19,24 @@ export interface ServiceResult<T> {
 }
 
 async function postJson<T>(url: string, body: unknown): Promise<{ ok: true; data: T } | { ok: false; code: string; message: string }> {
+  const permitted = await ensureCloudAiConsent();
+  if (!permitted || !isCloudAiPermitted()) {
+    return {
+      ok: false,
+      code: 'CONSENT_LOCAL_ONLY',
+      message: 'Local-only mode active (Art. 8 DSGVO).',
+    };
+  }
+
   const controller = new AbortController();
   const timeoutId = globalThis.setTimeout(() => controller.abort(), 12_000);
   try {
     const res = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Lernheft-AI-Consent': 'granted',
+      },
       body: JSON.stringify(body),
       signal: controller.signal,
     });
@@ -680,56 +694,62 @@ export async function streamGroundedCoach(params: {
     })),
   }));
 
-  try {
-    const res = await fetch('/api/gemini/ask-notes', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        question: params.question,
-        subjectName: params.subject.germanName,
-        unitName: params.subject.unitName,
-        languageMode: params.languageMode,
-        teacherName: params.subject.teacherDna.teacherName,
-        sources: sourcesPayload,
-      }),
-    });
+  const permitted = await ensureCloudAiConsent();
+  if (permitted && isCloudAiPermitted()) {
+    try {
+      const res = await fetch('/api/gemini/ask-notes', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Lernheft-AI-Consent': 'granted',
+        },
+        body: JSON.stringify({
+          question: params.question,
+          subjectName: params.subject.germanName,
+          unitName: params.subject.unitName,
+          languageMode: params.languageMode,
+          teacherName: params.subject.teacherDna.teacherName,
+          sources: sourcesPayload,
+        }),
+      });
 
-    if (res.ok && res.body) {
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = '';
-      let fullText = '';
+      if (res.ok && res.body) {
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let fullText = '';
 
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const events = buffer.split('\n\n');
-        buffer = events.pop() ?? '';
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const events = buffer.split('\n\n');
+          buffer = events.pop() ?? '';
 
-        for (const evt of events) {
-          const line = evt
-            .split('\n')
-            .find((l) => l.startsWith('data: '));
-          if (!line) continue;
-          try {
-            const parsed = JSON.parse(line.slice(6));
-            if (typeof parsed.delta === 'string' && parsed.delta) {
-              fullText += parsed.delta;
-              params.onDelta(parsed.delta);
+          for (const evt of events) {
+            const line = evt
+              .split('\n')
+              .find((l) => l.startsWith('data: '));
+            if (!line) continue;
+            try {
+              const parsed = JSON.parse(line.slice(6));
+              if (typeof parsed.delta === 'string' && parsed.delta) {
+                fullText += parsed.delta;
+                params.onDelta(parsed.delta);
+              }
+            } catch {
+              // ignore partial JSON frame
             }
-          } catch {
-            // ignore partial JSON frame
           }
         }
-      }
 
-      if (fullText.trim()) {
-        return { engine: 'gemini', fullText };
+        if (fullText.trim()) {
+          return { engine: 'gemini', fullText };
+        }
       }
+    } catch {
+      // fall through to grounded local lookup
     }
-  } catch {
-    // fall through to grounded local lookup
   }
 
   // Grounded local excerpt lookup when Gemini API key is not configured yet
@@ -1256,5 +1276,48 @@ export async function defineHighlightedWord(params: {
     },
   };
 }
+
+/**
+ * Notes × Encyclopedia cross-check (strictly gated behind Art. 8 DSGVO consent).
+ * When consent is denied/local-only or server is offline, falls back cleanly to
+ * the subject-isolated local encyclopedia cross-checker (never leaking Maths into Biology).
+ */
+export async function crossCheckNotesWithEncyclopedia(params: {
+  subject: SubjectHub;
+  question: string;
+  languageMode: 'en_de' | 'de_only';
+}): Promise<ServiceResult<EncyclopediaCrossCheckReport>> {
+  const { extractNoteSnippets, runLocalEncyclopediaCrossCheck } = await import(
+    '../lib/encyclopediaCrossCheck'
+  );
+  const notes = extractNoteSnippets(params.subject.sources);
+
+  const res = await postJson<EncyclopediaCrossCheckReport>('/api/gemini/cross-check', {
+    subjectId: params.subject.id,
+    subjectName: params.languageMode === 'de_only' ? params.subject.germanName : params.subject.name,
+    unitName: params.subject.unitName,
+    question: params.question,
+    languageMode: params.languageMode,
+    notes,
+  });
+
+  if (res.ok && res.data && Array.isArray(res.data.encyclopediaSources)) {
+    return { engine: 'gemini', data: res.data };
+  }
+
+  return {
+    engine: 'local',
+    data: runLocalEncyclopediaCrossCheck({
+      subjectId: params.subject.id,
+      subjectName: params.languageMode === 'de_only' ? params.subject.germanName : params.subject.name,
+      unitName: params.subject.unitName,
+      question: params.question,
+      languageMode: params.languageMode,
+      notes,
+      engine: 'encyclopedia-local',
+    }),
+  };
+}
+
 
 

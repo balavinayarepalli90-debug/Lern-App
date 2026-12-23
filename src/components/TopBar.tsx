@@ -1,6 +1,7 @@
 import React from 'react';
-import { Accessibility, Menu, Moon, Search, Sun } from 'lucide-react';
+import { Accessibility, Cloud, Menu, Moon, Search, Sun } from 'lucide-react';
 import type { CountryCode, LanguageMode, MainView, SubjectHub } from '../types/study';
+import type { CloudSyncStatus, CloudUserProfile } from '../services/cloudSync';
 
 interface TopBarProps {
   activeView: MainView;
@@ -10,6 +11,9 @@ interface TopBarProps {
   languageMode: LanguageMode;
   theme: 'light' | 'dark';
   strictExamLocked: boolean;
+  authReady?: boolean;
+  cloudUser?: CloudUserProfile | null;
+  cloudStatus?: CloudSyncStatus;
   onToggleTheme: () => void;
   onOpenMobileNav: () => void;
   onOpenCommandPalette: () => void;
@@ -57,6 +61,8 @@ export function getViewTitle(view: MainView, subject: SubjectHub, subjectCount: 
       return isDe ? 'Tagesplan' : 'Daily Flow';
     case 'settings':
       return isDe ? 'Konto & Noten' : 'Account & Scales';
+    case 'login':
+      return isDe ? 'Anmelden' : 'Sign In';
     case 'legal_impressum':
       return 'Impressum';
     case 'legal_datenschutz':
@@ -74,6 +80,9 @@ export const TopBar: React.FC<TopBarProps> = ({
   languageMode,
   theme,
   strictExamLocked,
+  authReady = true,
+  cloudUser = null,
+  cloudStatus = 'guest',
   onToggleTheme,
   onOpenMobileNav,
   onOpenCommandPalette,
@@ -85,13 +94,27 @@ export const TopBar: React.FC<TopBarProps> = ({
   const title = getViewTitle(activeView, subject, subjectCount, isDe);
   const scaleBadge = SCALE_LABELS[country] ?? `${country} Scale`;
 
+  const cloudBtnLabel = !authReady
+    ? '···'
+    : cloudStatus === 'syncing' || cloudStatus === 'connecting'
+      ? isDe
+        ? 'Sichert…'
+        : 'Syncing…'
+      : cloudUser
+        ? isDe
+          ? 'Cloud'
+          : 'Cloud'
+        : isDe
+          ? 'Anmelden'
+          : 'Sign In';
+
   return (
     <header className="lh-topbar no-print">
       <div className="top-l">
         <button
           type="button"
           onClick={onOpenMobileNav}
-          aria-label="Open menu"
+          aria-label={isDe ? 'Menü öffnen' : 'Open menu'}
           className="icon-btn mobile-menu"
         >
           <Menu className="w-[18px] h-[18px]" strokeWidth={2} />
@@ -104,7 +127,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             disabled={strictExamLocked}
             onClick={() => onSelectView('settings')}
             data-compact-target="true"
-            title="Change country grading scale"
+            title={isDe ? 'Notenskala ändern' : 'Change country grading scale'}
             className="crumb-tag disabled:opacity-50"
           >
             {scaleBadge}
@@ -118,12 +141,32 @@ export const TopBar: React.FC<TopBarProps> = ({
           disabled={strictExamLocked}
           onClick={onOpenCommandPalette}
           data-compact-target="true"
-          title="Quick Search (Cmd+K)"
+          title={isDe ? 'Schnellsuche (⌘K)' : 'Quick Search (Cmd+K)'}
           className="cmd-trigger disabled:opacity-45"
         >
           <Search className="w-3.5 h-3.5 shrink-0" strokeWidth={1.9} />
           <span>{isDe ? 'Suchen...' : 'Search desk...'}</span>
           <span className="cmd-kbd">&#8984;K</span>
+        </button>
+
+        <button
+          type="button"
+          disabled={strictExamLocked || !authReady}
+          onClick={() => onSelectView(cloudUser ? 'settings' : 'login')}
+          data-testid="topbar-auth-btn"
+          title={
+            cloudUser
+              ? isDe
+                ? 'Konto & Cloud-Sicherung öffnen'
+                : 'Open account & cloud backup'
+              : isDe
+                ? 'Optional anmelden'
+                : 'Optional sign in'
+          }
+          className="lh-btn sm topbar-cloud disabled:opacity-50"
+        >
+          <Cloud className="w-3.5 h-3.5 shrink-0" strokeWidth={1.9} />
+          <span className="topbar-cloud-lbl">{cloudBtnLabel}</span>
         </button>
 
         <button
@@ -137,8 +180,8 @@ export const TopBar: React.FC<TopBarProps> = ({
         <button
           type="button"
           onClick={onOpenAccessibility}
-          title="Accessibility"
-          aria-label="Accessibility"
+          title={isDe ? 'Barrierefreiheit' : 'Accessibility'}
+          aria-label={isDe ? 'Barrierefreiheit' : 'Accessibility'}
           className="icon-btn"
         >
           <Accessibility className="w-[17px] h-[17px]" strokeWidth={1.9} />
@@ -149,8 +192,24 @@ export const TopBar: React.FC<TopBarProps> = ({
           data-testid="theme-toggle"
           onClick={onToggleTheme}
           aria-pressed={theme === 'dark'}
-          title={theme === 'dark' ? 'Switch to Light Paper (#F7F6F2)' : 'Switch to Warm Dark (#161513)'}
-          aria-label={theme === 'dark' ? 'Switch to light paper theme' : 'Switch to warm dark theme'}
+          title={
+            theme === 'dark'
+              ? isDe
+                ? 'Zu hellem Papier wechseln'
+                : 'Switch to Light Paper theme'
+              : isDe
+                ? 'Zu dunklem Papier wechseln'
+                : 'Switch to Warm Dark theme'
+          }
+          aria-label={
+            theme === 'dark'
+              ? isDe
+                ? 'Zu hellem Papier wechseln'
+                : 'Switch to light paper theme'
+              : isDe
+                ? 'Zu dunklem Papier wechseln'
+                : 'Switch to warm dark theme'
+          }
           className="icon-btn"
         >
           {theme === 'dark' ? (

@@ -744,6 +744,8 @@ body.rail-pinned .lh-main {
 }
 
 .lh-btn.primary:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--bg);
   opacity: 0.9;
 }
 
@@ -754,6 +756,8 @@ body.rail-pinned .lh-main {
 }
 
 .lh-btn.red:hover:not(:disabled) {
+  background: var(--red);
+  color: #FFFFFF;
   opacity: 0.92;
 }
 
@@ -761,6 +765,12 @@ body.rail-pinned .lh-main {
   background: var(--sage);
   color: #FFFFFF;
   border-color: var(--sage);
+}
+
+.lh-btn.sage:hover:not(:disabled) {
+  background: var(--sage);
+  color: #FFFFFF;
+  opacity: 0.92;
 }
 
 .lh-btn.sm {
@@ -848,7 +858,7 @@ body.rail-pinned .lh-main {
    ============================================================================ */
 .landing-hero {
   max-width: 680px;
-  min-height: calc(100vh - 180px);
+  min-height: calc(100vh - 240px);
   margin: 0 auto;
   text-align: center;
   display: flex;
@@ -856,7 +866,7 @@ body.rail-pinned .lh-main {
   align-items: center;
   justify-content: center;
   gap: 20px;
-  padding-bottom: 40px;
+  padding-bottom: 24px;
 }
 
 .landing-hero h2 {
@@ -1236,16 +1246,29 @@ body.rail-pinned .lh-main {
   border-radius: 12px;
   padding: 16px;
   margin: 12px 0;
+  touch-action: pan-y;
+  overflow: hidden;
 }
 
 .wb-stroke {
-  stroke-dasharray: 520;
-  stroke-dashoffset: 520;
-  transition: stroke-dashoffset 0.95s ease;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  fill-opacity: 0;
+  transition: stroke-dashoffset 0.85s ease, fill-opacity 0.45s ease;
 }
 
 .wb-stroke.drawn {
   stroke-dashoffset: 0;
+  fill-opacity: 1;
+}
+
+.wb-dashed-stroke {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.wb-dashed-stroke.drawn {
+  opacity: 1;
 }
 
 .wb-lbl {
@@ -1590,10 +1613,40 @@ body.rail-pinned .lh-main {
     padding: 0 10px;
     font-size: 12px;
   }
+  .topbar-cloud {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+  .wb-paper {
+    padding: 10px 8px;
+  }
   .lh-toast {
+    top: auto;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     right: auto;
     left: 50%;
     transform: translateX(-50%);
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 1024px) {
+  .cmd-trigger {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .topbar-spick {
+    display: none;
+  }
+  .topbar-cloud-lbl {
+    display: none;
+  }
+  .topbar-cloud {
+    padding: 0;
+    width: 44px;
+    min-width: 44px;
   }
 }
 

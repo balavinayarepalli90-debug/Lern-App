@@ -51,7 +51,23 @@ import {
 } from './lib/gapRules';
 import { gapToGroundedSource, hubGroundedToSources, toF101Subject } from './lib/hubSources';
 import { subjectById } from './types/subjects';
-import { readDsgvoConsent, type DsgvoConsentState } from './components/ConsentGateModal';
+import {
+  CONSENT_CHANGED_EVENT,
+  readDsgvoConsent,
+  registerConsentRequester,
+  type DsgvoConsentState,
+} from './lib/consentGate';
+import { LegalFooter } from './components/LegalFooter';
+import type { CloudSyncStatus, CloudUserProfile } from './services/cloudSync';
+
+function detectEmbeddedIframe(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
 
 const OverviewView = React.lazy(() =>
   import('./components/OverviewView').then((m) => ({ default: m.OverviewView }))
@@ -64,6 +80,9 @@ const SubjectsHubView = React.lazy(() =>
 );
 const AccountAndScalesView = React.lazy(() =>
   import('./components/AccountAndScalesView').then((m) => ({ default: m.AccountAndScalesView }))
+);
+const LoginView = React.lazy(() =>
+  import('./components/LoginView').then((m) => ({ default: m.LoginView }))
 );
 const TimetableTab = React.lazy(() =>
   import('./components/TimetableTab').then((m) => ({ default: m.TimetableTab }))
@@ -340,11 +359,41 @@ export default function App() {
   const [rulerY, setRulerY] = useState<number>(300);
   const [dsgvoConsent, setDsgvoConsent] = useState<DsgvoConsentState | null>(() => readDsgvoConsent());
   const [consentOpen, setConsentOpen] = useState(false);
+  const [consentReason, setConsentReason] = useState<'ai_action' | 'settings'>('settings');
+  const consentResolverRef = React.useRef<((choice: DsgvoConsentState | null) => void) | null>(null);
+  const previousViewRef = React.useRef<MainView>('home');
   const [spickzettelOpen, setSpickzettelOpen] = useState(false);
   const [a11yOpen, setA11yOpen] = useState(false);
-  const [wbAutoPlayTrigger, setWbAutoPlayTrigger] = useState(0);
+  const [wbResetVersion, setWbResetVersion] = useState(0);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = React.useRef<number | null>(null);
+
+  // Cloud Sync / Auth state (lazy-loaded so Firebase never blocks initial paint)
+  const [authReady, setAuthReady] = useState(false);
+  const [cloudUser, setCloudUser] = useState<CloudUserProfile | null>(null);
+  const [cloudStatus, setCloudStatus] = useState<CloudSyncStatus>('guest');
+  const [cloudLastSyncedAt, setCloudLastSyncedAt] = useState<string | null>(null);
+  const [cloudError, setCloudError] = useState<string | null>(null);
+  const [cloudNeedsBrowserLink, setCloudNeedsBrowserLink] = useState(false);
+  const cloudSyncTimerRef = React.useRef<number | null>(null);
+  const stateRef = React.useRef<AppState>(state);
+  const themeRef = React.useRef<'light' | 'dark'>(theme);
+  const cloudUserRef = React.useRef<CloudUserProfile | null>(cloudUser);
+  const embeddedIframe = React.useMemo(() => detectEmbeddedIframe(), []);
+  const standaloneUrl = React.useMemo(() => {
+    if (typeof window === 'undefined') return '';
+    try {
+      const u = new URL(window.location.href);
+      if (u.hostname === '127.0.0.1') u.hostname = 'localhost';
+      return u.toString();
+    } catch {
+      return '';
+    }
+  }, []);
+
+  stateRef.current = state;
+  themeRef.current = theme;
+  cloudUserRef.current = cloudUser;
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -358,24 +407,227 @@ export default function App() {
     };
   }, []);
 
+  // Register interactive Art. 8 DSGVO consent gate bridge for geminiService
+  useEffect(() => {
+    const unregister = registerConsentRequester(
+      () =>
+        new Promise<DsgvoConsentState | null>((resolve) => {
+          consentResolverRef.current = resolve;
+          setConsentReason('ai_action');
+          setConsentOpen(true);
+        })
+    );
+    const onConsentChange = (evt: Event) => {
+      const custom = evt as CustomEvent<DsgvoConsentState>;
+      if (custom.detail) setDsgvoConsent(custom.detail);
+    };
+    window.addEventListener(CONSENT_CHANGED_EVENT, onConsentChange);
+    return () => {
+      unregister();
+      window.removeEventListener(CONSENT_CHANGED_EVENT, onConsentChange);
+      if (consentResolverRef.current) {
+        const resolve = consentResolverRef.current;
+        consentResolverRef.current = null;
+        resolve(null);
+      }
+    };
+  }, []);
+
+  // Lazy-load Firebase Auth + Firestore Cloud Sync listener
+  useEffect(() => {
+    let active = true;
+    let unsubscribe: (() => void) | null = null;
+
+    import('./services/cloudSync')
+      .then((mod) => {
+        if (!active) return;
+        unsubscribe = mod.subscribeCloudWorkspace({
+          isDe: () => stateRef.current.languageMode === 'de_only',
+          onAuthReady: () => {
+            if (active) setAuthReady(true);
+          },
+          onAuthUserChange: (user) => {
+            if (!active) return;
+            setCloudUser(user);
+            if (!user) {
+              setCloudError(null);
+              setCloudLastSyncedAt(null);
+              setCloudNeedsBrowserLink(false);
+            }
+          },
+          onStatusChange: (status, message) => {
+            if (!active) return;
+            setCloudStatus(status);
+            if (status === 'error' && message) {
+              setCloudError(message);
+            } else if (status === 'synced' || status === 'guest') {
+              setCloudError(null);
+            }
+          },
+          onSyncedAt: (iso) => {
+            if (active) setCloudLastSyncedAt(iso);
+          },
+          onFirstCloudUploadNeeded: (uid) => {
+            if (!active) return;
+            setCloudStatus('syncing');
+            void mod
+              .syncWorkspaceToCloud(uid, stateRef.current, themeRef.current)
+              .then((iso) => {
+                if (!active) return;
+                if (iso) setCloudLastSyncedAt(iso);
+                setCloudStatus('synced');
+              })
+              .catch(() => {
+                if (!active || !cloudUserRef.current) return;
+                setCloudStatus('error');
+                setCloudError(
+                  stateRef.current.languageMode === 'de_only'
+                    ? 'Cloud-Sicherung vorübergehend nicht erreichbar. Daten bleiben lokal.'
+                    : 'Cloud backup is temporarily unavailable. Data remains saved locally.'
+                );
+              });
+          },
+          onRemoteHydrate: (payload) => {
+            if (!active) return;
+            setState((prev) => {
+              let next = prev;
+              if (payload.profile) {
+                next = {
+                  ...next,
+                  languageMode: payload.profile.languageMode,
+                  activeSubjectId: payload.profile.activeSubjectId || next.activeSubjectId,
+                  streakDays: payload.profile.streakDays,
+                  streakFreezeActive: payload.profile.streakFreezeActive,
+                  userProfile: {
+                    ...next.userProfile,
+                    name: payload.profile.displayName || next.userProfile.name,
+                    country: payload.profile.country,
+                    classGrade: payload.profile.classGrade,
+                    useOberstufePoints: payload.profile.useOberstufePoints,
+                    useUkALevel: payload.profile.useUkALevel,
+                  },
+                };
+              }
+              if (payload.notebooks && payload.notebooks.length > 0) {
+                const byId = new Map(next.subjects.map((s) => [s.id, s]));
+                for (const nb of payload.notebooks) {
+                  byId.set(nb.id, nb);
+                }
+                next = { ...next, subjects: Array.from(byId.values()) };
+              }
+              if (payload.workspaceDocs) {
+                const wd = payload.workspaceDocs;
+                if (Array.isArray(wd.inbox)) {
+                  next = { ...next, inboxItems: wd.inbox as InboxItem[] };
+                }
+                if (wd.tutor_history && typeof wd.tutor_history === 'object') {
+                  next = {
+                    ...next,
+                    tutorHistoryBySubject: wd.tutor_history as Record<string, TutorMessage[]>,
+                  };
+                }
+                if (wd.preferences && typeof wd.preferences === 'object') {
+                  const p = wd.preferences as Partial<AppState> & {
+                    userProfileCurrentGrades?: UserProfile['currentGrades'];
+                  };
+                  next = {
+                    ...next,
+                    accessibility: p.accessibility ? { ...next.accessibility, ...p.accessibility } : next.accessibility,
+                    complexityOverride: p.complexityOverride ?? next.complexityOverride,
+                    energyLevel: p.energyLevel ?? next.energyLevel,
+                    lernzettelLock: p.lernzettelLock ?? next.lernzettelLock,
+                    homeworkEstimates: Array.isArray(p.homeworkEstimates)
+                      ? p.homeworkEstimates
+                      : next.homeworkEstimates,
+                  };
+                }
+              }
+              return next;
+            });
+            if (payload.profile?.theme) {
+              setTheme(payload.profile.theme);
+            }
+          },
+        });
+      })
+      .catch(() => {
+        if (active) setAuthReady(true);
+      });
+
+    return () => {
+      active = false;
+      if (cloudSyncTimerRef.current !== null) {
+        window.clearTimeout(cloudSyncTimerRef.current);
+        cloudSyncTimerRef.current = null;
+      }
+      unsubscribe?.();
+    };
+  }, []);
+
+  // Debounced background cloud backup when signed in
+  useEffect(() => {
+    if (!cloudUser) return;
+    if (cloudSyncTimerRef.current !== null) {
+      window.clearTimeout(cloudSyncTimerRef.current);
+    }
+    cloudSyncTimerRef.current = window.setTimeout(() => {
+      cloudSyncTimerRef.current = null;
+      const uid = cloudUserRef.current?.uid;
+      if (!uid) return;
+      void import('./services/cloudSync').then((mod) => {
+        if (!cloudUserRef.current || cloudUserRef.current.uid !== uid) return;
+        setCloudStatus('syncing');
+        mod
+          .syncWorkspaceToCloud(uid, stateRef.current, themeRef.current)
+          .then((iso) => {
+            if (!cloudUserRef.current || cloudUserRef.current.uid !== uid) return;
+            if (iso) setCloudLastSyncedAt(iso);
+            setCloudStatus('synced');
+          })
+          .catch(() => {
+            if (!cloudUserRef.current) return;
+            setCloudStatus('error');
+          });
+      });
+    }, 1800);
+    return () => {
+      if (cloudSyncTimerRef.current !== null) {
+        window.clearTimeout(cloudSyncTimerRef.current);
+        cloudSyncTimerRef.current = null;
+      }
+    };
+  }, [state, theme, cloudUser]);
+
   // Sync <html lang="de" | "en"> dynamically for WCAG 2.1 AA
   useEffect(() => {
     document.documentElement.lang = state.languageMode === 'de_only' ? 'de' : 'en';
   }, [state.languageMode]);
 
-  // Support direct routes /impressum, #/impressum, /datenschutz, #/datenschutz
+  // Support direct browser routes: /, /login, /impressum, /datenschutz, /whiteboard, /settings
   useEffect(() => {
-    const syncLegalRoute = () => {
-      const loc = `${window.location.pathname} ${window.location.hash}`.toLowerCase();
-      if (loc.includes('impressum')) {
-        setState((prev) => ({ ...prev, activeView: 'legal_impressum' }));
-      } else if (loc.includes('datenschutz')) {
-        setState((prev) => ({ ...prev, activeView: 'legal_datenschutz' }));
+    const syncRouteFromLocation = () => {
+      const pathLower = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+      const hashLower = window.location.hash.toLowerCase();
+      const combined = `${pathLower} ${hashLower}`;
+      let target: MainView | null = null;
+      if (combined.includes('impressum')) target = 'legal_impressum';
+      else if (combined.includes('datenschutz')) target = 'legal_datenschutz';
+      else if (pathLower === '/login' || hashLower.includes('/login')) target = 'login';
+      else if (pathLower === '/whiteboard' || hashLower.includes('/whiteboard')) target = 'whiteboard';
+      else if (pathLower === '/settings' || hashLower.includes('/settings')) target = 'settings';
+      else if (pathLower === '' || pathLower === '/') target = 'home';
+
+      if (target) {
+        setState((prev) => (prev.activeView === target ? prev : { ...prev, activeView: target! }));
       }
     };
-    syncLegalRoute();
-    window.addEventListener('hashchange', syncLegalRoute);
-    return () => window.removeEventListener('hashchange', syncLegalRoute);
+    syncRouteFromLocation();
+    window.addEventListener('popstate', syncRouteFromLocation);
+    window.addEventListener('hashchange', syncRouteFromLocation);
+    return () => {
+      window.removeEventListener('popstate', syncRouteFromLocation);
+      window.removeEventListener('hashchange', syncRouteFromLocation);
+    };
   }, []);
 
   // Sync theme and all 5 accessibility attributes/classes on <html>
@@ -586,10 +838,156 @@ export default function App() {
     setHintLevel(0);
   };
 
-  const handleSelectView = (view: MainView) => {
+  const handleSelectView = useCallback((view: MainView) => {
     if (strictExamLocked && view !== 'probe_lek') return;
-    setState((prev) => ({ ...prev, activeView: view }));
-  };
+    setState((prev) => {
+      if (
+        prev.activeView !== 'legal_impressum' &&
+        prev.activeView !== 'legal_datenschutz' &&
+        prev.activeView !== 'login'
+      ) {
+        previousViewRef.current = prev.activeView;
+      }
+      return { ...prev, activeView: view };
+    });
+    if (typeof window !== 'undefined' && window.history?.pushState) {
+      const routeMap: Partial<Record<MainView, string>> = {
+        home: '/',
+        login: '/login',
+        legal_impressum: '/impressum',
+        legal_datenschutz: '/datenschutz',
+        whiteboard: '/whiteboard',
+        settings: '/settings',
+      };
+      const nextPath = routeMap[view];
+      if (nextPath && window.location.pathname !== nextPath) {
+        window.history.pushState({ view }, '', nextPath);
+      }
+    }
+  }, [strictExamLocked]);
+
+  const handleCloudSignInGoogle = useCallback(async () => {
+    const isDe = stateRef.current.languageMode === 'de_only';
+    setCloudError(null);
+    const mod = await import('./services/cloudSync');
+    const res = await mod.signInWithGooglePopup(isDe);
+    if (!res.ok) {
+      if (res.error.code === 'redirecting-localhost') return;
+      setCloudError(res.error.message);
+      setCloudNeedsBrowserLink(res.error.needsBrowserFallback);
+      return;
+    }
+    setCloudNeedsBrowserLink(false);
+    showToast(isDe ? 'Angemeldet' : 'Signed in');
+    if (stateRef.current.activeView === 'login') {
+      handleSelectView('home');
+    }
+  }, [handleSelectView, showToast]);
+
+  const handleCloudSignInEmail = useCallback(
+    async (email: string, password: string): Promise<boolean> => {
+      const isDe = stateRef.current.languageMode === 'de_only';
+      setCloudError(null);
+      const mod = await import('./services/cloudSync');
+      const res = await mod.signInWithEmail(email, password, isDe);
+      if (!res.ok) {
+        setCloudError(res.error.message);
+        setCloudNeedsBrowserLink(res.error.needsBrowserFallback);
+        return false;
+      }
+      setCloudNeedsBrowserLink(false);
+      showToast(isDe ? 'Erfolgreich angemeldet' : 'Signed in');
+      if (stateRef.current.activeView === 'login') {
+        handleSelectView('home');
+      }
+      return true;
+    },
+    [handleSelectView, showToast]
+  );
+
+  const handleCloudSignUpEmail = useCallback(
+    async (email: string, password: string, displayName: string): Promise<boolean> => {
+      const isDe = stateRef.current.languageMode === 'de_only';
+      setCloudError(null);
+      const mod = await import('./services/cloudSync');
+      const res = await mod.signUpWithEmail(email, password, displayName, isDe);
+      if (!res.ok) {
+        setCloudError(res.error.message);
+        setCloudNeedsBrowserLink(res.error.needsBrowserFallback);
+        return false;
+      }
+      setCloudNeedsBrowserLink(false);
+      showToast(isDe ? 'Konto erstellt und angemeldet' : 'Account created and signed in');
+      if (stateRef.current.activeView === 'login') {
+        handleSelectView('home');
+      }
+      return true;
+    },
+    [handleSelectView, showToast]
+  );
+
+  const handleCloudSyncNow = useCallback(async () => {
+    const uid = cloudUserRef.current?.uid;
+    const isDe = stateRef.current.languageMode === 'de_only';
+    if (!uid) return;
+    setCloudError(null);
+    setCloudStatus('syncing');
+    try {
+      const mod = await import('./services/cloudSync');
+      const iso = await mod.syncWorkspaceToCloud(uid, stateRef.current, themeRef.current);
+      if (iso) setCloudLastSyncedAt(iso);
+      setCloudStatus('synced');
+      showToast(isDe ? 'In der Cloud gesichert' : 'Backed up to cloud');
+    } catch {
+      if (!cloudUserRef.current) return;
+      setCloudStatus('error');
+      setCloudError(
+        isDe
+          ? 'Cloud-Sicherung vorübergehend nicht erreichbar. Deine Notizen bleiben lokal.'
+          : 'Could not reach cloud backup right now. Your notes stay saved locally.'
+      );
+    }
+  }, [showToast]);
+
+  const handleCloudSignOut = useCallback(async () => {
+    const isDe = stateRef.current.languageMode === 'de_only';
+    const currentLang = stateRef.current.languageMode;
+    const mod = await import('./services/cloudSync');
+    await mod.signOutCloud(() => {
+      if (cloudSyncTimerRef.current !== null) {
+        window.clearTimeout(cloudSyncTimerRef.current);
+        cloudSyncTimerRef.current = null;
+      }
+    });
+    // Wipe signed-in user's cached local state so guest mode starts clean with zero stale data
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem('lernheft_timetable_tasks_v1');
+      localStorage.removeItem('lernheft_spickzettel_bullets_v1');
+      for (let i = localStorage.length - 1; i >= 0; i -= 1) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('lernheft_whiteboard_last_')) {
+          localStorage.removeItem(key);
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    const clean = createInitialAppState();
+    clean.languageMode = currentLang;
+    clean.activeView = 'home';
+    setCloudUser(null);
+    setCloudStatus('guest');
+    setCloudLastSyncedAt(null);
+    setCloudError(null);
+    setCloudNeedsBrowserLink(false);
+    setState(clean);
+    setWbResetVersion((n) => n + 1);
+    if (typeof window !== 'undefined' && window.history?.pushState && window.location.pathname !== '/') {
+      window.history.pushState({ view: 'home' }, '', '/');
+    }
+    showToast(isDe ? 'Abgemeldet · Gast-Modus aktiv' : 'Signed out · Guest mode active');
+  }, [showToast]);
 
   const handleToggleLanguage = (mode?: LanguageMode) => {
     setState((prev) => ({
@@ -1563,10 +1961,22 @@ export default function App() {
               languageMode={state.languageMode}
               theme={theme}
               strictExamLocked={strictExamLocked}
+              authReady={authReady}
+              cloudUser={cloudUser}
+              cloudStatus={cloudStatus}
               onToggleTheme={() => {
                 const next = theme === 'dark' ? 'light' : 'dark';
                 setTheme(next);
-                showToast(next === 'dark' ? 'Warm Dark (#161513)' : 'Light Paper (#F7F6F2)');
+                const isDe = state.languageMode === 'de_only';
+                showToast(
+                  isDe
+                    ? next === 'dark'
+                      ? 'Dunkles Papier'
+                      : 'Helles Papier'
+                    : next === 'dark'
+                      ? 'Warm Dark theme'
+                      : 'Light Paper theme'
+                );
               }}
               onOpenMobileNav={() => setMobileNavOpen(true)}
               onOpenCommandPalette={() => setQuickJumpOpen(true)}
@@ -1602,9 +2012,10 @@ export default function App() {
                       onSelectSubject={handleSelectSubject}
                       onSelectView={handleSelectView}
                       onStartWhiteboard={() => {
-                        setWbAutoPlayTrigger((n) => n + 1);
+                        setWbResetVersion((n) => n + 1);
                         handleSelectView('whiteboard');
                       }}
+                      onNewChat={() => setWbResetVersion((n) => n + 1)}
                       onOpenSpickzettel={() => setSpickzettelOpen(true)}
                       onAddFlashcard={handleAddFlashcardDirect}
                       onInspectCitation={handleInspectCitation}
@@ -1690,7 +2101,7 @@ export default function App() {
                     <WhiteboardView
                       subject={activeSubject}
                       languageMode={state.languageMode}
-                      autoPlayTrigger={wbAutoPlayTrigger}
+                      boardResetVersion={wbResetVersion}
                       onExit={() => handleSelectView('home')}
                     />
                   )}
@@ -1788,15 +2199,54 @@ export default function App() {
                     />
                   )}
 
+                  {state.activeView === 'login' && (
+                    <LoginView
+                      languageMode={state.languageMode}
+                      authReady={authReady}
+                      cloudUser={cloudUser}
+                      cloudStatus={cloudStatus}
+                      cloudLastSyncedAt={cloudLastSyncedAt}
+                      cloudError={cloudError}
+                      cloudNeedsBrowserLink={cloudNeedsBrowserLink}
+                      standaloneUrl={standaloneUrl}
+                      isEmbeddedIframe={embeddedIframe}
+                      onSignInGoogle={handleCloudSignInGoogle}
+                      onSignInEmail={handleCloudSignInEmail}
+                      onSignUpEmail={handleCloudSignUpEmail}
+                      onSignOut={handleCloudSignOut}
+                      onSyncNow={handleCloudSyncNow}
+                      onClearError={() => setCloudError(null)}
+                      onSelectView={handleSelectView}
+                    />
+                  )}
+
                   {state.activeView === 'settings' && (
                     <AccountAndScalesView
                       userProfile={state.userProfile}
                       subjects={state.subjects}
                       languageMode={state.languageMode}
+                      dsgvoConsent={dsgvoConsent}
+                      authReady={authReady}
+                      cloudUser={cloudUser}
+                      cloudStatus={cloudStatus}
+                      cloudLastSyncedAt={cloudLastSyncedAt}
+                      cloudError={cloudError}
+                      cloudNeedsBrowserLink={cloudNeedsBrowserLink}
+                      standaloneUrl={standaloneUrl}
+                      isEmbeddedIframe={embeddedIframe}
+                      onCloudSignInGoogle={handleCloudSignInGoogle}
+                      onCloudSignInEmail={handleCloudSignInEmail}
+                      onCloudSignUpEmail={handleCloudSignUpEmail}
+                      onCloudSignOut={handleCloudSignOut}
+                      onCloudSyncNow={handleCloudSyncNow}
+                      onClearCloudError={() => setCloudError(null)}
                       onUpdateProfile={handleUpdateProfile}
                       onResetSavedData={handleResetSavedData}
                       onSelectView={handleSelectView}
-                      onOpenConsent={() => setConsentOpen(true)}
+                      onOpenConsent={() => {
+                        setConsentReason('settings');
+                        setConsentOpen(true);
+                      }}
                       onToast={showToast}
                     />
                   )}
@@ -1872,8 +2322,11 @@ export default function App() {
                       onSwitchPage={(p) =>
                         handleSelectView(p === 'impressum' ? 'legal_impressum' : 'legal_datenschutz')
                       }
-                      onBack={() => handleSelectView('settings')}
-                      onOpenConsent={() => setConsentOpen(true)}
+                      onBack={() => handleSelectView(previousViewRef.current || 'home')}
+                      onOpenConsent={() => {
+                        setConsentReason('settings');
+                        setConsentOpen(true);
+                      }}
                     />
                   )}
                 </Suspense>
@@ -1919,6 +2372,18 @@ export default function App() {
               </div>
             )}
           </div>
+
+          {!distractionFree && (
+            <LegalFooter
+              languageMode={state.languageMode}
+              isSignedIn={Boolean(cloudUser)}
+              onSelectView={handleSelectView}
+              onOpenConsent={() => {
+                setConsentReason('settings');
+                setConsentOpen(true);
+              }}
+            />
+          )}
         </div>
       </div>
 
@@ -2026,11 +2491,33 @@ export default function App() {
             open={consentOpen}
             languageMode={state.languageMode}
             currentConsent={dsgvoConsent}
-            onSaveConsent={(next) => setDsgvoConsent(next)}
-            onOpenLegal={(page) =>
-              handleSelectView(page === 'impressum' ? 'legal_impressum' : 'legal_datenschutz')
-            }
-            onClose={() => setConsentOpen(false)}
+            contextReason={consentReason}
+            onSaveConsent={(next) => {
+              setDsgvoConsent(next);
+              setConsentOpen(false);
+              if (consentResolverRef.current) {
+                const resolve = consentResolverRef.current;
+                consentResolverRef.current = null;
+                resolve(next);
+              }
+            }}
+            onOpenLegal={(page) => {
+              setConsentOpen(false);
+              if (consentResolverRef.current) {
+                const resolve = consentResolverRef.current;
+                consentResolverRef.current = null;
+                resolve(null);
+              }
+              handleSelectView(page === 'impressum' ? 'legal_impressum' : 'legal_datenschutz');
+            }}
+            onClose={() => {
+              setConsentOpen(false);
+              if (consentResolverRef.current) {
+                const resolve = consentResolverRef.current;
+                consentResolverRef.current = null;
+                resolve(null);
+              }
+            }}
           />
         )}
 

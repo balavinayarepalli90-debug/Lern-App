@@ -1,0 +1,229 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// - Collection /users/{userId} (ID: Firebase Auth UID)
+//   fields: uid (string == userId, immutable), displayName (string <= 100),
+//           country (enum: DE|US|UK|FR|CH|IN), classGrade (number 1..13),
+//           languageMode (enum: en_de|de_only), theme (enum: light|dark),
+//           activeSubjectId (string 1..64), useOberstufePoints (bool),
+//           useUkALevel (bool), streakDays (number 0..10000),
+//           streakFreezeActive (bool), createdAt (timestamp, immutable),
+//           updatedAt (timestamp)
+// - Subcollection /users/{userId}/notebooks/{subjectId} (ID: subjectId, 1..64)
+//   fields: ownerId (string == userId, immutable), subjectId (string == docId, immutable),
+//           name (string 1..80), germanName (string 1..80), unitName (string 1..200),
+//           accentColor (hex string 4..24), upcomingLekDate (string <= 32),
+//           payloadJson (string 2..200000), createdAt (timestamp, immutable),
+//           updatedAt (timestamp)
+// - Subcollection /users/{userId}/workspaceDocs/{docId} (ID: kind enum)
+//   fields: ownerId (string == userId, immutable),
+//           kind (enum: inbox|tutor_history|timetable_tasks|spickzettel|preferences, == docId, immutable),
+//           payloadJson (string 2..200000), createdAt (timestamp, immutable),
+//           updatedAt (timestamp)
+//
+// Access Matrix:
+// - /users/{userId}:
+//     get: owner only (isOwner(userId))
+//     list: denied (prevents enumerating users)
+//     create: owner only with valid schema & uid == userId
+//     update: owner only with valid schema & immutable uid, createdAt
+//     delete: owner only
+// - /users/{userId}/notebooks/{subjectId}:
+//     get, list, delete: owner only (isOwner(userId))
+//     create: owner only with valid schema, ownerId == userId, subjectId == path subjectId
+//     update: owner only with valid schema & immutable ownerId, subjectId, createdAt
+// - /users/{userId}/workspaceDocs/{docId}:
+//     get, list, delete: owner only (isOwner(userId))
+//     create: owner only with valid schema, ownerId == userId, kind == path docId
+//     update: owner only with valid schema & immutable ownerId, kind, createdAt
+// - All other paths: denied by default.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidHexColor(color) {
+      return color is string
+        && color.size() >= 4
+        && color.size() <= 24
+        && color.matches('^#[0-9a-fA-F]{3,8}$');
+    }
+
+    function isValidCountry(country) {
+      return country is string
+        && country in ['DE', 'US', 'UK', 'FR', 'CH', 'IN'];
+    }
+
+    function isValidLanguageMode(mode) {
+      return mode is string && mode in ['en_de', 'de_only'];
+    }
+
+    function isValidTheme(theme) {
+      return theme is string && theme in ['light', 'dark'];
+    }
+
+    function isValidWorkspaceKind(kind) {
+      return kind is string
+        && kind in ['inbox', 'tutor_history', 'timetable_tasks', 'spickzettel', 'preferences'];
+    }
+
+    function isValidUserProfile(data, userId) {
+      let allowed = [
+        'uid',
+        'displayName',
+        'country',
+        'classGrade',
+        'languageMode',
+        'theme',
+        'activeSubjectId',
+        'useOberstufePoints',
+        'useUkALevel',
+        'streakDays',
+        'streakFreezeActive',
+        'createdAt',
+        'updatedAt'
+      ];
+      return hasRequiredFields(allowed)
+        && hasOnlyAllowedFields(allowed)
+        && data.uid is string
+        && data.uid == userId
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.displayName is string
+        && data.displayName.size() <= 100
+        && isValidCountry(data.country)
+        && data.classGrade is number
+        && data.classGrade >= 1
+        && data.classGrade <= 13
+        && isValidLanguageMode(data.languageMode)
+        && isValidTheme(data.theme)
+        && data.activeSubjectId is string
+        && data.activeSubjectId.size() >= 1
+        && data.activeSubjectId.size() <= 64
+        && data.useOberstufePoints is bool
+        && data.useUkALevel is bool
+        && data.streakDays is number
+        && data.streakDays >= 0
+        && data.streakDays <= 10000
+        && data.streakFreezeActive is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNotebook(data, userId, subjectId) {
+      let allowed = [
+        'ownerId',
+        'subjectId',
+        'name',
+        'germanName',
+        'unitName',
+        'accentColor',
+        'upcomingLekDate',
+        'payloadJson',
+        'createdAt',
+        'updatedAt'
+      ];
+      return hasRequiredFields(allowed)
+        && hasOnlyAllowedFields(allowed)
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.subjectId is string
+        && data.subjectId == subjectId
+        && data.subjectId.size() >= 1
+        && data.subjectId.size() <= 64
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 80
+        && data.germanName is string
+        && data.germanName.size() >= 1
+        && data.germanName.size() <= 80
+        && data.unitName is string
+        && data.unitName.size() >= 1
+        && data.unitName.size() <= 200
+        && isValidHexColor(data.accentColor)
+        && data.upcomingLekDate is string
+        && data.upcomingLekDate.size() <= 32
+        && data.payloadJson is string
+        && data.payloadJson.size() >= 2
+        && data.payloadJson.size() <= 200000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWorkspaceDoc(data, userId, docId) {
+      let allowed = [
+        'ownerId',
+        'kind',
+        'payloadJson',
+        'createdAt',
+        'updatedAt'
+      ];
+      return hasRequiredFields(allowed)
+        && hasOnlyAllowedFields(allowed)
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && isValidWorkspaceKind(data.kind)
+        && data.kind == docId
+        && data.payloadJson is string
+        && data.payloadJson.size() >= 2
+        && data.payloadJson.size() <= 200000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get, delete: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidUserProfile(request.resource.data, userId);
+      allow update: if isOwner(userId)
+        && isValidUserProfile(request.resource.data, userId)
+        && areImmutableFieldsUnchanged(['uid', 'createdAt']);
+
+      match /notebooks/{subjectId} {
+        allow get, list, delete: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidNotebook(request.resource.data, userId, subjectId);
+        allow update: if isOwner(userId)
+          && isValidNotebook(request.resource.data, userId, subjectId)
+          && areImmutableFieldsUnchanged(['ownerId', 'subjectId', 'createdAt']);
+      }
+
+      match /workspaceDocs/{docId} {
+        allow get, list, delete: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isValidWorkspaceDoc(request.resource.data, userId, docId);
+        allow update: if isOwner(userId)
+          && isValidWorkspaceDoc(request.resource.data, userId, docId)
+          && areImmutableFieldsUnchanged(['ownerId', 'kind', 'createdAt']);
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+

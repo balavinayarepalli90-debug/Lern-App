@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, Plus, X } from 'lucide-react';
 import type {
   AdaptiveMode,
@@ -9,9 +9,19 @@ import type {
   SubjectHub,
   TutorMessage,
 } from '../types/study';
-import { askGroundedTutor, defineHighlightedWord } from '../services/geminiService';
+import {
+  askGroundedTutor,
+  crossCheckNotesWithEncyclopedia,
+  defineHighlightedWord,
+} from '../services/geminiService';
 import { formatStructuredTutorReply, type StructuredTutorReply } from '../lib/tutorReplyFormatter';
 import { buildCleanShare } from '../lib/cleanShare';
+import { ensureCloudAiConsent } from '../lib/consentGate';
+import type { EncyclopediaCrossCheckReport } from '../lib/encyclopediaCrossCheck';
+
+const EncyclopediaCrossCheckCard = React.lazy(() =>
+  import('./EncyclopediaCrossCheckCard').then((m) => ({ default: m.EncyclopediaCrossCheckCard }))
+);
 
 interface HomeChatViewProps {
   subject: SubjectHub;
@@ -26,6 +36,7 @@ interface HomeChatViewProps {
   onSelectView: (view: MainView) => void;
   onStartWhiteboard: () => void;
   onOpenSpickzettel: () => void;
+  onNewChat?: () => void;
   onAddFlashcard: (card: Flashcard) => void;
   onInspectCitation: (citation: string) => void;
   onToast: (message: string) => void;
@@ -37,6 +48,7 @@ interface SessionTurn {
   text: string;
   citations: string[];
   structured?: StructuredTutorReply;
+  crossCheck?: EncyclopediaCrossCheckReport;
   engine?: 'gemini' | 'local';
   helpful?: boolean;
 }
@@ -86,6 +98,7 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
   onSelectView,
   onStartWhiteboard,
   onOpenSpickzettel,
+  onNewChat,
   onInspectCitation,
   onToast,
 }) => {
@@ -95,6 +108,7 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
   const [turns, setTurns] = useState<SessionTurn[]>([]);
   const [sending, setSending] = useState(false);
   const [tutorMode, setTutorMode] = useState<'quick_answer' | 'guide_me'>('quick_answer');
+  const [crossCheckEnabled, setCrossCheckEnabled] = useState<boolean>(true);
   const [openTermByTurn, setOpenTermByTurn] = useState<Record<string, { term: string; def: string } | null>>({});
   const [shareTurn, setShareTurn] = useState<SessionTurn | null>(null);
   const dockInputRef = useRef<HTMLInputElement | null>(null);
@@ -125,7 +139,11 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [shareTurn]);
 
-  const sendMessage = async (promptText: string, overrideSubject?: SubjectHub) => {
+  const sendMessage = async (
+    promptText: string,
+    overrideSubject?: SubjectHub,
+    forceCrossCheck?: boolean
+  ) => {
     const active = overrideSubject ?? subject;
     const cleaned = promptText.trim();
     if (!cleaned || sending) return;
@@ -140,14 +158,27 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
     setSending(true);
 
     try {
-      const res = await askGroundedTutor({
-        subject: active,
-        question: cleaned,
-        mode: tutorMode,
-        adaptiveMode,
-        complexityOverride,
-        languageMode,
-      });
+      // Prompt Art. 8 DSGVO gate once before any optional cloud AI calls
+      await ensureCloudAiConsent();
+
+      const shouldCrossCheck = forceCrossCheck ?? crossCheckEnabled;
+      const [res, crossCheckRes] = await Promise.all([
+        askGroundedTutor({
+          subject: active,
+          question: cleaned,
+          mode: tutorMode,
+          adaptiveMode,
+          complexityOverride,
+          languageMode,
+        }),
+        shouldCrossCheck
+          ? crossCheckNotesWithEncyclopedia({
+              subject: active,
+              question: cleaned,
+              languageMode,
+            })
+          : Promise.resolve(null),
+      ]);
 
       const structured = formatStructuredTutorReply({
         question: cleaned,
@@ -163,6 +194,7 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
         text: res.data.reply,
         citations: res.data.citations,
         structured,
+        crossCheck: crossCheckRes?.data,
         engine: res.engine,
       };
       setTurns((prev) => [...prev, tutorTurn]);
@@ -226,7 +258,23 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
   const handleStarterPhotosynthesis = () => {
     const bio = subjects.find((s) => s.id === 'biology') ?? subject;
     onSelectSubject(bio.id);
-    void sendMessage('Explain Photosynthesis simply from my notes', bio);
+    void sendMessage(
+      isDe
+        ? 'Erkläre Photosynthese einfach anhand meiner Notizen'
+        : 'Explain Photosynthesis simply from my notes',
+      bio
+    );
+  };
+
+  const handleStarterCrossCheck = () => {
+    setCrossCheckEnabled(true);
+    void sendMessage(
+      isDe
+        ? `Prüfe meine ${subject.germanName}-Notizen (${subject.unitName}) gegen Enzyklopädien und zeige Abweichungen oder fehlende Fakten.`
+        : `Cross-check my ${subject.name} notes (${subject.unitName}) against encyclopedias and flag any mistakes or missing facts.`,
+      subject,
+      true
+    );
   };
 
   const handleNewChat = () => {
@@ -234,6 +282,7 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
     setOpenTermByTurn({});
     setDockInput('');
     setHeroInput('');
+    onNewChat?.();
   };
 
   const activeSharePayload = shareTurn
@@ -314,7 +363,11 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
                   type="button"
                   onClick={() => {
                     onSelectSubject(item.id);
-                    onToast(`Locked to ${item.name} notes`);
+                    onToast(
+                      isDe
+                        ? `Gesperrt auf ${item.germanName}-Notizen`
+                        : `Locked to ${item.name} notes`
+                    );
                   }}
                   aria-pressed={active}
                   className={`lh-chip ${active ? 'active-red' : ''}`}
@@ -328,24 +381,31 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
           <div className="clean-chip-row">
             <button
               type="button"
+              onClick={handleStarterCrossCheck}
+              className="clean-starter"
+            >
+              {isDe ? 'Notizen × Enzyklopädie prüfen' : 'Cross-check my notes'}
+            </button>
+            <button
+              type="button"
               onClick={handleStarterPhotosynthesis}
               className="clean-starter"
             >
-              Explain Photosynthesis
+              {isDe ? 'Photosynthese erklären' : 'Explain Photosynthesis'}
             </button>
             <button
               type="button"
               onClick={onStartWhiteboard}
               className="clean-starter"
             >
-              Draw on Whiteboard
+              {isDe ? 'Auf Whiteboard zeichnen' : 'Draw on Whiteboard'}
             </button>
             <button
               type="button"
               onClick={() => onSelectView('probe_lek')}
               className="clean-starter"
             >
-              Build a Probe-LEK
+              {isDe ? 'Probe-LEK erstellen' : 'Build a Probe-LEK'}
             </button>
           </div>
 
@@ -401,12 +461,31 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
               <strong className="font-serif text-[16px]" style={{ color: 'var(--ink)' }}>
                 {isDe ? subject.germanName : subject.name}
               </strong>
-              <span className="lh-badge sage">Memory Locked</span>
+              <button
+                type="button"
+                data-compact-target="true"
+                onClick={() => setCrossCheckEnabled((prev) => !prev)}
+                aria-pressed={crossCheckEnabled}
+                title={
+                  isDe
+                    ? 'Notizen automatisch mit Fachquellen abgleichen'
+                    : 'Automatically cross-check notes against encyclopedias'
+                }
+                className={`lh-badge ${crossCheckEnabled ? 'sage' : ''}`}
+              >
+                {crossCheckEnabled
+                  ? isDe
+                    ? 'Notizen × Enzyklopädie'
+                    : 'Notes × Encyclopedia'
+                  : isDe
+                    ? 'Nur Notizen'
+                    : 'Notes Only'}
+              </button>
               <div
                 className="inline-flex rounded-full border p-0.5 text-[11px]"
                 style={{ borderColor: 'var(--border)', background: 'var(--paper)' }}
                 role="group"
-                aria-label="Tutor response style"
+                aria-label={isDe ? 'Antwortstil' : 'Tutor response style'}
               >
                 <button
                   type="button"
@@ -419,7 +498,7 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
                       : { color: 'var(--muted)' }
                   }
                 >
-                  Direct
+                  {isDe ? 'Direkt' : 'Direct'}
                 </button>
                 <button
                   type="button"
@@ -432,7 +511,7 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
                       : { color: 'var(--muted)' }
                   }
                 >
-                  Guide Me
+                  {isDe ? 'Schrittweise' : 'Guide Me'}
                 </button>
               </div>
             </div>
@@ -442,7 +521,7 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
               onClick={handleNewChat}
               className="lh-btn sm"
             >
-              New Chat
+              {isDe ? 'Neuer Chat' : 'New Chat'}
             </button>
           </div>
 
@@ -553,8 +632,18 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
                         </div>
                       )}
 
+                      {turn.crossCheck && (
+                        <Suspense fallback={null}>
+                          <EncyclopediaCrossCheckCard
+                            report={turn.crossCheck}
+                            languageMode={languageMode}
+                            compact
+                          />
+                        </Suspense>
+                      )}
+
                       <div className="study-cta-bar">
-                        <strong>Want to lock this in?</strong>
+                        <strong>{isDe ? 'Direkt vertiefen?' : 'Want to lock this in?'}</strong>
                         <div className="flex gap-1.5 flex-wrap">
                           <button
                             type="button"
@@ -568,7 +657,7 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
                             onClick={() => onSelectView('quiz')}
                             className="lh-btn sm"
                           >
-                            Practice Quiz
+                            {isDe ? 'Übungs-Quiz' : 'Practice Quiz'}
                           </button>
                         </div>
                       </div>
