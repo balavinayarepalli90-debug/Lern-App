@@ -167,7 +167,7 @@ function getDefaultVoiceTranscript(subject: SubjectHub): string {
   const teacher = subject.teacherDna?.teacherName || 'Our teacher';
   switch (subject.id) {
     case 'biology':
-      return `${teacher} betonte heute: Galle ist KEIN Enzym — sie zerlegt große Fetttropfen nur in kleinere Tröpfchen (Oberflächenvergrößerung), damit die Lipasen schneller arbeiten können!`;
+      return `${teacher} betonte heute: Galle ist KEIN Enzym - sie zerlegt große Fetttropfen nur in kleinere Tröpfchen (Oberflächenvergrößerung), damit die Lipasen schneller arbeiten können!`;
     case 'math':
       return `${teacher} sagte heute: Bei linearen Sachaufgaben nicht nur aus der Skizze ablesen, sondern immer Gleichung aufstellen, einsetzen, Rechenweg zeigen und Antwortsatz mit Einheit schreiben!`;
     case 'german':
@@ -182,7 +182,7 @@ function getDefaultVoiceTranscript(subject: SubjectHub): string {
     case 'physics':
       return `${teacher} sagte heute: Beim Flaschenzug unbedingt das nach unten gezogene Zugseil NICHT als tragendes Seil mitzählen, und bei g = 10 N/kg immer die Einheit N mitschreiben!`;
     default:
-      return `${teacher} fasste heute die wichtigsten Fachbegriffe für ${subject.unitName} zusammen — besonders auf genaue Definitionen und vollständige Antworten achten.`;
+      return `${teacher} fasste heute die wichtigsten Fachbegriffe für ${subject.unitName} zusammen - besonders auf genaue Definitionen und vollständige Antworten achten.`;
   }
 }
 
@@ -611,7 +611,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
         ...prev,
         [ws.id]:
           res.engine === 'gemini'
-            ? 'Fresh Gemini variation generated — defeat it to clear!'
+            ? 'Fresh Gemini variation generated - defeat it to clear!'
             : res.notice || 'Fresh variation ready.',
       }));
     } finally {
@@ -637,7 +637,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
     } else {
       setBossFeedback((prev) => ({
         ...prev,
-        [id]: `Not quite yet — check units & Fachbegriffe (target contains "${expectedKey}").`,
+        [id]: `Not quite yet - check units & Fachbegriffe (target contains "${expectedKey}").`,
       }));
     }
   };
@@ -948,7 +948,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                           {caught ? 'Caught!' : 'Missed error:'} [{errLine.errorType}] {errLine.text}
                         </div>
                         <div className="text-[#6B655F] dark:text-[#C8BFB5]">
-                          Fix: <span className="font-mono text-[#292524] dark:text-[#FFF8F0]">{errLine.correctFix}</span> — {errLine.explanation}
+                          Fix: <span className="font-mono text-[#292524] dark:text-[#FFF8F0]">{errLine.correctFix}</span> - {errLine.explanation}
                         </div>
                       </div>
                     );
@@ -1176,7 +1176,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
             {/* F56 Confidence Calibration strip before flipping */}
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className="text-[11px] font-mono uppercase tracking-wider text-[#6B655F] dark:text-[#C8BFB5]">
-                Before flipping — how sure?
+                Before flipping - how sure?
               </span>
               {(
                 [
@@ -1241,7 +1241,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                     onClick={() => {
                       if (confidencePick === 'sure' && lvl === 'shaky') {
                         setBlindSpotAlert(
-                          `Blind spot flagged on “${currentDeckCard.topicLabel}”: you felt Sure, then rated Shaky — keep this card in active review.`
+                          `Blind spot flagged on “${currentDeckCard.topicLabel}”: you felt Sure, then rated Shaky - keep this card in active review.`
                         );
                       } else {
                         setBlindSpotAlert(null);

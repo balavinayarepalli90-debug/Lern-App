@@ -145,7 +145,7 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
     {
       key: 'medium',
       title: 'Medium Likelihood',
-      subtitle: 'Practiced in class/homework — watch for 2× struggle auto-bump',
+      subtitle: 'Practiced in class/homework - watch for 2× struggle auto-bump',
       borderClass: 'border-[#8B6D38]/40 dark:border-[#E2B866]/40',
       labelColor: 'text-[#8B6D38] dark:text-[#E2B866]',
     },
@@ -160,7 +160,7 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
 
   const cardHeading = activeCardProfile
     ? activeCardProfile.nameOnPaper && activeCardProfile.teacher
-      ? `Karte · ${activeCardProfile.teacher} — ${activeCardProfile.subject}`
+      ? `Karte · ${activeCardProfile.teacher} - ${activeCardProfile.subject}`
       : `Karte · ${activeCardProfile.subject}`
     : null;
 
@@ -175,7 +175,7 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
               : `LEK Predictor (Next-Test Forecaster) · ${subject.name}`}
           </h1>
           <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5] mt-1">
-            3-layer weighted forecast with honest qualitative tiers — Layer 2 real corrections override raw notebook topics.
+            3-layer weighted forecast with honest qualitative tiers - Layer 2 real corrections override raw notebook topics.
           </p>
         </div>
 
@@ -239,7 +239,7 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
       </div>
 
       <div key={activeTab} className="space-y-6 animate-ink-reveal">
-      {/* TAB 2: Traps — Ready-to-File Predictor Card + Classic Trap Alert */}
+      {/* TAB 2: Traps - Ready-to-File Predictor Card + Classic Trap Alert */}
       {activeTab === 'traps' && activeCardProfile && cardHeading && (
         <section
           data-testid="ready-predictor-card"
@@ -526,7 +526,7 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
 
               {items.length === 0 ? (
                 <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">
-                  Thin notebook — add another worksheet or review Source Gaps to populate this tier.
+                  Thin notebook - add another worksheet or review Source Gaps to populate this tier.
                 </p>
               ) : (
                 <div className="divide-y divide-[#EAE2D8] dark:divide-[#443E3A]">
@@ -625,7 +625,7 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
                 </span>
               </h2>
               <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5] mt-0.5">
-                Gleiche Falle, neue Zahlen oder neuer Fall — hake ab, was du sauber durchgerechnet hast.
+                Gleiche Falle, neue Zahlen oder neuer Fall - hake ab, was du sauber durchgerechnet hast.
               </p>
             </div>
             <span className="font-mono text-xs text-[#6B655F] dark:text-[#C8BFB5]">
@@ -665,7 +665,7 @@ export const LekPredictorView: React.FC<LekPredictorViewProps> = ({
         </section>
         ) : (
           <section className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 text-xs text-[#6B655F] dark:text-[#C8BFB5]">
-            Thin notebook — upload a returned test or complete a Probe-LEK to unlock error-based drills for {subject.name}.
+            Thin notebook - upload a returned test or complete a Probe-LEK to unlock error-based drills for {subject.name}.
           </section>
         )
       )}

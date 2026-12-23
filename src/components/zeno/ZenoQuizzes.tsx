@@ -1,90 +1,27 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import type { AppLang } from '../../lib/i18n/appDict';
 import { t } from '../../lib/i18n/appDict';
-import { loadJSON, loadString, saveJSON, saveString, zenoKeys } from '../../lib/zenoStorage';
+import {
+  foldersStorageKey,
+  loadJSON,
+  loadString,
+  saveJSON,
+  saveString,
+  uploadsStorageKey,
+  zenoKeys,
+} from '../../lib/zenoStorage';
+import type { ZenoFolder } from './types';
 
-interface QuizQ {
+interface UserQuizQ {
+  id: string;
   subj: string;
   q: Record<AppLang, string>;
   opts: Record<AppLang, string[]>;
   correct: number;
   hint: Record<AppLang, string>;
   explain: Record<AppLang, string>;
+  source: 'user';
 }
-
-const DEMO_QUIZ: QuizQ[] = [
-  {
-    subj: 'PHYS',
-    q: {
-      en: 'If voltage stays constant and resistance doubles, what happens to the electric current?',
-      de: 'Die Spannung bleibt gleich und der Widerstand verdoppelt sich. Was passiert mit dem Strom?',
-    },
-    opts: {
-      en: ['Current doubles', 'Current is cut in half', 'Current stays the same'],
-      de: ['Der Strom verdoppelt sich', 'Der Strom halbiert sich', 'Der Strom bleibt gleich'],
-    },
-    correct: 1,
-    hint: { en: 'Check I = V / R.', de: 'Prüfe I = U / R.' },
-    explain: {
-      en: 'Doubling R halves I when V stays unchanged.',
-      de: 'Verdoppelt sich R, halbiert sich I, wenn U gleich bleibt.',
-    },
-  },
-  {
-    subj: 'BIO',
-    q: {
-      en: 'Which gas is released during photosynthesis?',
-      de: 'Welches Gas wird bei der Fotosynthese freigesetzt?',
-    },
-    opts: {
-      en: ['Carbon dioxide', 'Oxygen', 'Nitrogen'],
-      de: ['Kohlenstoffdioxid', 'Sauerstoff', 'Stickstoff'],
-    },
-    correct: 1,
-    hint: {
-      en: 'Plants absorb CO₂ and release the gas we breathe.',
-      de: 'Pflanzen nehmen CO₂ auf und geben das Gas ab, das wir atmen.',
-    },
-    explain: {
-      en: 'Chloroplasts release oxygen while building glucose.',
-      de: 'Chloroplasten setzen Sauerstoff frei, während sie Glucose bilden.',
-    },
-  },
-  {
-    subj: 'FRZ',
-    q: {
-      en: "Which helper verb does 'aller' take in the passé composé?",
-      de: "Welches Hilfsverb nimmt 'aller' im passé composé?",
-    },
-    opts: {
-      en: ['avoir', 'être', 'faire'],
-      de: ['avoir', 'être', 'faire'],
-    },
-    correct: 1,
-    hint: {
-      en: 'Motion verbs use the special auxiliary.',
-      de: 'Bewegungsverben nutzen das besondere Hilfsverb.',
-    },
-    explain: {
-      en: 'It uses être: je suis allé(e).',
-      de: 'Es nimmt être: je suis allé(e).',
-    },
-  },
-  {
-    subj: 'MATH',
-    q: {
-      en: 'What is the slope of y = 3x + 2?',
-      de: 'Wie groß ist die Steigung von y = 3x + 2?',
-    },
-    opts: {
-      en: ['2', '3', '5'],
-      de: ['2', '3', '5'],
-    },
-    correct: 1,
-    hint: { en: 'Look at the coefficient of x.', de: 'Schau auf den Faktor vor x.' },
-    explain: { en: 'The slope is the number in front of x.', de: 'Die Steigung ist der Faktor vor x.' },
-  },
-];
 
 function fisherYates<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -104,7 +41,7 @@ type ShuffledQ = {
   explain: string;
 };
 
-function shuffleQuestion(q: QuizQ, lang: AppLang): ShuffledQ {
+function shuffleQuestion(q: UserQuizQ, lang: AppLang): ShuffledQ {
   const indexed = q.opts[lang].map((text, i) => ({ text, i }));
   const shuffled = fisherYates(indexed);
   return {
@@ -117,32 +54,75 @@ function shuffleQuestion(q: QuizQ, lang: AppLang): ShuffledQ {
   };
 }
 
+function loadUserQuizzes(): UserQuizQ[] {
+  const raw = loadJSON<UserQuizQ[]>('zeno-user-quizzes-v1', []);
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(
+    (q) =>
+      q &&
+      typeof q.id === 'string' &&
+      typeof q.subj === 'string' &&
+      q.q &&
+      Array.isArray(q.opts?.en) &&
+      Array.isArray(q.opts?.de) &&
+      typeof q.correct === 'number'
+  );
+}
+
+function hasStudyMaterial(isSignedIn: boolean): boolean {
+  const folders = loadJSON<ZenoFolder[]>(foldersStorageKey(isSignedIn), []);
+  const uploads = loadJSON<unknown[]>(uploadsStorageKey(isSignedIn), []);
+  const quizzes = loadUserQuizzes();
+  return (
+    (Array.isArray(folders) && folders.length > 0) ||
+    (Array.isArray(uploads) && uploads.length > 0) ||
+    quizzes.length > 0
+  );
+}
+
 export interface ZenoQuizzesProps {
   lang: AppLang;
   globalSubject?: string;
+  isSignedIn?: boolean;
 }
 
 type Mode = 'practice' | 'prep';
 
-export function ZenoQuizzes({ lang, globalSubject = 'ALL' }: ZenoQuizzesProps) {
+export function ZenoQuizzes({ lang, globalSubject = 'ALL', isSignedIn = false }: ZenoQuizzesProps) {
   const [mode, setMode] = useState<Mode>('practice');
   const [index, setIndex] = useState(0);
   const [mastery, setMastery] = useState<Record<string, number>>({});
   const [answered, setAnswered] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
-  const [pose, setPose] = useState<'idle' | 'nailed' | 'hint'>('idle');
-  const [target, setTarget] = useState(() => loadString('zeno-prep-target-v1', globalSubject === 'ALL' ? 'PHYS' : globalSubject));
+  const [pose, setPose] = useState<'idle' | 'thinking' | 'nailed' | 'hint'>('thinking');
+  const [userQuizzes] = useState<UserQuizQ[]>(() => loadUserQuizzes());
+  const [hasMaterial] = useState(() => hasStudyMaterial(isSignedIn));
+  const [target, setTarget] = useState(() =>
+    loadString('zeno-prep-target-v1', globalSubject === 'ALL' ? 'ALL' : globalSubject)
+  );
   const [checklist, setChecklist] = useState<boolean[]>(() => {
-    const raw = loadJSON<boolean[]>(`${zenoKeys.checklist}-${loadString('zeno-prep-target-v1', 'PHYS')}`, [false, false, false, false]);
+    const raw = loadJSON<boolean[]>(
+      `${zenoKeys.checklist}-${loadString('zeno-prep-target-v1', 'ALL')}`,
+      [false, false, false, false]
+    );
     return Array.isArray(raw) && raw.length === 4 ? raw : [false, false, false, false];
   });
 
-  const pool = useMemo(() => {
-    const filtered = DEMO_QUIZ.filter((q) => globalSubject === 'ALL' || q.subj === globalSubject || q.subj.startsWith(globalSubject.slice(0, 3)));
-    return filtered.length > 0 ? filtered : DEMO_QUIZ;
-  }, [globalSubject]);
+  const folders = useMemo(
+    () => loadJSON<ZenoFolder[]>(foldersStorageKey(isSignedIn), []),
+    [isSignedIn]
+  );
 
-  const current = useMemo(() => shuffleQuestion(pool[index % pool.length]!, lang), [index, lang, pool]);
+  const pool = useMemo(() => {
+    return userQuizzes.filter(
+      (q) => globalSubject === 'ALL' || q.subj === globalSubject || q.subj.startsWith(globalSubject.slice(0, 3))
+    );
+  }, [globalSubject, userQuizzes]);
+
+  const current = useMemo(() => {
+    if (pool.length === 0) return null;
+    return shuffleQuestion(pool[index % pool.length]!, lang);
+  }, [index, lang, pool]);
 
   const persistChecks = (next: boolean[], subj = target) => {
     setChecklist(next);
@@ -163,6 +143,7 @@ export function ZenoQuizzes({ lang, globalSubject = 'ALL' }: ZenoQuizzesProps) {
   };
 
   const pick = (optIdx: number) => {
+    if (!current) return;
     setSelected(optIdx);
     const ok = optIdx === current.displayCorrect;
     setPose(ok ? 'nailed' : 'hint');
@@ -175,7 +156,7 @@ export function ZenoQuizzes({ lang, globalSubject = 'ALL' }: ZenoQuizzesProps) {
 
   const next = useCallback(() => {
     setSelected(null);
-    setPose('idle');
+    setPose('thinking');
     setIndex((i) => i + 1);
   }, []);
 
@@ -187,6 +168,17 @@ export function ZenoQuizzes({ lang, globalSubject = 'ALL' }: ZenoQuizzesProps) {
   ];
   const readyCount = checklist.filter(Boolean).length;
   const mastered = Object.keys(mastery).length;
+  const showEmptyPractice = pool.length === 0;
+
+  const emptyTitle =
+    lang === 'de' ? 'Noch keine eigenen Quizfragen' : 'No quizzes from your material yet';
+  const emptyBody = hasMaterial
+    ? lang === 'de'
+      ? 'Du hast Ordner oder Notizen, aber noch kein Quiz daraus. Lege Fragen an, die klar aus deinem Stoff kommen.'
+      : 'You have folders or notes, but no quiz built from them yet. Add questions that clearly come from your own material.'
+    : lang === 'de'
+      ? 'Lege zuerst Notizen oder Ordner an, oder erstelle ein Quiz aus deinem eigenen Stoff. Fertige Demo-Fragen werden hier nicht als deine angezeigt.'
+      : 'Add notes or folders first, or create a quiz from your own material. Built-in demo questions are not shown as yours.';
 
   return (
     <div className="view active">
@@ -207,49 +199,112 @@ export function ZenoQuizzes({ lang, globalSubject = 'ALL' }: ZenoQuizzesProps) {
         </header>
 
         {mode === 'practice' ? (
-          <div className="quiz-practice-card">
-            <div className="quiz-pose">
-              <img
-                src={
-                  pose === 'nailed'
-                    ? '/assets/zeno/zeno-pose-nailed.webp'
-                    : pose === 'hint'
-                      ? '/assets/zeno/zeno-pose-hint.webp'
-                      : '/assets/zeno/zeno-pose-idle.webp'
-                }
-                alt=""
-              />
-            </div>
-            <p className="mono-tag">{current.subj}</p>
-            <h2 className="editorial-title" style={{ fontSize: '1.25rem' }}>
-              {current.q}
-            </h2>
-            <div className="quiz-options">
-              {current.displayOpts.map((opt, i) => {
-                let cls = 'quiz-opt';
-                if (selected !== null) {
-                  if (i === current.displayCorrect) cls += ' correct';
-                  else if (i === selected) cls += ' wrong';
-                }
-                return (
-                  <button key={`${opt}-${i}`} type="button" className={cls} onClick={() => selected === null && pick(i)} disabled={selected !== null}>
-                    {opt}
-                  </button>
-                );
-              })}
-            </div>
-            {selected !== null && (
-              <div className="quiz-feedback">
-                <p>{selected === current.displayCorrect ? current.explain : current.hint}</p>
-                <button type="button" className="btn btn-primary" onClick={next}>
-                  {lang === 'de' ? 'Weiter' : 'Next'}
-                </button>
+          showEmptyPractice ? (
+            <div className="quiz-empty-card" data-testid="quiz-empty-state">
+              <div className="react-frame quiz-pose-frame" aria-hidden>
+                <img src="/assets/zeno/zeno-pose-idle.webp" alt="" />
               </div>
-            )}
-            <p className="page-desc" style={{ marginTop: 12 }}>
-              {lang === 'de' ? 'Richtig' : 'Correct'}: {mastered} / {answered}
-            </p>
-          </div>
+              <h2 className="editorial-title" style={{ fontSize: '1.25rem', marginTop: 12 }}>
+                {emptyTitle}
+              </h2>
+              <p className="page-desc">{emptyBody}</p>
+              <p className="mono-tag" style={{ marginTop: 10 }}>
+                {lang === 'de'
+                  ? 'Tipp: Nutze den Test-Lernplan rechts als ruhige Checkliste, bis Fragen bereit sind.'
+                  : 'Tip: Use the Test Prep Plan as a quiet checklist until your questions are ready.'}
+              </p>
+              <button type="button" className="btn" style={{ marginTop: 14, minHeight: 44 }} onClick={() => setMode('prep')}>
+                {t(lang, 'quizModePrep')}
+              </button>
+            </div>
+          ) : (
+            <div className="quiz-practice-layout">
+              <div className="quiz-practice-card">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <p className="mono-tag">{current!.subj}</p>
+                  <p className="mono-tag">
+                    {(index % pool.length) + 1} / {pool.length}
+                  </p>
+                </div>
+                <h2 className="quiz-prompt">{current!.q}</h2>
+                <div className="quiz-options">
+                  {current!.displayOpts.map((opt, i) => {
+                    let cls = 'quiz-opt';
+                    if (selected !== null) {
+                      if (i === current!.displayCorrect) cls += ' correct';
+                      else if (i === selected) cls += ' wrong';
+                    }
+                    return (
+                      <button
+                        key={`${opt}-${i}`}
+                        type="button"
+                        className={cls}
+                        onClick={() => selected === null && pick(i)}
+                        disabled={selected !== null}
+                      >
+                        {opt}
+                      </button>
+                    );
+                  })}
+                </div>
+                {selected !== null && (
+                  <div className="quiz-feedback">
+                    <p>{selected === current!.displayCorrect ? current!.explain : current!.hint}</p>
+                    <button type="button" className="btn btn-primary" onClick={next}>
+                      {lang === 'de' ? 'Weiter' : 'Next'}
+                    </button>
+                  </div>
+                )}
+                <p className="page-desc" style={{ marginTop: 12 }}>
+                  {lang === 'de' ? 'Richtig' : 'Correct'}: {mastered} / {answered}
+                </p>
+              </div>
+              <aside className="react-panel quiz-react-panel">
+                <div className="react-frame quiz-pose-frame">
+                  <img
+                    src={
+                      pose === 'nailed'
+                        ? '/assets/zeno/zeno-pose-nailed.webp'
+                        : pose === 'hint'
+                          ? '/assets/zeno/zeno-pose-hint.webp'
+                          : pose === 'thinking'
+                            ? '/assets/zeno/zeno-pose-thinking.webp'
+                            : '/assets/zeno/zeno-pose-idle.webp'
+                    }
+                    alt=""
+                  />
+                </div>
+                <div>
+                  <div className="mono-tag" style={{ color: 'var(--accent)', marginBottom: 4 }}>
+                    {pose === 'nailed'
+                      ? lang === 'de'
+                        ? 'GESCHAFFT'
+                        : 'NAILED IT'
+                      : pose === 'hint'
+                        ? lang === 'de'
+                          ? 'HINWEIS'
+                          : 'HINT'
+                        : lang === 'de'
+                          ? 'DENKT NACH'
+                          : 'THINKING'}
+                  </div>
+                  <p style={{ fontSize: '0.88rem', color: 'var(--muted)', margin: 0 }}>
+                    {pose === 'nailed'
+                      ? lang === 'de'
+                        ? 'Saubere Begründung.'
+                        : 'Clean reasoning.'
+                      : pose === 'hint'
+                        ? lang === 'de'
+                          ? 'Hinweis prüfen und erneut versuchen.'
+                          : 'Check the clue and try again.'
+                        : lang === 'de'
+                          ? 'Optionen ruhig lesen, bevor du wählst.'
+                          : 'Read the options calmly before choosing.'}
+                  </p>
+                </div>
+              </aside>
+            </div>
+          )
         ) : (
           <div className="prep-plan">
             <p className="page-kicker">{t(lang, 'prepKicker')}</p>
@@ -258,14 +313,17 @@ export function ZenoQuizzes({ lang, globalSubject = 'ALL' }: ZenoQuizzesProps) {
             <label className="modal-field">
               {lang === 'de' ? 'Ziel' : 'Target'}
               <select value={target} onChange={(e) => changeTarget(e.target.value)}>
-                {['PHYS', 'BIO', 'MATH', 'FRZ', 'DEU'].map((code) => (
-                  <option key={code} value={code}>
-                    {code}
+                <option value="ALL">{lang === 'de' ? 'Nächster Test (Vorschau)' : 'Next upcoming test (preview)'}</option>
+                {folders.map((f) => (
+                  <option key={f.code} value={f.code}>
+                    {f.code} · {f.name}
                   </option>
                 ))}
               </select>
             </label>
-            <p className="mono-tag">{t(lang, 'prepNextPreview')} · {target}</p>
+            <p className="mono-tag">
+              {t(lang, 'prepNextPreview')} · {target === 'ALL' ? (lang === 'de' ? 'Alle' : 'All') : target}
+            </p>
             <div className="prep-progress" aria-hidden>
               <span style={{ width: `${(readyCount / 4) * 100}%` }} />
             </div>
@@ -293,11 +351,7 @@ export function ZenoQuizzes({ lang, globalSubject = 'ALL' }: ZenoQuizzesProps) {
                 </li>
               ))}
             </ol>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => persistChecks([false, false, false, false])}
-            >
+            <button type="button" className="btn" onClick={() => persistChecks([false, false, false, false])}>
               {t(lang, 'prepResetBtn')}
             </button>
           </div>

@@ -426,10 +426,10 @@ export const TimetableTab: React.FC<TimetableTabProps> = ({
                 {showWeekend && (
                   <>
                     <div className="min-h-[60px] rounded-[6px] border border-[#EAE2D8]/60 dark:border-[#443E3A]/50 bg-[#FFF8F0]/40 dark:bg-[#292524]/40 flex items-center justify-center text-[10px] font-mono text-[#6B655F]/70 dark:text-[#C8BFB5]/60">
-                      {pIdx === 0 ? (isDe ? 'Wochenende' : 'Weekend') : '—'}
+                      {pIdx === 0 ? (isDe ? 'Wochenende' : 'Weekend') : '-'}
                     </div>
                     <div className="min-h-[60px] rounded-[6px] border border-[#EAE2D8]/60 dark:border-[#443E3A]/50 bg-[#FFF8F0]/40 dark:bg-[#292524]/40 flex items-center justify-center text-[10px] font-mono text-[#6B655F]/70 dark:text-[#C8BFB5]/60">
-                      {pIdx === 0 ? (isDe ? 'Feiertag / Frei' : 'Holiday / Rest') : '—'}
+                      {pIdx === 0 ? (isDe ? 'Feiertag / Frei' : 'Holiday / Rest') : '-'}
                     </div>
                   </>
                 )}
@@ -486,7 +486,7 @@ export const TimetableTab: React.FC<TimetableTabProps> = ({
                       style={{ backgroundColor: accent }}
                     />
                     <span className="font-mono text-[11px] text-[#6B655F] dark:text-[#C8BFB5] shrink-0">
-                      {weekdays[task.day] ?? '—'} ·{' '}
+                      {weekdays[task.day] ?? '-'} ·{' '}
                       {isDe ? hub?.germanName ?? task.subjectId : hub?.name ?? task.subjectId}
                     </span>
                     <span

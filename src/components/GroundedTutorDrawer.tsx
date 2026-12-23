@@ -156,8 +156,8 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
           ],
           correctIndex: 0,
           explanation: isDe
-            ? `Richtig — exakte Fachbegriffe aus ${subject.sources[0]?.shortCitation || 'dem Heft'} sichern volle Punkte.`
-            : `Correct — exact classroom Fachbegriffe from ${subject.sources[0]?.shortCitation || 'your notes'} earn full credit.`,
+            ? `Richtig - exakte Fachbegriffe aus ${subject.sources[0]?.shortCitation || 'dem Heft'} sichern volle Punkte.`
+            : `Correct - exact classroom Fachbegriffe from ${subject.sources[0]?.shortCitation || 'your notes'} earn full credit.`,
         },
       };
 
