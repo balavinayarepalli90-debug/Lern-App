@@ -1,4 +1,4 @@
-﻿import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import type {
   AdaptiveMode,
@@ -678,7 +678,7 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
                             item.id === turn.id ? { ...item, helpful: !item.helpful } : item
                           )
                         );
-                        onToast('Thanks — saved as helpful');
+                        onToast('Thanks - saved as helpful');
                       }}
                       className={`mini-act ${turn.helpful ? 'active' : ''}`}
                     >

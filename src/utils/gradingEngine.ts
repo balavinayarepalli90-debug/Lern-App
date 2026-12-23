@@ -374,7 +374,7 @@ export function auditReturnedTest(
       const gain = roundHalfPoint(Math.max(0.5, item.maxPoints * 0.5 - item.teacherAwarded));
       folgefehlerFlags.push({
         aufgabeId: item.aufgabeId,
-        reason: `Korrekte Weiterrechnung mit falschem Zwischenergebnis — klassischer Folgefehler (F).`,
+        reason: `Korrekte Weiterrechnung mit falschem Zwischenergebnis - klassischer Folgefehler (F).`,
         suggestedGain: gain,
       });
     }
@@ -1032,7 +1032,7 @@ export function runCoherenceGate(
     applicationCheck: hasExpectedSolution ? 'Verified solution path' : 'Needs worked solution',
     isVerbatimCopy,
     note: isVerbatimCopy
-      ? 'Flagged: prompt matches an older test verbatim — regenerate fresh variation.'
+      ? 'Flagged: prompt matches an older test verbatim - regenerate fresh variation.'
       : passed
         ? 'Coherence Gate passed: prerequisite -> rule -> fresh application verified.'
         : 'Partial coherence: add source citation or worked rubric before exam lock.',

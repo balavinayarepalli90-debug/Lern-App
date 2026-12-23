@@ -2,7 +2,7 @@ import type { RealTeacherCardProfile } from '../types/study';
 
 /**
  * Classroom-grounded Grade 8 Gymnasium Teacher DNA & Habits dataset.
- * Extracted from returned-paper patterns (strictly anonymized — zero student, school, class, or teacher PII).
+ * Extracted from returned-paper patterns (strictly anonymized - zero student, school, class, or teacher PII).
  *
  * STRICT ATTRIBUTION RULE:
  * Teacher role label is set ONLY when printed or signed on the returned paper.
@@ -131,13 +131,13 @@ export const REAL_TEACHER_PROFILES: Record<string, RealTeacherCardProfile> = {
       'Haken pro Teilschritt. Falsche Zahl wird ersetzt, der Weg bleibt. Folgefehler danach noch anrechenbar (z. B. 2,5/3 bei einer Umrechnung).',
     lastMandatoryPart: 'Einheit in Rechnung & Antwortsatz sowie der Satz zur Resultierenden.',
     nightBeforeSummary:
-      'Erst beschriften, dann rechnen. n, F, s. F = m·g mit Faktor 10. D = F/s aus der Tabelle. Pfeilname. Resultierende als Satz. Einheiten. Zur 1 fehlt auf diesem Spiegel fast nichts — den einen Umrechnungsfehler suchen!',
+      'Erst beschriften, dann rechnen. n, F, s. F = m·g mit Faktor 10. D = F/s aus der Tabelle. Pfeilname. Resultierende als Satz. Einheiten. Zur 1 fehlt auf diesem Spiegel fast nichts - den einen Umrechnungsfehler suchen!',
     predictorDrills: [
-      '60 kg in Newton (Falle: 60 N statt 600 N) — Folgefehler danach sauber anrechnen.',
+      '60 kg in Newton (Falle: 60 N statt 600 N) - Folgefehler danach sauber anrechnen.',
       'Flaschenzug: erst n aus der Zeichnung zählen, dann F/n und s·n berechnen.',
       'Zwei Rollen: jede Eigenschaft („spart Kraft“, „lenkt um“) an eine eigene Box binden.',
       'Feder-Tabelle mit drei Messpaaren: D = F/s dreimal aus der Tabelle belegen.',
-      'Fünf Kräfte umrechnen (1 N in g, 38,4 N in kg) — Faktor-1000-Check!',
+      'Fünf Kräfte umrechnen (1 N in g, 38,4 N in kg) - Faktor-1000-Check!',
       'Notenspiegel-Check: 19/20 = Note 2+ vs. 19,5/20 = Note 1.',
     ],
   },
@@ -162,8 +162,8 @@ export const REAL_TEACHER_PROFILES: Record<string, RealTeacherCardProfile> = {
       'Graph und Rechnung fragen dasselbe (LEK 4) ODER Rückwärtsrechnen beim Kreis (r = √(A/π) aus A = 100 cm² ≈ 5,64 cm).',
     traps: [
       'Plus statt Minus bei einer sinkenden Größe (h(t) = −300t + 15.000; h(16) = 10.200 m, nicht −3.300)',
-      'Punktprobe ohne Antwortsatz (LEK 2: 3/10 trotz richtiger Wertetabelle — y = 3,2·8 = 25,6 ≠ 5 ⇒ liegt nicht auf der Geraden!)',
-      'Note 1 erst ab ~96–97 % erwarten (43,5/45 bzw. 72/75 — 39,5/45 ist Note 2 trotz „Super!“)',
+      'Punktprobe ohne Antwortsatz (LEK 2: 3/10 trotz richtiger Wertetabelle - y = 3,2·8 = 25,6 ≠ 5 ⇒ liegt nicht auf der Geraden!)',
+      'Note 1 erst ab ~96–97 % erwarten (43,5/45 bzw. 72/75 - 39,5/45 ist Note 2 trotz „Super!“)',
       'Leere Kontrollkästchen auf dem Cornelsen-Bogen (A4 Kontrolle mit farbigem Stift 5/9) & fehlende Gliederung (D1: 1/4)',
       'Ergebnis nur vom Graphen abgelesen ohne Rechnung („Rechenweg?“ neben 9.150 m)',
       'Dreiecksungleichung nur einmal statt alle drei Summen prüfen (3, 4, 8 scheitert an 3 + 4 = 7 ≯ 8)',
@@ -232,7 +232,7 @@ export const REAL_TEACHER_PROFILES: Record<string, RealTeacherCardProfile> = {
     marginCodes: ['R Rechtschreibung', 'G Grammatik', 'A Ausdruck', 'Baustein-Namen am Rand', 'vages Eingangsstatement'],
     halfPointHabit:
       'Inhalt als Urteil pro Baustein (gut, noch gut, fehlt). Sprache in eigenen Tabellen (Ausdruck & Korrektheit getrennt).',
-    lastMandatoryPart: 'Bitte an die Schulleitung plus Grußformel + expliziter Materialbezug (M1, M2, M3) — bzw. sauberer Schluss im Inneren Monolog.',
+    lastMandatoryPart: 'Bitte an die Schulleitung plus Grußformel + expliziter Materialbezug (M1, M2, M3) - bzw. sauberer Schluss im Inneren Monolog.',
     nightBeforeSummary:
       'Randliste (Aufhänger, Leitfrage, Position, Arg 1+2 nach 3-B, Gegenargument+Entkräftung, M1/M2/M3, Bitte, Gruß). Redemittel statt „und“. End-Check: das/dass, Nomen groß, keine doppelten Verben, kein Englisch. Bei „Unterm Birnbaum“: Ich-Form + Präsens im Inneren Monolog, Dingsymbol Birnbaum, auktorialer Erzähler.',
     predictorDrills: [
@@ -248,7 +248,7 @@ export const REAL_TEACHER_PROFILES: Record<string, RealTeacherCardProfile> = {
     teacher: null,
     subject: 'Deutsch',
     nameOnPaper: false,
-    context: 'Lektüretest „Unterm Birnbaum“ (Klasse 8 — kein Lehrername auf dem Blatt)',
+    context: 'Lektüretest „Unterm Birnbaum“ (Klasse 8 - kein Lehrername auf dem Blatt)',
     gradesSeen: ['Inhalt 4/5', 'Note 2', 'Weihnachten ebenfalls Note 2'],
     highLikelihood: 'Zehn Fehlstellen, jede mit einem kompletten richtigen Satz darunter.',
     medium: 'Nebenfiguren und das Geschäft: Angestellte, Laden, Gasthaus, Schulden, Möbel.',
@@ -330,7 +330,7 @@ export const REAL_TEACHER_PROFILES: Record<string, RealTeacherCardProfile> = {
     subject: 'Biologie',
     nameOnPaper: false,
     context: 'LEK Nährstoffe, Verdauung, Energiebedarf (kein Lehrername auf dem Blatt)',
-    gradesSeen: ['29/30, Note 1 — Nährstoffe, Verdauung, Energiebedarf'],
+    gradesSeen: ['29/30, Note 1 - Nährstoffe, Verdauung, Energiebedarf'],
     highLikelihood:
       'Nährstoff-Baustein-Paare, Weg der Stärke Station für Station, drei Umsätze mit Additionsformel, Schlüssel-Schloss als Form, Galle als Fläche.',
     medium:
@@ -375,9 +375,9 @@ export const REAL_TEACHER_PROFILES: Record<string, RealTeacherCardProfile> = {
       'Aufgabe zu Ende: Recht nennen, am Fall erklären, die verlangte Anzahl Folgen. Recht, Fall, Folge, zweite Folge.',
     medium:
       'Die Grenzformulierung: kulturelle oder religiöse Regeln gelten nicht, sobald sie Menschenrechte verletzen.',
-    wildcard: 'Zwei Rechte kollidieren, und du sagst, welches nachgibt — und warum.',
+    wildcard: 'Zwei Rechte kollidieren, und du sagst, welches nachgibt - und warum.',
     traps: [
-      'Der letzte Teil der Aufgabe fehlt (nach der Erklärung aufgehört — kostet 4 P. trotz 8/8 vorn)',
+      'Der letzte Teil der Aufgabe fehlt (nach der Erklärung aufgehört - kostet 4 P. trotz 8/8 vorn)',
       'Rechte aufzählen ohne Bezug auf den konkreten Fall',
       'Alltagswort statt exaktem Rechtsnamen',
       'Letzten Teil in einem Halbsatz verstecken statt als eigenen Absatz',
@@ -457,7 +457,7 @@ export const REAL_TEACHER_PROFILES: Record<string, RealTeacherCardProfile> = {
     medium:
       'Progressive für eine Handlung, die noch läuft. Simple für Ergebnis oder persönliche Erfahrung.',
     wildcard:
-      'Ein Satz, in dem beides möglich wirkt — die Entscheidung hängt am Signalwort („for three hours“ vs. „since 1 pm“).',
+      'Ein Satz, in dem beides möglich wirkt - die Entscheidung hängt am Signalwort („for three hours“ vs. „since 1 pm“).',
     traps: [
       '„since“ bei einer Dauer (40 years, 2 hours 30 minutes, 4 days → immer „for“!)',
       'have/has am falschen Subjekt (z. B. „grandparents“ → have)',
@@ -470,7 +470,7 @@ export const REAL_TEACHER_PROFILES: Record<string, RealTeacherCardProfile> = {
     ],
     operators: ['complete', 'for or since', 'explain in German'],
     curve:
-      'Keine Gesamtnote auf dem Blatt — deshalb keine Note schätzen! Verbform-Fehler und for/since-Fehler getrennt zählen.',
+      'Keine Gesamtnote auf dem Blatt - deshalb keine Note schätzen! Verbform-Fehler und for/since-Fehler getrennt zählen.',
     marginCodes: ['✓ pro Verb', 'since gestrichen → for', 'Verb einzeln ersetzt', 'Begründung 2/2'],
     halfPointHabit:
       'Falsches kleines Wort wird ersetzt, der Rest des Satzes bleibt. Verbform und for/since sind zwei getrennte Urteile.',

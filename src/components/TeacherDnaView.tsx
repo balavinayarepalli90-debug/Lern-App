@@ -394,7 +394,7 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
       {/* Plain-English Teacher DNA Summary Cards */}
       <section aria-label="Plain-English Teacher DNA profiles">
         <p className="sub-lead" style={{ marginBottom: '12px' }}>
-          Plain-English summary of how each subject teacher usually builds tests — raw JSON stays tucked away unless you open it.
+          Plain-English summary of how each subject teacher usually builds tests - raw JSON stays tucked away unless you open it.
         </p>
         <div className="g3">
           <div className="lh-card" style={{ borderTop: '3px solid var(--sage)' }}>
@@ -434,7 +434,7 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
             </span>
           </div>
           <p className="text-[11px] text-[#6B655F] dark:text-[#C8BFB5]">
-            Teacher DNA comes from returned papers only — never from AI-added fill-ins.
+            Teacher DNA comes from returned papers only - never from AI-added fill-ins.
             {dna.nameOnPaper === false
               ? ` This returned sheet has no instructor name, so only the subject (${subject.germanName}) is recorded.`
               : ''}
@@ -615,7 +615,7 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
             </div>
           </div>
 
-          {/* Partial-Credit & Penalty Calibration (Subject-Category Decoupled — BUG-004) */}
+          {/* Partial-Credit & Penalty Calibration (Subject-Category Decoupled - BUG-004) */}
           <div className="pt-3 border-t border-[#EAE2D8] dark:border-[#443E3A] space-y-3">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6B655F] dark:text-[#C8BFB5]">
               {schema.hasNumericGrade
@@ -630,7 +630,7 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
                   className="rounded border border-[#4D6660]/40 bg-[#FDFCF9] dark:bg-[#3D3835] px-3 py-2.5 text-xs text-[#292524] dark:text-[#FFF8F0]"
                 >
                   {schema.qualitativeNotice ||
-                    'Printed worksheet has no total numerical grade — showing qualitative language & content rules.'}
+                    'Printed worksheet has no total numerical grade - showing qualitative language & content rules.'}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                   {safeArray(schema.teacherPenalties).map((rule) => (
@@ -806,7 +806,7 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
               <div className="space-y-2 text-xs text-[#6B655F] dark:text-[#C8BFB5] leading-relaxed">
                 <p>
                   {schema.qualitativeNotice ||
-                    'Printed worksheet has no total numerical grade — showing qualitative language & content rules.'}
+                    'Printed worksheet has no total numerical grade - showing qualitative language & content rules.'}
                 </p>
                 {dna.printedCurveNote && (
                   <div className="rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FDFCF9] dark:bg-[#3D3835] px-3 py-2 text-[11px] text-[#292524] dark:text-[#FFF8F0]">
@@ -821,7 +821,7 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
           <section className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-4 space-y-2">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-[#292524] dark:text-[#FFF8F0]">
               <Ban className="w-3.5 h-3.5 text-[#C62828] dark:text-[#E05252]" />
-              <span>Gewicht 0 — Was der Predictor nicht hochrechnen darf</span>
+              <span>Gewicht 0 - Was der Predictor nicht hochrechnen darf</span>
             </div>
             <ul className="space-y-1 text-[11px] text-[#6B655F] dark:text-[#C8BFB5] list-disc pl-4">
               {doNotWeightList.map((rule) => (
@@ -867,7 +867,7 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
             <span>Zeichen, die auf den Seiten wirklich vorkommen (Korrekturzeichen Matrix)</span>
           </h2>
           <span className="text-[11px] text-[#6B655F] dark:text-[#C8BFB5]">
-            Knapp am Rand — kein Aufsatz, sondern ein Code & ein Ersatz.
+            Knapp am Rand - kein Aufsatz, sondern ein Code & ein Ersatz.
           </span>
         </div>
         <div className="overflow-x-auto">

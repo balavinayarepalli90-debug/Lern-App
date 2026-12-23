@@ -137,7 +137,7 @@ export const ConsentGateModal: React.FC<ConsentGateModalProps> = ({
           {contextReason === 'ai_action' && (
             <div className="rounded-[8px] border border-[#C62828]/25 dark:border-[#E05252]/35 bg-[#FDF2F2] dark:bg-[#2A1B1B] px-3 py-2 text-xs leading-relaxed text-[#7F1D1D] dark:text-[#F5B5B5]">
               {isDe
-                ? 'Bevor eine optionale Cloud-KI-Anfrage gestartet wird, brauchen wir kurz deine Alters- und Datenschutzauswahl. Im Gast-Modus oder unter 16 Jahren beantworten wir deine Frage sofort lokal — ganz ohne Server-Anfrage.'
+                ? 'Bevor eine optionale Cloud-KI-Anfrage gestartet wird, brauchen wir kurz deine Alters- und Datenschutzauswahl. Im Gast-Modus oder unter 16 Jahren beantworten wir deine Frage sofort lokal, ganz ohne Server-Anfrage.'
                 : 'Before any optional cloud AI request is sent, please confirm your age and privacy choice. Local-Only Guest and Under-16 modes answer right inside your browser with zero cloud requests.'}
             </div>
           )}
@@ -168,8 +168,8 @@ export const ConsentGateModal: React.FC<ConsentGateModalProps> = ({
                   <Lock className="w-3.5 h-3.5 shrink-0" />
                   <span>
                     {isDe
-                      ? 'Anonymer Gast-Modus (Nur lokal — Empfohlen)'
-                      : 'Anonymous Guest Mode (Local-Only — Recommended)'}
+                      ? 'Anonymer Gast-Modus (Nur lokal, empfohlen)'
+                      : 'Anonymous Guest Mode (Local-Only, Recommended)'}
                   </span>
                 </div>
                 <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5] mt-0.5 mb-0">

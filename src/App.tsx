@@ -2331,10 +2331,25 @@ export default function App() {
     ) : zenoView === 'spickzettel' ? (
       <div className="view active">
         <div className="view-wrap">
-          <h1 className="editorial-title">Spickzettel</h1>
-          <button type="button" className="btn" onClick={() => setSpickzettelOpen(true)}>
-            {zenoLang === 'de' ? 'A4 Spickzettel öffnen' : 'Open A4 Spickzettel'}
-          </button>
+          <header className="page-header">
+            <div>
+              <p className="page-kicker">{zenoLang === 'de' ? 'Einseitig A4' : 'One-page A4'}</p>
+              <h1 className="editorial-title">Spickzettel</h1>
+              <p className="page-desc">
+                {zenoLang === 'de'
+                  ? 'Öffne das A4-Blatt, lege Formeln und Stichpunkte an und drucke bei Bedarf.'
+                  : 'Open the A4 sheet, collect formulas and bullets, and print when you need it.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              className="btn btn-primary"
+              style={{ minHeight: 44 }}
+              onClick={() => setSpickzettelOpen(true)}
+            >
+              {zenoLang === 'de' ? 'A4 Spickzettel öffnen' : 'Open A4 Spickzettel'}
+            </button>
+          </header>
         </div>
       </div>
     ) : null;
@@ -2349,14 +2364,17 @@ export default function App() {
             isSignedIn={Boolean(cloudUser)}
             view={shellView}
             onViewChange={(view) => {
+              setSpickzettelOpen(false);
               setZenoView(view);
               if (view === 'probelek') handleSelectView('probe_lek');
               else if (view === 'teacherdna') handleSelectView('teacher_dna');
               else if (view === 'focus') {
                 handleSelectView('home');
+                setZenoView('focus');
                 window.history.pushState({ view: 'focus' }, '', '/app/focus');
               } else if (view === 'spickzettel') {
                 handleSelectView('home');
+                setZenoView('spickzettel');
                 window.history.pushState({ view: 'spickzettel' }, '', '/app/spickzettel');
               } else if (view === 'settings') handleSelectView('settings');
               else if (view === 'home') handleSelectView('home');
@@ -2369,20 +2387,26 @@ export default function App() {
             chatThreads={zenoThreads}
             activeChatId={zenoActiveChatId}
             onChatSelect={(id) => {
+              setSpickzettelOpen(false);
               setZenoActiveChatId(id);
               setZenoChatActive(true);
               setZenoView('home');
               handleSelectView('home');
             }}
             onNewChat={() => {
+              setSpickzettelOpen(false);
               setZenoActiveChatId(null);
               setZenoChatActive(false);
               setChatResetVersion((n) => n + 1);
               setZenoView('home');
               handleSelectView('home');
             }}
-            onSignIn={() => handleSelectView('login')}
+            onSignIn={() => {
+              setSpickzettelOpen(false);
+              handleSelectView('login');
+            }}
             onSignOut={() => {
+              setSpickzettelOpen(false);
               void handleCloudSignOut();
             }}
             userDisplayName={cloudUser?.displayName || cloudUser?.email || undefined}
@@ -2634,10 +2658,12 @@ export default function App() {
           <Suspense fallback={null}>
             <SpickzettelBuilderModal
               open={spickzettelOpen}
+              lang={zenoLang}
               subjects={state.subjects}
               activeSubjectId={activeSubject.id}
               onClose={() => setSpickzettelOpen(false)}
               onOpenFullA4Sheet={() => {
+                setSpickzettelOpen(false);
                 setDailyFlowInitialTab('spickzettel');
                 handleSelectView('daily_flow');
               }}
@@ -3228,10 +3254,12 @@ export default function App() {
         {spickzettelOpen && (
           <SpickzettelBuilderModal
             open={spickzettelOpen}
+            lang={zenoLang}
             subjects={state.subjects}
             activeSubjectId={activeSubject.id}
             onClose={() => setSpickzettelOpen(false)}
             onOpenFullA4Sheet={() => {
+              setSpickzettelOpen(false);
               setDailyFlowInitialTab('spickzettel');
               handleSelectView('daily_flow');
             }}

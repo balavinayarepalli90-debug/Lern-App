@@ -23,7 +23,7 @@ import type { ZenoFolder } from './types';
 const SECTIONS = [
   { id: 'grade', en: 'Grade & School', de: 'Klasse & Schule' },
   { id: 'features', en: 'Features', de: 'Funktionen' },
-  { id: 'widgets', en: 'Home Widgets', de: 'Start-Widgets' },
+  { id: 'widgets', en: 'Home Widgets', de: 'Startseiten-Widgets' },
   { id: 'tutor', en: 'Tutor & AI', de: 'Tutor & KI' },
   { id: 'appearance', en: 'Appearance', de: 'Darstellung' },
   { id: 'plans', en: 'Plans', de: 'Pläne' },
@@ -316,7 +316,7 @@ export function ZenoSettings({
           </section>
 
           <section id="widgets" data-settings-section className="settings-section settings-group">
-            <h2 className="section-title">{lang === 'de' ? 'Start-Widgets' : 'Home Widgets'}</h2>
+            <h2 className="section-title">{lang === 'de' ? 'Startseiten-Widgets' : 'Home Widgets'}</h2>
             {widgets.order.map((id, idx) => (
               <div key={id} className="ledger-row">
                 <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}>

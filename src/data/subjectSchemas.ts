@@ -255,9 +255,9 @@ export const SUBJECT_SCHEMAS: Record<SubjectId, SubjectSchema> = {
     hasNumericGrade: false,
     supportsRechenweg: false,
     qualitativeNotice:
-      'Printed worksheet has no total numerical grade — showing qualitative language & content rules.',
+      'Printed worksheet has no total numerical grade - showing qualitative language & content rules.',
     qualitativeNoticeDe:
-      'Das gedruckte Arbeitsblatt hat keine Gesamtnote in Punkten — es gelten qualitative Sprach- und Inhaltsregeln.',
+      'Das gedruckte Arbeitsblatt hat keine Gesamtnote in Punkten - es gelten qualitative Sprach- und Inhaltsregeln.',
     sillyErrorDrill: {
       title: 'Tense & Signal-Word Drill',
       titleDe: 'Zeitformen- & Signalwort-Drill',
@@ -308,7 +308,7 @@ export const SUBJECT_SCHEMAS: Record<SubjectId, SubjectSchema> = {
         maxDeduction: null,
         severityTag: 'Watch-out',
         severityTagDe: 'Achtung',
-        description: 'Keep facts aligned with the expert card (Little Rock, Arkansas — not Alabama) and write full opinion sentences.',
+        description: 'Keep facts aligned with the expert card (Little Rock, Arkansas - not Alabama) and write full opinion sentences.',
         descriptionDe: 'Fakten mit der Expert Card abgleichen (Little Rock, Arkansas) und Meinungen in ganzen Sätzen begründen.',
       },
     ],
@@ -327,7 +327,7 @@ export const SUBJECT_SCHEMAS: Record<SubjectId, SubjectSchema> = {
       items: [
         'Name source type, author, and year from [AB S. 2] / M1 before interpreting.',
         'Separate Ursache (cause) cleanly from Folge (consequence) and list BOTH required Folgen.',
-        'Never leave an answer field empty — blank responses deterministically score 0.0 P.',
+        'Never leave an answer field empty - blank responses deterministically score 0.0 P.',
       ],
     },
     teacherPenalties: [
@@ -426,7 +426,7 @@ export const SUBJECT_SCHEMAS: Record<SubjectId, SubjectSchema> = {
       durationLabel: '2 min',
       items: [
         'Check exchange-rate direction (EUR → USD vs. USD → EUR) and round to 2 decimal places.',
-        'Recall exact lesson economic definitions (Währung, Geldarten) — everyday guesses score 0.',
+        'Recall exact lesson economic definitions (Währung, Geldarten) - everyday guesses score 0.',
         'Match the currency symbol in the Antwortsatz to the question asked.',
       ],
     },

@@ -159,8 +159,8 @@ export const TopBar: React.FC<TopBarProps> = ({
           title={
             cloudUser
               ? isDe
-                ? `Angemeldet als ${cloudUser.displayName || cloudUser.email} — Konto & Cloud-Sicherung öffnen`
-                : `Signed in as ${cloudUser.displayName || cloudUser.email} — Open account & cloud backup`
+                ? `Angemeldet als ${cloudUser.displayName || cloudUser.email} - Konto & Cloud-Sicherung öffnen`
+                : `Signed in as ${cloudUser.displayName || cloudUser.email} - Open account & cloud backup`
               : isDe
                 ? 'Optional anmelden'
                 : 'Optional sign in'

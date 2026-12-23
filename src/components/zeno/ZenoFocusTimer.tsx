@@ -59,7 +59,7 @@ export function ZenoFocusTimer({ lang }: { lang: AppLang }) {
           </div>
           <div className="focus-timer-actions">
             <button type="button" className="btn btn-primary" onClick={() => setRunning((r) => !r)}>
-              {running ? (lang === 'de' ? 'Pause' : 'Pause') : lang === 'de' ? 'Start' : 'Start'}
+              {running ? (lang === 'de' ? 'Pause' : 'Pause') : lang === 'de' ? 'Starten' : 'Start'}
             </button>
             <button
               type="button"

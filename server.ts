@@ -478,7 +478,7 @@ async function startServer() {
     }
   });
 
-  // 2. Red-Pen Paper Grader (Emits ONLY structured deduction marks—NEVER sums points or computes Note)
+  // 2. Red-Pen Paper Grader (Emits ONLY structured deduction marks-NEVER sums points or computes Note)
   app.post('/api/gemini/grade', async (req, res) => {
     try {
       const { subjectName, tasks, teacherDna, gradingMode } = req.body ?? {};
@@ -772,7 +772,7 @@ async function startServer() {
 
       const stream = await ai.interactions.create({
         model: MODEL_TEXT,
-        input: `Student question (${subjectName} — ${unitName}): ${question.trim()}\n\nGrounded uploaded sources:\n${JSON.stringify(
+        input: `Student question (${subjectName} - ${unitName}): ${question.trim()}\n\nGrounded uploaded sources:\n${JSON.stringify(
           sources ?? []
         )}`,
         system_instruction: `You are a calm German Gymnasium Socratic study coach for ${teacherName || 'the class teacher'}. Stay strictly anchored to the provided uploaded sources. Cite exact source pages in brackets like [AB S. 2]. Keep replies concise (4-6 short lines), give the core rule, highlight exact Fachbegriffe, and end with 1 quick self-check question. ${langInstruction}`,

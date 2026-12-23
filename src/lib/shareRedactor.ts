@@ -43,12 +43,12 @@ function scrubText(input: string, options: RedactionOptions, fields: Set<string>
   DNA_RE.lastIndex = 0;
   if (options.hideRooms !== false && ROOM_RE.test(text)) {
     fields.add('room codes');
-    text = text.replace(ROOM_RE, 'R. —');
+    text = text.replace(ROOM_RE, 'R. -');
   }
   ROOM_RE.lastIndex = 0;
   if (options.hideTeachers && TEACHER_RE.test(text)) {
     fields.add('teacher codes');
-    text = text.replace(TEACHER_RE, 'T-—');
+    text = text.replace(TEACHER_RE, 'T--');
   }
   TEACHER_RE.lastIndex = 0;
   return text;

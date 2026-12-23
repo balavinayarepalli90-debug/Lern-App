@@ -18,7 +18,7 @@ const CORE_DICT: Record<ZenoLang, Record<string, string>> = {
     impressum: 'Impressum',
     datenschutz: 'Datenschutz',
     privacySettings: 'Privacy Settings',
-    pricingPlaceholder: 'Pricing placeholder',
+    pricingComingSoon: 'Price coming soon',
     operatorPending:
       'Operator details for the legal notice are not published yet. They will appear here once the service operator has been configured.',
     openApp: 'Open study desk',
@@ -36,7 +36,7 @@ const CORE_DICT: Record<ZenoLang, Record<string, string>> = {
     impressum: 'Impressum',
     datenschutz: 'Datenschutz',
     privacySettings: 'Datenschutzeinstellungen',
-    pricingPlaceholder: 'Preis-Platzhalter',
+    pricingComingSoon: 'Preis folgt in Kürze',
     operatorPending:
       'Betreiberangaben für das Impressum sind noch nicht veröffentlicht. Sie erscheinen hier, sobald der Diensteanbieter konfiguriert wurde.',
     openApp: 'Lerntisch öffnen',
