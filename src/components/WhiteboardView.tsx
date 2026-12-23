@@ -325,7 +325,7 @@ export const WhiteboardView: React.FC<WhiteboardViewProps> = ({
               type="button"
               onClick={handlePrimaryAction}
               aria-pressed={playbackState === 'playing'}
-              className="lh-btn red sm min-h-[44px] sm:min-h-[34px]"
+              className="lh-btn red sm min-h-[44px] min-w-[44px]"
             >
               {primaryButtonLabel}
             </button>
@@ -335,14 +335,14 @@ export const WhiteboardView: React.FC<WhiteboardViewProps> = ({
                 const total = activeLesson.steps.length;
                 handleSelectStep(curStep >= total ? 1 : curStep + 1);
               }}
-              className="lh-btn sm min-h-[44px] sm:min-h-[34px]"
+              className="lh-btn sm min-h-[44px] min-w-[44px]"
             >
               {copy.next}
             </button>
             <button
               type="button"
               onClick={handleReset}
-              className="lh-btn sm min-h-[44px] sm:min-h-[34px]"
+              className="lh-btn sm min-h-[44px] min-w-[44px]"
             >
               {copy.reset}
             </button>
@@ -363,7 +363,7 @@ export const WhiteboardView: React.FC<WhiteboardViewProps> = ({
               );
             }}
             aria-pressed={voiceOn}
-            className="lh-btn sm min-h-[44px] sm:min-h-[34px]"
+            className="lh-btn sm min-h-[44px] min-w-[44px]"
           >
             {voiceOn ? copy.voiceOn : copy.voiceOff}
           </button>

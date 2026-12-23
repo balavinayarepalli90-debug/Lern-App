@@ -162,7 +162,7 @@ export const PencilCanvas: React.FC<PencilCanvasProps> = ({
             onClick={() => setStrokes((s) => s.slice(0, -1))}
             disabled={strokes.length === 0}
             aria-label="Undo last stroke"
-            className="p-1 rounded border border-[#EAE2D8] dark:border-[#322F29] bg-white dark:bg-[#1D1C19] text-[#6B655F] dark:text-[#B0AA9F] hover:text-[#292524] dark:hover:text-[#F2EFE9] disabled:opacity-40"
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-1 rounded border border-[#EAE2D8] dark:border-[#322F29] bg-white dark:bg-[#1D1C19] text-[#6B655F] dark:text-[#B0AA9F] hover:text-[#292524] dark:hover:text-[#F2EFE9] disabled:opacity-40"
           >
             <Undo2 className="w-3 h-3" />
           </button>
@@ -171,7 +171,7 @@ export const PencilCanvas: React.FC<PencilCanvasProps> = ({
             onClick={() => setStrokes([])}
             disabled={strokes.length === 0}
             aria-label="Clear drawing canvas"
-            className="p-1 rounded border border-[#EAE2D8] dark:border-[#322F29] bg-white dark:bg-[#1D1C19] text-[#6B655F] dark:text-[#B0AA9F] hover:text-[#292524] dark:hover:text-[#F2EFE9] disabled:opacity-40"
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-1 rounded border border-[#EAE2D8] dark:border-[#322F29] bg-white dark:bg-[#1D1C19] text-[#6B655F] dark:text-[#B0AA9F] hover:text-[#292524] dark:hover:text-[#F2EFE9] disabled:opacity-40"
           >
             <Eraser className="w-3 h-3" />
           </button>

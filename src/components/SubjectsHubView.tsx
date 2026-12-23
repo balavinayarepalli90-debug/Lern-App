@@ -73,7 +73,7 @@ export const SubjectsHubView: React.FC<SubjectsHubViewProps> = ({
           </p>
         </div>
 
-        <button type="button" onClick={() => setAdding((v) => !v)} className="lh-btn sm">
+        <button type="button" onClick={() => setAdding((v) => !v)} className="lh-btn sm min-h-[44px]">
           <Plus className="w-4 h-4" />
           <span>{isDe ? 'Fach hinzufügen' : 'Add Subject'}</span>
         </button>
@@ -103,7 +103,7 @@ export const SubjectsHubView: React.FC<SubjectsHubViewProps> = ({
               style={{ minHeight: '38px' }}
             />
           </label>
-          <button type="submit" className="lh-btn red sm" style={{ minHeight: '38px' }}>
+          <button type="submit" className="lh-btn red sm min-h-[44px]">
             Save Subject
           </button>
         </form>
@@ -146,48 +146,44 @@ export const SubjectsHubView: React.FC<SubjectsHubViewProps> = ({
               <div className="flex flex-wrap gap-1.5 pt-2 border-t" style={{ borderColor: 'var(--border)' }}>
                 <button
                   type="button"
-                  data-compact-target="true"
                   onClick={() => {
                     onSelectSubject(subj.id);
                     onSelectView('workspace');
                   }}
-                  className="mini-act"
+                  className="mini-act min-h-[44px]"
                   style={{ borderColor: 'var(--border)' }}
                 >
                   Study Cards
                 </button>
                 <button
                   type="button"
-                  data-compact-target="true"
                   onClick={() => {
                     onSelectSubject(subj.id);
                     onSelectView('active_learning');
                   }}
-                  className="mini-act"
+                  className="mini-act min-h-[44px]"
                   style={{ borderColor: 'var(--border)' }}
                 >
                   Practice
                 </button>
                 <button
                   type="button"
-                  data-compact-target="true"
                   onClick={() => {
                     onSelectSubject(subj.id);
                     onSelectView('probe_lek');
                   }}
-                  className="mini-act"
+                  className="mini-act min-h-[44px]"
                   style={{ borderColor: 'var(--border)' }}
                 >
                   Probe-LEK
                 </button>
                 <button
                   type="button"
-                  data-compact-target="true"
                   onClick={() => {
                     onSelectSubject(subj.id);
                     onOpenSources();
                   }}
-                  className="mini-act"
+                  className="mini-act min-h-[44px]"
                   style={{ borderColor: 'var(--border)' }}
                 >
                   Sources

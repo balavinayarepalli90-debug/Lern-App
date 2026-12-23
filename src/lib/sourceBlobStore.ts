@@ -77,3 +77,18 @@ export async function deleteSourceBlob(sourceId: string): Promise<void> {
     // Ignore cleanup errors
   }
 }
+
+/** Wipe all locally cached source blobs (used on sign-out / full reset). */
+export async function clearAllSourceBlobs(): Promise<void> {
+  if (typeof indexedDB === 'undefined') return;
+  await new Promise<void>((resolve) => {
+    try {
+      const req = indexedDB.deleteDatabase(DB_NAME);
+      req.onsuccess = () => resolve();
+      req.onerror = () => resolve();
+      req.onblocked = () => resolve();
+    } catch {
+      resolve();
+    }
+  });
+}

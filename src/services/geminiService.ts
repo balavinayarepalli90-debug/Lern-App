@@ -8,7 +8,11 @@ import type {
   SubjectHub,
 } from '../types/study';
 import { calculateTaskAwardedPoints } from '../utils/gradingEngine';
-import { isEffectivelyEmptyAnswer } from '../lib/gradingGuard';
+import {
+  answerRelevanceScore,
+  isEffectivelyEmptyAnswer,
+  isIrrelevantOrGibberishAnswer,
+} from '../lib/gradingGuard';
 import { ensureCloudAiConsent, isCloudAiPermitted } from '../lib/consentGate';
 import type { EncyclopediaCrossCheckReport } from '../lib/encyclopediaCrossCheck';
 
@@ -182,10 +186,13 @@ export async function gradeExamPages(params: {
   // Deterministic local red-pen grader respecting Teacher DNA vs Standard Gymnasium
   const unitPenalty = params.gradingMode === 'my_teacher' ? params.subject.teacherDna.penalties.missingUnit : -0.5;
   const asPenalty = params.gradingMode === 'my_teacher' ? params.subject.teacherDna.penalties.missingAntwortsatz : -0.5;
-
   const updated = params.tasks.map((task, idx) => {
     const ans = task.studentAnswer.trim();
     const marks: GradingMark[] = [];
+    const concepts = [
+      ...(task.rubricChecklist || []),
+      ...((task as { requiredFachbegriffe?: string[] }).requiredFachbegriffe || []),
+    ];
 
     if (isEffectivelyEmptyAnswer(task.studentAnswer)) {
       marks.push({
@@ -200,9 +207,23 @@ export async function gradeExamPages(params: {
         simulatorLabel: `Attempt Aufgabe ${task.aufgabeId} (+${task.maxPoints} P.)`,
         photoPin: { xPct: 72, yPct: 20 + idx * 18 },
       });
+    } else if (isIrrelevantOrGibberishAnswer(task.studentAnswer, task.expectedSolution, concepts)) {
+      marks.push({
+        id: `auto-${task.aufgabeId}-irrelevant`,
+        korrekturzeichen: 'f',
+        penalty: -task.maxPoints,
+        category: 'concept_gap',
+        folgefehler: false,
+        whatWentWrong: 'Answer does not address this Aufgabe (off-topic or gibberish).',
+        fullPointExample: task.expectedSolution,
+        ruleToRemember: 'Use the Fachbegriffe and method required by this specific task.',
+        simulatorLabel: `Rewrite Aufgabe ${task.aufgabeId} with on-topic content (+${task.maxPoints} P.)`,
+        photoPin: { xPct: 72, yPct: 20 + idx * 18 },
+      });
     } else {
       const hasUnit = /\b(N|cm|m|kg|s|m\/s|N\/cm|EUR|°C)\b/i.test(ans);
       const hasAntwortsatz = /(antwort|beträgt|ergibt|reicht|verteilt|weil|da\s)/i.test(ans);
+      const relevance = answerRelevanceScore(task.studentAnswer, task.expectedSolution, concepts);
 
       if (task.operator === 'Berechne' && !hasUnit) {
         marks.push({
@@ -241,10 +262,25 @@ export async function gradeExamPages(params: {
           penalty: -0.5,
           category: 'silly_mistake',
           folgefehler: false,
-          whatWentWrong: 'Explanation is too brief — missing explicit Fachbegriff or law reference.',
+          whatWentWrong: 'Explanation is too brief: missing explicit Fachbegriff or law reference.',
           fullPointExample: task.expectedSolution,
           ruleToRemember: 'Connect your claim with "weil ..." and name the exact class law.',
           simulatorLabel: `Add Fachbegriff in Aufgabe ${task.aufgabeId} (+0,5 P.)`,
+          photoPin: { xPct: 76, yPct: 26 + idx * 18 },
+        });
+      }
+
+      if (marks.length === 0 && relevance < 0.25) {
+        marks.push({
+          id: `auto-${task.aufgabeId}-weak`,
+          korrekturzeichen: '~',
+          penalty: -Math.max(0.5, roundHalfLocal(task.maxPoints * 0.5)),
+          category: 'concept_gap',
+          folgefehler: false,
+          whatWentWrong: 'Partial overlap with the expected solution; key steps or Fachbegriffe missing.',
+          fullPointExample: task.expectedSolution,
+          ruleToRemember: 'Mirror the expected method and name the required Fachbegriffe.',
+          simulatorLabel: `Strengthen Aufgabe ${task.aufgabeId}`,
           photoPin: { xPct: 76, yPct: 26 + idx * 18 },
         });
       }
@@ -273,9 +309,13 @@ export async function gradeExamPages(params: {
 
   return {
     engine: 'local',
-    notice: 'Deterministic local Teacher-DNA grader applied (connect Gemini API key in Secrets for live handwriting analysis).',
+    notice: 'Offline study mode: graded from local Teacher-DNA rules only.',
     data: updated,
   };
+}
+
+function roundHalfLocal(value: number): number {
+  return Math.round(value * 2) / 2;
 }
 
 export async function generatePredictedProbeLek(subject: SubjectHub): Promise<ServiceResult<ProbeLEKExam>> {
@@ -800,7 +840,7 @@ export async function streamGroundedCoach(params: {
   return {
     engine: 'local',
     fullText: fallbackText,
-    notice: 'Grounded local notes excerpt shown (add GEMINI_API_KEY in Settings > Secrets for live Gemini Socratic streaming).',
+    notice: 'Offline study mode: answering from local notes only.',
   };
 }
 
@@ -1060,7 +1100,7 @@ export async function analyzeTeacherDnaPaper(params: {
   const dna = params.subject.teacherDna;
   return {
     engine: 'local',
-    notice: 'Linked paper to Teacher DNA locally (add GEMINI_API_KEY in Settings > Secrets for automatic handwriting & rubric extraction).',
+    notice: 'Offline study mode: linked paper to Teacher DNA from local rules only.',
     data: {
       typicalPointWeights: dna.typicalPointWeights,
       rechenwegHalfPoint: dna.rechenwegHalfPoint,
@@ -1116,18 +1156,59 @@ export async function askGroundedTutor(params: {
   }
 
   // Deterministic grounded local tutor response citing real pages from active subject
+  const {
+    clarifyReply,
+    crossCheckReply,
+    detectOffSubjectPhysicsQuestion,
+    isCrossCheckPrompt,
+    isGibberishQuestion,
+    looksLikeProtokollDump,
+    physicsNewtonReply,
+    shouldRenderPhotosynthesisCard,
+  } = await import('../lib/tutorGuards');
+  const isDe = params.languageMode === 'de_only';
   const qLower = params.question.toLowerCase();
-  const matchedCard =
-    params.subject.flashcards.find(
-      (c) =>
-        qLower.includes(c.topicLabel.toLowerCase().slice(0, 6)) ||
-        c.fachbegriffe.some((f) => qLower.includes(f.toLowerCase().slice(0, 5)))
-    ) || params.subject.flashcards[0];
 
-  const firstSource = params.subject.sources[0];
+  if (isGibberishQuestion(params.question)) {
+    return { engine: 'local', notice: 'Offline study mode: answering from local notes only.', data: { reply: clarifyReply(isDe), citations: [] } };
+  }
+  if (isCrossCheckPrompt(params.question)) {
+    return { engine: 'local', notice: 'Offline study mode: answering from local notes only.', data: { reply: crossCheckReply(isDe), citations: [isDe ? '[Notizen-Check]' : '[Notes check]'] } };
+  }
+  if (detectOffSubjectPhysicsQuestion(params.question, params.subject.id)) {
+    return { engine: 'local', notice: 'Offline study mode: answering from local notes only.', data: { reply: physicsNewtonReply(isDe), citations: [isDe ? '[Physik]' : '[Physics]'], diagramHint: 'Physics: Newton' } };
+  }
+  if (shouldRenderPhotosynthesisCard(params.question, params.subject.id, params.subject.germanName)) {
+    const reply = isDe
+      ? 'Bei der Photosynthese wandeln Pflanzen in den Chloroplasten Lichtenergie, Wasser und CO₂ in Glukose und Sauerstoff um.'
+      : 'Photosynthesis converts light energy, water, and CO₂ into glucose and oxygen inside chloroplasts.';
+    return { engine: 'local', notice: 'Offline study mode: answering from local notes only.', data: { reply, citations: [isDe ? '[Biologie-Notizen]' : '[Biology Notes]'], diagramHint: 'Biology: Photosynthesis' } };
+  }
+
+  const matchedCard = params.subject.flashcards.find(
+    (c) =>
+      qLower.includes(c.topicLabel.toLowerCase().slice(0, 6)) ||
+      c.fachbegriffe.some((f) => qLower.includes(f.toLowerCase().slice(0, 5)))
+  );
+
+  const firstSource = params.subject.sources.find((s) => !looksLikeProtokollDump(s.pages[0]?.excerptDe || '')) || params.subject.sources[0];
   const citation = matchedCard?.sourceCitation || `[${firstSource?.shortCitation || 'AB S. 1'}]`;
   const cleanCitation = citation.startsWith('[') ? citation : `[${citation}]`;
   const terms = matchedCard?.fachbegriffe?.slice(0, 3).join(', ') || params.subject.unitName;
+
+  if (!matchedCard) {
+    return {
+      engine: 'local',
+      notice: 'Offline study mode: answering from local notes only.',
+      data: {
+        reply: isDe
+          ? `Ich finde dazu keinen passenden Abschnitt in deinen ${params.subject.germanName}-Notizen. Stelle die Frage mit einem Fachbegriff aus ${params.subject.unitName}.`
+          : `I could not find a matching section in your ${params.subject.name} notes. Retry with a Fachbegriff from ${params.subject.unitName}.`,
+        citations: [],
+        diagramHint: params.subject.germanName,
+      },
+    };
+  }
 
   if (params.mode === 'guide_me') {
     const tonePrefix =
@@ -1136,26 +1217,35 @@ export async function askGroundedTutor(params: {
         : params.adaptiveMode === 'focus' || params.complexityOverride === 'deeper'
           ? 'Step-by-step analytical check:'
           : 'Let us walk through this together:';
-    const hint1 = matchedCard ? (params.languageMode === 'de_only' ? matchedCard.hint1De : matchedCard.hint1En) : `Start from your main rule in ${params.subject.unitName}.`;
-    const hint2 = matchedCard ? (params.languageMode === 'de_only' ? matchedCard.hint2De : matchedCard.hint2En) : `Check which Fachbegriffe (${terms}) fit here.`;
+    const hint1 = params.languageMode === 'de_only' ? matchedCard.hint1De : matchedCard.hint1En;
+    const hint2 = params.languageMode === 'de_only' ? matchedCard.hint2De : matchedCard.hint2En;
     return {
       engine: 'local',
+      notice: 'Offline study mode: answering from local notes only.',
       data: {
         reply: `${tonePrefix}\n1) Clue 1: ${hint1} ${cleanCitation}\n2) Clue 2: ${hint2}\nYour turn: How would you put "${terms}" into one clean exam sentence?`,
         citations: [cleanCitation],
-        diagramHint: `${params.subject.germanName}: ${matchedCard?.topicLabel || params.subject.unitName}`,
+        diagramHint: `${params.subject.germanName}: ${matchedCard.topicLabel || params.subject.unitName}`,
       },
     };
   }
 
-  const answerText = matchedCard
-    ? params.languageMode === 'de_only'
+  const answerText =
+    params.languageMode === 'de_only'
       ? matchedCard.backDe
-      : `${matchedCard.backEn} — German exam keywords: ${terms}.`
-    : `${params.subject.unitName}: Focus on the exact definitions and structure in ${cleanCitation}.`;
+      : `${matchedCard.backEn} - German exam keywords: ${terms}.`;
+
+  if (looksLikeProtokollDump(answerText)) {
+    return {
+      engine: 'local',
+      notice: 'Offline study mode: answering from local notes only.',
+      data: { reply: crossCheckReply(isDe), citations: [cleanCitation] },
+    };
+  }
 
   return {
     engine: 'local',
+    notice: 'Offline study mode: answering from local notes only.',
     data: {
       reply: `Direct Check ${cleanCitation}: ${answerText}`,
       citations: [cleanCitation],

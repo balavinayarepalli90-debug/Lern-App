@@ -42,7 +42,7 @@ const physicsHub: SubjectHub = {
   unitName: 'Mechanik Grade 8 — Kräfte, Hooke, Rollen, Hebel, Geneigte Ebene & Goldene Regel',
   klasse: 'Grade 8',
   accentColor: '#3B5B7A',
-  upcomingLekDate: '2026-12-21',
+  upcomingLekDate: '2027-01-15',
   standardCurriculumTopics: [
     'Fachraumbelehrung Physik (12 Sicherheitsregeln, unterschrieben 26.08.2026)',
     'Wechselwirkung & Kraft: Definition, F, N, Federkraftmesser (4 Teile), g = 10 N/kg (100 g ≙ 1 N) & 6 Umrechnungen',

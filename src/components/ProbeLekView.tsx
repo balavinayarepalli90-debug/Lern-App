@@ -373,7 +373,6 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
   const [serviceNotice, setServiceNotice] = useState<string | null>(null);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [a4FrameOn, setA4FrameOn] = useState(false);
-  const [showAdvancedJson, setShowAdvancedJson] = useState(false);
   const [allowFolgefehler, setAllowFolgefehler] = useState<boolean>(
     subject.teacherDna.folgefehlerFriendly ?? true
   );
@@ -624,7 +623,13 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
 
     try {
       const result = await gradeExamPages({
-        subject,
+        subject: {
+          ...subject,
+          teacherDna: {
+            ...subject.teacherDna,
+            folgefehlerFriendly: allowFolgefehler,
+          },
+        },
         tasks: examWithDrafts.tasks,
         gradingMode: examWithDrafts.gradingMode,
       });
@@ -816,16 +821,6 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                 }}
               >
                 Test Blank-Answer Guard (0.0 P.)
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setShowAdvancedJson((v) => !v);
-                  setMoreMenuOpen(false);
-                }}
-              >
-                {showAdvancedJson ? 'Hide Advanced JSON View' : 'Toggle Advanced JSON View'}
               </button>
               <div className="my-1 border-t" style={{ borderColor: 'var(--border)' }} />
               <button
@@ -2151,35 +2146,6 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
         </div>
       )}
 
-      {showAdvancedJson && (
-        <div className="lh-card no-print mt-4" data-testid="probe-advanced-json">
-          <strong className="font-serif text-[16px]" style={{ color: 'var(--ink)' }}>
-            Advanced Config (Hidden from Kids by Default)
-          </strong>
-          <pre
-            className="mt-2 rounded-[8px] border p-3 font-mono text-[12px] overflow-x-auto"
-            style={{
-              background: 'var(--paper-subtle)',
-              borderColor: 'var(--border)',
-              color: 'var(--ink)',
-            }}
-          >
-            {JSON.stringify(
-              {
-                grading: 'deterministic_ts',
-                empty_answer_guard: 0.0,
-                folgefehler_credit: allowFolgefehler,
-                grading_mode: exam.gradingMode,
-                curve_strictness_pct: curveStrictness,
-                country_scale: activeCountry,
-                tasks: exam.tasks.length,
-              },
-              null,
-              2
-            )}
-          </pre>
-        </div>
-      )}
     </div>
   );
 };
