@@ -98,14 +98,14 @@ export const LoginView: React.FC<LoginViewProps> = ({
         />
       </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs" style={{ color: 'var(--muted)' }}>
+      <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs" style={{ color: 'var(--muted)' }}>
         <a
           href="/whiteboard"
           onClick={(e) => {
             e.preventDefault();
             onSelectView('whiteboard');
           }}
-          className="underline hover:text-[#1C1B19] dark:hover:text-[#F0EDE6] py-2"
+          className="inline-flex items-center justify-center min-h-[44px] px-3 rounded-[6px] underline underline-offset-2 hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]"
         >
           Whiteboard
         </a>
@@ -115,7 +115,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
             e.preventDefault();
             onSelectView('legal_impressum');
           }}
-          className="underline hover:text-[#1C1B19] dark:hover:text-[#F0EDE6] py-2"
+          className="inline-flex items-center justify-center min-h-[44px] px-3 rounded-[6px] underline underline-offset-2 hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]"
         >
           Impressum
         </a>
@@ -125,7 +125,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
             e.preventDefault();
             onSelectView('legal_datenschutz');
           }}
-          className="underline hover:text-[#1C1B19] dark:hover:text-[#F0EDE6] py-2"
+          className="inline-flex items-center justify-center min-h-[44px] px-3 rounded-[6px] underline underline-offset-2 hover:text-[#1C1B19] dark:hover:text-[#F0EDE6]"
         >
           Datenschutz
         </a>

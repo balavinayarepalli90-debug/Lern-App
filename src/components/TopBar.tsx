@@ -157,11 +157,20 @@ export const TopBar: React.FC<TopBarProps> = ({
           title={
             cloudUser
               ? isDe
-                ? 'Konto & Cloud-Sicherung öffnen'
-                : 'Open account & cloud backup'
+                ? `Angemeldet als ${cloudUser.displayName || cloudUser.email} — Konto & Cloud-Sicherung öffnen`
+                : `Signed in as ${cloudUser.displayName || cloudUser.email} — Open account & cloud backup`
               : isDe
                 ? 'Optional anmelden'
                 : 'Optional sign in'
+          }
+          aria-label={
+            cloudUser
+              ? isDe
+                ? `Konto: ${cloudUser.displayName || cloudUser.email}`
+                : `Account: ${cloudUser.displayName || cloudUser.email}`
+              : isDe
+                ? 'Anmelden'
+                : 'Sign In'
           }
           className="lh-btn sm topbar-cloud disabled:opacity-50"
         >

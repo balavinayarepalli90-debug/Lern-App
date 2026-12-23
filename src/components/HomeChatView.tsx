@@ -186,6 +186,7 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
         subject: active,
         citations: res.data.citations,
         engine: res.engine,
+        languageMode,
       });
 
       const tutorTurn: SessionTurn = {

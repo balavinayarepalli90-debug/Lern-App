@@ -35,22 +35,18 @@ export const ConsentGateModal: React.FC<ConsentGateModalProps> = ({
 }) => {
   const isDe = languageMode === 'de_only';
   const [selected, setSelected] = useState<ModalChoice>('guest_local');
-  const [parentChecked, setParentChecked] = useState<boolean>(false);
 
   useEffect(() => {
     if (!open) return;
     if (currentConsent?.mode === 'age_16_plus') {
       setSelected('age_16_plus');
-      setParentChecked(false);
     } else if (
       currentConsent?.mode === 'under_16_parent_consented' ||
       currentConsent?.mode === 'under_16_blocked'
     ) {
       setSelected('under_16');
-      setParentChecked(Boolean(currentConsent.parentalConsentConfirmed));
     } else {
       setSelected('guest_local');
-      setParentChecked(false);
     }
   }, [open, currentConsent]);
 
@@ -75,19 +71,12 @@ export const ConsentGateModal: React.FC<ConsentGateModalProps> = ({
         allowCloudAi: true,
       };
     } else if (selected === 'under_16') {
-      next = parentChecked
-        ? {
-            mode: 'under_16_parent_consented',
-            decidedAt: new Date().toISOString(),
-            parentalConsentConfirmed: true,
-            allowCloudAi: true,
-          }
-        : {
-            mode: 'under_16_blocked',
-            decidedAt: new Date().toISOString(),
-            parentalConsentConfirmed: false,
-            allowCloudAi: false,
-          };
+      next = {
+        mode: 'under_16_blocked',
+        decidedAt: new Date().toISOString(),
+        parentalConsentConfirmed: false,
+        allowCloudAi: false,
+      };
     } else {
       next = {
         mode: 'guest_local',
@@ -102,7 +91,7 @@ export const ConsentGateModal: React.FC<ConsentGateModalProps> = ({
   };
 
   const confirmLabel =
-    selected === 'under_16' && !parentChecked
+    selected === 'under_16'
       ? isDe
         ? 'Lokal bleiben (Unter 16)'
         : 'Stay Local-Only (Under 16)'
@@ -148,15 +137,15 @@ export const ConsentGateModal: React.FC<ConsentGateModalProps> = ({
           {contextReason === 'ai_action' && (
             <div className="rounded-[8px] border border-[#C62828]/25 dark:border-[#E05252]/35 bg-[#FDF2F2] dark:bg-[#2A1B1B] px-3 py-2 text-xs leading-relaxed text-[#7F1D1D] dark:text-[#F5B5B5]">
               {isDe
-                ? 'Bevor eine optionale Cloud-KI-Anfrage gestartet wird, brauchen wir kurz deine Alters- und Datenschutzauswahl. Im Gast-Modus beantworten wir deine Frage sofort lokal — ganz ohne Server-Anfrage.'
-                : 'Before any optional cloud AI request is sent, please confirm your age and privacy choice. Choosing Local-Only Guest keeps answering right inside your browser with zero cloud requests.'}
+                ? 'Bevor eine optionale Cloud-KI-Anfrage gestartet wird, brauchen wir kurz deine Alters- und Datenschutzauswahl. Im Gast-Modus oder unter 16 Jahren beantworten wir deine Frage sofort lokal — ganz ohne Server-Anfrage.'
+                : 'Before any optional cloud AI request is sent, please confirm your age and privacy choice. Local-Only Guest and Under-16 modes answer right inside your browser with zero cloud requests.'}
             </div>
           )}
 
           <p className="text-[#57534C] dark:text-[#B8B2A6] leading-relaxed m-0">
             {isDe
-              ? 'Lernheft funktioniert sofort im anonymen Gast-Modus ohne Konto und ohne Datenübertragung. Für optionale KI-Tutor-Anfragen gelten in Deutschland die Anforderungen des Art. 8 DSGVO (ab 16 Jahren oder mit Einwilligung der Erziehungsberechtigten).'
-              : 'Lernheft works immediately in anonymous local-only guest mode with zero account creation. Under German Art. 8 DSGVO, optional cloud AI requests require age 16+ or parental/guardian consent.'}
+              ? 'Lernheft funktioniert sofort im anonymen Gast-Modus ohne Konto und ohne Datenübertragung. Nach Art. 8 DSGVO stehen optionale Cloud-KI-Anfragen nur ab 16 Jahren zur Verfügung; unter 16 Jahren bleibt Lernheft automatisch im lokalen Modus.'
+              : 'Lernheft works immediately in anonymous local-only guest mode with zero account creation. Under German Art. 8 DSGVO, optional cloud AI is only enabled for learners aged 16+; under 16 stays strictly local-only.'}
           </p>
 
           <div className="space-y-2">
@@ -240,43 +229,23 @@ export const ConsentGateModal: React.FC<ConsentGateModalProps> = ({
                 </div>
                 <p className="text-xs text-[#57534C] dark:text-[#B8B2A6] mt-0.5 mb-0">
                   {isDe
-                    ? 'Ohne Bestätigung der Erziehungsberechtigten bleibt Cloud-KI blockiert und Lernheft läuft lokal.'
-                    : 'Without parental/guardian confirmation, cloud AI stays blocked and Lernheft runs locally.'}
+                    ? 'Unter 16 Jahren bleibt Cloud-KI dauerhaft deaktiviert. Lokaler Tutor, Whiteboard und Fachquellen-Abgleich funktionieren vollständig im Browser.'
+                    : 'Under 16 stays strictly local-only with cloud AI disabled. The local tutor, Whiteboard, and encyclopedia cross-check all work right in your browser.'}
                 </p>
-                {selected === 'under_16' && (
-                  <label className="mt-2 flex items-start gap-2 text-xs text-[#1C1B19] dark:text-[#F0EDE6] bg-[#FFFFFF] dark:bg-[#1F1E1B] border border-[#E6E3DC] dark:border-[#33302A] rounded-[6px] p-2.5 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={parentChecked}
-                      onChange={(e) => setParentChecked(e.target.checked)}
-                      aria-label={
-                        isDe
-                          ? 'Einwilligung der Erziehungsberechtigten gemäß Art. 8 DSGVO bestätigen'
-                          : 'Confirm parental or guardian consent under Art. 8 DSGVO'
-                      }
-                      className="mt-0.5 accent-[#1C1B19] dark:accent-[#F0EDE6]"
-                    />
-                    <span>
-                      {isDe
-                        ? 'Ich bestätige als Erziehungsberechtigte/r meine Einwilligung zur Nutzung der optionalen KI-Lernhilfe ohne Speicherung von Klarnamen.'
-                        : 'As parent/legal guardian, I consent to optional AI study assistance with anonymized prompts (no real names stored).'}
-                    </span>
-                  </label>
-                )}
               </div>
             </label>
           </div>
         </div>
 
         <div className="px-5 py-3.5 border-t border-[#E6E3DC] dark:border-[#33302A] bg-[#F7F6F2] dark:bg-[#161513] flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-3 text-xs text-[#57534C] dark:text-[#B8B2A6]">
+          <div className="flex items-center gap-2 text-xs text-[#57534C] dark:text-[#B8B2A6]">
             <button
               type="button"
               onClick={() => {
                 onClose();
                 onOpenLegal('impressum');
               }}
-              className="underline hover:text-[#1C1B19] dark:hover:text-[#F0EDE6] min-h-[36px]"
+              className="inline-flex items-center px-2 underline hover:text-[#1C1B19] dark:hover:text-[#F0EDE6] min-h-[44px]"
             >
               Impressum
             </button>
@@ -286,7 +255,7 @@ export const ConsentGateModal: React.FC<ConsentGateModalProps> = ({
                 onClose();
                 onOpenLegal('datenschutz');
               }}
-              className="underline hover:text-[#1C1B19] dark:hover:text-[#F0EDE6] min-h-[36px]"
+              className="inline-flex items-center px-2 underline hover:text-[#1C1B19] dark:hover:text-[#F0EDE6] min-h-[44px]"
             >
               Datenschutz
             </button>

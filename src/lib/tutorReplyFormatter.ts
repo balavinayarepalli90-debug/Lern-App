@@ -80,8 +80,10 @@ export function formatStructuredTutorReply(params: {
   subject: SubjectHub;
   citations: string[];
   engine: 'gemini' | 'local';
+  languageMode?: 'en_de' | 'de_only';
 }): StructuredTutorReply {
-  const { question, rawReply, subject, citations, engine } = params;
+  const { question, rawReply, subject, citations, engine, languageMode } = params;
+  const isDe = languageMode === 'de_only';
   const qLower = question.toLowerCase();
   const sourceLabel = citations[0]
     ? citations[0].replace(/^\[|\]$/g, '')
@@ -92,6 +94,42 @@ export function formatStructuredTutorReply(params: {
     engine === 'local' &&
     (qLower.includes('photosynthesis') || qLower.includes('photosynthese'))
   ) {
+    if (isDe) {
+      return {
+        intro:
+          'Bei der Photosynthese wandeln Pflanzen Sonnenlicht in gespeicherte chemische Energie um. Sie findet in den Chloroplasten statt und nutzt Wasser sowie Kohlenstoffdioxid.',
+        keyDefinition: {
+          title: 'Merksatz',
+          body: 'Pflanzenzellen nutzen Lichtenergie, um Wasser (H₂O) und CO₂ in Glukose (Traubenzucker) umzuwandeln und Sauerstoff (O₂) freizusetzen.',
+        },
+        wordEquation: {
+          label: 'Wortgleichung',
+          text: 'Kohlenstoffdioxid + Wasser + Lichtenergie → Glukose + Sauerstoff',
+        },
+        formulaLine: {
+          label: 'Reaktionsgleichung',
+          text: '6 CO₂ + 6 H₂O → C₆H₁₂O₆ + 6 O₂',
+        },
+        followUp:
+          'Zuerst fängt das grüne Chlorophyll das Sonnenlicht wie ein kleines Solarpanel ein. Danach verbindet sich Wasser aus den Wurzeln mit CO₂ aus der Luft zu Glukose.',
+        wavyTerms: [
+          {
+            term: 'Chloroplasten',
+            definition: 'Grüne Zellorganellen in Pflanzenblättern, in denen die Photosynthese abläuft.',
+          },
+          {
+            term: 'Chlorophyll',
+            definition: 'Grüner Blattfarbstoff in den Chloroplasten, der Lichtenergie aufnimmt.',
+          },
+          {
+            term: 'Glukose',
+            definition: 'Energiereicher Traubenzucker (C₆H₁₂O₆), den Pflanzen bei der Photosynthese bilden.',
+          },
+        ],
+        sourceLabel: `${subject.germanName}-Notizen`,
+      };
+    }
+
     return {
       intro:
         'Photosynthesis is how plants turn sunlight into stored energy. It takes place inside chloroplasts and uses water plus carbon dioxide.',

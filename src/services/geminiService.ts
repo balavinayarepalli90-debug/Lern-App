@@ -18,7 +18,10 @@ export interface ServiceResult<T> {
   notice?: string;
 }
 
-async function postJson<T>(url: string, body: unknown): Promise<{ ok: true; data: T } | { ok: false; code: string; message: string }> {
+async function postJson<T>(
+  url: string,
+  body: unknown
+): Promise<{ ok: true; data: T; engine: 'gemini' | 'local' } | { ok: false; code: string; message: string }> {
   const permitted = await ensureCloudAiConsent();
   if (!permitted || !isCloudAiPermitted()) {
     return {
@@ -48,7 +51,9 @@ async function postJson<T>(url: string, body: unknown): Promise<{ ok: true; data
         message: json?.message || 'API unavailable',
       };
     }
-    return { ok: true, data: json.data as T };
+    const engine: 'gemini' | 'local' =
+      json?.engine === 'local' || json?.engine === 'encyclopedia-local' ? 'local' : 'gemini';
+    return { ok: true, data: json.data as T, engine };
   } catch {
     return { ok: false, code: 'TIMEOUT_OR_OFFLINE', message: 'Offline local mode active' };
   } finally {
@@ -1084,6 +1089,7 @@ export async function askGroundedTutor(params: {
   mimeType?: string;
 }): Promise<ServiceResult<{ reply: string; citations: string[]; diagramHint?: string }>> {
   const res = await postJson<{ reply: string; citations: string[]; diagramHint?: string }>('/api/gemini/tutor', {
+    subjectId: params.subject.id,
     subjectName: params.subject.germanName,
     unitName: params.subject.unitName,
     question: params.question,
@@ -1106,7 +1112,7 @@ export async function askGroundedTutor(params: {
   });
 
   if (res.ok) {
-    return { engine: 'gemini', data: res.data };
+    return { engine: res.engine, data: res.data };
   }
 
   // Deterministic grounded local tutor response citing real pages from active subject
@@ -1302,7 +1308,10 @@ export async function crossCheckNotesWithEncyclopedia(params: {
   });
 
   if (res.ok && res.data && Array.isArray(res.data.encyclopediaSources)) {
-    return { engine: 'gemini', data: res.data };
+    return {
+      engine: res.data.engine === 'encyclopedia-local' ? 'local' : res.engine,
+      data: res.data,
+    };
   }
 
   return {

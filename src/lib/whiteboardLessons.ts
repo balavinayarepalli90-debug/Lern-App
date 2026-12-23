@@ -201,11 +201,14 @@ function createPhotosynthesisLesson(isDe: boolean): WhiteboardLesson {
         return React.createElement(
           React.Fragment,
           null,
-          // Step 1: Sun
-          React.createElement('path', {
+          // Step 1: Sun (spacious ellipse y=12..88, x=88..232 so both labels sit well inside with padding)
+          React.createElement('ellipse', {
             pathLength: 1,
             className: `wb-stroke ${curStep >= 1 ? 'drawn' : ''}`,
-            d: 'M116 46 C112 18 208 18 204 46 C208 78 112 78 116 46 Z',
+            cx: 160,
+            cy: 50,
+            rx: 72,
+            ry: 38,
             fill: 'var(--red-soft)',
             stroke: 'var(--red)',
             strokeWidth: 2.2,
@@ -214,12 +217,12 @@ function createPhotosynthesisLesson(isDe: boolean): WhiteboardLesson {
             'g',
             { className: `wb-lbl ${curStep >= 1 ? 'drawn' : ''}` },
             React.createElement('text', { x: 160, y: 45, textAnchor: 'middle', fontFamily: 'Georgia, serif', fontSize: 16, fontWeight: 700, fill: 'var(--ink)' }, sunLabel),
-            React.createElement('text', { x: 160, y: 65, textAnchor: 'middle', fontFamily: 'ui-monospace, monospace', fontSize: 13.5, fill: 'var(--muted)' }, sunSub)
+            React.createElement('text', { x: 160, y: 66, textAnchor: 'middle', fontFamily: 'ui-monospace, monospace', fontSize: 13.5, fill: 'var(--muted)' }, sunSub)
           ),
           React.createElement('path', {
             pathLength: 1,
             className: `wb-stroke ${curStep >= 1 ? 'drawn' : ''}`,
-            d: 'M160 80 L160 112 M153 104 L160 113 L167 104',
+            d: 'M160 92 L160 120 M153 112 L160 121 L167 112',
             fill: 'none',
             stroke: 'var(--red)',
             strokeWidth: 2.2,
@@ -230,7 +233,7 @@ function createPhotosynthesisLesson(isDe: boolean): WhiteboardLesson {
             pathLength: 1,
             className: `wb-stroke ${curStep >= 2 ? 'drawn' : ''}`,
             x: 24,
-            y: 120,
+            y: 126,
             width: 272,
             height: 76,
             rx: 12,
@@ -241,13 +244,13 @@ function createPhotosynthesisLesson(isDe: boolean): WhiteboardLesson {
           React.createElement(
             'g',
             { className: `wb-lbl ${curStep >= 2 ? 'drawn' : ''}` },
-            React.createElement('text', { x: 160, y: 152, textAnchor: 'middle', fontFamily: 'Georgia, serif', fontSize: 17, fontWeight: 700, fill: 'var(--ink)' }, '6 H₂O + 6 CO₂'),
-            React.createElement('text', { x: 160, y: 176, textAnchor: 'middle', fontFamily: 'ui-monospace, monospace', fontSize: 13.5, fill: 'var(--muted)' }, inputsSub)
+            React.createElement('text', { x: 160, y: 158, textAnchor: 'middle', fontFamily: 'Georgia, serif', fontSize: 17, fontWeight: 700, fill: 'var(--ink)' }, '6 H₂O + 6 CO₂'),
+            React.createElement('text', { x: 160, y: 182, textAnchor: 'middle', fontFamily: 'ui-monospace, monospace', fontSize: 13.5, fill: 'var(--muted)' }, inputsSub)
           ),
           React.createElement('path', {
             pathLength: 1,
             className: `wb-stroke ${curStep >= 2 ? 'drawn' : ''}`,
-            d: 'M160 198 L160 232 M153 224 L160 233 L167 224',
+            d: 'M160 204 L160 238 M153 230 L160 239 L167 230',
             fill: 'none',
             stroke: 'var(--ink)',
             strokeWidth: 2.2,
@@ -257,7 +260,7 @@ function createPhotosynthesisLesson(isDe: boolean): WhiteboardLesson {
           React.createElement('path', {
             pathLength: 1,
             className: `wb-stroke ${curStep >= 3 ? 'drawn' : ''}`,
-            d: 'M24 300 C50 238 270 238 296 300 C270 364 50 364 24 300 Z',
+            d: 'M24 310 C50 248 270 248 296 310 C270 372 50 372 24 310 Z',
             fill: 'var(--sage-soft)',
             stroke: 'var(--sage)',
             strokeWidth: 2.5,
@@ -265,14 +268,14 @@ function createPhotosynthesisLesson(isDe: boolean): WhiteboardLesson {
           React.createElement(
             'g',
             { className: `wb-lbl ${curStep >= 3 ? 'drawn' : ''}` },
-            React.createElement('text', { x: 160, y: 288, textAnchor: 'middle', fontFamily: 'Georgia, serif', fontSize: 16, fontWeight: 700, fill: 'var(--sage)' }, chloroTitle),
-            React.createElement('text', { x: 160, y: 310, textAnchor: 'middle', fontFamily: 'ui-monospace, monospace', fontSize: 13.5, fill: 'var(--ink)' }, chloroSub1),
-            React.createElement('text', { x: 160, y: 329, textAnchor: 'middle', fontFamily: 'ui-monospace, monospace', fontSize: 13.5, fill: 'var(--muted)' }, chloroSub2)
+            React.createElement('text', { x: 160, y: 296, textAnchor: 'middle', fontFamily: 'Georgia, serif', fontSize: 16, fontWeight: 700, fill: 'var(--sage)' }, chloroTitle),
+            React.createElement('text', { x: 160, y: 318, textAnchor: 'middle', fontFamily: 'ui-monospace, monospace', fontSize: 13.5, fill: 'var(--ink)' }, chloroSub1),
+            React.createElement('text', { x: 160, y: 337, textAnchor: 'middle', fontFamily: 'ui-monospace, monospace', fontSize: 13.5, fill: 'var(--muted)' }, chloroSub2)
           ),
           React.createElement('path', {
             pathLength: 1,
             className: `wb-stroke ${curStep >= 4 ? 'drawn' : ''}`,
-            d: 'M160 362 L160 398 M153 390 L160 399 L167 390',
+            d: 'M160 374 L160 408 M153 400 L160 409 L167 400',
             fill: 'none',
             stroke: 'var(--red)',
             strokeWidth: 2.2,
@@ -283,7 +286,7 @@ function createPhotosynthesisLesson(isDe: boolean): WhiteboardLesson {
             pathLength: 1,
             className: `wb-stroke ${curStep >= 4 ? 'drawn' : ''}`,
             x: 24,
-            y: 406,
+            y: 414,
             width: 272,
             height: 118,
             rx: 12,
@@ -294,10 +297,10 @@ function createPhotosynthesisLesson(isDe: boolean): WhiteboardLesson {
           React.createElement(
             'g',
             { className: `wb-lbl ${curStep >= 4 ? 'drawn' : ''}` },
-            React.createElement('text', { x: 160, y: 438, textAnchor: 'middle', fontFamily: 'Georgia, serif', fontSize: 17, fontWeight: 700, fill: 'var(--red)' }, 'C₆H₁₂O₆'),
-            React.createElement('text', { x: 160, y: 459, textAnchor: 'middle', fontFamily: 'ui-monospace, monospace', fontSize: 13.5, fill: 'var(--muted)' }, sugarSub),
-            React.createElement('text', { x: 160, y: 488, textAnchor: 'middle', fontFamily: 'Georgia, serif', fontSize: 17, fontWeight: 700, fill: 'var(--sage)' }, '+ 6 O₂'),
-            React.createElement('text', { x: 160, y: 509, textAnchor: 'middle', fontFamily: 'ui-monospace, monospace', fontSize: 13.5, fill: 'var(--muted)' }, oxySub)
+            React.createElement('text', { x: 160, y: 446, textAnchor: 'middle', fontFamily: 'Georgia, serif', fontSize: 17, fontWeight: 700, fill: 'var(--red)' }, 'C₆H₁₂O₆'),
+            React.createElement('text', { x: 160, y: 467, textAnchor: 'middle', fontFamily: 'ui-monospace, monospace', fontSize: 13.5, fill: 'var(--muted)' }, sugarSub),
+            React.createElement('text', { x: 160, y: 496, textAnchor: 'middle', fontFamily: 'Georgia, serif', fontSize: 17, fontWeight: 700, fill: 'var(--sage)' }, '+ 6 O₂'),
+            React.createElement('text', { x: 160, y: 517, textAnchor: 'middle', fontFamily: 'ui-monospace, monospace', fontSize: 13.5, fill: 'var(--muted)' }, oxySub)
           )
         );
       }
