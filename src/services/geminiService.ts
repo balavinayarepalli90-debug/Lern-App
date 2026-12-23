@@ -17,11 +17,14 @@ export interface ServiceResult<T> {
 }
 
 async function postJson<T>(url: string, body: unknown): Promise<{ ok: true; data: T } | { ok: false; code: string; message: string }> {
+  const controller = new AbortController();
+  const timeoutId = globalThis.setTimeout(() => controller.abort(), 12_000);
   try {
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
+      signal: controller.signal,
     });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
@@ -33,7 +36,9 @@ async function postJson<T>(url: string, body: unknown): Promise<{ ok: true; data
     }
     return { ok: true, data: json.data as T };
   } catch {
-    return { ok: false, code: 'NETWORK_OFFLINE', message: 'Offline local mode active' };
+    return { ok: false, code: 'TIMEOUT_OR_OFFLINE', message: 'Offline local mode active' };
+  } finally {
+    globalThis.clearTimeout(timeoutId);
   }
 }
 
@@ -101,7 +106,7 @@ export async function scanBoardImage(params: {
 
   return {
     engine: 'local',
-    notice: 'Local OCR deskew engine used (connect GEMINI_API_KEY in AI Studio Secrets for live handwriting vision).',
+    notice: 'Local OCR deskew engine used (offline fallback active).',
     data: {
       title: params.fileName.replace(/\.[^.]+$/, '') || `${params.subjectName} Tafelbild`,
       ...fallbackBySubject,
@@ -921,7 +926,7 @@ export async function generateFreshWeakSpotVariation(params: {
 
   return {
     engine: 'local',
-    notice: 'Generated fresh deterministic variation (connect GEMINI_API_KEY in AI Studio Secrets for adaptive Gemini variations).',
+    notice: 'Generated fresh deterministic variation (offline fallback active).',
     data: {
       variationPromptDe: `Neue Variation (${params.weakSpot.korrekturzeichen}): Eine Feder mit D = ${dVal} N/cm wird um s = ${sVal} cm gedehnt. Berechne F inkl. Einheit und kurzem Antwortsatz.`,
       variationPromptEn: `Fresh variation (${params.weakSpot.korrekturzeichen}): A spring with D = ${dVal} N/cm stretches by s = ${sVal} cm. Calculate F with unit and a short Antwortsatz.`,

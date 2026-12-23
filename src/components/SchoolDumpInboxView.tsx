@@ -171,8 +171,8 @@ export const SchoolDumpInboxView: React.FC<SchoolDumpInboxViewProps> = ({
         </h2>
         <p className="m-0 mb-3.5 text-[13.5px] max-w-[640px] mx-auto" style={{ color: 'var(--muted)' }}>
           {isDe
-            ? 'Arbeitsblätter oder Tafelbilder ablegen. Dreht schräge Seiten, erkennt unscharfe Duplikate und prüft Lehrbuch vs. Heft (F11).'
-            : 'Drop worksheets or board photos. Auto-Stitcher rotates sideways pages, flags blurry duplicates, and checks Textbook vs. Notes coverage (F11).'}
+            ? 'Arbeitsblätter oder Tafelbilder ablegen. Dreht schräge Seiten, erkennt unscharfe Duplikate und prüft Lehrbuch vs. Heft.'
+            : 'Drop worksheets or board photos. Auto-Stitcher rotates sideways pages, flags blurry duplicates, and checks Textbook vs. Notes coverage.'}
         </p>
 
         <input
@@ -326,7 +326,7 @@ export const SchoolDumpInboxView: React.FC<SchoolDumpInboxViewProps> = ({
           >
             <AlertTriangle className="w-4 h-4" style={{ color: 'var(--red)' }} />
             <span>
-              {isDe ? 'Lehrbuch vs. Heft-Check (F11)' : 'Textbook vs. Notes Checker (F11)'}
+              {isDe ? 'Lehrbuch vs. Heft-Check' : 'Textbook vs. Notes Checker'}
             </span>
           </h3>
 

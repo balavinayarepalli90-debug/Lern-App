@@ -21,7 +21,7 @@ export const PencilCanvas: React.FC<PencilCanvasProps> = ({
   width = 620,
   height = 170,
   defaultColor = '#C62828',
-  placeholderLabel = 'Apple Pencil / Mouse drawing layer',
+  placeholderLabel = 'Stylus / Mouse drawing layer',
   backgroundStyle = 'grid',
   className = '',
   testId,

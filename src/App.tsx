@@ -16,7 +16,6 @@ import type {
   MainView,
   MasteryLevel,
   MemoryHook,
-  PlanTier,
   PodcastLine,
   ProbeLEKExam,
   RealTeacherCardProfile,
@@ -44,7 +43,6 @@ import { HomeChatView } from './components/HomeChatView';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { safeArray } from './lib/safeArray';
 import { readDsgvoConsent, type DsgvoConsentState } from './components/ConsentGateModal';
-import type { CreateAction } from './components/CreateLauncherModal';
 
 const OverviewView = React.lazy(() =>
   import('./components/OverviewView').then((m) => ({ default: m.OverviewView }))
@@ -97,9 +95,6 @@ const DailyFlowView = React.lazy(() =>
 const WhiteboardView = React.lazy(() =>
   import('./components/WhiteboardView').then((m) => ({ default: m.WhiteboardView }))
 );
-const StudyPlanWizardView = React.lazy(() =>
-  import('./components/StudyPlanWizardView').then((m) => ({ default: m.StudyPlanWizardView }))
-);
 const FocusedQuizRunner = React.lazy(() =>
   import('./components/FocusedQuizRunner').then((m) => ({ default: m.FocusedQuizRunner }))
 );
@@ -108,12 +103,6 @@ const LegalPagesView = React.lazy(() =>
 );
 const ConsentGateModal = React.lazy(() =>
   import('./components/ConsentGateModal').then((m) => ({ default: m.ConsentGateModal }))
-);
-const CreateLauncherModal = React.lazy(() =>
-  import('./components/CreateLauncherModal').then((m) => ({ default: m.CreateLauncherModal }))
-);
-const ChatHistoryDrawer = React.lazy(() =>
-  import('./components/ChatHistoryDrawer').then((m) => ({ default: m.ChatHistoryDrawer }))
 );
 const BoardScannerModal = React.lazy(() =>
   import('./components/BoardScannerModal').then((m) => ({ default: m.BoardScannerModal }))
@@ -124,14 +113,8 @@ const SourcePreviewModal = React.lazy(() =>
 const MorningWarmupModal = React.lazy(() =>
   import('./components/MorningWarmupModal').then((m) => ({ default: m.MorningWarmupModal }))
 );
-const SchoolDumpInboxModal = React.lazy(() =>
-  import('./components/SchoolDumpInboxModal').then((m) => ({ default: m.SchoolDumpInboxModal }))
-);
 const GroundedTutorDrawer = React.lazy(() =>
   import('./components/GroundedTutorDrawer').then((m) => ({ default: m.GroundedTutorDrawer }))
-);
-const AccountAndPlansModal = React.lazy(() =>
-  import('./components/AccountAndPlansModal').then((m) => ({ default: m.AccountAndPlansModal }))
 );
 const ShortcutsModal = React.lazy(() =>
   import('./components/ShortcutsModal').then((m) => ({ default: m.ShortcutsModal }))
@@ -335,8 +318,6 @@ export default function App() {
   const [rulerY, setRulerY] = useState<number>(300);
   const [dsgvoConsent, setDsgvoConsent] = useState<DsgvoConsentState | null>(() => readDsgvoConsent());
   const [consentOpen, setConsentOpen] = useState(false);
-  const [createOpen, setCreateOpen] = useState(false);
-  const [chatHistoryOpen, setChatHistoryOpen] = useState(false);
   const [spickzettelOpen, setSpickzettelOpen] = useState(false);
   const [a11yOpen, setA11yOpen] = useState(false);
   const [wbAutoPlayTrigger, setWbAutoPlayTrigger] = useState(0);
@@ -413,7 +394,6 @@ export default function App() {
   const [dailyFlowInitialTab, setDailyFlowInitialTab] = useState<
     'overview' | 'timetable' | 'spickzettel' | 'archive_map' | 'catchup_drive'
   >('overview');
-  const [pendingTutorPrompt, setPendingTutorPrompt] = useState<string | null>(null);
 
   // 1-Hour Study Block Timer (15 min warm-up -> 30 min drill -> 15 min review)
   const [studyPhase, setStudyPhase] = useState<'warmup' | 'drill' | 'review'>('drill');
@@ -422,13 +402,9 @@ export default function App() {
 
   // Modals & Drawers
   const [scannerOpen, setScannerOpen] = useState(false);
-  const [inboxOpen, setInboxOpen] = useState(false);
   const [tutorOpen, setTutorOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
-  const [accountModal, setAccountModal] = useState<{ open: boolean; tab: 'account' | 'plans' }>({
-    open: false,
-    tab: 'account',
-  });
+  const [desktopSourcesOpen, setDesktopSourcesOpen] = useState(true);
   const [previewSource, setPreviewSource] = useState<{
     source: GroundedSource;
     pageNumber?: number;
@@ -617,10 +593,6 @@ export default function App() {
 
   const handleUpdateProfile = (patch: Partial<UserProfile>) => {
     setState((prev) => ({ ...prev, userProfile: { ...prev.userProfile, ...patch } }));
-  };
-
-  const handleSelectPlan = (tier: PlanTier) => {
-    setState((prev) => ({ ...prev, planTier: tier }));
   };
 
   const handleAddSubject = (name: string, unitName: string, accentColor: string) => {
@@ -1266,15 +1238,6 @@ export default function App() {
     }));
   };
 
-  const handleMergeDuplicate = (duplicateId: string) => {
-    setState((prev) => ({
-      ...prev,
-      inboxItems: prev.inboxItems.map((it) =>
-        it.id === duplicateId ? { ...it, status: 'merged' } : it
-      ),
-    }));
-  };
-
   const handleResolveDiffAlert = (alertId: string) => {
     setState((prev) => ({
       ...prev,
@@ -1442,11 +1405,6 @@ export default function App() {
   const handleUpdateHomeworkEstimates = (items: HomeworkEstimateItem[]) => {
     setState((prev) => ({ ...prev, homeworkEstimates: items }));
   };
-
-  // Top-bar Focus Timer label (Bug #5: "Focus · 24:10")
-  const mm = String(Math.floor(studySecondsLeft / 60)).padStart(2, '0');
-  const ss = String(studySecondsLeft % 60).padStart(2, '0');
-  const studyBlockLabel = `Focus · ${mm}:${ss}`;
 
   const showRightSourcesRail = !distractionFree && state.activeView === 'workspace';
 
@@ -1828,19 +1786,6 @@ export default function App() {
                     />
                   )}
 
-                  {state.activeView === 'study_plan' && (
-                    <StudyPlanWizardView
-                      subjects={state.subjects}
-                      activeSubject={activeSubject}
-                      languageMode={state.languageMode}
-                      onStartSession={(subjId) => {
-                        handleSelectSubject(subjId);
-                        handleSelectView('quiz');
-                      }}
-                      onBack={() => handleSelectView('overview')}
-                    />
-                  )}
-
                   {(state.activeView === 'legal_impressum' || state.activeView === 'legal_datenschutz') && (
                     <LegalPagesView
                       page={state.activeView === 'legal_impressum' ? 'impressum' : 'datenschutz'}
@@ -1857,8 +1802,8 @@ export default function App() {
             </main>
 
             {/* Right Grounded Sources Drawer on Study Workspace */}
-            {showRightSourcesRail && (
-              <div className="hidden xl:block no-print">
+            {showRightSourcesRail && desktopSourcesOpen && (
+              <div className="hidden xl:block w-[296px] 2xl:w-[320px] shrink-0 h-[calc(100vh-58px)] sticky top-[58px] no-print">
                 <Suspense fallback={null}>
                   <SourcesDrawer
                     subject={activeSubject}
@@ -1869,8 +1814,24 @@ export default function App() {
                     onOpenScanner={() => setScannerOpen(true)}
                     onInspectSource={(source, pageNumber) => setPreviewSource({ source, pageNumber })}
                     onMarkHomeworkStruggle={handleMarkHomeworkStruggle}
+                    onCloseMobile={() => setDesktopSourcesOpen(false)}
                   />
                 </Suspense>
+              </div>
+            )}
+
+            {showRightSourcesRail && !desktopSourcesOpen && (
+              <div className="hidden xl:flex shrink-0 items-start pt-4 pr-3 no-print">
+                <button
+                  type="button"
+                  onClick={() => setDesktopSourcesOpen(true)}
+                  aria-label="Open grounded sources drawer"
+                  className="lh-btn sm sticky top-[74px]"
+                >
+                  {state.languageMode === 'de_only'
+                    ? `Quellen (${activeSubject.sources.length})`
+                    : `Sources (${activeSubject.sources.length})`}
+                </button>
               </div>
             )}
           </div>
@@ -1958,44 +1919,10 @@ export default function App() {
             adaptiveMode={adaptiveMode}
             complexityOverride={state.complexityOverride}
             languageMode={state.languageMode}
-            pendingPrompt={pendingTutorPrompt}
-            onConsumePendingPrompt={() => setPendingTutorPrompt(null)}
             onAppendMessages={(msgs) => handleAppendTutorMessages(activeSubject.id, msgs)}
             onAddFlashcard={handleAddFlashcardDirect}
             onInspectCitation={handleInspectCitation}
             onClose={() => setTutorOpen(false)}
-          />
-        )}
-
-        {inboxOpen && (
-          <SchoolDumpInboxModal
-            subjects={state.subjects}
-            inboxItems={state.inboxItems}
-            languageMode={state.languageMode}
-            onAddInboxItem={handleAddInboxItem}
-            onUpdateInboxItem={handleUpdateInboxItem}
-            onFileItemToSubject={handleFileItemToSubject}
-            onKeepSharpest={handleKeepSharpest}
-            onMergeDuplicate={handleMergeDuplicate}
-            onResolveDiffAlert={handleResolveDiffAlert}
-            onClose={() => setInboxOpen(false)}
-          />
-        )}
-
-        {accountModal.open && (
-          <AccountAndPlansModal
-            userProfile={state.userProfile}
-            planTier={state.planTier}
-            subjects={state.subjects}
-            languageMode={state.languageMode}
-            initialTab={accountModal.tab}
-            onUpdateProfile={handleUpdateProfile}
-            onSelectPlan={handleSelectPlan}
-            onOpenLegal={(page) =>
-              handleSelectView(page === 'impressum' ? 'legal_impressum' : 'legal_datenschutz')
-            }
-            onOpenConsent={() => setConsentOpen(true)}
-            onClose={() => setAccountModal((prev) => ({ ...prev, open: false }))}
           />
         )}
 
@@ -2009,36 +1936,6 @@ export default function App() {
               handleSelectView(page === 'impressum' ? 'legal_impressum' : 'legal_datenschutz')
             }
             onClose={() => setConsentOpen(false)}
-          />
-        )}
-
-        {createOpen && (
-          <CreateLauncherModal
-            open={createOpen}
-            languageMode={state.languageMode}
-            onSelect={(action: CreateAction) => {
-              if (action === 'scan') setScannerOpen(true);
-              else if (action === 'study_plan') handleSelectView('study_plan');
-              else if (action === 'quiz') handleSelectView('quiz');
-              else if (action === 'probe_lek') handleSelectView('probe_lek');
-              else if (action === 'whiteboard') handleSelectView('whiteboard');
-              else if (action === 'new_subject') handleSelectView('subjects');
-            }}
-            onClose={() => setCreateOpen(false)}
-          />
-        )}
-
-        {chatHistoryOpen && (
-          <ChatHistoryDrawer
-            open={chatHistoryOpen}
-            languageMode={state.languageMode}
-            subjects={state.subjects}
-            tutorHistoryBySubject={state.tutorHistoryBySubject}
-            onSelectSubjectChat={(subjectId) => {
-              handleSelectSubject(subjectId);
-              handleSelectView('home');
-            }}
-            onClose={() => setChatHistoryOpen(false)}
           />
         )}
 
