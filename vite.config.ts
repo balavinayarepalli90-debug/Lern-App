@@ -77,17 +77,11 @@ export default defineConfig(() => {
             if (id.includes('/src/components/TeacherDnaView')) {
               return 'tool-teacher-dna';
             }
-            if (id.includes('/src/components/timetable/') || id.includes('/src/components/TimetableTab')) {
+            if (id.includes('/src/components/TimetableTab')) {
               return 'tool-timetable';
-            }
-            if (id.includes('/src/components/chat/')) {
-              return 'tool-tutor-chat';
             }
             if (id.includes('/src/components/WhiteboardView')) {
               return 'tool-whiteboard';
-            }
-            if (id.includes('/src/components/StudyPlanWizardView')) {
-              return 'tool-study-plan';
             }
             if (id.includes('/src/components/FocusedQuizRunner')) {
               return 'tool-quiz-runner';

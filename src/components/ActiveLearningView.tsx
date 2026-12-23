@@ -447,18 +447,18 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
   }, []);
 
   const modes: { id: ActiveModeId; label: string; icon: React.ReactNode }[] = [
-    { id: 'play_teacher', label: '1. Play the Teacher', icon: <PenTool className="w-3.5 h-3.5" /> },
-    { id: 'podcast', label: '2. Mistake Podcast', icon: <Headphones className="w-3.5 h-3.5" /> },
-    { id: 'feynman', label: '3. Feynman Box', icon: <MessageSquare className="w-3.5 h-3.5" /> },
-    { id: 'flashcards', label: '4. Smart Flashcards', icon: <Layers className="w-3.5 h-3.5" /> },
-    { id: 'diagrams', label: '5. Drag Diagrams', icon: <Move className="w-3.5 h-3.5" /> },
-    { id: 'weak_spots', label: '6. Mistake Boss', icon: <ShieldAlert className="w-3.5 h-3.5" /> },
-    { id: 'hint_ladder', label: '7. Hint Ladder', icon: <HelpCircle className="w-3.5 h-3.5" /> },
-    { id: 'silly_bootcamp', label: '8. Silly Bootcamp', icon: <Zap className="w-3.5 h-3.5" /> },
-    { id: 'formula_playground', label: '9. Formula Lab', icon: <Sliders className="w-3.5 h-3.5" /> },
-    { id: 'voice_dump', label: '10. Voice Dump', icon: <Mic className="w-3.5 h-3.5" /> },
-    { id: 'memory_hooks', label: '11. Memory Hooks', icon: <Lightbulb className="w-3.5 h-3.5" /> },
-    { id: 'oral_exam', label: '12. Oral Mitarbeit', icon: <Volume2 className="w-3.5 h-3.5" /> },
+    { id: 'play_teacher', label: 'Play the Teacher', icon: <PenTool className="w-3.5 h-3.5" /> },
+    { id: 'podcast', label: 'Mistake Podcast', icon: <Headphones className="w-3.5 h-3.5" /> },
+    { id: 'feynman', label: 'Feynman Box', icon: <MessageSquare className="w-3.5 h-3.5" /> },
+    { id: 'flashcards', label: 'Smart Flashcards', icon: <Layers className="w-3.5 h-3.5" /> },
+    { id: 'diagrams', label: 'Drag Diagrams', icon: <Move className="w-3.5 h-3.5" /> },
+    { id: 'weak_spots', label: 'Mistake Boss', icon: <ShieldAlert className="w-3.5 h-3.5" /> },
+    { id: 'hint_ladder', label: 'Hint Ladder', icon: <HelpCircle className="w-3.5 h-3.5" /> },
+    { id: 'silly_bootcamp', label: 'Silly Bootcamp', icon: <Zap className="w-3.5 h-3.5" /> },
+    { id: 'formula_playground', label: 'Formula Lab', icon: <Sliders className="w-3.5 h-3.5" /> },
+    { id: 'voice_dump', label: 'Voice Dump', icon: <Mic className="w-3.5 h-3.5" /> },
+    { id: 'memory_hooks', label: 'Memory Hooks', icon: <Lightbulb className="w-3.5 h-3.5" /> },
+    { id: 'oral_exam', label: 'Oral Mitarbeit', icon: <Volume2 className="w-3.5 h-3.5" /> },
   ];
 
   // SpeechRecognition helper (graceful fallback if unavailable)
@@ -852,7 +852,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
             }`}
           >
             {m.icon}
-            <span className="truncate">{m.label}</span>
+            <span className="leading-snug whitespace-normal">{m.label}</span>
           </button>
         ))}
       </nav>
@@ -909,7 +909,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
               height={110}
               defaultColor="#C62828"
               backgroundStyle="grid"
-              placeholderLabel="Optional Apple Pencil red-pen correction scratchpad"
+              placeholderLabel="Optional Stylus / Mouse red-pen correction scratchpad"
             />
 
             <div className="flex flex-wrap gap-2">
@@ -1452,8 +1452,8 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
               backgroundStyle="grid"
               placeholderLabel={
                 subject.id === 'physics'
-                  ? 'Apple Pencil Vector Arrow Drawing Canvas (1 cm ≙ 10 N)'
-                  : `Apple Pencil Sketchpad for ${subject.name} Diagrams & Labels`
+                  ? 'Stylus / Mouse Vector Arrow Drawing Canvas (1 cm ≙ 10 N)'
+                  : `Stylus / Mouse Sketchpad for ${subject.name} Diagrams & Labels`
               }
             />
           </div>

@@ -55,8 +55,6 @@ export function getViewTitle(view: MainView, subject: SubjectHub, subjectCount: 
       return isDe ? 'Stundenplan' : 'Week Timetable';
     case 'daily_flow':
       return isDe ? 'Tagesplan' : 'Daily Flow';
-    case 'study_plan':
-      return isDe ? 'Lernplan' : 'Study Plan';
     case 'settings':
       return isDe ? 'Konto & Noten' : 'Account & Scales';
     case 'legal_impressum':
