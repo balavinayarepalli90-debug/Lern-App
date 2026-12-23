@@ -36,6 +36,61 @@ export function isEffectivelyEmptyAnswer(raw: string | null | undefined): boolea
   return alnumCount < 2;
 }
 
+const MASH_RE = /^(?:asdf|qwer|qwerty|yxcv|dfgh|hjkl|aaaa+|bbbb+|cccc+|zzz+|test|foo|bar|lorem|ipsum|banane|banana|asdfgh|xyz+)$/i;
+
+export function tokenizeForOverlap(text: string): string[] {
+  return String(text || '')
+    .toLowerCase()
+    .split(/[^a-zäöüß0-9]+/i)
+    .map((t) => t.trim())
+    .filter((t) => t.length >= 3);
+}
+
+export function answerRelevanceScore(
+  studentAnswer: string | null | undefined,
+  expectedSolution: string | null | undefined,
+  fachbegriffe: string[] = []
+): number {
+  if (isEffectivelyEmptyAnswer(studentAnswer)) return 0;
+  const ansTokens = new Set(tokenizeForOverlap(String(studentAnswer)));
+  if (ansTokens.size === 0) return 0;
+  const expectedTokens = tokenizeForOverlap(String(expectedSolution || ''));
+  const conceptTokens = fachbegriffe.flatMap((f) => tokenizeForOverlap(f));
+  const target = new Set([...expectedTokens, ...conceptTokens]);
+  if (target.size === 0) {
+    // No rubric text: treat any non-empty as unknown (caller may still apply heuristics).
+    return 0.5;
+  }
+  let hits = 0;
+  for (const t of ansTokens) {
+    if (target.has(t)) hits += 1;
+  }
+  for (const fb of fachbegriffe) {
+    const needle = fb.toLowerCase().trim();
+    if (needle.length >= 3 && String(studentAnswer).toLowerCase().includes(needle)) {
+      hits += 2;
+    }
+  }
+  const denom = Math.max(3, Math.min(ansTokens.size, target.size));
+  return Math.max(0, Math.min(1, hits / denom));
+}
+
+export function isIrrelevantOrGibberishAnswer(
+  studentAnswer: string | null | undefined,
+  expectedSolution: string | null | undefined,
+  fachbegriffe: string[] = []
+): boolean {
+  if (isEffectivelyEmptyAnswer(studentAnswer)) return true;
+  const cleaned = String(studentAnswer).trim().toLowerCase();
+  const tokens = tokenizeForOverlap(cleaned);
+  if (tokens.length === 0) return true;
+  if (tokens.every((t) => MASH_RE.test(t))) return true;
+  if (tokens.length <= 2 && tokens.some((t) => MASH_RE.test(t))) return true;
+  const relevance = answerRelevanceScore(studentAnswer, expectedSolution, fachbegriffe);
+  if (relevance < 0.12) return true;
+  return false;
+}
+
 export interface TaskGradeInput {
   studentAnswer: string | null | undefined;
   proposedPoints: number;
@@ -49,7 +104,12 @@ export interface TaskGradeResult {
   feedbackTag: 'unanswered' | 'scored';
 }
 
-export function gradeTaskDeterministic(input: TaskGradeInput): TaskGradeResult {
+export interface TaskGradeInputWithRubric extends TaskGradeInput {
+  expectedSolution?: string | null;
+  fachbegriffe?: string[];
+}
+
+export function gradeTaskDeterministic(input: TaskGradeInputWithRubric): TaskGradeResult {
   const safeMax = Math.max(0, Number.isFinite(input.maxPoints) ? input.maxPoints : 0);
   if (isEffectivelyEmptyAnswer(input.studentAnswer)) {
     return {
@@ -57,6 +117,17 @@ export function gradeTaskDeterministic(input: TaskGradeInput): TaskGradeResult {
       maxPoints: safeMax,
       isUnanswered: true,
       feedbackTag: 'unanswered',
+    };
+  }
+  if (
+    input.expectedSolution !== undefined &&
+    isIrrelevantOrGibberishAnswer(input.studentAnswer, input.expectedSolution, input.fachbegriffe)
+  ) {
+    return {
+      awardedPoints: 0,
+      maxPoints: safeMax,
+      isUnanswered: false,
+      feedbackTag: 'scored',
     };
   }
   const safeProposed = Number.isFinite(input.proposedPoints) ? input.proposedPoints : 0;

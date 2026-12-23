@@ -25,7 +25,16 @@ export const MorningWarmupModal: React.FC<MorningWarmupModalProps> = ({
   const [speaking, setSpeaking] = useState(false);
 
   const current = cards[idx];
-  const days = getDaysUntilDate(closestSubject.upcomingLekDate);
+  const rawDays = getDaysUntilDate(closestSubject.upcomingLekDate);
+  const days = Math.max(0, rawDays);
+  const daysLabel =
+    rawDays < 0
+      ? languageMode === 'de_only'
+        ? 'Prüfungsdatum vorbei'
+        : 'Exam date passed'
+      : languageMode === 'de_only'
+        ? `${days} Tage entfernt`
+        : `${days} days away`;
 
   const handleAudioRecap = () => {
     if (!('speechSynthesis' in window)) return;
@@ -60,7 +69,7 @@ export const MorningWarmupModal: React.FC<MorningWarmupModalProps> = ({
               5-Minute Morning Warm-Up · {closestSubject.name}
             </h2>
             <p className="text-[11px] text-[#6B655F] dark:text-[#C8BFB5]">
-              Closest upcoming LEK: {closestSubject.upcomingLekDate} ({days} days away)
+              Closest upcoming LEK: {closestSubject.upcomingLekDate} ({daysLabel})
             </p>
           </div>
           <button

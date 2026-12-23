@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+﻿import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import type {
   AdaptiveMode,
@@ -76,7 +76,6 @@ function renderTextWithWavyTerms(
       <button
         key={`${part}-${idx}`}
         type="button"
-        data-compact-target="true"
         onClick={() => onTermClick(match.term, match.definition)}
         className="wavy-term"
       >
@@ -465,7 +464,6 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
               </strong>
               <button
                 type="button"
-                data-compact-target="true"
                 onClick={() => setCrossCheckEnabled((prev) => !prev)}
                 aria-pressed={crossCheckEnabled}
                 title={
@@ -491,7 +489,6 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
               >
                 <button
                   type="button"
-                  data-compact-target="true"
                   onClick={() => setTutorMode('quick_answer')}
                   className="px-2.5 py-0.5 rounded-full font-semibold"
                   style={
@@ -504,7 +501,6 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
                 </button>
                 <button
                   type="button"
-                  data-compact-target="true"
                   onClick={() => setTutorMode('guide_me')}
                   className="px-2.5 py-0.5 rounded-full font-semibold"
                   style={
@@ -547,7 +543,6 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
                     <strong style={{ color: 'var(--ink)' }}>Zeno Tutor</strong>
                     <button
                       type="button"
-                      data-compact-target="true"
                       onClick={() => onInspectCitation(turn.citations[0] || '')}
                       className="lh-badge sage"
                       title="Open cited source"
@@ -569,7 +564,6 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
                           <strong>{structured.keyDefinition.title}</strong>
                           <button
                             type="button"
-                            data-compact-target="true"
                             onClick={() =>
                               void handleCopy(
                                 `${structured.keyDefinition.title}: ${structured.keyDefinition.body}`,
@@ -621,7 +615,6 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
                           </span>
                           <button
                             type="button"
-                            data-compact-target="true"
                             onClick={() =>
                               setOpenTermByTurn((prev) => ({ ...prev, [turn.id]: null }))
                             }
@@ -667,7 +660,6 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
                   <div className="reply-actions">
                     <button
                       type="button"
-                      data-compact-target="true"
                       onClick={() =>
                         void handleCopy(
                           structured?.keyDefinition.body || turn.text,
@@ -680,7 +672,6 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
                     </button>
                     <button
                       type="button"
-                      data-compact-target="true"
                       onClick={() => {
                         setTurns((prev) =>
                           prev.map((item) =>
@@ -695,7 +686,6 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
                     </button>
                     <button
                       type="button"
-                      data-compact-target="true"
                       onClick={() => setShareTurn(turn)}
                       className="mini-act"
                     >
@@ -729,7 +719,6 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
             <div className="dock-chips">
               <button
                 type="button"
-                data-compact-target="true"
                 onClick={() => onSelectView('inbox')}
                 className="dock-chip"
               >
@@ -737,7 +726,6 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
               </button>
               <button
                 type="button"
-                data-compact-target="true"
                 onClick={() => onSelectView('quiz')}
                 className="dock-chip"
               >
@@ -745,7 +733,6 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
               </button>
               <button
                 type="button"
-                data-compact-target="true"
                 onClick={() => onSelectView('probe_lek')}
                 className="dock-chip"
               >
@@ -753,7 +740,6 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
               </button>
               <button
                 type="button"
-                data-compact-target="true"
                 onClick={() => void sendMessage('Summarize the key points in 3 bullets')}
                 className="dock-chip"
               >
@@ -761,7 +747,6 @@ export const HomeChatView: React.FC<HomeChatViewProps> = ({
               </button>
               <button
                 type="button"
-                data-compact-target="true"
                 onClick={onOpenSpickzettel}
                 className="dock-chip"
               >

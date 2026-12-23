@@ -51,6 +51,7 @@ import {
 } from './lib/gapRules';
 import { gapToGroundedSource, hubGroundedToSources, toF101Subject } from './lib/hubSources';
 import { subjectById } from './types/subjects';
+import { pathForView, viewFromPath } from './lib/appRoutes';
 import {
   CONSENT_CHANGED_EVENT,
   readDsgvoConsent,
@@ -605,23 +606,12 @@ export default function App() {
     document.documentElement.lang = state.languageMode === 'de_only' ? 'de' : 'en';
   }, [state.languageMode]);
 
-  // Support direct browser routes: /, /login, /impressum, /datenschutz, /whiteboard, /settings
+  // Sync every sidebar/tool view with browser URL history (pushState / popstate)
   useEffect(() => {
     const syncRouteFromLocation = () => {
-      const pathLower = window.location.pathname.replace(/\/+$/, '').toLowerCase();
-      const hashLower = window.location.hash.toLowerCase();
-      const combined = `${pathLower} ${hashLower}`;
-      let target: MainView | null = null;
-      if (combined.includes('impressum')) target = 'legal_impressum';
-      else if (combined.includes('datenschutz')) target = 'legal_datenschutz';
-      else if (pathLower === '/login' || hashLower.includes('/login')) target = 'login';
-      else if (pathLower === '/whiteboard' || hashLower.includes('/whiteboard')) target = 'whiteboard';
-      else if (pathLower === '/settings' || hashLower.includes('/settings')) target = 'settings';
-      else if (pathLower === '' || pathLower === '/') target = 'home';
-
-      if (target) {
-        setState((prev) => (prev.activeView === target ? prev : { ...prev, activeView: target! }));
-      }
+      const target = viewFromPath(window.location.pathname, window.location.hash);
+      if (!target) return;
+      setState((prev) => (prev.activeView === target ? prev : { ...prev, activeView: target }));
     };
     syncRouteFromLocation();
     window.addEventListener('popstate', syncRouteFromLocation);
@@ -672,8 +662,13 @@ export default function App() {
   >('overview');
 
   // 1-Hour Study Block Timer (15 min warm-up -> 30 min drill -> 15 min review)
+  const STUDY_PHASE_SECONDS: Record<'warmup' | 'drill' | 'review', number> = {
+    warmup: 15 * 60,
+    drill: 30 * 60,
+    review: 15 * 60,
+  };
   const [studyPhase, setStudyPhase] = useState<'warmup' | 'drill' | 'review'>('drill');
-  const [studySecondsLeft, setStudySecondsLeft] = useState(24 * 60 + 10);
+  const [studySecondsLeft, setStudySecondsLeft] = useState(STUDY_PHASE_SECONDS.drill);
   const [studyRunning, setStudyRunning] = useState(false);
 
   // Modals & Drawers
@@ -853,16 +848,10 @@ export default function App() {
       return { ...prev, activeView: view };
     });
     if (typeof window !== 'undefined' && window.history?.pushState) {
-      const routeMap: Partial<Record<MainView, string>> = {
-        home: '/',
-        login: '/login',
-        legal_impressum: '/impressum',
-        legal_datenschutz: '/datenschutz',
-        whiteboard: '/whiteboard',
-        settings: '/settings',
-      };
-      const nextPath = routeMap[view];
-      if (nextPath && window.location.pathname !== nextPath) {
+      const nextPath = pathForView(view);
+      const current =
+        window.location.pathname.replace(/\/+$/, '') || '/';
+      if (nextPath && current !== nextPath) {
         window.history.pushState({ view }, '', nextPath);
       }
     }
@@ -980,6 +969,7 @@ export default function App() {
       // Wipe signed-in user's cached local state so guest mode starts clean with zero stale data
       try {
         localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem('lernheft_profile_v1');
         localStorage.removeItem('lernheft_timetable_tasks_v1');
         localStorage.removeItem('lernheft_spickzettel_bullets_v1');
         for (let i = localStorage.length - 1; i >= 0; i -= 1) {
@@ -990,6 +980,12 @@ export default function App() {
         }
       } catch {
         // Ignore storage errors
+      }
+      try {
+        const { clearAllSourceBlobs } = await import('./lib/sourceBlobStore');
+        await clearAllSourceBlobs();
+      } catch {
+        // Ignore IndexedDB wipe errors
       }
       const clean = createInitialAppState();
       clean.languageMode = currentLang;
@@ -2309,12 +2305,12 @@ export default function App() {
                       onSelectStudyPhase={(phase) => {
                         setStudyPhase(phase);
                         setStudyRunning(false);
-                        setStudySecondsLeft(phase === 'drill' ? 30 * 60 : 15 * 60);
+                        setStudySecondsLeft(STUDY_PHASE_SECONDS[phase]);
                       }}
                       onToggleStudyRunning={() => setStudyRunning((r) => !r)}
                       onResetStudyBlock={() => {
                         setStudyRunning(false);
-                        setStudySecondsLeft(studyPhase === 'drill' ? 30 * 60 : 15 * 60);
+                        setStudySecondsLeft(STUDY_PHASE_SECONDS[studyPhase]);
                       }}
                       onOpenMorningWarmup={() => setMorningWarmupOpen(true)}
                       onAddCatchUpPack={handleAddCatchUpPack}
@@ -2351,6 +2347,26 @@ export default function App() {
                         setConsentOpen(true);
                       }}
                     />
+                  )}
+
+                  {state.activeView === 'not_found' && (
+                    <div className="max-w-[480px] mx-auto py-16 px-4 text-center space-y-4 animate-page-enter">
+                      <h1 className="font-serif text-2xl m-0" style={{ color: 'var(--ink)' }}>
+                        {state.languageMode === 'de_only' ? 'Seite nicht gefunden' : 'Page not found'}
+                      </h1>
+                      <p className="text-sm m-0" style={{ color: 'var(--muted)' }}>
+                        {state.languageMode === 'de_only'
+                          ? 'Diese Adresse gehört zu keiner Ansicht in Zeno.'
+                          : 'This address does not match any view in Zeno.'}
+                      </p>
+                      <button
+                        type="button"
+                        className="lh-btn primary min-h-[44px]"
+                        onClick={() => handleSelectView('home')}
+                      >
+                        {state.languageMode === 'de_only' ? 'Zur Startseite' : 'Back to Home'}
+                      </button>
+                    </div>
                   )}
                 </Suspense>
               </ErrorBoundary>

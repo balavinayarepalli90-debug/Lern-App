@@ -55,7 +55,8 @@ export type MainView =
   | 'timetable'
   | 'login'
   | 'legal_impressum'
-  | 'legal_datenschutz';
+  | 'legal_datenschutz'
+  | 'not_found';
 
 export type CountryCode = 'DE' | 'US' | 'UK' | 'FR' | 'CH' | 'IN';
 

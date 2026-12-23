@@ -135,7 +135,7 @@ const ENCYCLOPEDIA_CATALOG: CatalogEntry[] = [
       'hämoglobin',
     ],
     title: 'Photosynthese, Zellbiologie & Verdauung',
-    provider: 'Spektrum Lexikon der Biologie / Wikipedia (DE)',
+    provider: 'Wikipedia (DE)',
     url: 'https://de.wikipedia.org/wiki/Photosynthese',
     summaryDe:
       'Bei der Photosynthese wandeln Pflanzen in den Chloroplasten mithilfe von Chlorophyll und Lichtenergie CO₂ und H₂O in Glucose (C₆H₁₂O₆) und Sauerstoff (O₂) um. Verdauungsenzyme wirken substrat- und pH-spezifisch.',
@@ -364,7 +364,7 @@ const DISCREPANCY_RULES: DiscrepancyRule[] = [
     severity: 'error',
     pattern: /c6h12o6\s*\+\s*6\s*co2|glucose\s*\+\s*(?:carbon dioxide|co2|kohlenstoffdioxid)/i,
     encyclopediaFact: 'Photosynthesis produces glucose (C₆H₁₂O₆) and oxygen (6 O₂), not CO₂.',
-    encyclopediaSource: 'Spektrum Lexikon der Biologie / Wikipedia (DE)',
+    encyclopediaSource: 'Wikipedia (DE)',
     fixSuggestion: 'Fix the products to C₆H₁₂O₆ + 6 O₂ (glucose + oxygen).',
   },
   {
@@ -374,7 +374,7 @@ const DISCREPANCY_RULES: DiscrepancyRule[] = [
     severity: 'error',
     pattern: /photosynthe(?:se|sis)[^.\n]{0,60}mitochondri/i,
     encyclopediaFact: 'Photosynthesis takes place in chloroplasts (Chloroplasten); mitochondria perform cellular respiration (Zellatmung).',
-    encyclopediaSource: 'Spektrum Lexikon der Biologie / Wikipedia (DE)',
+    encyclopediaSource: 'Wikipedia (DE)',
     fixSuggestion: 'Replace Mitochondrien with Chloroplasten for photosynthesis.',
   },
   {
@@ -384,7 +384,7 @@ const DISCREPANCY_RULES: DiscrepancyRule[] = [
     severity: 'error',
     pattern: /pepsin[^.\n]{0,45}(?:mund|mouth|speichel|saliva)/i,
     encyclopediaFact: 'Amylase acts in the mouth (saliva, neutral pH), while Pepsin acts in the acidic stomach (Magen, pH ~2).',
-    encyclopediaSource: 'Spektrum Lexikon der Biologie / Wikipedia (DE)',
+    encyclopediaSource: 'Wikipedia (DE)',
     fixSuggestion: 'Assign Amylase to the mouth/saliva and Pepsin to the stomach (Magen).',
   },
   {

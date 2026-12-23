@@ -20,7 +20,7 @@ describe('Notes × Encyclopedia subject isolation', () => {
 
     expect(reportEn.encyclopediaSources.length).toBeGreaterThan(0);
     const combined = JSON.stringify(reportEn);
-    expect(combined).toContain('Spektrum Lexikon der Biologie');
+    expect(combined).toContain('Wikipedia (DE)');
     expect(combined).not.toContain('Duden Basiswissen Mathematik');
     expect(combined).not.toContain('Lineare Funktionen');
 

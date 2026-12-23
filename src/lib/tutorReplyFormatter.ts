@@ -1,4 +1,5 @@
 import type { SubjectHub } from '../types/study';
+import { shouldRenderPhotosynthesisCard } from './tutorGuards';
 
 export interface WavyTermEntry {
   term: string;
@@ -89,10 +90,10 @@ export function formatStructuredTutorReply(params: {
     ? citations[0].replace(/^\[|\]$/g, '')
     : subject.sources[0]?.shortCitation || `${subject.name} Notes`;
 
-  // Crisp editorial Photosynthesis showcase when local fallback answers a Photosynthesis query
+  // Photosynthesis showcase ONLY when biology is active and the question asks for it
   if (
     engine === 'local' &&
-    (qLower.includes('photosynthesis') || qLower.includes('photosynthese'))
+    shouldRenderPhotosynthesisCard(question, subject.id, subject.germanName)
   ) {
     if (isDe) {
       return {
@@ -162,12 +163,12 @@ export function formatStructuredTutorReply(params: {
     .map((line) => line.trim())
     .filter(Boolean);
 
-  const matchedCard =
-    subject.flashcards.find(
-      (c) =>
-        qLower.includes(c.topicLabel.toLowerCase().slice(0, 6)) ||
-        c.fachbegriffe.some((f) => qLower.includes(f.toLowerCase().slice(0, 5)))
-    ) ?? subject.flashcards[0];
+  const matchedCard = subject.flashcards.find(
+    (c) =>
+      qLower.includes(c.topicLabel.toLowerCase().slice(0, 6)) ||
+      c.fachbegriffe.some((f) => qLower.includes(f.toLowerCase().slice(0, 5)))
+  );
+  // Never fall back to flashcards[0] (often a graded Protokoll) when nothing matched
 
   const firstSourcePage = subject.sources[0]?.pages[0];
   const primaryFormula = firstSourcePage?.formulas?.[0];
