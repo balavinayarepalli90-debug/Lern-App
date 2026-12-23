@@ -6,6 +6,7 @@ import {
   type WhiteboardLesson,
   type WhiteboardLessonStep,
 } from '../lib/whiteboardLessons';
+import { PencilCanvas } from './PencilCanvas';
 
 export type { WhiteboardLesson, WhiteboardLessonStep };
 
@@ -61,6 +62,7 @@ export const WhiteboardView: React.FC<WhiteboardViewProps> = ({
   const [replayKey, setReplayKey] = useState<number>(0);
   const [voiceOn, setVoiceOn] = useState<boolean>(true);
   const [speakBadge, setSpeakBadge] = useState<string>(() => copy.audioReady);
+  const [drawClearVersion, setDrawClearVersion] = useState(0);
 
   const stepTimerRef = useRef<number | null>(null);
   const runTokenRef = useRef<number>(0);
@@ -229,6 +231,7 @@ export const WhiteboardView: React.FC<WhiteboardViewProps> = ({
     stopPlaybackCompletely();
     setPlaybackState('idle');
     setCurStep(1);
+    setDrawClearVersion((n) => n + 1);
     setReplayKey((k) => k + 1);
     setSpeakBadge(voiceOn ? copy.audioReady : copy.muted);
   }, [stopPlaybackCompletely, voiceOn, copy.audioReady, copy.muted]);
@@ -379,6 +382,16 @@ export const WhiteboardView: React.FC<WhiteboardViewProps> = ({
           >
             {activeLesson.renderSvg(curStep, subject, layout)}
           </svg>
+          <div className="mt-3 no-print">
+            <PencilCanvas
+              height={160}
+              defaultColor="#292524"
+              backgroundStyle="transparent"
+              placeholderLabel={isDe ? 'Freihand auf dem Board' : 'Freehand on the board'}
+              testId="whiteboard-pencil"
+              clearVersion={drawClearVersion}
+            />
+          </div>
         </div>
 
         <div className="wb-caption-box">

@@ -244,10 +244,25 @@ function buildLocalTutorReply(params: {
     };
   }
 
-  // Answer Newton / force questions even if the active subject is wrong (never dump photosynthesis)
+  // Hooke must not fall through to Newton's first law
   if (
-    /\b(newton|hooke|hooke's|trägheit|inertia|f\s*=\s*m|erstes gesetz|first law)\b/i.test(qLower) &&
+    /\b(hooke|hooke's|hookesches|federkonstante|f\s*=\s*d\s*[·*]\s*s)\b/i.test(qLower) &&
     !/\b(photosynthesis|photosynthese)\b/i.test(qLower)
+  ) {
+    const reply = isDe
+      ? 'Hookesches Gesetz: F = D · s. Die Federkraft F ist proportional zur Auslenkung s; D ist die Federkonstante (z. B. N/cm). Gilt nur im elastischen Bereich.'
+      : "Hooke's law: F = D · s. Spring force F is proportional to extension s; D is the spring constant (e.g. N/cm). It holds only in the elastic range.";
+    return {
+      reply,
+      citations: [isDe ? '[Physik]' : '[Physics]'],
+      diagramHint: isDe ? 'Physik: Hooke' : 'Physics: Hooke',
+    };
+  }
+
+  // Answer Newton questions even if the active subject is wrong (never dump photosynthesis)
+  if (
+    /\b(newton|trägheit|inertia|f\s*=\s*m|erstes gesetz|first law)\b/i.test(qLower) &&
+    !/\b(photosynthesis|photosynthese|hooke)\b/i.test(qLower)
   ) {
     const reply = isDe
       ? 'Newtons erstes Gesetz (Trägheitsgesetz): Ein Körper bleibt in Ruhe oder bewegt sich gleichförmig geradlinig, wenn keine resultierende Kraft auf ihn wirkt. Fachbegriffe: Trägheit, resultierende Kraft, gleichförmige Bewegung.'

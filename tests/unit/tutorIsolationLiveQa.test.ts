@@ -81,6 +81,20 @@ describe('Tutor isolation & live-QA guards (RL-W4-001 / RL-W4-002)', () => {
     expect(res.data.reply).not.toMatch(/Protokoll\s*1/i);
   });
 
+  it("answers Hooke's law without Newton's first law text", async () => {
+    const res = await askGroundedTutor({
+      subject: physics,
+      question: "Explain Hooke's law",
+      mode: 'quick_answer',
+      adaptiveMode: 'builder',
+      complexityOverride: 'my_grade',
+      languageMode: 'en_de',
+    });
+    const lower = res.data.reply.toLowerCase();
+    expect(lower).toMatch(/hooke|spring|feder/);
+    expect(lower).not.toMatch(/newton's first|inertia|trägheit/);
+  });
+
   it('cross-check prompt does not open with a raw Protokoll dump', async () => {
     const res = await askGroundedTutor({
       subject: bio,

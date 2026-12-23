@@ -1159,10 +1159,12 @@ export async function askGroundedTutor(params: {
   const {
     clarifyReply,
     crossCheckReply,
-    detectOffSubjectPhysicsQuestion,
     isCrossCheckPrompt,
     isGibberishQuestion,
     looksLikeProtokollDump,
+    isHookeQuestion,
+    isNewtonQuestion,
+    physicsHookeReply,
     physicsNewtonReply,
     shouldRenderPhotosynthesisCard,
   } = await import('../lib/tutorGuards');
@@ -1175,7 +1177,10 @@ export async function askGroundedTutor(params: {
   if (isCrossCheckPrompt(params.question)) {
     return { engine: 'local', notice: 'Offline study mode: answering from local notes only.', data: { reply: crossCheckReply(isDe), citations: [isDe ? '[Notizen-Check]' : '[Notes check]'] } };
   }
-  if (detectOffSubjectPhysicsQuestion(params.question, params.subject.id)) {
+  if (isHookeQuestion(params.question)) {
+    return { engine: 'local', notice: 'Offline study mode: answering from local notes only.', data: { reply: physicsHookeReply(isDe), citations: [isDe ? '[Physik]' : '[Physics]'], diagramHint: 'Physics: Hooke' } };
+  }
+  if (isNewtonQuestion(params.question)) {
     return { engine: 'local', notice: 'Offline study mode: answering from local notes only.', data: { reply: physicsNewtonReply(isDe), citations: [isDe ? '[Physik]' : '[Physics]'], diagramHint: 'Physics: Newton' } };
   }
   if (shouldRenderPhotosynthesisCard(params.question, params.subject.id, params.subject.germanName)) {

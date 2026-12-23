@@ -1394,7 +1394,17 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                     <div className="text-[10px] uppercase tracking-wider text-[#3A5F4C] dark:text-[#86C79C] font-sans font-semibold mb-0.5">
                       Full-Point Version
                     </div>
-                    {selectedMark.mark.fullPointExample}
+                    {(() => {
+                      const boundTask = exam.tasks.find(
+                        (t) => t.aufgabeId === selectedMark.taskId
+                      );
+                      // Prefer the task's expectedSolution so the panel stays bound to
+                      // the selected Aufgabe (never a leftover model answer from another task).
+                      return (
+                        boundTask?.expectedSolution?.trim() ||
+                        selectedMark.mark.fullPointExample
+                      );
+                    })()}
                   </div>
 
                   <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">

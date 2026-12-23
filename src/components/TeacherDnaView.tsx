@@ -188,6 +188,18 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
   const handleSwitchSubProfile = (profile: RealTeacherCardProfile) => {
     const strictName =
       profile.nameOnPaper && profile.teacher ? profile.teacher : profile.subject;
+    const validOps = ['Nenne', 'Beschreibe', 'Erkläre', 'Begründe', 'Berechne', 'Beurteile'] as const;
+    const mappedOps = deduplicateFavoredOperators(
+      (profile.operators || []).map((op, i) => {
+        const found =
+          validOps.find((v) => op.toLowerCase().includes(v.toLowerCase().slice(0, 5))) ?? 'Erkläre';
+        return {
+          operator: found,
+          weight: i < 2 ? ('high' as const) : i < 4 ? ('medium' as const) : ('low' as const),
+        };
+      })
+    );
+    // Reset stale card fields from the previous profile, then apply the switched card fully.
     onUpdateTeacherDna({
       ...dna,
       activeSubProfileId: profile.id,
@@ -196,10 +208,25 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
       gradesSeen: profile.gradesSeen,
       halfPointHabitText: profile.halfPointHabit,
       printedCurveNote: profile.curve,
-      marginCodesSeen: profile.marginCodes,
+      marginCodesSeen: profile.marginCodes ?? [],
       freePointsChecklist: profile.freePoints,
-      recurringPatterns: profile.traps.slice(0, 5),
-      favoredOperators: deduplicateFavoredOperators(dna.favoredOperators),
+      recurringPatterns: [
+        profile.highLikelihood,
+        ...(profile.traps || []).slice(0, 4),
+      ].filter(Boolean),
+      favoredOperators: mappedOps.length > 0 ? mappedOps : dna.favoredOperators,
+      // Keep numeric penalty keys from DNA; UI edits still apply via penalty rows.
+      // Switching cards must not leave the previous teacher's name/patterns/ops behind.
+      penalties: { ...dna.penalties },
+    });
+  };
+
+  const handleResetActiveProfile = () => {
+    const seed = subject.teacherDna;
+    onUpdateTeacherDna({
+      ...seed,
+      activeSubProfileId: seed.activeSubProfileId ?? seed.subProfiles?.[0]?.id,
+      penalties: { ...seed.penalties },
     });
   };
 
@@ -417,7 +444,11 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
         <div className="flex flex-wrap items-center gap-2">
           <label className="lh-btn sm cursor-pointer min-h-[44px]">
             <Upload className="w-3.5 h-3.5" />
-            <span>Import Teacher-DNA JSON</span>
+            <span>
+              {languageMode === 'de_only'
+                ? 'Lehrer-DNA JSON importieren'
+                : 'Import Teacher-DNA JSON'}
+            </span>
             <input
               type="file"
               accept=".json,application/json"
@@ -425,6 +456,18 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
               className="hidden"
             />
           </label>
+          <button
+            type="button"
+            onClick={handleResetActiveProfile}
+            className="lh-btn sm min-h-[44px]"
+            aria-label={
+              languageMode === 'de_only'
+                ? 'Aktives Lehrer-DNA-Profil zurücksetzen'
+                : 'Reset active Teacher DNA profile'
+            }
+          >
+            {languageMode === 'de_only' ? 'Profil zurücksetzen' : 'Reset profile'}
+          </button>
         </div>
       </section>
 
@@ -443,7 +486,7 @@ export const TeacherDnaView: React.FC<TeacherDnaViewProps> = ({
               const active = activeSubProfile?.id === profile.id;
               const label =
                 profile.nameOnPaper && profile.teacher
-                  ? `${profile.teacher} — ${profile.subject}`
+                  ? `${profile.teacher} · ${profile.subject}`
                   : `${profile.subject} · ${profile.context?.split('(')[0].trim() || 'ohne Namen'} [kein Name]`;
               return (
                 <button

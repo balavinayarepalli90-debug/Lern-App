@@ -5,8 +5,14 @@
 const GIBBERISH_RE =
   /^(?:asdf|qwer|qwerty|yxcv|dfgh|hjkl|aaa+|bbb+|zzz+|test123|lorem|ipsum|foo|bar)(?:\s+(?:asdf|qwer|qwerty|yxcv|dfgh|hjkl|aaa+|test|foo|bar))*$/i;
 
+const NEWTON_HINTS =
+  /\b(newton|newtons|newton's|trägheit|inertia|f\s*=\s*m\s*[·*a]|erstes gesetz|first law|resultierende kraft|net force)\b/i;
+
+const HOOKE_HINTS =
+  /\b(hooke|hooke's|hookesches|federkonstante|federkraft|f\s*=\s*d\s*[·*]\s*s|spring constant)\b/i;
+
 const PHYSICS_HINTS =
-  /\b(newton|hooke|hooke's|kraft|force|feder|spring|flaschenzug|pulley|beschleunigung|acceleration|f\s*=\s*m|inertia|trägheit|mechanik)\b/i;
+  /\b(kraft|force|feder|spring|flaschenzug|pulley|beschleunigung|acceleration|mechanik|hebel|lever)\b/i;
 
 const BIO_HINTS =
   /\b(photosynthesis|photosynthese|chloroplast|chlorophyll|glukose|glucose|verdauung|enzym|amylase|pepsin)\b/i;
@@ -71,9 +77,30 @@ export function physicsNewtonReply(isDe: boolean): string {
     : "Newton's first law (inertia): A body stays at rest or in uniform straight-line motion unless a net force acts on it. Key terms: inertia, net force, uniform motion.";
 }
 
+export function physicsHookeReply(isDe: boolean): string {
+  return isDe
+    ? 'Hookesches Gesetz: F = D · s. Die Federkraft F ist proportional zur Auslenkung s; D ist die Federkonstante (z. B. N/cm). Gilt nur im elastischen Bereich.'
+    : "Hooke's law: F = D · s. Spring force F is proportional to extension s; D is the spring constant (e.g. N/cm). It holds only in the elastic range.";
+}
+
+export function isNewtonQuestion(question: string): boolean {
+  return NEWTON_HINTS.test(question) && !HOOKE_HINTS.test(question);
+}
+
+export function isHookeQuestion(question: string): boolean {
+  return HOOKE_HINTS.test(question);
+}
+
 export function detectOffSubjectPhysicsQuestion(question: string, subjectId?: string): boolean {
   if (String(subjectId || '') === 'physics') return false;
-  return PHYSICS_HINTS.test(question) && !BIO_HINTS.test(question);
+  if (BIO_HINTS.test(question) && !NEWTON_HINTS.test(question) && !HOOKE_HINTS.test(question)) {
+    return false;
+  }
+  return (
+    isNewtonQuestion(question) ||
+    isHookeQuestion(question) ||
+    (PHYSICS_HINTS.test(question) && !BIO_HINTS.test(question))
+  );
 }
 
 export function shouldRenderPhotosynthesisCard(question: string, subjectId?: string, subjectName?: string): boolean {

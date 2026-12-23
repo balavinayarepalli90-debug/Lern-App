@@ -42,6 +42,7 @@ import { SubjectSidebar } from './components/SubjectSidebar';
 import { HomeChatView } from './components/HomeChatView';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { safeArray } from './lib/safeArray';
+import { pathForView, viewFromPath } from './lib/appRoutes';
 import {
   CONSENT_CHANGED_EVENT,
   readDsgvoConsent,
@@ -583,34 +584,12 @@ export default function App() {
     document.documentElement.lang = state.languageMode === 'de_only' ? 'de' : 'en';
   }, [state.languageMode]);
 
-  // Support direct browser routes: /, /login, /impressum, /datenschutz, /whiteboard, /settings
+  // Sync every sidebar/tool view with browser URL history (pushState / popstate)
   useEffect(() => {
     const syncRouteFromLocation = () => {
-      const pathLower = window.location.pathname.replace(/\/+$/, '').toLowerCase();
-      const hashLower = window.location.hash.toLowerCase();
-      const exactPath = pathLower || '/';
-      const routeMap: Record<string, MainView> = {
-        '/': 'home',
-        '/home': 'home',
-        '/login': 'login',
-        '/impressum': 'legal_impressum',
-        '/datenschutz': 'legal_datenschutz',
-        '/whiteboard': 'whiteboard',
-        '/settings': 'settings',
-      };
-      let target: MainView | null = routeMap[exactPath] ?? null;
-      if (!target) {
-        if (hashLower.includes('impressum')) target = 'legal_impressum';
-        else if (hashLower.includes('datenschutz')) target = 'legal_datenschutz';
-        else if (hashLower.includes('/login')) target = 'login';
-        else if (hashLower.includes('/whiteboard')) target = 'whiteboard';
-        else if (hashLower.includes('/settings')) target = 'settings';
-        else if (exactPath !== '/' && exactPath !== '') target = 'not_found';
-      }
-
-      if (target) {
-        setState((prev) => (prev.activeView === target ? prev : { ...prev, activeView: target! }));
-      }
+      const target = viewFromPath(window.location.pathname, window.location.hash);
+      if (!target) return;
+      setState((prev) => (prev.activeView === target ? prev : { ...prev, activeView: target }));
     };
     syncRouteFromLocation();
     window.addEventListener('popstate', syncRouteFromLocation);
@@ -847,16 +826,10 @@ export default function App() {
       return { ...prev, activeView: view };
     });
     if (typeof window !== 'undefined' && window.history?.pushState) {
-      const routeMap: Partial<Record<MainView, string>> = {
-        home: '/',
-        login: '/login',
-        legal_impressum: '/impressum',
-        legal_datenschutz: '/datenschutz',
-        whiteboard: '/whiteboard',
-        settings: '/settings',
-      };
-      const nextPath = routeMap[view];
-      if (nextPath && window.location.pathname !== nextPath) {
+      const nextPath = pathForView(view);
+      const current =
+        window.location.pathname.replace(/\/+$/, '') || '/';
+      if (nextPath && current !== nextPath) {
         window.history.pushState({ view }, '', nextPath);
       }
     }

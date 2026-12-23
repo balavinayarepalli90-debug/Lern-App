@@ -50,7 +50,7 @@
 
   /* Shell & Typography Tokens */
   --rail-w: 60px;
-  --rail-open: 236px;
+  --rail-open: 260px;
   --tap-min: 44px;
   --base-size: 14.5px;
   --line-h: 1.55;
@@ -191,13 +191,12 @@ html.a11y-reduced-motion *::after {
     letter-spacing: var(--letter-sp);
     -webkit-font-smoothing: antialiased;
     min-height: 100%;
-    overflow-x: hidden;
     max-width: 100%;
   }
 
   #root {
-    overflow-x: hidden;
     max-width: 100%;
+    min-width: 0;
   }
 
   button,
@@ -274,6 +273,8 @@ html[data-rule="true"] .reading-rule {
   display: flex;
   min-height: 100vh;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   background: var(--bg);
   color: var(--ink);
 }
@@ -291,7 +292,10 @@ html[data-rule="true"] .reading-rule {
   padding: 12px 8px;
   z-index: 70;
   transition: width 180ms ease, box-shadow 180ms ease;
-  overflow: hidden;
+  /* Clip only while collapsed so icon-only mode stays clean; expanded rail must
+     show full nav labels (no page-level overflow-x:hidden). */
+  overflow-x: hidden;
+  overflow-y: hidden;
 }
 
 .lh-rail:hover,
@@ -299,6 +303,7 @@ html[data-rule="true"] .reading-rule {
 .lh-rail.pinned {
   width: var(--rail-open);
   box-shadow: var(--shadow-pop);
+  overflow-x: visible;
 }
 
 .lh-brand-row {
@@ -425,6 +430,10 @@ html[data-rule="true"] .reading-rule {
 .lh-nav-lbl {
   opacity: 0;
   transition: opacity 110ms ease;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: visible;
+  white-space: nowrap;
 }
 
 .lh-rail:hover .lh-nav-lbl,
@@ -549,10 +558,12 @@ body.rail-pinned .lh-main {
   font-size: 19px;
   font-weight: 700;
   margin: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
   color: var(--ink);
+  line-height: 1.25;
+  min-width: 0;
 }
 
 .crumb-tag {

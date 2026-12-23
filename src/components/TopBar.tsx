@@ -34,7 +34,9 @@ const SCALE_LABELS: Record<CountryCode, string> = {
 export function getViewTitle(view: MainView, subject: SubjectHub, subjectCount: number, isDe: boolean): string {
   switch (view) {
     case 'home':
-      return 'Home';
+      return isDe ? 'Startseite' : 'Home';
+    case 'not_found':
+      return isDe ? 'Nicht gefunden' : 'Not found';
     case 'overview':
       return isDe ? 'Übersicht' : 'Overview';
     case 'inbox':

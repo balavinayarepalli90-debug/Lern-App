@@ -142,7 +142,8 @@ export const FocusedQuizRunner: React.FC<FocusedQuizRunnerProps> = ({
                       color: 'var(--muted)',
                     }}
                   >
-                    <strong>Hint:</strong> {isDe ? currentQ.hintDe : currentQ.hintEn}
+                    <strong>{isDe ? 'Hinweis:' : 'Hint:'}</strong>{' '}
+                    {isDe ? currentQ.hintDe : currentQ.hintEn}
                   </div>
                 )}
 
@@ -155,7 +156,13 @@ export const FocusedQuizRunner: React.FC<FocusedQuizRunnerProps> = ({
                     }}
                   >
                     <div className="font-bold">
-                      {isCorrect ? 'Correct!' : 'Saved to Mistake Replay.'}
+                      {isCorrect
+                        ? isDe
+                          ? 'Richtig!'
+                          : 'Correct!'
+                        : isDe
+                          ? 'Für Mistake Replay gespeichert.'
+                          : 'Saved to Mistake Replay.'}
                     </div>
                     <div style={{ color: 'var(--ink)' }}>
                       {isDe ? currentQ.explanationDe : currentQ.explanationEn}
@@ -173,7 +180,7 @@ export const FocusedQuizRunner: React.FC<FocusedQuizRunnerProps> = ({
                       className="lh-btn sm min-h-[44px]"
                       onClick={() => dispatch({ type: 'TOGGLE_HINT' })}
                     >
-                      Hint
+                      {isDe ? 'Hinweis' : 'Hint'}
                     </button>
                     <button
                       type="button"
@@ -186,7 +193,7 @@ export const FocusedQuizRunner: React.FC<FocusedQuizRunnerProps> = ({
                         if (wrongIdx >= 0) dispatch({ type: 'RULE_OUT', optionIndex: wrongIdx });
                       }}
                     >
-                      Rule out 1
+                      {isDe ? '1 ausschließen' : 'Rule out 1'}
                     </button>
                     {onExportToFlashcards && state.revealed && (
                       <button
@@ -198,7 +205,15 @@ export const FocusedQuizRunner: React.FC<FocusedQuizRunnerProps> = ({
                         }}
                       >
                         <BookmarkPlus className="w-3.5 h-3.5" />
-                        <span>{exportedNotice ? 'Saved' : 'Save to Flashcards'}</span>
+                        <span>
+                          {exportedNotice
+                            ? isDe
+                              ? 'Gespeichert'
+                              : 'Saved'
+                            : isDe
+                              ? 'Als Karte speichern'
+                              : 'Save to Flashcards'}
+                        </span>
                       </button>
                     )}
                   </div>
@@ -211,7 +226,7 @@ export const FocusedQuizRunner: React.FC<FocusedQuizRunnerProps> = ({
                       dispatch({ type: 'NEXT' });
                     }}
                   >
-                    Next
+                    {isDe ? 'Weiter' : 'Next'}
                   </button>
                 </div>
               </>
@@ -221,15 +236,20 @@ export const FocusedQuizRunner: React.FC<FocusedQuizRunnerProps> = ({
 
         <div className="lh-card">
           <strong className="font-serif text-[18px]" style={{ color: 'var(--ink)' }}>
-            Mistake Replay Queue
+            {isDe ? 'Mistake-Replay-Warteschlange' : 'Mistake Replay Queue'}
           </strong>
           <p className="text-[13.5px] my-1.5" style={{ color: 'var(--muted)' }}>
-            Any question you miss gets saved here so you can retry only the tricky ones before your
-            test.
+            {isDe
+              ? 'Falsche Antworten landen hier, damit du vor der LEK nur die schwierigen Fragen noch einmal übst.'
+              : 'Any question you miss gets saved here so you can retry only the tricky ones before your test.'}
           </p>
           <div className="text-[13.5px] space-y-1.5 pt-1" style={{ color: 'var(--muted)' }}>
             {mistakeItems.length === 0 ? (
-              <span>Zero mistakes so far — keep going!</span>
+              <span>
+                {isDe
+                  ? 'Bisher keine Fehler – weiter so!'
+                  : 'Zero mistakes so far - keep going!'}
+              </span>
             ) : (
               mistakeItems.map((m) => (
                 <div

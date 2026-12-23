@@ -72,7 +72,7 @@ export const SubjectSidebar: React.FC<SubjectSidebarProps> = ({
       id: 'home',
       section: 'core',
       label: 'Home',
-      labelDe: 'Home',
+      labelDe: 'Startseite',
       icon: <Home aria-hidden="true" />,
     },
     {
