@@ -765,7 +765,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
   };
 
   return (
-    <div className="probe-lek-root max-w-6xl mx-auto space-y-5 animate-page-enter px-3 sm:px-4 lg:px-5 py-4">
+    <div className="probe-lek-root max-w-6xl mx-auto space-y-5 animate-page-enter py-4">
       {/* Top World B Toolbar: grading modes stay on a dedicated row so they never collide with sheet chrome */}
       <div className="toolbar no-print probe-lek-toolbar rounded-[12px] border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] px-3.5 py-2.5">
         <div className="flex flex-wrap items-center gap-2">

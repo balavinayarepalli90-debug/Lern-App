@@ -4592,20 +4592,26 @@
       }
     }
 
-    /* Probe-LEK legacy surface: use full main width, avoid cramped 860px shell */
+    /* Probe-LEK legacy surface: use full main width, clear of sidebar clip */
+    .main:has(> .legacy-view-wrap),
+    .main:has(> .view.legacy-view-wrap) {
+      overflow-x: visible;
+    }
     .legacy-view-wrap {
       width: 100%;
       max-width: none;
-      padding: 12px 0 48px;
-      overflow-x: clip;
+      padding: 12px 16px 48px;
+      overflow-x: visible;
+      box-sizing: border-box;
     }
     .probe-lek-root {
       width: 100%;
+      max-width: 100%;
       box-sizing: border-box;
       overflow: visible;
-      /* Keep sheet chrome clear of main overflow-x clipping */
-      padding-left: max(12px, 0.75rem);
-      padding-right: max(12px, 0.75rem);
+      /* Keep sheet chrome clear of sidebar + main overflow-x clipping */
+      padding-left: 20px;
+      padding-right: 20px;
     }
     .probe-lek-toolbar {
       position: relative;
@@ -4615,27 +4621,50 @@
       overflow: visible;
       width: 100%;
       box-sizing: border-box;
+      /* Explicit inset so the first toggle glyph is never under the sidebar edge */
+      padding-left: 10px;
+      margin-left: 0;
     }
     .probe-lek-sheet-toggle {
       display: inline-flex;
       flex-wrap: wrap;
       width: max-content;
-      max-width: 100%;
+      max-width: calc(100% - 4px);
       box-sizing: border-box;
       overflow: visible;
       position: relative;
       z-index: 1;
-      padding: 4px;
+      isolation: isolate;
+      padding: 5px;
       gap: 4px;
+      /* Avoid border-radius + child paint clipping the first label */
+      border-radius: 10px;
     }
     .probe-lek-sheet-toggle button {
       box-sizing: border-box;
       position: relative;
-      padding: 8px 14px !important;
-      line-height: 1.25;
+      z-index: 1;
+      /* Extra start padding so the leading glyph clears the active pill radius */
+      padding: 9px 16px 9px 18px !important;
+      margin: 0;
+      line-height: 1.3;
       overflow: visible;
       text-overflow: clip;
       white-space: nowrap;
+      border-radius: 6px !important;
+    }
+    @media (min-width: 641px) {
+      .legacy-view-wrap {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+      .probe-lek-root {
+        padding-left: 28px;
+        padding-right: 24px;
+      }
+      .probe-lek-sheet-chrome {
+        padding-left: 12px;
+      }
     }
 
     /* Settings Track: keep Gymnasium / Realschule / Comprehensive fully visible */
@@ -4683,19 +4712,23 @@
     }
 
     @media (max-width: 768px) {
-      .probe-lek-root {
-        padding-left: 10px;
-        padding-right: 10px;
-      }
       .probe-lek-country-pills {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
 
-    @media (max-width: 375px) {
+    @media (max-width: 640px) {
+      /* Phone: sidebar is off-canvas; keep a modest inset (375 was already OK) */
+      .legacy-view-wrap {
+        padding-left: 10px;
+        padding-right: 10px;
+      }
       .probe-lek-root {
-        padding-left: 6px;
-        padding-right: 6px;
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+      .probe-lek-sheet-chrome {
+        padding-left: 4px;
       }
       .probe-lek-toolbar .lh-btn.sm {
         min-height: 40px;
@@ -4705,5 +4738,8 @@
     @media (min-width: 1440px) {
       .legacy-view-wrap .probe-lek-root {
         max-width: 1180px;
+      }
+      .probe-lek-root {
+        padding-left: 32px;
       }
     }
