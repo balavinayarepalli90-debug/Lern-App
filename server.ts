@@ -1219,7 +1219,11 @@ Detect subjectId, concise topic title, docType (board_scan | worksheet | graded_
     }
   });
 
-  if (process.env.NODE_ENV !== 'production') {
+  // On Vercel / Grok Build, static SPA files are served from public/ via CDN.
+  // Express only needs to own /api/* there. Locally (and on Cloud Run) we still
+  // serve the Vite build and SPA fallback from Express.
+  const onVercel = Boolean(process.env.VERCEL);
+  if (process.env.NODE_ENV !== 'production' && !onVercel) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: {
@@ -1229,7 +1233,7 @@ Detect subjectId, concise topic title, docType (board_scan | worksheet | graded_
       appType: 'spa',
     });
     app.use(vite.middlewares);
-  } else {
+  } else if (!onVercel) {
     const distPath = fs.existsSync(path.join(__dirname, 'index.html'))
       ? __dirname
       : path.join(__dirname, 'dist');
@@ -1239,9 +1243,15 @@ Detect subjectId, concise topic title, docType (board_scan | worksheet | graded_
     });
   }
 
+  return app;
+}
+
+const app = await startServer();
+
+if (!process.env.VERCEL) {
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Lernheft server running on http://localhost:${PORT}`);
   });
 }
 
-startServer();
+export default app;
