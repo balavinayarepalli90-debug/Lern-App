@@ -19,6 +19,24 @@ import type { SidebarMode } from './ZenoSidebar';
 import { DEFAULT_WIDGETS, type WidgetsState } from './ZenoHomeTutor';
 import { sanitizeFoldersFromStorage } from './zenoAppShellUtils';
 import type { ZenoFolder } from './types';
+import type { GradeEntry } from './ZenoStudyPlan';
+import { convertZenoGradeEntries, type ZenoGradingScale } from '../../utils/gradingEngine';
+
+function sanitizeGrades(raw: unknown): GradeEntry[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(
+    (g) => g && typeof g.id === 'string' && typeof g.value === 'number' && !Number.isNaN(g.value)
+  ) as GradeEntry[];
+}
+
+function switchGradingScale(isSignedIn: boolean, from: ZenoGradingScale, to: ZenoGradingScale) {
+  if (from === to) return;
+  const key = gradesStorageKey(isSignedIn);
+  const existing = sanitizeGrades(loadJSON(key, []));
+  const converted = convertZenoGradeEntries(existing, from, to);
+  saveJSON(key, converted);
+  window.dispatchEvent(new Event('zeno-grades-changed'));
+}
 
 const SECTIONS = [
   { id: 'grade', en: 'Grade & School', de: 'Klasse & Schule' },
@@ -226,8 +244,10 @@ export function ZenoSettings({
                 type="button"
                 className={scale === '1-6' ? 'active' : ''}
                 onClick={() => {
+                  const prev = scale;
                   setScale('1-6');
                   saveString(zenoKeys.gradingScale, '1-6');
+                  switchGradingScale(isSignedIn, prev, '1-6');
                   window.dispatchEvent(new Event('zeno-scale-changed'));
                 }}
               >
@@ -237,8 +257,10 @@ export function ZenoSettings({
                 type="button"
                 className={scale === '0-15' ? 'active' : ''}
                 onClick={() => {
+                  const prev = scale;
                   setScale('0-15');
                   saveString(zenoKeys.gradingScale, '0-15');
+                  switchGradingScale(isSignedIn, prev, '0-15');
                   window.dispatchEvent(new Event('zeno-scale-changed'));
                 }}
               >

@@ -102,6 +102,8 @@ export type LandingDictKey =
   | 'navBrand'
   | 'navCompanion'
   | 'navOpenApp'
+  | 'closeDialog'
+  | 'continueGuest'
   | 'navPlans'
   | 'navTutor'
   | 'noteBottom'
@@ -266,7 +268,9 @@ export const LANDING_DICT: Record<LandingLang, LandingStrings> = {
     navBoard: "Whiteboard",
     navBrand: "Brand Kit",
     navCompanion: "Companion",
-    navOpenApp: "Open app",
+    navOpenApp: "Open Study Desk",
+    closeDialog: "Close dialog",
+    continueGuest: "Continue as Guest",
     navPlans: "Plans",
     navTutor: "Auto Tutor",
     noteBottom: "4 expressive poses",
@@ -428,7 +432,9 @@ export const LANDING_DICT: Record<LandingLang, LandingStrings> = {
     navBoard: "Whiteboard",
     navBrand: "Marken-Kit",
     navCompanion: "Begleiter",
-    navOpenApp: "App öffnen",
+    navOpenApp: "Lernplatz öffnen",
+    closeDialog: "Dialog schließen",
+    continueGuest: "Als Gast fortfahren",
     navPlans: "Pläne",
     navTutor: "Auto-Tutor",
     noteBottom: "4 ausdrucksstarke Posen",

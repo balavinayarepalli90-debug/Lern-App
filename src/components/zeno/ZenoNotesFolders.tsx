@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AppLang } from '../../lib/i18n/appDict';
 import { t } from '../../lib/i18n/appDict';
 import {
@@ -21,6 +21,36 @@ export interface ZenoUpload {
 
 const UPLOAD_TYPES_VISIBLE = ['Notes', 'PDF', 'Test / Exam', 'Book Pages'] as const;
 const UPLOAD_TYPES_SILENT = ['Images', 'Recording', 'Website URL', 'More'] as const;
+
+const FILE_UPLOAD_TYPES = new Set<string>([
+  'PDF',
+  'Test / Exam',
+  'Book Pages',
+  'Images',
+  'Recording',
+  'More',
+]);
+
+function acceptForUploadType(type: string): string {
+  switch (type) {
+    case 'PDF':
+    case 'Test / Exam':
+    case 'Book Pages':
+      return '.pdf,application/pdf,image/*';
+    case 'Images':
+      return 'image/*';
+    case 'Recording':
+      return 'audio/*,video/*';
+    case 'More':
+      return '*/*';
+    default:
+      return '';
+  }
+}
+
+function needsFilePicker(type: string): boolean {
+  return FILE_UPLOAD_TYPES.has(type);
+}
 
 const QUICK_FOLDERS: { name: Record<AppLang, string>; code: string; dot: FolderDot }[] = [
   { name: { en: 'Math', de: 'Mathe' }, code: 'MATH', dot: 'slate' },
@@ -120,6 +150,12 @@ export function ZenoNotesFolders({
   const [uploadSubject, setUploadSubject] = useState('UNASSIGNED');
   const [openCode, setOpenCode] = useState<string | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState(false);
+  const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editDetail, setEditDetail] = useState('');
+  const [pickedFile, setPickedFile] = useState<File | null>(null);
+  const [uploadDragOver, setUploadDragOver] = useState(false);
+  const uploadFileRef = useRef<HTMLInputElement>(null);
 
   const filteredFolders = useMemo(() => {
     if (globalSubject === 'ALL') return folders;
@@ -152,17 +188,75 @@ export function ZenoNotesFolders({
     setFolderModalOpen(false);
   };
 
-  const openUpload = (subject?: string) => {
-    setUploadType('Notes');
+  const resetUploadForm = () => {
     setUploadTitle('');
     setUploadDetail('');
+    setPickedFile(null);
+    setUploadDragOver(false);
+    if (uploadFileRef.current) uploadFileRef.current.value = '';
+  };
+
+  const mapSourceHintToType = (hint: string): string => {
+    const h = hint.toLowerCase();
+    if (h === 'pdf') return 'PDF';
+    if (h === 'photo' || h === 'images') return 'Images';
+    if (h === 'audio' || h === 'recording') return 'Recording';
+    if (h === 'web' || h === 'website') return 'Website URL';
+    if (h === 'more') return 'More';
+    return 'Notes';
+  };
+
+  const openUpload = (subject?: string, typeHint?: string) => {
+    setUploadType(typeHint ? mapSourceHintToType(typeHint) : 'Notes');
+    resetUploadForm();
     setUploadSubject(subject || (globalSubject !== 'ALL' ? globalSubject : 'UNASSIGNED'));
     setUploadModalOpen(true);
+  };
+
+  useEffect(() => {
+    try {
+      const hint = sessionStorage.getItem('zeno-upload-source-hint');
+      if (!hint) return;
+      sessionStorage.removeItem('zeno-upload-source-hint');
+      openUpload(undefined, hint);
+    } catch {
+      /* ignore */
+    }
+    // Only on mount / when navigating into notes with a hint.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const applyPickedFile = (file: File | null) => {
+    setPickedFile(file);
+    if (file && !uploadTitle.trim()) {
+      setUploadTitle(file.name.replace(/\.[^.]+$/, '').slice(0, 80));
+    }
+  };
+
+  const handleUploadFiles = (files: FileList | null) => {
+    if (!files?.length) return;
+    applyPickedFile(files[0]!);
   };
 
   const saveUpload = () => {
     const title = uploadTitle.trim() || (lang === 'de' ? 'Neuer Upload' : 'New upload');
     const silent = UPLOAD_TYPES_SILENT.includes(uploadType as (typeof UPLOAD_TYPES_SILENT)[number]);
+    let detail = uploadDetail.trim();
+
+    if (uploadType === 'Website URL') {
+      detail = uploadDetail.trim();
+    } else if (needsFilePicker(uploadType)) {
+      detail = pickedFile
+        ? pickedFile.name
+        : detail || (lang === 'de' ? 'Keine Datei gewählt' : 'No file selected');
+    }
+
+    if (silent && !needsFilePicker(uploadType) && uploadType !== 'Website URL') {
+      detail =
+        detail ||
+        (lang === 'de' ? 'Im Hintergrund indexiert' : 'Indexed in the background');
+    }
+
     persistUploads([
       ...uploads,
       {
@@ -170,18 +264,34 @@ export function ZenoNotesFolders({
         type: uploadType,
         subject: uploadSubject,
         title,
-        detail: silent
-          ? lang === 'de'
-            ? 'Im Hintergrund indexiert'
-            : 'Indexed in the background'
-          : uploadDetail.trim(),
+        detail,
         bucket: silent ? 'ai' : 'notes',
         created: lang === 'de' ? 'Heute' : 'Today',
       },
     ]);
     setUploadModalOpen(false);
-    setUploadTitle('');
-    setUploadDetail('');
+    resetUploadForm();
+  };
+
+  const editingNote = editingNoteId ? uploads.find((u) => u.id === editingNoteId) ?? null : null;
+
+  const openNoteEditor = (note: ZenoUpload) => {
+    setEditingNoteId(note.id);
+    setEditTitle(note.title);
+    setEditDetail(note.detail ?? '');
+  };
+
+  const saveNoteEdit = () => {
+    if (!editingNoteId) return;
+    const title = editTitle.trim() || (lang === 'de' ? 'Ohne Titel' : 'Untitled');
+    persistUploads(
+      uploads.map((u) =>
+        u.id === editingNoteId ? { ...u, title, detail: editDetail.trim() } : u
+      )
+    );
+    setEditingNoteId(null);
+    setEditTitle('');
+    setEditDetail('');
   };
 
   const confirmDeleteFolder = () => {
@@ -299,17 +409,25 @@ export function ZenoNotesFolders({
             ) : (
               visibleNotes.map((u) => (
                 <div key={u.id} className="ledger-row">
-                  <span>
-                    {u.title}
-                    {u.detail ? ` · ${u.detail}` : ''}
-                  </span>
+                  <button
+                    type="button"
+                    className="ledger-row-main"
+                    onClick={() => openNoteEditor(u)}
+                  >
+                    <span className="ledger-title">{u.title}</span>
+                    {u.detail ? <span className="ledger-sub">{u.detail}</span> : null}
+                  </button>
                   <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <span className="mono-tag">{typeLabel(u.type, lang)}</span>
                     <button
                       type="button"
                       className="del-btn"
                       aria-label={t(lang, 'deleteBtn')}
-                      onClick={() => persistUploads(uploads.filter((x) => x.id !== u.id))}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        persistUploads(uploads.filter((x) => x.id !== u.id));
+                        if (editingNoteId === u.id) setEditingNoteId(null);
+                      }}
                     >
                       ×
                     </button>
@@ -358,7 +476,13 @@ export function ZenoNotesFolders({
                 className={`upload-type-btn${uploadType === typ ? ' active' : ''}${
                   UPLOAD_TYPES_SILENT.includes(typ as (typeof UPLOAD_TYPES_SILENT)[number]) ? ' upload-type-muted' : ''
                 }`}
-                onClick={() => setUploadType(typ)}
+                onClick={() => {
+                  setUploadType(typ);
+                  setPickedFile(null);
+                  setUploadDragOver(false);
+                  if (uploadFileRef.current) uploadFileRef.current.value = '';
+                  if (typ === 'Notes' || typ === 'Website URL') setUploadDetail('');
+                }}
               >
                 {typeLabel(typ, lang)}
               </button>
@@ -386,15 +510,145 @@ export function ZenoNotesFolders({
             {t(lang, 'titleLabel')}
             <input value={uploadTitle} onChange={(e) => setUploadTitle(e.target.value)} />
           </label>
+          {uploadType === 'Website URL' && (
+            <label className="modal-field">
+              {lang === 'de' ? 'Website-URL' : 'Website URL'}
+              <input
+                type="url"
+                inputMode="url"
+                placeholder="https://"
+                value={uploadDetail}
+                onChange={(e) => setUploadDetail(e.target.value)}
+              />
+            </label>
+          )}
           {uploadType === 'Notes' && (
             <label className="modal-field">
               {lang === 'de' ? 'Notiz' : 'Note'}
               <textarea value={uploadDetail} onChange={(e) => setUploadDetail(e.target.value)} rows={3} />
             </label>
           )}
+          {needsFilePicker(uploadType) && (
+            <UploadDropZone
+              lang={lang}
+              dragOver={uploadDragOver}
+              pickedFile={pickedFile}
+              accept={acceptForUploadType(uploadType)}
+              inputRef={uploadFileRef}
+              onDragOver={(v) => setUploadDragOver(v)}
+              onPick={handleUploadFiles}
+            />
+          )}
           <ModalActions lang={lang} onCancel={() => setUploadModalOpen(false)} onSave={saveUpload} />
         </Modal>
       )}
+
+      {editingNote && (
+        <Modal
+          title={lang === 'de' ? 'Notiz bearbeiten' : 'Edit note'}
+          onClose={() => setEditingNoteId(null)}
+          lang={lang}
+        >
+          <p className="page-desc" style={{ marginBottom: 8 }}>
+            <span className="mono-tag">{typeLabel(editingNote.type, lang)}</span>
+          </p>
+          <label className="modal-field">
+            {t(lang, 'titleLabel')}
+            <input value={editTitle} onChange={(e) => setEditTitle(e.target.value)} />
+          </label>
+          <label className="modal-field">
+            {editingNote.type === 'Website URL'
+              ? lang === 'de'
+                ? 'Website-URL'
+                : 'Website URL'
+              : lang === 'de'
+                ? 'Inhalt'
+                : 'Content'}
+            <textarea value={editDetail} onChange={(e) => setEditDetail(e.target.value)} rows={6} />
+          </label>
+          <ModalActions
+            lang={lang}
+            onCancel={() => setEditingNoteId(null)}
+            onSave={saveNoteEdit}
+          />
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+function UploadDropZone({
+  lang,
+  dragOver,
+  pickedFile,
+  accept,
+  inputRef,
+  onDragOver,
+  onPick,
+}: {
+  lang: AppLang;
+  dragOver: boolean;
+  pickedFile: File | null;
+  accept: string;
+  inputRef: React.RefObject<HTMLInputElement | null>;
+  onDragOver: (over: boolean) => void;
+  onPick: (files: FileList | null) => void;
+}) {
+  return (
+    <div className="upload-drop-wrap">
+      <div
+        className={`dropzone${dragOver ? ' dragover' : ''}`}
+        onDragEnter={(e) => {
+          e.preventDefault();
+          onDragOver(true);
+        }}
+        onDragOver={(e) => {
+          e.preventDefault();
+          onDragOver(true);
+        }}
+        onDragLeave={(e) => {
+          e.preventDefault();
+          if (e.currentTarget.contains(e.relatedTarget as Node)) return;
+          onDragOver(false);
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          onDragOver(false);
+          onPick(e.dataTransfer.files);
+        }}
+        onClick={() => inputRef.current?.click()}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            inputRef.current?.click();
+          }
+        }}
+        role="button"
+        tabIndex={0}
+        aria-label={lang === 'de' ? 'Datei ablegen oder auswählen' : 'Drop or choose a file'}
+      >
+        <p className="dropzone-title">
+          {lang === 'de' ? 'Datei hier ablegen oder tippen' : 'Drop a file here or tap to browse'}
+        </p>
+        <p>
+          {lang === 'de'
+            ? 'PDF, Bilder, Aufnahmen und weitere Dateien'
+            : 'PDF, images, recordings, and other files'}
+        </p>
+        {pickedFile ? <p className="dropzone-file">{pickedFile.name}</p> : null}
+      </div>
+      <input
+        ref={inputRef}
+        className="upload-file-input"
+        type="file"
+        accept={accept}
+        onChange={(e) => {
+          onPick(e.target.files);
+          e.target.value = '';
+        }}
+        tabIndex={-1}
+        aria-hidden
+      />
     </div>
   );
 }

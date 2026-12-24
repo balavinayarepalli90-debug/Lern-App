@@ -88,6 +88,17 @@ export type AppDictKey =
   | "resetAllBtn"
   | "resetWidgetsBtn"
   | "saveGradeBtn"
+  | "saveBtn"
+  | "calSaveBtn"
+  | "gradeCatExam"
+  | "gradeCatOral"
+  | "gradeCatQuiz"
+  | "gradeCatHomework"
+  | "gradeCatCustom"
+  | "gradeValue16"
+  | "gradeValue015"
+  | "folderNameLabel"
+  | "folderCodeLabel"
   | "sbAutohide"
   | "sbDesc"
   | "sbIcons"
@@ -192,6 +203,17 @@ const EXTRA_I18N = {
     "addGradeTitle": "Add grade",
     "addGradeSub": "Stored locally. Updates your weighted average and predicted grade automatically.",
     "saveGradeBtn": "Save grade",
+    "saveBtn": "Save",
+    "calSaveBtn": "Save",
+    "gradeCatExam": "Written exam / LEK · 2.0",
+    "gradeCatOral": "Oral / class · 1.5",
+    "gradeCatQuiz": "Quiz / test · 1.0",
+    "gradeCatHomework": "Homework / project · 0.5",
+    "gradeCatCustom": "Custom weight",
+    "gradeValue16": "Grade (1–6)",
+    "gradeValue015": "Points (0–15)",
+    "folderNameLabel": "Name",
+    "folderCodeLabel": "Code",
     "gradesEmpty": "No grades yet. Tell Zeno in chat or add one here.",
     "overallAvg": "Overall average",
     "totalCredits": "Total credits",
@@ -305,6 +327,17 @@ const EXTRA_I18N = {
     "addGradeTitle": "Note hinzufügen",
     "addGradeSub": "Lokal gespeichert. Aktualisiert Durchschnitt und Prognose automatisch.",
     "saveGradeBtn": "Note speichern",
+    "saveBtn": "Speichern",
+    "calSaveBtn": "Speichern",
+    "gradeCatExam": "Schriftlich / LEK · 2,0",
+    "gradeCatOral": "Mündlich / Klasse · 1,5",
+    "gradeCatQuiz": "Quiz / Test · 1,0",
+    "gradeCatHomework": "Hausaufgabe / Projekt · 0,5",
+    "gradeCatCustom": "Eigenes Gewicht",
+    "gradeValue16": "Note (1–6)",
+    "gradeValue015": "Punkte (0–15)",
+    "folderNameLabel": "Name",
+    "folderCodeLabel": "Kürzel",
     "gradesEmpty": "Noch keine Noten. Sag es Zeno im Chat oder füge hier eine hinzu.",
     "overallAvg": "Gesamtschnitt",
     "totalCredits": "Leistungspunkte gesamt",

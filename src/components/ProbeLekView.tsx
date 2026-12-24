@@ -494,7 +494,11 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
   );
 
   const coherenceReports = examTasks.map((task) => runCoherenceGate(task, []));
-  const allCoherent = coherenceReports.every((r) => r.passed);
+  // Empty exams must never pass the Coherence Gate (Array#every on [] is true).
+  const allCoherent =
+    examTasks.length > 0 &&
+    (exam.durationMinutes ?? 0) > 0 &&
+    coherenceReports.every((r) => r.passed);
 
   const fixableDeductions = examTasks.flatMap((t) => {
     if (isEffectivelyEmptyAnswer(t.studentAnswer)) return [];
@@ -602,6 +606,16 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
   };
 
   const handleStartStrictExam = () => {
+    const tasks = liveExam.tasks ?? [];
+    const minutes = liveExam.durationMinutes ?? 0;
+    if (tasks.length === 0 || minutes <= 0) {
+      setServiceNotice(
+        languageMode === 'de_only'
+          ? 'Strict Exam Mode braucht echte Aufgaben und eine Dauer über 0 Minuten. Bitte zuerst eine Probe-LEK erzeugen.'
+          : 'Strict Exam Mode needs real tasks and a duration above 0 minutes. Generate a Probe-LEK first.'
+      );
+      return;
+    }
     setExamSecondsElapsed(0);
     setTaskSeconds({});
     setSubTab('strict_exam');

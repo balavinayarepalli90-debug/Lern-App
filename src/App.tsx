@@ -1,4 +1,4 @@
-import React, { Suspense, useCallback, useEffect, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Minimize2 } from 'lucide-react';
 import type {
   AccessibilityPrefs,
@@ -65,6 +65,7 @@ import {
 import { LegalFooter } from './components/LegalFooter';
 import type { CloudSyncStatus, CloudUserProfile } from './services/cloudSync';
 import { AUTH_REQUIRED_EVENT, liveAiSignInPromptMessage } from './lib/liveAiAuth';
+import { buildSpickzettelSubjects, loadZenoFolders } from './lib/spickzettelSubjects';
 
 function zenoViewFromMain(view: MainView | null): ZenoView {
   if (view === 'inbox' || view === 'subjects') return 'notes';
@@ -393,15 +394,26 @@ export default function App() {
     return zenoViewFromMain(viewFromPath(window.location.pathname, window.location.hash));
   });
   const [zenoChatActive, setZenoChatActive] = useState(false);
-  const [zenoThreads, setZenoThreads] = useState<{ id: string; title: string }[]>(() => {
+  const [zenoThreads, setZenoThreads] = useState<
+    { id: string; title: string; messages?: Array<{ id: string; role: 'user' | 'zeno'; text: string; mode?: string }> }[]
+  >(() => {
     try {
       const raw = localStorage.getItem('zeno-chat-threads-v1');
-      return raw ? (JSON.parse(raw) as { id: string; title: string }[]) : [];
+      if (!raw) return [];
+      const parsed = JSON.parse(raw) as Array<{
+        id: string;
+        title: string;
+        messages?: Array<{ id: string; role: 'user' | 'zeno'; text: string; mode?: string }>;
+      }>;
+      return Array.isArray(parsed) ? parsed : [];
     } catch {
       return [];
     }
   });
   const [zenoActiveChatId, setZenoActiveChatId] = useState<string | null>(null);
+  const [zenoRestoredTurns, setZenoRestoredTurns] = useState<
+    Array<{ id: string; role: 'user' | 'zeno'; text: string; mode?: string }>
+  >([]);
 
   // Cloud Sync / Auth state (lazy-loaded so Firebase never blocks initial paint)
   const [authReady, setAuthReady] = useState(false);
@@ -763,6 +775,18 @@ export default function App() {
     state.subjects[0] ??
     EMPTY_SUBJECT_PLACEHOLDER;
 
+  const [folderSyncTick, setFolderSyncTick] = useState(0);
+  useEffect(() => {
+    const bump = () => setFolderSyncTick((n) => n + 1);
+    window.addEventListener('zeno-folders-changed', bump);
+    return () => window.removeEventListener('zeno-folders-changed', bump);
+  }, []);
+
+  const spickzettelSubjects = useMemo(() => {
+    void folderSyncTick;
+    return buildSpickzettelSubjects(state.subjects, loadZenoFolders(Boolean(cloudUser)));
+  }, [state.subjects, cloudUser, folderSyncTick]);
+
   const adaptiveMode = deriveAdaptiveMode(state.userProfile.classGrade);
   const survivalModeAuto = shouldAutoTriggerSurvivalMode(activeSubject.upcomingLekDate);
   const survivalModeActive =
@@ -801,6 +825,46 @@ export default function App() {
       }
 
       if (e.key === 'Escape') {
+        if (quickJumpOpen) {
+          setQuickJumpOpen(false);
+          return;
+        }
+        if (spickzettelOpen) {
+          setSpickzettelOpen(false);
+          return;
+        }
+        if (consentOpen) {
+          setConsentOpen(false);
+          return;
+        }
+        if (a11yOpen) {
+          setA11yOpen(false);
+          return;
+        }
+        if (tutorOpen) {
+          setTutorOpen(false);
+          return;
+        }
+        if (scannerOpen) {
+          setScannerOpen(false);
+          return;
+        }
+        if (previewSource) {
+          setPreviewSource(null);
+          return;
+        }
+        if (morningWarmupOpen) {
+          setMorningWarmupOpen(false);
+          return;
+        }
+        if (mobileNavOpen) {
+          setMobileNavOpen(false);
+          return;
+        }
+        if (mobileSourcesOpen) {
+          setMobileSourcesOpen(false);
+          return;
+        }
         if (distractionFree) setDistractionFree(false);
         if (shortcutsOpen) setShortcutsOpen(false);
         return;
@@ -854,7 +918,23 @@ export default function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [state.activeView, activeSubject.flashcards, strictExamLocked, distractionFree, shortcutsOpen]);
+  }, [
+    state.activeView,
+    activeSubject.flashcards,
+    strictExamLocked,
+    distractionFree,
+    shortcutsOpen,
+    quickJumpOpen,
+    spickzettelOpen,
+    consentOpen,
+    a11yOpen,
+    tutorOpen,
+    scannerOpen,
+    previewSource,
+    morningWarmupOpen,
+    mobileNavOpen,
+    mobileSourcesOpen,
+  ]);
 
   // Helper to update the active subject cleanly
   const updateActiveSubject = (updater: (subj: SubjectHub) => SubjectHub) => {
@@ -1965,6 +2045,10 @@ export default function App() {
                   consentResolverRef.current = null;
                   resolve(next);
                 }
+                // Privacy Gate "Continue Local-Only" enters the study desk.
+                if (next.mode === 'guest_local') {
+                  handleSelectView('home');
+                }
               }}
               onOpenLegal={(page) => {
                 setConsentOpen(false);
@@ -2220,6 +2304,9 @@ export default function App() {
               setSpickzettelOpen(false);
               setZenoActiveChatId(id);
               setZenoChatActive(true);
+              const thread = zenoThreads.find((t) => t.id === id);
+              setZenoRestoredTurns(thread?.messages ?? []);
+              setChatResetVersion((n) => n + 1);
               setZenoView('home');
               handleSelectView('home');
             }}
@@ -2227,6 +2314,7 @@ export default function App() {
               setSpickzettelOpen(false);
               setZenoActiveChatId(null);
               setZenoChatActive(false);
+              setZenoRestoredTurns([]);
               setChatResetVersion((n) => n + 1);
               setZenoView('home');
               handleSelectView('home');
@@ -2242,6 +2330,34 @@ export default function App() {
             userDisplayName={cloudUser?.displayName || cloudUser?.email || undefined}
             chatActive={zenoChatActive}
             chatResetKey={chatResetVersion}
+            initialChatTurns={zenoRestoredTurns}
+            allowLiveAi={
+              Boolean(cloudUser) &&
+              Boolean(dsgvoConsent?.allowCloudAi) &&
+              dsgvoConsent?.mode === 'age_16_plus'
+            }
+            onChatTurnsChange={(turns) => {
+              const id = zenoActiveChatId;
+              if (!id) return;
+              setZenoThreads((prev) => {
+                const next = prev.map((t) =>
+                  t.id === id
+                    ? {
+                        ...t,
+                        title: t.title || turns.find((m) => m.role === 'user')?.text.slice(0, 42) || t.title,
+                        messages: turns,
+                      }
+                    : t
+                );
+                try {
+                  localStorage.setItem('zeno-chat-threads-v1', JSON.stringify(next));
+                } catch {
+                  /* ignore */
+                }
+                return next;
+              });
+              setZenoRestoredTurns(turns);
+            }}
             onGradeChange={(g) => {
               setState((prev) => ({
                 ...prev,
@@ -2273,7 +2389,9 @@ export default function App() {
               const id = zenoActiveChatId ?? `chat-${Date.now()}`;
               setZenoActiveChatId(id);
               setZenoThreads((prev) => {
-                const next = prev.some((t) => t.id === id) ? prev : [{ id, title }, ...prev];
+                const next = prev.some((t) => t.id === id)
+                  ? prev
+                  : [{ id, title, messages: [] }, ...prev];
                 try {
                   localStorage.setItem('zeno-chat-threads-v1', JSON.stringify(next));
                 } catch {
@@ -2281,6 +2399,15 @@ export default function App() {
                 }
                 return next;
               });
+              // Live Gemini only when signed in with cloud AI consent.
+              const consent = readDsgvoConsent();
+              const canLive =
+                Boolean(cloudUser) &&
+                Boolean(consent?.allowCloudAi) &&
+                consent?.mode === 'age_16_plus';
+              if (!canLive) {
+                return '';
+              }
               const tutorMode = mode === 'Quick' ? 'quick_answer' : 'guide_me';
               const scoped = loadString(globalSubjectStorageKey(Boolean(cloudUser)), 'ALL');
               const question =
@@ -2371,8 +2498,9 @@ export default function App() {
             <SpickzettelBuilderModal
               open={spickzettelOpen}
               lang={zenoLang}
-              subjects={state.subjects}
+              subjects={spickzettelSubjects}
               activeSubjectId={activeSubject.id}
+              isSignedIn={Boolean(cloudUser)}
               onClose={() => setSpickzettelOpen(false)}
               onOpenFullA4Sheet={() => {
                 setSpickzettelOpen(false);
@@ -2380,6 +2508,33 @@ export default function App() {
                 handleSelectView('daily_flow');
               }}
               onToast={showToast}
+            />
+          </Suspense>
+        )}
+        {quickJumpOpen && !strictExamLocked && (
+          <Suspense fallback={null}>
+            <QuickJumpModal
+              subjects={spickzettelSubjects.length > 0 ? spickzettelSubjects : state.subjects}
+              activeSubject={activeSubject}
+              onSelectSubject={handleSelectSubject}
+              onSelectView={handleSelectView}
+              onJumpToActiveMode={(modeId) => {
+                setActiveLearningMode(modeId);
+                handleSelectView('active_learning');
+              }}
+              onInspectSource={(source, pageNumber) => setPreviewSource({ source, pageNumber })}
+              onClose={() => setQuickJumpOpen(false)}
+            />
+          </Suspense>
+        )}
+        {shortcutsOpen && (
+          <Suspense fallback={null}>
+            <ShortcutsModal
+              onClose={() => setShortcutsOpen(false)}
+              onOpenQuickJump={() => {
+                setShortcutsOpen(false);
+                setQuickJumpOpen(true);
+              }}
             />
           </Suspense>
         )}

@@ -54,6 +54,7 @@ export default function LandingPage({
   onThemeChange,
   onSignIn,
   onCreateAccount,
+  onOpenApp,
   onOpenLegal,
   onOpenPrivacySettings,
 }: LandingPageProps) {
@@ -388,6 +389,9 @@ export default function LandingPage({
                 {theme === 'dark' ? t('themeLight') : t('themeDark')}
               </span>
             </button>
+            <button type="button" className="btn btn-ghost" onClick={onOpenApp}>
+              {t('navOpenApp')}
+            </button>
             <button type="button" className="btn btn-ghost" onClick={() => openAuth('in')}>
               {t('signIn')}
             </button>
@@ -409,7 +413,10 @@ export default function LandingPage({
               <h1 dangerouslySetInnerHTML={{ __html: t('heroTitle') }} />
               <p className="hero-copy">{t('heroCopy')}</p>
               <div className="hero-cta-row">
-                <button type="button" className="btn btn-primary" onClick={() => openAuth('up')}>
+                <button type="button" className="btn btn-primary" onClick={onOpenApp}>
+                  {t('navOpenApp')}
+                </button>
+                <button type="button" className="btn btn-secondary" onClick={() => openAuth('up')}>
                   {t('createAccount')}
                 </button>
                 <a
@@ -1044,7 +1051,7 @@ export default function LandingPage({
             <button
               className="icon-btn"
               type="button"
-              aria-label={t('closeReply')}
+              aria-label={t('closeDialog')}
               style={{ minWidth: 36, minHeight: 36, padding: 0 }}
               onClick={() => setAuthOpen(false)}
             >
@@ -1096,6 +1103,17 @@ export default function LandingPage({
             }}
           >
             {t('googleBtn')}
+          </button>
+          <button
+            className="btn btn-ghost"
+            type="button"
+            style={{ width: '100%', marginTop: 10 }}
+            onClick={() => {
+              setAuthOpen(false);
+              onOpenApp();
+            }}
+          >
+            {t('continueGuest')}
           </button>
           <div className="auth-note">
             <span>{t('authNote')}</span>
