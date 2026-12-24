@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zeno | Impressum</title>
+  <style>
+    :root { --bg:#FFF8F0; --ink:#292524; --muted:#6B655F; --hairline:#EAE2D8; --surface:#fff; }
+    [data-theme="dark"] { --bg:#292524; --ink:#FFF8F0; --muted:#C8BFB5; --hairline:#443E3A; --surface:#332F2D; }
+    body { margin:0; font-family:Georgia,serif; background:var(--bg); color:var(--ink); }
+    main { max-width:680px; margin:0 auto; padding:24px 16px 48px; }
+    a { color:inherit; }
+    .card { background:var(--surface); border:1px solid var(--hairline); border-radius:10px; padding:24px; }
+    .kicker { font-family:ui-monospace,monospace; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+    h1 { font-size:1.75rem; margin:8px 0 16px; }
+    h2 { font-size:1.05rem; margin:20px 0 8px; }
+    p { line-height:1.55; color:var(--muted); }
+    .box { background:var(--bg); border:1px solid var(--hairline); border-radius:6px; padding:14px; }
+    .tabs { display:inline-flex; gap:4px; border:1px solid var(--hairline); border-radius:6px; padding:2px; margin-bottom:16px; }
+    .tabs a { text-decoration:none; padding:10px 12px; border-radius:4px; font-family:system-ui,sans-serif; font-size:12px; }
+    .tabs a.on { background:var(--ink); color:var(--bg); }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="/" id="back">← Back</a></p>
+    <div class="tabs">
+      <a class="on" href="/impressum">Legal Notice (§ 5 DDG)</a>
+      <a href="/datenschutz">Privacy Policy</a>
+    </div>
+    <article class="card" id="en">
+      <div class="kicker">Information pursuant to § 5 DDG</div>
+      <h1>Legal Notice</h1>
+      <h2>Responsible service provider</h2>
+      <p class="box">Operator details (§ 5 DDG) are not published yet. They will appear here once the service operator has been configured.</p>
+      <h2>Responsible for content under § 18 (2) MStV</h2>
+      <p>Not configured yet (see operator notice above).</p>
+      <h2>Disclaimer &amp; educational notice</h2>
+      <p><em>Where German law applies, the German wording of this legal notice is authoritative; the summary below is for convenience only.</em></p>
+      <p>Zeno is a private learning and practice tool for students. Correction suggestions, mock LEK assessments, and study plans do not replace official school grading or assessment.</p>
+    </article>
+    <article class="card" id="de" hidden>
+      <div class="kicker">Angaben gemäß § 5 DDG</div>
+      <h1>Impressum</h1>
+      <h2>Verantwortlicher Anbieter</h2>
+      <p class="box">Betreiberangaben (§ 5 DDG) sind noch nicht veröffentlicht. Sie erscheinen hier, sobald der Diensteanbieter konfiguriert wurde.</p>
+      <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+      <p>Noch nicht konfiguriert (siehe Betreiberangaben oben).</p>
+      <h2>Haftungsausschluss &amp; Bildungshinweis</h2>
+      <p>Zeno ist ein privates Lern- und Übungswerkzeug für Schülerinnen und Schüler. Korrekturvorschläge, Probe-LEK-Bewertungen und Lernpläne ersetzen keine amtliche schulische Leistungsbewertung.</p>
+    </article>
+  </main>
+  <script>
+    try {
+      const lang = localStorage.getItem('zeno-lang') || 'en';
+      const theme = localStorage.getItem('zeno-app-theme') || localStorage.getItem('zeno-theme-pref');
+      if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      if (lang === 'de') {
+        document.documentElement.lang = 'de';
+        document.getElementById('en').hidden = true;
+        document.getElementById('de').hidden = false;
+        document.getElementById('back').textContent = '← Zurück';
+      }
+    } catch (e) {}
+  </script>
+</body>
+</html>

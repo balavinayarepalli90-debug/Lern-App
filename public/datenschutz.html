@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zeno | Datenschutz</title>
+  <style>
+    :root { --bg:#FFF8F0; --ink:#292524; --muted:#6B655F; --hairline:#EAE2D8; --surface:#fff; }
+    [data-theme="dark"] { --bg:#292524; --ink:#FFF8F0; --muted:#C8BFB5; --hairline:#443E3A; --surface:#332F2D; }
+    body { margin:0; font-family:Georgia,serif; background:var(--bg); color:var(--ink); }
+    main { max-width:680px; margin:0 auto; padding:24px 16px 48px; }
+    a { color:inherit; }
+    .card { background:var(--surface); border:1px solid var(--hairline); border-radius:10px; padding:24px; }
+    .kicker { font-family:ui-monospace,monospace; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+    h1 { font-size:1.75rem; margin:8px 0 16px; }
+    h2 { font-size:1.05rem; margin:20px 0 8px; }
+    p { line-height:1.55; color:var(--muted); }
+    .tabs { display:inline-flex; gap:4px; border:1px solid var(--hairline); border-radius:6px; padding:2px; margin-bottom:16px; }
+    .tabs a { text-decoration:none; padding:10px 12px; border-radius:4px; font-family:system-ui,sans-serif; font-size:12px; }
+    .tabs a.on { background:var(--ink); color:var(--bg); }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="/" id="back">← Back</a></p>
+    <div class="tabs">
+      <a href="/impressum" id="tabImp">Legal Notice (§ 5 DDG)</a>
+      <a class="on" href="/datenschutz" id="tabPriv">Privacy Policy</a>
+    </div>
+    <article class="card" id="en">
+      <div class="kicker">GDPR Art. 8, 13 &amp; 14</div>
+      <h1>Privacy Policy</h1>
+      <h2>1. Controller</h2>
+      <p>Operator details for the legal notice are not published yet. They will appear here once the service operator has been configured.</p>
+      <h2>2. Local guest mode</h2>
+      <p>Zeno starts in anonymous guest mode. Notes, schedules, study plans, and upload previews stay in your browser (localStorage / IndexedDB). No tracking cookies or ad networks.</p>
+      <h2>3. Youth protection (Art. 8 GDPR)</h2>
+      <p>For users under 16 in Germany, optional cloud AI needs guardian consent. Without it, local guest mode stays fully usable.</p>
+      <h2>4. Optional cloud AI</h2>
+      <p>After age or guardian consent, subject questions may be sent to the AI endpoint. Sign-in for cross-device sync is optional. Do not enter real names of students, teachers, or schools.</p>
+    </article>
+    <article class="card" id="de" hidden>
+      <div class="kicker">DSGVO Art. 8, 13 &amp; 14</div>
+      <h1>Datenschutzerklärung</h1>
+      <h2>1. Verantwortlicher</h2>
+      <p>Betreiberangaben für das Impressum sind noch nicht veröffentlicht. Sie erscheinen hier, sobald der Diensteanbieter konfiguriert wurde.</p>
+      <h2>2. Lokaler Gast-Modus</h2>
+      <p>Zeno startet im anonymen Gast-Modus. Notizen, Stundenpläne, Lernpläne und Upload-Vorschauen bleiben im Browser (localStorage / IndexedDB). Keine Tracking-Cookies oder Werbenetzwerke.</p>
+      <h2>3. Jugendschutz (Art. 8 DSGVO)</h2>
+      <p>Für Jugendliche unter 16 Jahren in Deutschland braucht optionale Cloud-KI die Einwilligung der Erziehungsberechtigten. Ohne sie bleibt der lokale Gast-Modus voll nutzbar.</p>
+      <h2>4. Optionale Cloud-KI</h2>
+      <p>Nach Alters- bzw. Elterneinwilligung können fachliche Fragen an den KI-Endpunkt gehen. Anmeldung zur geräteübergreifenden Sicherung ist freiwillig. Bitte keine Klarnamen von Schülerinnen, Schülern, Lehrkräften oder Schulen eingeben.</p>
+    </article>
+  </main>
+  <script>
+    try {
+      const lang = localStorage.getItem('zeno-lang') || 'en';
+      const theme = localStorage.getItem('zeno-app-theme') || localStorage.getItem('zeno-theme-pref');
+      if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      if (lang === 'de') {
+        document.documentElement.lang = 'de';
+        document.getElementById('en').hidden = true;
+        document.getElementById('de').hidden = false;
+        document.getElementById('back').textContent = '← Zurück';
+        document.getElementById('tabImp').textContent = 'Impressum (§ 5 DDG)';
+        document.getElementById('tabPriv').textContent = 'Datenschutz';
+      }
+    } catch (e) {}
+  </script>
+</body>
+</html>

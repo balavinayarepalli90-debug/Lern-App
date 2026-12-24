@@ -86,9 +86,11 @@ function loadFirebaseWebConfig(): Record<string, unknown> | null {
 
 function resolveClientIndexHtml(): string | null {
   return firstExistingPath([
+    path.join(process.cwd(), 'companion', 'index.html'),
     path.join(process.cwd(), 'public', 'index.html'),
     path.join(process.cwd(), 'dist', 'index.html'),
     path.join(__dirname, 'index.html'),
+    path.join(__dirname, '..', 'companion', 'index.html'),
     path.join(__dirname, '..', 'public', 'index.html'),
     path.join(__dirname, '..', 'dist', 'index.html'),
   ]);
@@ -468,11 +470,19 @@ function createApp() {
       process.env.ALLOW_AISTUDIO_FRAME === '1'
         ? "frame-ancestors 'self' https://aistudio.google.com https://*.ai.studio"
         : "frame-ancestors 'none'";
+    // Companion shell loads Firebase Auth CDN, Tailwind/Lucide for Probe-LEK iframe, and Google Fonts.
+    const scriptSrc = isProd
+      ? "script-src 'self' 'unsafe-inline' https://apis.google.com https://www.gstatic.com https://cdn.tailwindcss.com https://unpkg.com"
+      : "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://apis.google.com https://www.gstatic.com https://cdn.tailwindcss.com https://unpkg.com";
+    const styleSrc =
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.tailwindcss.com";
+    const fontSrc = "font-src 'self' data: https://fonts.gstatic.com";
+    const connectSrc = isProd
+      ? "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.gstatic.com"
+      : "connect-src 'self' ws: wss: https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.gstatic.com";
     res.setHeader(
       'Content-Security-Policy',
-      isProd
-        ? `default-src 'self'; script-src 'self' 'unsafe-inline' https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.googleusercontent.com; media-src 'self' blob:; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; object-src 'none'; base-uri 'self'; ${frameAncestors}; form-action 'self'`
-        : `default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.googleusercontent.com; media-src 'self' blob:; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; connect-src 'self' ws: wss: https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; object-src 'none'; base-uri 'self'; ${frameAncestors}; form-action 'self'`
+      `default-src 'self'; ${scriptSrc}; ${styleSrc}; ${fontSrc}; img-src 'self' data: blob: https://*.googleusercontent.com; media-src 'self' blob:; frame-src 'self' blob: data: https://*.firebaseapp.com https://accounts.google.com; worker-src 'self' blob:; ${connectSrc}; object-src 'none'; base-uri 'self'; ${frameAncestors}; form-action 'self'`
     );
     if (process.env.ALLOW_AISTUDIO_FRAME !== '1') {
       res.setHeader('X-Frame-Options', 'DENY');
@@ -1320,6 +1330,27 @@ function attachSpaFallback(app: express.Express) {
       })
     );
   }
+  app.get(['/impressum', '/impressum/'], (req, res, next) => {
+    for (const dir of resolveClientStaticDirs()) {
+      const file = path.join(dir, 'impressum.html');
+      if (fs.existsSync(file)) {
+        res.sendFile(file);
+        return;
+      }
+    }
+    next();
+  });
+  app.get(['/datenschutz', '/datenschutz/'], (req, res, next) => {
+    for (const dir of resolveClientStaticDirs()) {
+      const file = path.join(dir, 'datenschutz.html');
+      if (fs.existsSync(file)) {
+        res.sendFile(file);
+        return;
+      }
+    }
+    next();
+  });
+
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api/')) {
       next();
@@ -1365,6 +1396,35 @@ if (!isLocalDev) {
 }
 
 async function bootLocal() {
+  // Prefer the unified companion shell over the legacy React SPA for HTML routes.
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    if (req.path.startsWith('/api/')) return next();
+    const cwd = process.cwd();
+    if (req.path === '/companion-bridge.js') {
+      const bridge = path.join(cwd, 'companion', 'companion-bridge.js');
+      if (fs.existsSync(bridge)) return res.sendFile(bridge);
+    }
+    if (req.path === '/impressum' || req.path === '/impressum/') {
+      const file = path.join(cwd, 'companion', 'impressum.html');
+      if (fs.existsSync(file)) return res.sendFile(file);
+    }
+    if (req.path === '/datenschutz' || req.path === '/datenschutz/') {
+      const file = path.join(cwd, 'companion', 'datenschutz.html');
+      if (fs.existsSync(file)) return res.sendFile(file);
+    }
+    if (
+      req.path === '/' ||
+      req.path === '/app' ||
+      req.path.startsWith('/app/') ||
+      req.path === '/index.html'
+    ) {
+      const companion = path.join(cwd, 'companion', 'index.html');
+      if (fs.existsSync(companion)) return res.sendFile(companion);
+    }
+    return next();
+  });
+
   if (isLocalDev) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
