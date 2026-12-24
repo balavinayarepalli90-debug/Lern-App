@@ -1,6 +1,6 @@
 /**
- * Bundle the Express server into one Node ESM file so the published host can
- * run that entry without resolving sibling TypeScript sources.
+ * Bundle the Express server into dist/server.mjs so the published host can
+ * import it from the thin root server.js without resolving TypeScript sources.
  */
 import fs from 'fs';
 import path from 'path';
@@ -32,24 +32,15 @@ const embedSource = [
 ].join('\n');
 fs.writeFileSync(path.join(root, 'src', 'serverEmbed.ts'), embedSource);
 
-const shared = {
+await esbuild.build({
   entryPoints: [path.join(root, 'lernheftServer.ts')],
   bundle: true,
   platform: 'node',
   format: 'esm',
   packages: 'external',
   external: ['vite'],
-  logLevel: 'info',
-};
-
-await esbuild.build({
-  ...shared,
   outfile: path.join(root, 'dist', 'server.mjs'),
+  logLevel: 'info',
 });
 
-await esbuild.build({
-  ...shared,
-  outfile: path.join(root, 'server.js'),
-});
-
-console.log('Bundled Express server for local start and host function entry.');
+console.log('Bundled Express server into dist/server.mjs for host entry server.js.');

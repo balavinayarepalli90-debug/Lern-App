@@ -127,6 +127,7 @@ function isServerlessHost(): boolean {
 }
 
 function isCliEntry(): boolean {
+  if (isServerlessHost()) return false;
   const entry = process.argv[1];
   if (!entry) return false;
   try {
@@ -134,7 +135,10 @@ function isCliEntry(): boolean {
     const self = path.resolve(__filename);
     if (resolvedEntry === self) return true;
     const stripExt = (filePath: string) => filePath.replace(/\.(mjs|cjs|js|ts)$/i, '');
-    return stripExt(resolvedEntry) === stripExt(self);
+    if (stripExt(resolvedEntry) === stripExt(self)) return true;
+    // Thin root server.js re-exports dist/server.mjs on the host and locally.
+    const entryName = path.basename(stripExt(resolvedEntry)).toLowerCase();
+    return entryName === 'server' || entryName === 'lernheftserver';
   } catch {
     return false;
   }
@@ -1294,13 +1298,36 @@ Detect subjectId, concise topic title, docType (board_scan | worksheet | graded_
   return app;
 }
 
+function isStaticAssetPath(requestPath: string): boolean {
+  if (requestPath.startsWith('/assets/')) return true;
+  return /\.(?:js|mjs|cjs|css|map|json|webmanifest|svg|png|jpe?g|gif|webp|ico|woff2?|ttf|eot|txt|pdf)$/i.test(
+    requestPath
+  );
+}
+
 function attachSpaFallback(app: express.Express) {
   for (const staticDir of resolveClientStaticDirs()) {
-    app.use(express.static(staticDir, { index: false, fallthrough: true }));
+    app.use(
+      express.static(staticDir, {
+        index: false,
+        fallthrough: true,
+        // Hashed Vite assets can be cached hard; HTML must stay fresh.
+        setHeaders(res, filePath) {
+          if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          }
+        },
+      })
+    );
   }
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api/')) {
       next();
+      return;
+    }
+    // Missing JS/CSS/fonts must 404 — never return index.html as an asset.
+    if (isStaticAssetPath(req.path)) {
+      res.status(404).type('text').send('Not found');
       return;
     }
     const indexHtml = resolveClientIndexHtml();

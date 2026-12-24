@@ -9,7 +9,7 @@
   },
   "rewrites": [
     {
-      "source": "/((?!api/).*)",
+      "source": "/((?!api/|assets/)(?!.*\\.[A-Za-z0-9]{1,8}$).*)",
       "destination": "/index.html"
     }
   ],
