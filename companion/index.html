@@ -18062,7 +18062,10 @@
   }
   html[data-ui-theme="dark"] .bg-cream,
   html[data-ui-theme="dark"] .bg-white,
-  html[data-ui-theme="dark"] .bg-sheet {
+  html[data-ui-theme="dark"] .bg-sheet,
+  html[data-ui-theme="dark"] [class*="bg-cream"],
+  html[data-ui-theme="dark"] [class*="bg-sheet"],
+  html[data-ui-theme="dark"] [class*="bg-white"] {
     background-color: #24201E !important;
     color: #F5F0EA !important;
   }
@@ -18070,6 +18073,7 @@
   html[data-ui-theme="dark"] #app,
   html[data-ui-theme="dark"] main,
   html[data-ui-theme="dark"] .bg-cream,
+  html[data-ui-theme="dark"] [class*="bg-cream"],
   html[data-ui-theme="dark"] .bg-paper,
   html[data-ui-theme="dark"] .paper-sheet,
   html[data-ui-theme="dark"] .paper-page,
@@ -18143,6 +18147,19 @@
     background: #1C1917 !important;
     border-color: #443D38 !important;
   }
+  .zeno-rubric-panel {
+    background: rgba(239, 233, 225, 0.8);
+    color: #1E1C19;
+  }
+  html[data-ui-theme="dark"] .zeno-rubric-panel {
+    background: #2F2A27 !important;
+    color: #F5F0EA !important;
+    border-color: #4A423C !important;
+  }
+  html[data-ui-theme="dark"] .zeno-rubric-panel .text-ink,
+  html[data-ui-theme="dark"] .zeno-rubric-panel .text-inkSoft {
+    color: #F5F0EA !important;
+  }
   html[data-ui-theme="dark"] .zeno-mistake-actions button[data-pl-action="miniquiz"] {
     color: #FF947E !important;
     border-color: rgba(240, 100, 73, 0.5) !important;
@@ -18152,6 +18169,12 @@
     color: #6CD0B7 !important;
     border-color: rgba(94, 194, 169, 0.45) !important;
     background: rgba(59, 125, 109, 0.18) !important;
+  }
+  @media print {
+    .zeno-rubric-panel {
+      background: #F7F1E8 !important;
+      color: #1E1C19 !important;
+    }
   }
   @media print {
     html,
@@ -19247,7 +19270,7 @@
                   ${rubricOpen ? '▾' : '▸'} ${t('rubricToggle')}
                 </button>
                 ${rubricOpen ? `
-                  <div class="mt-2 p-3 bg-cream/80 border border-line text-xs flex flex-col gap-2">
+                  <div class="mt-2 p-3 zeno-rubric-panel border border-line text-xs flex flex-col gap-2">
                     <div>
                       <span class="font-mono text-[10px] uppercase text-sage font-semibold">Musterlösung:</span>
                       <div class="text-ink mt-0.5 whitespace-pre-line leading-relaxed">${tk.model}</div>
@@ -22771,9 +22794,19 @@ document.addEventListener('click', function(e) {
     border-color: rgba(245, 240, 234, 0.28) !important;
     color: #F5F0EA !important;
   }
-  body.ui-dark .sticky-badge {
+  body.ui-dark .sticky-badge,
+  body.ui-dark .sticky-card .sticky-badge,
+  body.ui-dark article.sticky-card .sticky-badge {
     color: #FFB4A2 !important;
     background: rgba(240, 100, 73, 0.22) !important;
+  }
+  body.ui-dark .sticky-card .sticky-title,
+  body.ui-dark .sticky-card .sticky-lines,
+  body.ui-dark .sticky-card .sticky-lines li,
+  body.ui-dark article.sticky-card .sticky-title,
+  body.ui-dark article.sticky-card .sticky-lines,
+  body.ui-dark article.sticky-card .sticky-lines li {
+    color: #F5F0EA !important;
   }
   body.ui-dark .sticky-editor {
     background: rgba(255, 248, 240, 0.06) !important;
