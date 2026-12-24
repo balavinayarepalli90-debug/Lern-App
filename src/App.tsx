@@ -809,21 +809,7 @@ export default function App() {
         return;
       }
 
-      const target = e.target as HTMLElement | null;
-      const isTyping =
-        target &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.tagName === 'SELECT' ||
-          target.isContentEditable);
-      if (isTyping || e.metaKey || e.ctrlKey || e.altKey) return;
-
-      if (e.key === '?') {
-        e.preventDefault();
-        setShortcutsOpen((o) => !o);
-        return;
-      }
-
+      // Escape closes overlays even while focus is in an input/textarea (BUG-20).
       if (e.key === 'Escape') {
         if (quickJumpOpen) {
           setQuickJumpOpen(false);
@@ -865,8 +851,29 @@ export default function App() {
           setMobileSourcesOpen(false);
           return;
         }
-        if (distractionFree) setDistractionFree(false);
-        if (shortcutsOpen) setShortcutsOpen(false);
+        if (distractionFree) {
+          setDistractionFree(false);
+          return;
+        }
+        if (shortcutsOpen) {
+          setShortcutsOpen(false);
+          return;
+        }
+        return;
+      }
+
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable);
+      if (isTyping || e.metaKey || e.ctrlKey || e.altKey) return;
+
+      if (e.key === '?') {
+        e.preventDefault();
+        setShortcutsOpen((o) => !o);
         return;
       }
 

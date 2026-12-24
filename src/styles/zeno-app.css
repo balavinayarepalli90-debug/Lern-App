@@ -4597,15 +4597,78 @@
       width: 100%;
       max-width: none;
       padding: 12px 0 48px;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
     .probe-lek-root {
       width: 100%;
       box-sizing: border-box;
+      overflow: visible;
+      /* Keep sheet chrome clear of main overflow-x clipping */
+      padding-left: max(12px, 0.75rem);
+      padding-right: max(12px, 0.75rem);
     }
     .probe-lek-toolbar {
       position: relative;
       z-index: 2;
+    }
+    .probe-lek-sheet-chrome {
+      overflow: visible;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .probe-lek-sheet-toggle {
+      display: inline-flex;
+      flex-wrap: wrap;
+      width: max-content;
+      max-width: 100%;
+      box-sizing: border-box;
+      overflow: visible;
+      position: relative;
+      z-index: 1;
+      padding: 4px;
+      gap: 4px;
+    }
+    .probe-lek-sheet-toggle button {
+      box-sizing: border-box;
+      position: relative;
+      padding: 8px 14px !important;
+      line-height: 1.25;
+      overflow: visible;
+      text-overflow: clip;
+      white-space: nowrap;
+    }
+
+    /* Settings Track: keep Gymnasium / Realschule / Comprehensive fully visible */
+    .settings-track-segmented {
+      display: flex;
+      flex-wrap: wrap;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    .settings-track-segmented button {
+      flex: 1 1 auto;
+      white-space: nowrap;
+      min-width: 0;
+      padding: 0 10px;
+    }
+    @media (max-width: 768px) {
+      .settings-track-segmented button {
+        flex: 1 1 calc(33.33% - 4px);
+        font-size: 0.72rem;
+        padding: 0 6px;
+      }
+    }
+    @media (max-width: 420px) {
+      .settings-track-segmented {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .settings-track-segmented button {
+        flex: 1 1 auto;
+        width: 100%;
+        font-size: 0.8rem;
+      }
     }
     .probe-lek-grade-actions {
       display: flex;

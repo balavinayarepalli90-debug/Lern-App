@@ -664,8 +664,20 @@ function Modal({
   onClose: () => void;
   lang: AppLang;
 }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [onClose]);
+
   return (
-    <div className="modal open" role="dialog" aria-modal>
+    <div className="modal open" role="dialog" aria-modal="true">
       <div className="modal-backdrop" onClick={onClose} aria-hidden />
       <div className="modal-card">
         <div className="modal-head">

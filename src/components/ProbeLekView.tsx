@@ -951,11 +951,15 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
             {/* LEFT: WORLD B EXAM PAPER SHEET */}
             <div className="lg:col-span-8 space-y-3">
               <div className="no-print probe-lek-sheet-chrome space-y-2">
-                <div className="inline-flex flex-wrap gap-1 rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-0.5 text-xs">
+                <div
+                  className="probe-lek-sheet-toggle flex flex-wrap gap-1 rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-1 text-xs"
+                  role="group"
+                  aria-label="Sheet view mode"
+                >
                   <button
                     type="button"
                     onClick={() => setSheetViewMode('clean')}
-                    className={`px-3 py-1.5 rounded font-medium ${
+                    className={`px-3 py-1.5 rounded font-medium shrink-0 ${
                       sheetViewMode === 'clean'
                         ? 'bg-[#292524] text-white dark:bg-[#FFF8F0] dark:text-[#292524]'
                         : 'text-[#6B655F] dark:text-[#C8BFB5]'
@@ -966,7 +970,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setSheetViewMode('raw_photo')}
-                    className={`px-3 py-1.5 rounded font-medium ${
+                    className={`px-3 py-1.5 rounded font-medium shrink-0 ${
                       sheetViewMode === 'raw_photo'
                         ? 'bg-[#292524] text-white dark:bg-[#FFF8F0] dark:text-[#292524]'
                         : 'text-[#6B655F] dark:text-[#C8BFB5]'

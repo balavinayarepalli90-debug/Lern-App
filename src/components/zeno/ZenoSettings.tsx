@@ -221,7 +221,7 @@ export function ZenoSettings({
             <p className="page-kicker" style={{ marginTop: 16 }}>
               {lang === 'de' ? 'Schulform' : 'Track'}
             </p>
-            <div className="segmented">
+            <div className="segmented settings-track-segmented" role="group" aria-label={lang === 'de' ? 'Schulform' : 'Track'}>
               {TRACKS.map((tr) => (
                 <button
                   key={tr.id}
