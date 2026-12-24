@@ -2337,18 +2337,26 @@ export default function App() {
               dsgvoConsent?.mode === 'age_16_plus'
             }
             onChatTurnsChange={(turns) => {
-              const id = zenoActiveChatId;
-              if (!id) return;
+              if (turns.length === 0) return;
+              const id = zenoActiveChatId ?? `chat-${Date.now()}`;
+              if (!zenoActiveChatId) setZenoActiveChatId(id);
+              setZenoChatActive(true);
+              const title =
+                turns.find((m) => m.role === 'user')?.text.slice(0, 42) ||
+                (zenoLang === 'de' ? 'Chat' : 'Chat');
               setZenoThreads((prev) => {
-                const next = prev.map((t) =>
-                  t.id === id
-                    ? {
-                        ...t,
-                        title: t.title || turns.find((m) => m.role === 'user')?.text.slice(0, 42) || t.title,
-                        messages: turns,
-                      }
-                    : t
-                );
+                const exists = prev.some((t) => t.id === id);
+                const next = exists
+                  ? prev.map((t) =>
+                      t.id === id
+                        ? {
+                            ...t,
+                            title: t.title || title,
+                            messages: turns,
+                          }
+                        : t
+                    )
+                  : [{ id, title, messages: turns }, ...prev];
                 try {
                   localStorage.setItem('zeno-chat-threads-v1', JSON.stringify(next));
                 } catch {
