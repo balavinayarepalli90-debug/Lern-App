@@ -4533,41 +4533,49 @@
     }
 
     /* Settings Features: stack label + segmented control cleanly at tablet/phone */
-    .settings-feature-row {
+    .settings-feature-row.feature-row {
       align-items: flex-start;
       flex-wrap: wrap;
-      gap: 10px 16px;
+      gap: 8px 14px;
+      min-height: 0;
+      padding: 12px 4px;
     }
     .settings-feature-row .feature-info {
-      flex: 1 1 180px;
+      flex: 1 1 160px;
       min-width: 0;
+      max-width: 100%;
     }
     .settings-feature-row .feature-desc {
       margin: 2px 0 0;
       line-height: 1.35;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
     }
     .settings-feature-row .feature-segmented {
-      flex: 0 1 auto;
+      flex: 0 0 auto;
       max-width: 100%;
-      flex-wrap: wrap;
+      display: inline-flex;
+      flex-wrap: nowrap;
     }
     .settings-feature-row .feature-segmented button {
-      flex: 0 1 auto;
+      flex: 0 0 auto;
       white-space: nowrap;
       padding: 0 10px;
       min-height: 36px;
     }
 
     @media (max-width: 768px) {
-      .settings-feature-row {
+      .settings-feature-row.feature-row {
         flex-direction: column;
         align-items: stretch;
         gap: 8px;
       }
+      .settings-feature-row .feature-info {
+        flex: 0 0 auto;
+      }
       .settings-feature-row .feature-segmented {
         display: flex;
         width: 100%;
+        box-sizing: border-box;
       }
       .settings-feature-row .feature-segmented button {
         flex: 1 1 0;
@@ -4603,10 +4611,12 @@
       display: flex;
       flex-direction: column;
       align-items: stretch;
-      gap: 12px;
+      gap: 16px;
     }
     .probe-lek-scratchpad {
-      margin-top: 4px;
+      margin-top: 8px;
+      padding-top: 12px;
+      border-top: 1px solid #EAE2D8;
     }
 
     @media (max-width: 768px) {

@@ -951,7 +951,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
             {/* LEFT: WORLD B EXAM PAPER SHEET */}
             <div className="lg:col-span-8 space-y-3">
               <div className="no-print probe-lek-sheet-chrome space-y-2">
-                <div className="inline-flex flex-wrap rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-0.5 text-xs">
+                <div className="inline-flex flex-wrap gap-1 rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-0.5 text-xs">
                   <button
                     type="button"
                     onClick={() => setSheetViewMode('clean')}
@@ -972,7 +972,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                         : 'text-[#6B655F] dark:text-[#C8BFB5]'
                     }`}
                   >
-                    Raw Photo + Red Margin Pins
+                    Raw Photo + Pins
                   </button>
                 </div>
 
@@ -1134,18 +1134,17 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                         >
                           <div className="flex items-start justify-between gap-4">
                             <div className="space-y-1.5 flex-1">
-                              <div className="font-serif text-[15px] text-[#292524] leading-relaxed">
-                                <span className="font-bold mr-1.5">
+                              <div className="font-serif text-[15px] text-[#292524] leading-relaxed flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                                <span className="font-bold shrink-0">
                                   Aufgabe {task.aufgabeId}:
                                 </span>
                                 <span
                                   title={`${task.operator}: ${opGuide.fullPointTipEn}`}
-                                  className="inline-block font-mono text-xs font-semibold px-1.5 py-0.5 mr-2 rounded border border-[#292524]/30 bg-[#FFF8F0] text-[#292524] align-baseline"
+                                  className="inline-block font-mono text-xs font-semibold px-1.5 py-0.5 rounded border border-[#292524]/30 bg-[#FFF8F0] text-[#292524] align-baseline shrink-0"
                                 >
                                   {task.operator}
                                 </span>
-                                <span>
-                                  {' '}
+                                <span className="min-w-0">
                                   {promptBodyWithoutOperator(task.promptDe, task.operator)}
                                 </span>
                               </div>
@@ -1992,13 +1991,12 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="space-y-1">
-                      <p className="font-serif text-sm text-[#292524] leading-relaxed">
-                        <span className="font-bold mr-1.5">Aufgabe {task.aufgabeId}:</span>
-                        <span className="inline-block font-mono text-xs font-semibold px-1.5 py-0.5 mr-2 rounded border border-[#292524]/30 bg-[#FFF8F0] text-[#292524] align-baseline">
+                      <p className="font-serif text-sm text-[#292524] leading-relaxed flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                        <span className="font-bold shrink-0">Aufgabe {task.aufgabeId}:</span>
+                        <span className="inline-block font-mono text-xs font-semibold px-1.5 py-0.5 rounded border border-[#292524]/30 bg-[#FFF8F0] text-[#292524] align-baseline shrink-0">
                           {task.operator}
                         </span>
-                        <span>
-                          {' '}
+                        <span className="min-w-0">
                           {promptBodyWithoutOperator(task.promptDe, task.operator)}
                         </span>
                       </p>
