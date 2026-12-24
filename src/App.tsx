@@ -3120,8 +3120,9 @@ export default function App() {
           <SpickzettelBuilderModal
             open={spickzettelOpen}
             lang={zenoLang}
-            subjects={state.subjects}
+            subjects={spickzettelSubjects}
             activeSubjectId={activeSubject.id}
+            isSignedIn={Boolean(cloudUser)}
             onClose={() => setSpickzettelOpen(false)}
             onOpenFullA4Sheet={() => {
               setSpickzettelOpen(false);
