@@ -11,6 +11,7 @@ import {
   zenoKeys,
 } from '../../lib/zenoStorage';
 import type { ZenoFolder } from './types';
+import { STARTER_QUIZ_BANK, quizzesFromNotes, type StarterQuizQ } from '../../lib/starterQuizBank';
 
 interface UserQuizQ {
   id: string;
@@ -20,7 +21,32 @@ interface UserQuizQ {
   correct: number;
   hint: Record<AppLang, string>;
   explain: Record<AppLang, string>;
-  source: 'user';
+  source: 'user' | 'starter';
+}
+
+function ensurePlayablePool(isSignedIn: boolean, subject: string): UserQuizQ[] {
+  const existing = loadUserQuizzes();
+  if (existing.length > 0) return existing;
+  const uploads = loadJSON<Array<{ id?: string; title?: string; detail?: string; subject?: string }>>(
+    uploadsStorageKey(isSignedIn),
+    []
+  );
+  const fromNotes = quizzesFromNotes(Array.isArray(uploads) ? uploads : []).map((q) => ({
+    ...q,
+    source: 'starter' as const,
+  }));
+  const bank: StarterQuizQ[] =
+    fromNotes.length > 0
+      ? fromNotes
+      : STARTER_QUIZ_BANK.filter(
+          (q) => subject === 'ALL' || q.subj === subject || q.subj.startsWith(subject.slice(0, 3))
+        );
+  const seeded = (bank.length > 0 ? bank : STARTER_QUIZ_BANK).map((q) => ({
+    ...q,
+    source: 'starter' as const,
+  })) as UserQuizQ[];
+  saveJSON('zeno-user-quizzes-v1', seeded);
+  return seeded;
 }
 
 function fisherYates<T>(arr: T[]): T[] {
@@ -95,7 +121,7 @@ export function ZenoQuizzes({ lang, globalSubject = 'ALL', isSignedIn = false }:
   const [answered, setAnswered] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [pose, setPose] = useState<'idle' | 'thinking' | 'nailed' | 'hint'>('thinking');
-  const [userQuizzes] = useState<UserQuizQ[]>(() => loadUserQuizzes());
+  const [userQuizzes, setUserQuizzes] = useState<UserQuizQ[]>(() => loadUserQuizzes());
   const [hasMaterial] = useState(() => hasStudyMaterial(isSignedIn));
   const [target, setTarget] = useState(() =>
     loadString('zeno-prep-target-v1', globalSubject === 'ALL' ? 'ALL' : globalSubject)
@@ -140,6 +166,15 @@ export function ZenoQuizzes({ lang, globalSubject = 'ALL', isSignedIn = false }:
     const next = [...checklist];
     next[i] = !next[i];
     persistChecks(next);
+  };
+
+  const startPrepQuiz = (stepIndex: number) => {
+    const pool = ensurePlayablePool(isSignedIn, target === 'ALL' ? globalSubject : target);
+    setUserQuizzes(pool);
+    setSelected(null);
+    setPose('thinking');
+    setIndex(stepIndex % Math.max(pool.length, 1));
+    setMode('practice');
   };
 
   const pick = (optIdx: number) => {
@@ -340,11 +375,8 @@ export function ZenoQuizzes({ lang, globalSubject = 'ALL', isSignedIn = false }:
                   </label>
                   <button
                     type="button"
-                    className="btn"
-                    onClick={() => {
-                      setMode('practice');
-                      setIndex(i);
-                    }}
+                    className="btn btn-primary"
+                    onClick={() => startPrepQuiz(i)}
                   >
                     {t(lang, 'prepStartBtn')}
                   </button>

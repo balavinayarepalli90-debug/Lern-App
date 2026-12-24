@@ -1,12 +1,19 @@
-import 'dotenv/config';
+import { createRequire } from 'node:module';
 import fs from 'fs';
 import express from 'express';
 import compression from 'compression';
 import path from 'path';
 import { fileURLToPath } from 'url';
+
+try {
+  createRequire(import.meta.url)('dotenv').config();
+} catch {
+  // Published hosts inject secrets as environment variables.
+}
 import { GoogleGenAI } from '@google/genai';
 import { getLocalEncyclopediaReferences, runLocalEncyclopediaCrossCheck } from './src/lib/encyclopediaCrossCheck';
 import { createGeminiRouteGuard } from './src/lib/geminiRouteGuard';
+import { EMBEDDED_INDEX_HTML } from './src/serverEmbed';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -47,25 +54,96 @@ function getAudioGeminiClient(): GoogleGenAI | null {
   return sharedAudioAi;
 }
 
-function loadFirebaseWebConfig(): Record<string, unknown> | null {
-  const candidates = [
-    path.join(process.cwd(), 'firebase-applet-config.json'),
-    path.join(__dirname, 'firebase-applet-config.json'),
-    path.join(__dirname, '..', 'firebase-applet-config.json'),
-  ];
+function firstExistingPath(candidates: string[]): string | null {
   for (const filePath of candidates) {
     try {
-      if (fs.existsSync(filePath)) {
-        const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-        if (parsed && typeof parsed.apiKey === 'string' && typeof parsed.projectId === 'string') {
-          return parsed;
-        }
-      }
+      if (filePath && fs.existsSync(filePath)) return filePath;
     } catch {
       // Ignore unreadable candidate
     }
   }
   return null;
+}
+
+function loadFirebaseWebConfig(): Record<string, unknown> | null {
+  const filePath = firstExistingPath([
+    path.join(process.cwd(), 'firebase-applet-config.json'),
+    path.join(__dirname, 'firebase-applet-config.json'),
+    path.join(__dirname, '..', 'firebase-applet-config.json'),
+    path.join(process.cwd(), 'dist', 'firebase-applet-config.json'),
+  ]);
+  if (!filePath) return null;
+  try {
+    const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    if (parsed && typeof parsed.apiKey === 'string' && typeof parsed.projectId === 'string') {
+      return parsed;
+    }
+  } catch {
+    // Ignore unreadable config
+  }
+  return null;
+}
+
+function resolveClientIndexHtml(): string | null {
+  return firstExistingPath([
+    path.join(process.cwd(), 'companion', 'index.html'),
+    path.join(process.cwd(), 'public', 'index.html'),
+    path.join(process.cwd(), 'dist', 'index.html'),
+    path.join(__dirname, 'index.html'),
+    path.join(__dirname, '..', 'companion', 'index.html'),
+    path.join(__dirname, '..', 'public', 'index.html'),
+    path.join(__dirname, '..', 'dist', 'index.html'),
+  ]);
+}
+
+function resolveClientStaticDirs(): string[] {
+  const dirs = [
+    path.join(process.cwd(), 'public'),
+    path.join(process.cwd(), 'dist'),
+    __dirname,
+    path.join(__dirname, '..', 'public'),
+    path.join(__dirname, '..', 'dist'),
+  ];
+  const seen = new Set<string>();
+  const existing: string[] = [];
+  for (const dir of dirs) {
+    try {
+      const resolved = path.resolve(dir);
+      if (seen.has(resolved) || !fs.existsSync(resolved)) continue;
+      seen.add(resolved);
+      existing.push(resolved);
+    } catch {
+      // Ignore missing dir
+    }
+  }
+  return existing;
+}
+
+function isServerlessHost(): boolean {
+  return Boolean(
+    process.env.VERCEL ||
+      process.env.AWS_LAMBDA_FUNCTION_NAME ||
+      process.env.CURSOR_APP_ID ||
+      process.env.NOW_REGION
+  );
+}
+
+function isCliEntry(): boolean {
+  if (isServerlessHost()) return false;
+  const entry = process.argv[1];
+  if (!entry) return false;
+  try {
+    const resolvedEntry = path.resolve(entry);
+    const self = path.resolve(__filename);
+    if (resolvedEntry === self) return true;
+    const stripExt = (filePath: string) => filePath.replace(/\.(mjs|cjs|js|ts)$/i, '');
+    if (stripExt(resolvedEntry) === stripExt(self)) return true;
+    // Thin root server.js re-exports dist/server.mjs on the host and locally.
+    const entryName = path.basename(stripExt(resolvedEntry)).toLowerCase();
+    return entryName === 'server' || entryName === 'lernheftserver';
+  } catch {
+    return false;
+  }
 }
 
 async function withRetry<T>(fn: () => Promise<T>, maxRetries = 2): Promise<T> {
@@ -382,7 +460,7 @@ function buildLocalTutorReply(params: {
   };
 }
 
-async function startServer() {
+function createApp() {
   const app = express();
   app.disable('x-powered-by');
   app.use(compression());
@@ -392,11 +470,19 @@ async function startServer() {
       process.env.ALLOW_AISTUDIO_FRAME === '1'
         ? "frame-ancestors 'self' https://aistudio.google.com https://*.ai.studio"
         : "frame-ancestors 'none'";
+    // Companion shell loads Firebase Auth CDN, Tailwind/Lucide for Probe-LEK iframe, and Google Fonts.
+    const scriptSrc = isProd
+      ? "script-src 'self' 'unsafe-inline' https://apis.google.com https://www.gstatic.com https://cdn.tailwindcss.com https://unpkg.com"
+      : "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://apis.google.com https://www.gstatic.com https://cdn.tailwindcss.com https://unpkg.com";
+    const styleSrc =
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.tailwindcss.com";
+    const fontSrc = "font-src 'self' data: https://fonts.gstatic.com";
+    const connectSrc = isProd
+      ? "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.gstatic.com"
+      : "connect-src 'self' ws: wss: https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.gstatic.com";
     res.setHeader(
       'Content-Security-Policy',
-      isProd
-        ? `default-src 'self'; script-src 'self' 'unsafe-inline' https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.googleusercontent.com; media-src 'self' blob:; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; object-src 'none'; base-uri 'self'; ${frameAncestors}; form-action 'self'`
-        : `default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.googleusercontent.com; media-src 'self' blob:; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; connect-src 'self' ws: wss: https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; object-src 'none'; base-uri 'self'; ${frameAncestors}; form-action 'self'`
+      `default-src 'self'; ${scriptSrc}; ${styleSrc}; ${fontSrc}; img-src 'self' data: blob: https://*.googleusercontent.com; media-src 'self' blob:; frame-src 'self' blob: data: https://*.firebaseapp.com https://accounts.google.com; worker-src 'self' blob:; ${connectSrc}; object-src 'none'; base-uri 'self'; ${frameAncestors}; form-action 'self'`
     );
     if (process.env.ALLOW_AISTUDIO_FRAME !== '1') {
       res.setHeader('X-Frame-Options', 'DENY');
@@ -1219,7 +1305,127 @@ Detect subjectId, concise topic title, docType (board_scan | worksheet | graded_
     }
   });
 
-  if (process.env.NODE_ENV !== 'production') {
+  return app;
+}
+
+function isStaticAssetPath(requestPath: string): boolean {
+  if (requestPath.startsWith('/assets/')) return true;
+  return /\.(?:js|mjs|cjs|css|map|json|webmanifest|svg|png|jpe?g|gif|webp|ico|woff2?|ttf|eot|txt|pdf)$/i.test(
+    requestPath
+  );
+}
+
+function attachSpaFallback(app: express.Express) {
+  for (const staticDir of resolveClientStaticDirs()) {
+    app.use(
+      express.static(staticDir, {
+        index: false,
+        fallthrough: true,
+        // Hashed Vite assets can be cached hard; HTML must stay fresh.
+        setHeaders(res, filePath) {
+          if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          }
+        },
+      })
+    );
+  }
+  app.get(['/impressum', '/impressum/'], (req, res, next) => {
+    for (const dir of resolveClientStaticDirs()) {
+      const file = path.join(dir, 'impressum.html');
+      if (fs.existsSync(file)) {
+        res.sendFile(file);
+        return;
+      }
+    }
+    next();
+  });
+  app.get(['/datenschutz', '/datenschutz/'], (req, res, next) => {
+    for (const dir of resolveClientStaticDirs()) {
+      const file = path.join(dir, 'datenschutz.html');
+      if (fs.existsSync(file)) {
+        res.sendFile(file);
+        return;
+      }
+    }
+    next();
+  });
+
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api/')) {
+      next();
+      return;
+    }
+    // Missing JS/CSS/fonts must 404 — never return index.html as an asset.
+    if (isStaticAssetPath(req.path)) {
+      res.status(404).type('text').send('Not found');
+      return;
+    }
+    const indexHtml = resolveClientIndexHtml();
+    if (indexHtml) {
+      res.sendFile(indexHtml, (err) => {
+        if (!err) return;
+        if (EMBEDDED_INDEX_HTML) {
+          res.status(200).type('html').send(EMBEDDED_INDEX_HTML);
+          return;
+        }
+        next(err);
+      });
+      return;
+    }
+    if (EMBEDDED_INDEX_HTML) {
+      res.status(200).type('html').send(EMBEDDED_INDEX_HTML);
+      return;
+    }
+    res.status(503).type('text').send('App shell is unavailable.');
+  });
+  app.use((err: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+    if (res.headersSent) {
+      next(err);
+      return;
+    }
+    console.error(err);
+    res.status(500).type('text').send('Request failed.');
+  });
+}
+
+const isLocalDev = !isServerlessHost() && process.env.NODE_ENV !== 'production';
+const app = createApp();
+if (!isLocalDev) {
+  attachSpaFallback(app);
+}
+
+async function bootLocal() {
+  // Prefer the unified companion shell over the legacy React SPA for HTML routes.
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    if (req.path.startsWith('/api/')) return next();
+    const cwd = process.cwd();
+    if (req.path === '/companion-bridge.js') {
+      const bridge = path.join(cwd, 'companion', 'companion-bridge.js');
+      if (fs.existsSync(bridge)) return res.sendFile(bridge);
+    }
+    if (req.path === '/impressum' || req.path === '/impressum/') {
+      const file = path.join(cwd, 'companion', 'impressum.html');
+      if (fs.existsSync(file)) return res.sendFile(file);
+    }
+    if (req.path === '/datenschutz' || req.path === '/datenschutz/') {
+      const file = path.join(cwd, 'companion', 'datenschutz.html');
+      if (fs.existsSync(file)) return res.sendFile(file);
+    }
+    if (
+      req.path === '/' ||
+      req.path === '/app' ||
+      req.path.startsWith('/app/') ||
+      req.path === '/index.html'
+    ) {
+      const companion = path.join(cwd, 'companion', 'index.html');
+      if (fs.existsSync(companion)) return res.sendFile(companion);
+    }
+    return next();
+  });
+
+  if (isLocalDev) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: {
@@ -1229,19 +1435,17 @@ Detect subjectId, concise topic title, docType (board_scan | worksheet | graded_
       appType: 'spa',
     });
     app.use(vite.middlewares);
-  } else {
-    const distPath = fs.existsSync(path.join(__dirname, 'index.html'))
-      ? __dirname
-      : path.join(__dirname, 'dist');
-    app.use(express.static(distPath));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
+  }
+  if (!isServerlessHost() && isCliEntry()) {
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`Lernheft server running on http://localhost:${PORT}`);
     });
   }
-
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Lernheft server running on http://localhost:${PORT}`);
-  });
 }
 
-startServer();
+void bootLocal().catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+});
+
+export default app;

@@ -1,4 +1,18 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "express",
+  "buildCommand": "npm run build",
+  "functions": {
+    "server.js": {
+      "includeFiles": "{public/**,dist/**,firebase-applet-config.json}"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/((?!api/|assets/)(?!.*\\.[A-Za-z0-9]{1,8}$).*)",
+      "destination": "/index.html"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

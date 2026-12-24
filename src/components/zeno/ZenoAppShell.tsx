@@ -11,8 +11,10 @@ import {
   loadString,
   saveJSON,
   saveString,
+  uploadsStorageKey,
   zenoKeys,
 } from '../../lib/zenoStorage';
+import type { LocalNoteSnippet } from '../../lib/localTutor';
 import {
   persistThemePreference,
   readThemePreference,
@@ -48,6 +50,11 @@ export interface ZenoAppShellProps {
   onGradeLogged?: (payload: { subject?: string; value: number; scale: 'de' | 'points' }) => void | string;
   chatActive?: boolean;
   chatResetKey?: number;
+  initialChatTurns?: Array<{ id: string; role: 'user' | 'zeno'; text: string; mode?: string }>;
+  onChatTurnsChange?: (
+    turns: Array<{ id: string; role: 'user' | 'zeno'; text: string; mode?: string }>
+  ) => void;
+  allowLiveAi?: boolean;
   userDisplayName?: string;
   mainOverride?: React.ReactNode;
   onLangChange?: (lang: AppLang) => void;
@@ -73,6 +80,9 @@ export function ZenoAppShell({
   onGradeLogged,
   chatActive,
   chatResetKey,
+  initialChatTurns,
+  onChatTurnsChange,
+  allowLiveAi = false,
   userDisplayName,
   mainOverride,
   onLangChange,
@@ -225,6 +235,30 @@ export function ZenoAppShell({
 
   const subjectLabel = folders.find((f) => f.code === globalSubject)?.name;
 
+  const localNotes: LocalNoteSnippet[] = useMemo(() => {
+    const raw = loadJSON<Array<{ title?: string; detail?: string; subject?: string }>>(
+      uploadsStorageKey(resolvedSignedIn),
+      []
+    );
+    if (!Array.isArray(raw)) return [];
+    return raw
+      .filter((u) => (u.detail || u.title || '').trim().length > 0)
+      .map((u) => ({
+        title: u.title,
+        body: (u.detail || u.title || '').trim(),
+        subject: u.subject,
+      }));
+  }, [resolvedSignedIn, folders, view]);
+
+  const openNotesWithSource = (source: string) => {
+    try {
+      sessionStorage.setItem('zeno-upload-source-hint', source);
+    } catch {
+      /* ignore */
+    }
+    onViewChange('notes');
+  };
+
   return (
     <div className="zeno-app" data-theme={resolvedTheme} data-sidebar-mode={sidebarMode}>
       <div className="app zeno-shell">
@@ -263,7 +297,18 @@ export function ZenoAppShell({
               onGradeLogged={onGradeLogged}
               widgetsState={widgets}
               onWidgetsChange={persistWidgets}
-              onOpenSource={() => onViewChange('notes')}
+              onOpenSource={openNotesWithSource}
+              allowLiveAi={allowLiveAi}
+              localNotes={localNotes}
+              initialTurns={
+                initialChatTurns?.map((t) => ({
+                  id: t.id,
+                  role: t.role,
+                  text: t.text,
+                  mode: t.mode as TutorMode | undefined,
+                })) ?? []
+              }
+              onTurnsChange={(turns) => onChatTurnsChange?.(turns)}
             />
           )}
           {!mainOverride && view === 'notes' && (

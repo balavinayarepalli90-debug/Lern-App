@@ -3,6 +3,7 @@ import { Plus, Send } from 'lucide-react';
 import type { AppLang } from '../../lib/i18n/appDict';
 import { t } from '../../lib/i18n/appDict';
 import { loadJSON, saveJSON, loadInt, saveString, zenoKeys } from '../../lib/zenoStorage';
+import { buildLocalTutorReply, type LocalNoteSnippet } from '../../lib/localTutor';
 
 export type TutorMode = 'Auto' | 'Step-by-Step' | 'Quick';
 
@@ -122,36 +123,14 @@ export function detectGradeLog(text: string): { subject?: string; value: number;
   return null;
 }
 
-function localTutorFallback(prompt: string, mode: TutorMode, lang: AppLang, subject: string): string {
-  const p = prompt.toLowerCase();
-  const scope = subject !== 'ALL' ? (lang === 'de' ? ` Fachfilter: ${subject}.` : ` Subject filter: ${subject}.`) : '';
-  if (p.includes('ohm') || p.includes('strom')) {
-    return (
-      (lang === 'de'
-        ? 'Ohmsches Gesetz: U = R × I. Rechne Milliampere zuerst in Ampere um, bevor du teilst.'
-        : "Ohm's Law: V = I × R. Convert milliamps to amps before you divide.") + scope
-    );
-  }
-  if (mode === 'Step-by-Step') {
-    return (
-      (lang === 'de'
-        ? 'Schritt 1: Was weißt du schon zum Thema? Schreib es in einem Satz, dann gehen wir weiter.'
-        : 'Step 1: What do you already know about this topic? Write one sentence, then we continue.') + scope
-    );
-  }
-  return (
-    (lang === 'de'
-      ? 'Ich habe deine Frage aufgenommen. Ergänze Notizen oder frage nach dem nächsten Schritt.'
-      : 'I have your question. Add notes, or ask for the next step.') + scope
-  );
-}
-
-interface ChatTurn {
+export interface ZenoChatTurn {
   id: string;
   role: 'user' | 'zeno';
   text: string;
   mode?: TutorMode;
 }
+
+type ChatTurn = ZenoChatTurn;
 
 export interface ZenoHomeTutorProps {
   lang: AppLang;
@@ -164,6 +143,12 @@ export interface ZenoHomeTutorProps {
   widgetsState?: WidgetsState;
   onWidgetsChange?: (state: WidgetsState) => void;
   chatResetKey?: number;
+  /** When set (e.g. reopening a sidebar chat), restore full turns. */
+  initialTurns?: ChatTurn[];
+  localNotes?: LocalNoteSnippet[];
+  onTurnsChange?: (turns: ChatTurn[]) => void;
+  /** When false, skip remote onAsk and teach locally (guest). */
+  allowLiveAi?: boolean;
 }
 
 export function ZenoHomeTutor({
@@ -177,6 +162,10 @@ export function ZenoHomeTutor({
   widgetsState: widgetsProp,
   onWidgetsChange,
   chatResetKey = 0,
+  initialTurns,
+  localNotes = [],
+  onTurnsChange,
+  allowLiveAi = true,
 }: ZenoHomeTutorProps) {
   const [internalWidgets, setInternalWidgets] = useState<WidgetsState>(() =>
     sanitizeWidgets(loadJSON(zenoKeys.widgets, DEFAULT_WIDGETS))
@@ -196,21 +185,36 @@ export function ZenoHomeTutor({
   const [prompt, setPrompt] = useState('');
   const [mode, setMode] = useState<TutorMode>('Auto');
   const [plusOpen, setPlusOpen] = useState(false);
-  const [turns, setTurns] = useState<ChatTurn[]>([]);
+  const [turns, setTurns] = useState<ChatTurn[]>(() => initialTurns ?? []);
   const [busy, setBusy] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
   const [editingWidget, setEditingWidget] = useState<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const commitTurns = useCallback(
+    (next: ChatTurn[] | ((prev: ChatTurn[]) => ChatTurn[])) => {
+      setTurns((prev) => {
+        const resolved = typeof next === 'function' ? next(prev) : next;
+        onTurnsChange?.(resolved);
+        return resolved;
+      });
+    },
+    [onTurnsChange]
+  );
 
   useEffect(() => {
     if (!chatActive && turns.length === 0) setGreeting(pickGreeting(lang));
   }, [lang, chatActive, turns.length]);
 
   useEffect(() => {
-    setTurns([]);
+    if (initialTurns && initialTurns.length > 0) {
+      setTurns(initialTurns);
+    } else {
+      setTurns([]);
+    }
     setPrompt('');
     setPlusOpen(false);
-  }, [chatResetKey]);
+  }, [chatResetKey]); // eslint-disable-line react-hooks/exhaustive-deps -- reset only on key change
 
   useEffect(() => {
     const el = textareaRef.current;
@@ -232,7 +236,7 @@ export function ZenoHomeTutor({
     const trimmed = text.trim();
     if (!trimmed || busy) return;
     const gradeHit = detectGradeLog(trimmed);
-    setTurns((prev) => [...prev, { id: `u-${Date.now()}`, role: 'user', text: trimmed, mode }]);
+    commitTurns((prev) => [...prev, { id: `u-${Date.now()}`, role: 'user', text: trimmed, mode }]);
     setPrompt('');
     setPlusOpen(false);
     setBusy(true);
@@ -245,16 +249,24 @@ export function ZenoHomeTutor({
             : lang === 'de'
               ? `Note ${gradeHit.value} gespeichert.`
               : `Saved grade ${gradeHit.value}.`;
-        setTurns((prev) => [...prev, { id: `z-${Date.now()}`, role: 'zeno', text: reply, mode }]);
+        commitTurns((prev) => [...prev, { id: `z-${Date.now()}`, role: 'zeno', text: reply, mode }]);
         return;
       }
       let reply = '';
-      if (onAsk) {
+      if (allowLiveAi && onAsk) {
         const remote = await onAsk(trimmed, mode);
         if (typeof remote === 'string') reply = remote;
       }
-      if (!reply.trim()) reply = localTutorFallback(trimmed, mode, lang, globalSubject);
-      setTurns((prev) => [...prev, { id: `z-${Date.now()}`, role: 'zeno', text: reply, mode }]);
+      if (!reply.trim()) {
+        reply = buildLocalTutorReply({
+          prompt: trimmed,
+          mode,
+          lang,
+          subject: globalSubject,
+          notes: localNotes,
+        });
+      }
+      commitTurns((prev) => [...prev, { id: `z-${Date.now()}`, role: 'zeno', text: reply, mode }]);
     } finally {
       setBusy(false);
     }

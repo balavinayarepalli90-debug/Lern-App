@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { AppLang } from '../../lib/i18n/appDict';
-import { t } from '../../lib/i18n/appDict';
+import { t, widgetLabel } from '../../lib/i18n/appDict';
 import { FEATURES, featureAutoLabel, type FeatureOverrides, type ZenoFeatureId } from '../../lib/zenoFeatures';
 import {
   foldersStorageKey,
@@ -19,6 +19,24 @@ import type { SidebarMode } from './ZenoSidebar';
 import { DEFAULT_WIDGETS, type WidgetsState } from './ZenoHomeTutor';
 import { sanitizeFoldersFromStorage } from './zenoAppShellUtils';
 import type { ZenoFolder } from './types';
+import type { GradeEntry } from './ZenoStudyPlan';
+import { convertZenoGradeEntries, type ZenoGradingScale } from '../../utils/gradingEngine';
+
+function sanitizeGrades(raw: unknown): GradeEntry[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(
+    (g) => g && typeof g.id === 'string' && typeof g.value === 'number' && !Number.isNaN(g.value)
+  ) as GradeEntry[];
+}
+
+function switchGradingScale(isSignedIn: boolean, from: ZenoGradingScale, to: ZenoGradingScale) {
+  if (from === to) return;
+  const key = gradesStorageKey(isSignedIn);
+  const existing = sanitizeGrades(loadJSON(key, []));
+  const converted = convertZenoGradeEntries(existing, from, to);
+  saveJSON(key, converted);
+  window.dispatchEvent(new Event('zeno-grades-changed'));
+}
 
 const SECTIONS = [
   { id: 'grade', en: 'Grade & School', de: 'Klasse & Schule' },
@@ -148,14 +166,14 @@ export function ZenoSettings({
 
   const featureName = (id: ZenoFeatureId) => {
     const map: Record<ZenoFeatureId, Record<AppLang, string>> = {
-      router: { en: 'Auto Router', de: 'Auto-Router' },
+      router: { en: 'Auto Router', de: 'Automatische Fach-Erkennung' },
       whiteboard: { en: 'Whiteboard', de: 'Whiteboard' },
-      quiz: { en: 'Quizzes', de: 'Quizze' },
+      quiz: { en: 'Quizzes', de: 'Quiz & Karten' },
       plan: { en: 'Study Plan', de: 'Lernplan' },
-      spickzettel: { en: 'A4 Spickzettel Studio', de: 'A4 Spickzettel Studio' },
+      spickzettel: { en: 'A4 Spickzettel Studio', de: 'A4-Spickzettel-Studio' },
       probelek: { en: 'Probe-LEK', de: 'Probe-LEK' },
-      teacherdna: { en: 'Teacher DNA', de: 'Teacher DNA' },
-      encyclopedia: { en: 'Encyclopedia RAG', de: 'Lexikon-RAG' },
+      teacherdna: { en: 'Teacher DNA', de: 'Lehrer-DNA' },
+      encyclopedia: { en: 'Encyclopedia RAG', de: 'Lexikon mit Seitenzitaten' },
       socratic: { en: 'Socratic Mode', de: 'Sokratischer Modus' },
       focus: { en: 'Focus Timer', de: 'Fokus-Timer' },
     };
@@ -203,7 +221,7 @@ export function ZenoSettings({
             <p className="page-kicker" style={{ marginTop: 16 }}>
               {lang === 'de' ? 'Schulform' : 'Track'}
             </p>
-            <div className="segmented">
+            <div className="segmented settings-track-segmented" role="group" aria-label={lang === 'de' ? 'Schulform' : 'Track'}>
               {TRACKS.map((tr) => (
                 <button
                   key={tr.id}
@@ -226,8 +244,10 @@ export function ZenoSettings({
                 type="button"
                 className={scale === '1-6' ? 'active' : ''}
                 onClick={() => {
+                  const prev = scale;
                   setScale('1-6');
                   saveString(zenoKeys.gradingScale, '1-6');
+                  switchGradingScale(isSignedIn, prev, '1-6');
                   window.dispatchEvent(new Event('zeno-scale-changed'));
                 }}
               >
@@ -237,8 +257,10 @@ export function ZenoSettings({
                 type="button"
                 className={scale === '0-15' ? 'active' : ''}
                 onClick={() => {
+                  const prev = scale;
                   setScale('0-15');
                   saveString(zenoKeys.gradingScale, '0-15');
+                  switchGradingScale(isSignedIn, prev, '0-15');
                   window.dispatchEvent(new Event('zeno-scale-changed'));
                 }}
               >
@@ -270,13 +292,23 @@ export function ZenoSettings({
               const autoOn = grade >= f.minGrade;
               const manual = Object.prototype.hasOwnProperty.call(featureOverrides, f.id) || manualFor[f.id];
               const on = Object.prototype.hasOwnProperty.call(featureOverrides, f.id) ? Boolean(featureOverrides[f.id]) : autoOn;
+              const autoShort =
+                f.minGrade === 1
+                  ? lang === 'de'
+                    ? 'Auto'
+                    : 'Auto'
+                  : lang === 'de'
+                    ? `Auto ${f.minGrade}+`
+                    : `Auto ${f.minGrade}+`;
               return (
-                <div key={f.id} className="ledger-row">
-                  <div>
-                    <strong>{featureName(f.id)}</strong>
-                    <p className="page-desc">{featureAutoLabel(f.id, lang)}</p>
+                <div key={f.id} className="feature-row settings-feature-row">
+                  <div className="feature-info">
+                    <div className="feature-title-line">
+                      <span className="feature-name">{featureName(f.id)}</span>
+                    </div>
+                    <p className="feature-desc">{featureAutoLabel(f.id, lang)}</p>
                   </div>
-                  <div className="segmented">
+                  <div className="segmented feature-segmented" role="group" aria-label={featureName(f.id)}>
                     <button
                       type="button"
                       className={!manual ? 'active' : ''}
@@ -287,7 +319,7 @@ export function ZenoSettings({
                         onFeatureOverridesChange(next);
                       }}
                     >
-                      {lang === 'de' ? `Auto Klasse ${f.minGrade}+` : `Auto Grade ${f.minGrade}+`}
+                      {autoShort}
                     </button>
                     <button
                       type="button"
@@ -297,7 +329,7 @@ export function ZenoSettings({
                         onFeatureOverridesChange({ ...featureOverrides, [f.id]: true });
                       }}
                     >
-                      {lang === 'de' ? 'Manuell an' : 'Manual on'}
+                      {lang === 'de' ? 'An' : 'On'}
                     </button>
                     <button
                       type="button"
@@ -307,7 +339,7 @@ export function ZenoSettings({
                         onFeatureOverridesChange({ ...featureOverrides, [f.id]: false });
                       }}
                     >
-                      {lang === 'de' ? 'Manuell aus' : 'Manual off'}
+                      {lang === 'de' ? 'Aus' : 'Off'}
                     </button>
                   </div>
                 </div>
@@ -325,7 +357,7 @@ export function ZenoSettings({
                     checked={!!widgets.enabled[id]}
                     onChange={() => onWidgetsChange({ ...widgets, enabled: { ...widgets.enabled, [id]: !widgets.enabled[id] } })}
                   />
-                  <span>{id}</span>
+                  <span>{widgetLabel(lang, id)}</span>
                 </label>
                 <div style={{ display: 'flex', gap: 6 }}>
                   <button
@@ -392,7 +424,7 @@ export function ZenoSettings({
               <input type="checkbox" checked={tutor.encyclopedia} onChange={() => persistTutor({ ...tutor, encyclopedia: !tutor.encyclopedia })} />
             </label>
             <label className="ledger-row">
-              <span>Web</span>
+              <span>{t(lang, 'tutorWeb')}</span>
               <input type="checkbox" checked={tutor.web} onChange={() => persistTutor({ ...tutor, web: !tutor.web })} />
             </label>
             <p className="page-kicker">{lang === 'de' ? 'Zitierweise' : 'Citation format'}</p>
@@ -542,11 +574,21 @@ export function ZenoSettings({
             <h2 className="section-title">{t(lang, 'plansHeading')}</h2>
             <p className="page-desc">{t(lang, 'plansSub')}</p>
             <div className="plans-preview-grid">
-              {(['Desk', 'Focus', 'Scholar', 'Class'] as const).map((name) => (
-                <article key={name} className="plan-preview-card">
-                  <strong>{name}</strong>
+              {(
+                [
+                  { id: 'Desk', nameKey: 'planDeskName', descKey: 'planDeskDesc' },
+                  { id: 'Focus', nameKey: 'planFocusName', descKey: 'planFocusDesc' },
+                  { id: 'Scholar', nameKey: 'planScholarName', descKey: 'planScholarDesc' },
+                  { id: 'Class', nameKey: 'planClassName', descKey: 'planClassDesc' },
+                ] as const
+              ).map((plan) => (
+                <article key={plan.id} className="plan-preview-card">
+                  <strong>{t(lang, plan.nameKey)}</strong>
+                  <p className="page-desc" style={{ marginTop: 8 }}>
+                    {t(lang, plan.descKey)}
+                  </p>
                   <p className="mono-tag">{t(lang, 'planPricePlaceholder')}</p>
-                  {name === 'Desk' ? <span className="mono-tag">{t(lang, 'planCurrentPill')}</span> : null}
+                  {plan.id === 'Desk' ? <span className="mono-tag">{t(lang, 'planCurrentPill')}</span> : null}
                 </article>
               ))}
             </div>
@@ -606,9 +648,6 @@ export function ZenoSettings({
                 }}
               >
                 {t(lang, 'clearHistBtn')}
-              </button>
-              <button type="button" className="btn" onClick={() => onWidgetsChange(JSON.parse(JSON.stringify(DEFAULT_WIDGETS)) as WidgetsState)}>
-                {t(lang, 'resetWidgetsBtn')}
               </button>
               <button
                 type="button"

@@ -161,6 +161,41 @@ export function getDeutschSprachbogenNote(pointsOutOf15: number): number {
   return 6;
 }
 
+/** Mid-band KMK-style mapping for toggling between German 1–6 notes and Oberstufe 0–15 points. */
+export function deNoteToOberstufePoints(note: number): number {
+  const n = Math.round(Math.min(6, Math.max(1, note)));
+  const map: Record<number, number> = { 1: 15, 2: 12, 3: 9, 4: 6, 5: 3, 6: 0 };
+  return map[n] ?? 9;
+}
+
+export function oberstufePointsToDeNote(points: number): number {
+  return getDeutschSprachbogenNote(Math.round(Math.min(15, Math.max(0, points))));
+}
+
+export type ZenoGradingScale = '1-6' | '0-15';
+
+export function convertZenoGradeValue(
+  value: number,
+  from: ZenoGradingScale,
+  to: ZenoGradingScale
+): number {
+  if (from === to || Number.isNaN(value)) return value;
+  if (from === '1-6' && to === '0-15') return deNoteToOberstufePoints(value);
+  return oberstufePointsToDeNote(value);
+}
+
+export function convertZenoGradeEntries<T extends { value: number }>(
+  entries: T[],
+  from: ZenoGradingScale,
+  to: ZenoGradingScale
+): T[] {
+  if (from === to) return entries;
+  return entries.map((e) => ({
+    ...e,
+    value: convertZenoGradeValue(e.value, from, to),
+  }));
+}
+
 export function computeDeutschCombinedGrade(
   fachlichNote: number,
   ausdruckPoints: number,
@@ -201,7 +236,7 @@ export interface ExamScoreSummary {
   perTaskUnanswered: Record<string, boolean>;
   answeredCount: number;
   unansweredCount: number;
-  examBanner: { label: string; tone: 'neutral' | 'pass' | 'warn' };
+  examBanner: { label: string; labelDe: string; tone: 'neutral' | 'pass' | 'warn' };
 }
 
 /**

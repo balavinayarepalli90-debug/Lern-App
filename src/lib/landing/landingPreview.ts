@@ -1,4 +1,4 @@
-import type { LandingLang } from '../i18n/landingDict';
+import { landingT, type LandingLang } from '../i18n/landingDict';
 
 export type TutorTopicId = 'bio' | 'physics' | 'french';
 export type TutorMode = 'socratic' | 'quick';
@@ -9,11 +9,22 @@ export const POSE_ASSETS: Record<
   PoseId,
   { src: string; label: string; anim: string }
 > = {
-  idle: { src: '/assets/zeno/zeno-pose-idle.webp', label: 'IDLE', anim: 'anim-idle' },
-  thinking: { src: '/assets/zeno/zeno-pose-thinking.webp', label: 'THINKING', anim: 'anim-thinking' },
-  nailed: { src: '/assets/zeno/zeno-pose-nailed.webp', label: 'NAILED IT', anim: 'anim-nailed' },
-  hint: { src: '/assets/zeno/zeno-pose-hint.webp', label: 'HINT', anim: 'anim-hint' },
+  idle: { src: '/assets/zeno/zeno-pose-idle.webp', label: 'idle', anim: 'anim-idle' },
+  thinking: { src: '/assets/zeno/zeno-pose-thinking.webp', label: 'thinking', anim: 'anim-thinking' },
+  nailed: { src: '/assets/zeno/zeno-pose-nailed.webp', label: 'nailed', anim: 'anim-nailed' },
+  hint: { src: '/assets/zeno/zeno-pose-hint.webp', label: 'hint', anim: 'anim-hint' },
 };
+
+const POSE_BADGE_KEYS = {
+  idle: 'poseBadgeIdle',
+  thinking: 'poseBadgeThinking',
+  nailed: 'poseBadgeNailed',
+  hint: 'poseBadgeHint',
+} as const;
+
+export function poseBadgeLabel(lang: LandingLang, pose: PoseId): string {
+  return landingT(lang, POSE_BADGE_KEYS[pose]);
+}
 
 export const POSE_COPY: Record<
   LandingLang,
@@ -28,39 +39,39 @@ export const POSE_COPY: Record<
     thinking: {
       title: 'Reading carefully',
       copy: 'Checking your saved notes first, then matching the right page from your study encyclopedia.',
-      badge: 'Thinking Pose',
+      badge: 'THINKING',
     },
     nailed: {
       title: 'Clean finish',
       copy: 'A calm nod when your answer clicks into place. Ready for the next concept whenever you are.',
-      badge: 'Nailed It Pose',
+      badge: 'NAILED IT',
     },
     hint: {
       title: 'One clear nudge',
       copy: 'Points straight toward the rule or pattern you need, without giving away the whole answer too early.',
-      badge: 'Hint Pose',
+      badge: 'HINT',
     },
   },
   de: {
     idle: {
       title: 'Ruhig und bereit',
       copy: 'Wartet ruhig neben deinem offenen Tisch. Tippe jederzeit eine Frage ein.',
-      badge: 'IDLE',
+      badge: 'BEREIT',
     },
     thinking: {
       title: 'Liest aufmerksam',
       copy: 'Prüft zuerst deine Notizen und sucht die passende Seite in deinem Lexikon.',
-      badge: 'Denk-Pose',
+      badge: 'NACHDENKEN',
     },
     nailed: {
       title: 'Sauberer Abschluss',
       copy: 'Ein ruhiges Nicken, wenn die Antwort passt. Bereit für das nächste Thema.',
-      badge: 'Geschafft-Pose',
+      badge: 'GESCHAFFT',
     },
     hint: {
       title: 'Ein klarer Hinweis',
       copy: 'Zeigt auf die Regel, die du brauchst, ohne die ganze Lösung zu verraten.',
-      badge: 'Hinweis-Pose',
+      badge: 'HINWEIS',
     },
   },
 };

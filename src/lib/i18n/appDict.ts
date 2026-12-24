@@ -88,6 +88,17 @@ export type AppDictKey =
   | "resetAllBtn"
   | "resetWidgetsBtn"
   | "saveGradeBtn"
+  | "saveBtn"
+  | "calSaveBtn"
+  | "gradeCatExam"
+  | "gradeCatOral"
+  | "gradeCatQuiz"
+  | "gradeCatHomework"
+  | "gradeCatCustom"
+  | "gradeValue16"
+  | "gradeValue015"
+  | "folderNameLabel"
+  | "folderCodeLabel"
   | "sbAutohide"
   | "sbDesc"
   | "sbIcons"
@@ -121,7 +132,18 @@ export type AppDictKey =
   | "wbHand"
   | "wbHighlighter"
   | "wbPen"
-  | "weekdays";
+  | "weekdays"
+  | "widgetExam"
+  | "widgetFocus"
+  | "widgetRecent"
+  | "widgetNote"
+  | "widgetProgress"
+  | "widgetSubject"
+  | "tutorWeb"
+  | "planDeskName"
+  | "planFocusName"
+  | "planScholarName"
+  | "planClassName";
 
 const I18N = {
   "en": {
@@ -192,6 +214,17 @@ const EXTRA_I18N = {
     "addGradeTitle": "Add grade",
     "addGradeSub": "Stored locally. Updates your weighted average and predicted grade automatically.",
     "saveGradeBtn": "Save grade",
+    "saveBtn": "Save",
+    "calSaveBtn": "Save",
+    "gradeCatExam": "Written exam / LEK · 2.0",
+    "gradeCatOral": "Oral / class · 1.5",
+    "gradeCatQuiz": "Quiz / test · 1.0",
+    "gradeCatHomework": "Homework / project · 0.5",
+    "gradeCatCustom": "Custom weight",
+    "gradeValue16": "Grade (1–6)",
+    "gradeValue015": "Points (0–15)",
+    "folderNameLabel": "Name",
+    "folderCodeLabel": "Code",
     "gradesEmpty": "No grades yet. Tell Zeno in chat or add one here.",
     "overallAvg": "Overall average",
     "totalCredits": "Total credits",
@@ -278,7 +311,18 @@ const EXTRA_I18N = {
       "Fri",
       "Sat",
       "Sun"
-    ]
+    ],
+    "widgetExam": "Exam",
+    "widgetFocus": "Focus",
+    "widgetRecent": "Recent",
+    "widgetNote": "Note",
+    "widgetProgress": "Progress",
+    "widgetSubject": "Subject",
+    "tutorWeb": "Web",
+    "planDeskName": "Desk",
+    "planFocusName": "Focus",
+    "planScholarName": "Scholar",
+    "planClassName": "Class"
   },
   "de": {
     "chatHistory": "Chatverlauf",
@@ -305,6 +349,17 @@ const EXTRA_I18N = {
     "addGradeTitle": "Note hinzufügen",
     "addGradeSub": "Lokal gespeichert. Aktualisiert Durchschnitt und Prognose automatisch.",
     "saveGradeBtn": "Note speichern",
+    "saveBtn": "Speichern",
+    "calSaveBtn": "Speichern",
+    "gradeCatExam": "Schriftlich / LEK · 2,0",
+    "gradeCatOral": "Mündlich / Klasse · 1,5",
+    "gradeCatQuiz": "Quiz / Test · 1,0",
+    "gradeCatHomework": "Hausaufgabe / Projekt · 0,5",
+    "gradeCatCustom": "Eigenes Gewicht",
+    "gradeValue16": "Note (1–6)",
+    "gradeValue015": "Punkte (0–15)",
+    "folderNameLabel": "Name",
+    "folderCodeLabel": "Kürzel",
     "gradesEmpty": "Noch keine Noten. Sag es Zeno im Chat oder füge hier eine hinzu.",
     "overallAvg": "Gesamtschnitt",
     "totalCredits": "Leistungspunkte gesamt",
@@ -391,9 +446,34 @@ const EXTRA_I18N = {
       "Fr",
       "Sa",
       "So"
-    ]
+    ],
+    "widgetExam": "Prüfung",
+    "widgetFocus": "Fokus",
+    "widgetRecent": "Zuletzt",
+    "widgetNote": "Notiz",
+    "widgetProgress": "Fortschritt",
+    "widgetSubject": "Fach",
+    "tutorWeb": "Web",
+    "planDeskName": "Desk",
+    "planFocusName": "Focus",
+    "planScholarName": "Scholar",
+    "planClassName": "Class"
   }
 } as const;
+
+const WIDGET_LABEL_KEYS: Record<string, AppDictKey> = {
+  exam: 'widgetExam',
+  focus: 'widgetFocus',
+  recent: 'widgetRecent',
+  note: 'widgetNote',
+  progress: 'widgetProgress',
+  subject: 'widgetSubject',
+};
+
+export function widgetLabel(lang: AppLang, id: string): string {
+  const key = WIDGET_LABEL_KEYS[id];
+  return key ? t(lang, key) : id;
+}
 
 type DictValue = string | readonly string[];
 

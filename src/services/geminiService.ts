@@ -15,19 +15,13 @@ import {
 } from '../lib/gradingGuard';
 import { ensureCloudAiConsent, isCloudAiPermitted } from '../lib/consentGate';
 import type { EncyclopediaCrossCheckReport } from '../lib/encyclopediaCrossCheck';
-import {
-  AUTH_REQUIRED_EVENT,
-  liveAiSignInPromptMessage,
-  notifyLiveAiAuthRequired,
-} from '../lib/liveAiAuth';
+import { liveAiSignInPromptMessage, notifyLiveAiAuthRequired } from '../lib/liveAiAuth';
 
 export interface ServiceResult<T> {
   data: T;
   engine: 'gemini' | 'local';
   notice?: string;
 }
-
-export { AUTH_REQUIRED_EVENT, liveAiSignInPromptMessage } from '../lib/liveAiAuth';
 
 async function buildLiveAiHeaders(): Promise<
   | { ok: true; headers: Record<string, string> }
@@ -136,8 +130,6 @@ export async function scanBoardImage(params: {
   if (res.ok) {
     return { data: res.data, engine: 'gemini' };
   }
-
-  const authNotice = res.code === 'AUTH_REQUIRED' ? res.message : undefined;
 
   const isBio = /bio/i.test(params.subjectName);
   const isGerman = /deutsch|german/i.test(params.subjectName);
