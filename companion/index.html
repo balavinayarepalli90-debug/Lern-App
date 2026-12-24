@@ -4574,24 +4574,50 @@
   }
 
   @media (max-width: 480px) {
+    .composer.capsule {
+      align-items: flex-start !important;
+      border-radius: 22px !important;
+      min-height: 64px;
+      padding: 10px 10px 10px 8px;
+    }
     .composer.capsule textarea,
     .composer.capsule input,
+    #promptInput,
     #capsuleInput,
     .capsule-input {
       white-space: normal !important;
+      overflow: visible !important;
       overflow-wrap: anywhere;
+      word-break: break-word;
       line-height: 1.35;
-      min-height: 2.6em;
+      min-height: 2.8em;
+      max-height: none;
+      text-overflow: unset !important;
+    }
+    .composer.capsule textarea::placeholder,
+    #promptInput::placeholder {
+      white-space: normal !important;
+      overflow: visible !important;
+      text-overflow: unset !important;
+      opacity: 1;
     }
     .sidebar-drawer,
     .mobile-drawer,
     .nav-drawer,
     aside.sidebar {
-      padding-bottom: max(24px, env(safe-area-inset-bottom));
+      padding-bottom: max(48px, env(safe-area-inset-bottom));
+    }
+    .sidebar .nav-scroll,
+    .sidebar .sidebar-nav,
+    .sidebar nav,
+    .sidebar .sidebar-footer {
+      padding-bottom: max(28px, env(safe-area-inset-bottom));
     }
     .nav-item[data-nav="probelek"],
-    .nav-item[data-feature="probelek"] {
-      margin-bottom: 12px;
+    .nav-item[data-feature="probelek"],
+    .nav-item[data-view="probelek"] {
+      margin-bottom: 20px;
+      padding-bottom: 4px;
     }
     .view-wrap.wb-mode .zeno-wb-badge,
     #view-whiteboard .zeno-logo-badge,
@@ -5347,7 +5373,7 @@
           <div class="notes-header-row">
             <div class="notes-header-left">
               <button class="text-link" id="resetFolderBtn" type="button" style="display:none; padding-left:0;" data-i18n="allFolders">← All folders</button>
-              <h1 class="editorial-title" id="notesViewTitle" style="font-size:1.55rem;">Notes &amp; PDFs</h1>
+              <h1 class="editorial-title" id="notesViewTitle" style="font-size:1.55rem;" data-i18n="navNotes">Notes &amp; PDFs</h1>
             </div>
             <div class="notes-header-actions">
               <button class="btn-ghost-subtle" id="notesNewFolderBtn" type="button" data-i18n="newFolderBtn">+ New Folder</button>
@@ -5558,21 +5584,21 @@
         <section id="view-settings" class="view" aria-label="Workspace Settings">
           <div class="page-header">
             <div>
-              <div class="page-kicker">Configuration</div>
-              <h1 class="editorial-title">Settings</h1>
-              <p class="page-desc">Configure your grade, tutor behavior, appearance, and local data preferences.</p>
+              <div class="page-kicker" data-i18n="settingsKicker">Configuration</div>
+              <h1 class="editorial-title" data-i18n="settingsTitle">Settings</h1>
+              <p class="page-desc" data-i18n="settingsDesc">Configure your grade, tutor behavior, appearance, and local data preferences.</p>
             </div>
-            <button class="btn" id="resetGradeDefaultsBtn" type="button">Reset to grade defaults</button>
+            <button class="btn" id="resetGradeDefaultsBtn" type="button" data-i18n="resetGradeDefaults">Reset to grade defaults</button>
           </div>
 
           <div class="settings-layout">
             <nav class="settings-nav" aria-label="Settings sections">
-              <button class="settings-tab active" type="button" data-settings-jump="sec-grade">Grade &amp; School</button>
-              <button class="settings-tab" type="button" data-settings-jump="sec-features">Features</button>
-              <button class="settings-tab" type="button" data-settings-jump="sec-widgets">Home Widgets</button>
-              <button class="settings-tab" type="button" data-settings-jump="sec-tutor">Tutor &amp; AI</button>
-              <button class="settings-tab" type="button" data-settings-jump="sec-appearance">Appearance</button>
-              <button class="settings-tab" type="button" data-settings-jump="sec-privacy">Privacy &amp; Data</button>
+              <button class="settings-tab active" type="button" data-settings-jump="sec-grade" data-i18n="settingsTabGrade">Grade &amp; School</button>
+              <button class="settings-tab" type="button" data-settings-jump="sec-features" data-i18n="settingsTabFeatures">Features</button>
+              <button class="settings-tab" type="button" data-settings-jump="sec-widgets" data-i18n="settingsTabWidgets">Home Widgets</button>
+              <button class="settings-tab" type="button" data-settings-jump="sec-tutor" data-i18n="settingsTabTutor">Tutor &amp; AI</button>
+              <button class="settings-tab" type="button" data-settings-jump="sec-appearance" data-i18n="settingsTabAppearance">Appearance</button>
+              <button class="settings-tab" type="button" data-settings-jump="sec-privacy" data-i18n="settingsTabPrivacy">Privacy &amp; Data</button>
                 <button class="settings-tab" type="button" data-settings-jump="sec-plans" data-i18n="plansTab">Plans</button>
             </nav>
 
@@ -5581,19 +5607,19 @@
               <div class="settings-group" id="sec-grade">
                 <div class="settings-group-head">
                   <h2 data-i18n="secGradeTitle">Grade &amp; School Profile</h2>
-                  <p>Sets default curriculum tools, grading format, and active subject shelf.</p>
+                  <p data-i18n="secGradeDesc">Sets default curriculum tools, grading format, and active subject shelf.</p>
                 </div>
 
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                  <span class="feature-name">Grade level (Klasse 1 to 13)</span>
+                  <span class="feature-name" data-i18n="gradeLevelLabel">Grade level (Klasse 1 to 13)</span>
                   <span class="mono-tag" id="settingsBandLabel">Mittelstufe · Grade 8</span>
                 </div>
                 <div class="grade-grid" id="gradeGrid" role="group" aria-label="Select grade level"></div>
 
                 <div class="pref-row">
                   <div>
-                    <div class="feature-name">School track</div>
-                    <div class="feature-desc">Tailors exam phrasing and calendar labels.</div>
+                    <div class="feature-name" data-i18n="schoolTrackLabel">School track</div>
+                    <div class="feature-desc" data-i18n="schoolTrackDesc">Tailors exam phrasing and calendar labels.</div>
                   </div>
                   <div class="segmented" id="trackGroup" role="group" aria-label="School track">
                     <button type="button" data-track="Grundschule">Grund.</button>
@@ -5605,8 +5631,8 @@
 
                 <div class="pref-row">
                   <div>
-                    <div class="feature-name">Grading scale</div>
-                    <div class="feature-desc">Switch between German 1 to 6 notes and 0 to 15 Oberstufe points.</div>
+                    <div class="feature-name" data-i18n="gradingScaleLabel">Grading scale</div>
+                    <div class="feature-desc" data-i18n="gradingScaleDesc">Switch between German 1 to 6 notes and 0 to 15 Oberstufe points.</div>
                   </div>
                   <div class="segmented" id="gradingGroup" role="group" aria-label="Grading scale">
                     <button type="button" data-grading="1-6">1 to 6</button>
@@ -5615,8 +5641,8 @@
                 </div>
 
                 <div style="padding-top:14px;">
-                  <div class="feature-name">Active subjects (11 German school subjects)</div>
-                  <div class="feature-desc">Select the subjects you are currently taking this term.</div>
+                  <div class="feature-name" data-i18n="activeSubjectsLabel">Active subjects (11 German school subjects)</div>
+                  <div class="feature-desc" data-i18n="activeSubjectsDesc">Select the subjects you are currently taking this term.</div>
                   <div class="subjects-toggle-grid" id="subjectsToggleGrid"></div>
                 </div>
               </div>
@@ -5625,8 +5651,8 @@
               <div class="settings-group" id="sec-features">
                 <div class="settings-group-head" style="display:flex; justify-content:space-between; align-items:flex-end; gap:10px; flex-wrap:wrap;">
                   <div>
-                    <h2>Grade-Unlocked Features</h2>
-                    <p>Auto-enabled by grade with full manual override and instant sidebar sync.</p>
+                    <h2 data-i18n="gradeFeaturesTitle">Grade-Unlocked Features</h2>
+                    <p data-i18n="gradeFeaturesDesc">Auto-enabled by grade with full manual override and instant sidebar sync.</p>
                   </div>
                   <span class="mono-tag" id="activeCountLabel">9 / 10 active</span>
                 </div>
@@ -5637,22 +5663,22 @@
               <div class="settings-group" id="sec-widgets">
                 <div class="settings-group-head" style="display:flex; justify-content:space-between; align-items:flex-end; gap:10px; flex-wrap:wrap;">
                   <div>
-                    <h2>Home Widgets</h2>
-                    <p>Toggle, reorder, and customize the compact strip shown at the top of your Home desk.</p>
+                    <h2 data-i18n="homeWidgetsTitle">Home Widgets</h2>
+                    <p data-i18n="homeWidgetsDesc">Toggle, reorder, and customize the compact strip shown at the top of your Home desk.</p>
                   </div>
                   <span class="mono-tag" id="widgetCountNote">4 visible</span>
                 </div>
                 <div id="widgetEditorList"></div>
                 <div class="we-foot">
-                  <button class="btn" id="resetWidgetsBtn" type="button">Reset widgets to defaults</button>
+                  <button class="btn" id="resetWidgetsBtn" type="button" data-i18n="resetWidgetsBtn">Reset widgets to defaults</button>
                 </div>
               </div>
 
               <!-- 3. Tutor & AI Behavior -->
               <div class="settings-group" id="sec-tutor">
                 <div class="settings-group-head">
-                  <h2>Tutor &amp; AI Behavior</h2>
-                  <p>Control default response style, sources, and citation density.</p>
+                  <h2 data-i18n="tutorAiTitle">Tutor &amp; AI Behavior</h2>
+                  <p data-i18n="tutorAiDesc">Control default response style, sources, and citation density.</p>
                 </div>
 
                 <div class="pref-row">
@@ -5781,8 +5807,8 @@
 
                 <div class="pref-row">
                   <div>
-                    <div class="feature-name">Color theme</div>
-                    <div class="feature-desc">Follow your OS or lock light/dark paper mode.</div>
+                    <div class="feature-name" data-i18n="colorThemeLabel">Color theme</div>
+                    <div class="feature-desc" data-i18n="colorThemeDesc">Follow your OS or lock light/dark paper mode.</div>
                   </div>
                   <div class="segmented" role="group" aria-label="Color theme">
                     <button type="button" id="prefSystem" data-i18n="themeSystem">System</button>
@@ -5830,8 +5856,8 @@
 
                 <div class="pref-row">
                   <div>
-                    <div class="feature-name">Interface language</div>
-                    <div class="feature-desc">Switch sidebar navigation between English and German.</div>
+                    <div class="feature-name" data-i18n="ifaceLangLabel">Interface language</div>
+                    <div class="feature-desc" data-i18n="ifaceLangDesc">Switch sidebar navigation between English and German.</div>
                   </div>
                   <div class="segmented" role="group" aria-label="Language">
                     <button type="button" id="prefEN">EN</button>
@@ -6530,6 +6556,34 @@
         secGradeTitle: "Grade & School Profile",
         secAppearTitle: "Appearance & Accessibility",
         secPrivacyTitle: "Privacy & Data",
+        settingsTitle: "Settings",
+        settingsKicker: "Configuration",
+        settingsDesc: "Configure your grade, tutor behavior, appearance, and local data preferences.",
+        settingsTabGrade: "Grade & School",
+        settingsTabFeatures: "Features",
+        settingsTabWidgets: "Home Widgets",
+        settingsTabTutor: "Tutor & AI",
+        settingsTabAppearance: "Appearance",
+        settingsTabPrivacy: "Privacy & Data",
+        resetGradeDefaults: "Reset to grade defaults",
+        gradeLevelLabel: "Grade level (Klasse 1 to 13)",
+        schoolTrackLabel: "School track",
+        schoolTrackDesc: "Tailors exam phrasing and calendar labels.",
+        gradingScaleLabel: "Grading scale",
+        gradingScaleDesc: "Switch between German 1 to 6 notes and 0 to 15 Oberstufe points.",
+        activeSubjectsLabel: "Active subjects (11 German school subjects)",
+        activeSubjectsDesc: "Select the subjects you are currently taking this term.",
+        gradeFeaturesTitle: "Grade-Unlocked Features",
+        gradeFeaturesDesc: "Auto-enabled by grade with full manual override and instant sidebar sync.",
+        homeWidgetsTitle: "Home Widgets",
+        homeWidgetsDesc: "Toggle, reorder, and customize the compact strip shown at the top of your Home desk.",
+        tutorAiTitle: "Tutor & AI Behavior",
+        tutorAiDesc: "Control default response style, sources, and citation density.",
+        colorThemeLabel: "Color theme",
+        colorThemeDesc: "Follow your OS or lock light/dark paper mode.",
+        ifaceLangLabel: "Interface language",
+        ifaceLangDesc: "Switch sidebar navigation between English and German.",
+        secGradeDesc: "Sets default curriculum tools, grading format, and active subject shelf.",
         calEmptyDay: "Nothing planned for this day.",
         testsEmpty: "No tests yet. Add one here or pick a day in Calendar.",
         testsUpcoming: "Upcoming",
@@ -6564,7 +6618,7 @@
         chatHistory: "Chatverlauf",
         signIn: "Anmelden",
         signOut: "Abmelden",
-        composerPlaceholder: "Frag deine Notizen, PDFs oder das Web...",
+        composerPlaceholder: "Frag Notizen, PDFs oder das Web…",
         modeStep: "Schritt für Schritt",
         modeQuick: "Kurz",
         allFolders: "← Alle Ordner",
@@ -6640,6 +6694,34 @@
         secGradeTitle: "Klasse & Schulprofil",
         secAppearTitle: "Darstellung & Barrierefreiheit",
         secPrivacyTitle: "Datenschutz & Daten",
+        settingsTitle: "Einstellungen",
+        settingsKicker: "Konfiguration",
+        settingsDesc: "Klasse, Tutor-Verhalten, Darstellung und lokale Datenpräferenzen einstellen.",
+        settingsTabGrade: "Klasse & Schule",
+        settingsTabFeatures: "Funktionen",
+        settingsTabWidgets: "Start-Widgets",
+        settingsTabTutor: "Tutor & KI",
+        settingsTabAppearance: "Darstellung",
+        settingsTabPrivacy: "Datenschutz & Daten",
+        resetGradeDefaults: "Klassen-Standards",
+        gradeLevelLabel: "Klassenstufe (Klasse 1 bis 13)",
+        schoolTrackLabel: "Schulform",
+        schoolTrackDesc: "Passt Prüfungsformulierungen und Kalenderbeschriftungen an.",
+        gradingScaleLabel: "Notenskala",
+        gradingScaleDesc: "Zwischen deutschen Noten 1 bis 6 und 0 bis 15 Oberstufenpunkten wechseln.",
+        activeSubjectsLabel: "Aktive Fächer (11 deutsche Schulfächer)",
+        activeSubjectsDesc: "Wähle die Fächer, die du in diesem Halbjahr belegst.",
+        gradeFeaturesTitle: "Freigeschaltete Funktionen",
+        gradeFeaturesDesc: "Automatisch nach Klasse, mit manueller Steuerung und sofortiger Sidebar-Sync.",
+        homeWidgetsTitle: "Start-Widgets",
+        homeWidgetsDesc: "Leiste oben auf dem Lerntisch ein- und ausblenden, sortieren und anpassen.",
+        tutorAiTitle: "Tutor & KI-Verhalten",
+        tutorAiDesc: "Antwortstil, Quellen und Zitatdichte steuern.",
+        colorThemeLabel: "Farbschema",
+        colorThemeDesc: "System folgen oder Hell-/Dunkelmodus fest einstellen.",
+        ifaceLangLabel: "Oberflächensprache",
+        ifaceLangDesc: "Sidebar-Navigation zwischen Englisch und Deutsch umschalten.",
+        secGradeDesc: "Setzt Standard-Curriculum, Notenformat und die aktive Fachleiste.",
         calEmptyDay: "Für diesen Tag ist nichts geplant.",
         testsEmpty: "Noch keine Tests. Füge hier einen hinzu oder wähle einen Tag im Kalender.",
         testsUpcoming: "Bevorstehend",
@@ -8604,7 +8686,7 @@
         if (delFolderBtn) delFolderBtn.style.display = "none";
         if (delBar) delBar.classList.remove("open");
         if (newFolderBtn) newFolderBtn.style.display = "inline-flex";
-        if (titleEl) { titleEl.style.display = "block"; titleEl.textContent = "Notes & PDFs"; }
+        if (titleEl) { titleEl.style.display = "block"; titleEl.textContent = t("navNotes"); }
 
         if (!folders.length) {
           foldersGrid.style.display = "none";
@@ -13098,8 +13180,14 @@
 
       const enBtn = document.getElementById("langEnBtn");
       const deBtn = document.getElementById("langDeBtn");
-      if (enBtn) enBtn.addEventListener("click", () => applyLandingLang("en"));
-      if (deBtn) deBtn.addEventListener("click", () => applyLandingLang("de"));
+      if (enBtn) enBtn.addEventListener("click", () => {
+        if (typeof window.applyLandingLang === "function") window.applyLandingLang("en");
+        else applyLandingLang("en");
+      });
+      if (deBtn) deBtn.addEventListener("click", () => {
+        if (typeof window.applyLandingLang === "function") window.applyLandingLang("de");
+        else applyLandingLang("de");
+      });
       const slider = document.getElementById("previewGradeSlider");
       if (slider) {
         slider.addEventListener("input", () => {
@@ -13212,31 +13300,41 @@
     if (el) el.textContent = l === 'de' ? 'Zeno App öffnen' : 'Open Zeno App';
   }
 
+  function currentLandingLang() {
+    try {
+      var saved = localStorage.getItem('zeno-lang');
+      if (saved === 'de' || saved === 'en') return saved;
+    } catch (_) {}
+    return document.documentElement.lang === 'de' ? 'de' : 'en';
+  }
+  updateFabLabel(currentLandingLang());
+
+  var rawApplyLandingLang = window.applyLandingLang;
+  var rawSetTheme = window.setTheme;
+
   window.addEventListener('message', function(ev) {
     var d = ev && ev.data;
     if (!d || d.type !== 'zeno:sync') return;
-    if (d.theme && typeof window.setTheme === 'function') {
-      try { window.setTheme(d.theme); } catch (_) {}
+    if (d.theme && typeof rawSetTheme === 'function') {
+      try { rawSetTheme(d.theme); } catch (_) {}
     }
     if (d.lang) {
       updateFabLabel(d.lang);
-      if (typeof window.applyLandingLang === 'function') {
-        try { window.applyLandingLang(d.lang); } catch (_) {}
+      if (typeof rawApplyLandingLang === 'function') {
+        try { rawApplyLandingLang(d.lang); } catch (_) {}
       }
     }
   });
 
-  var origSetTheme = window.setTheme;
-  if (typeof origSetTheme === 'function') {
+  if (typeof rawSetTheme === 'function') {
     window.setTheme = function(t) {
-      origSetTheme(t);
+      rawSetTheme(t);
       try { window.parent.postMessage({ type: 'zeno:theme', theme: t }, '*'); } catch (_) {}
     };
   }
-  var origSetLang = window.applyLandingLang;
-  if (typeof origSetLang === 'function') {
+  if (typeof rawApplyLandingLang === 'function') {
     window.applyLandingLang = function(l) {
-      origSetLang(l);
+      rawApplyLandingLang(l);
       updateFabLabel(l);
       try { window.parent.postMessage({ type: 'zeno:lang', lang: l }, '*'); } catch (_) {}
     };
@@ -13273,6 +13371,32 @@
     background: #F06449;
     color: #FFFFFF;
   }
+  @media (max-width: 900px) {
+    header.navbar .nav-links { display: none !important; }
+    .nav-inner {
+      gap: 8px;
+      flex-wrap: wrap;
+      min-height: auto;
+      padding: 10px 0;
+    }
+    .nav-actions {
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      max-width: 100%;
+      flex: 1 1 auto;
+    }
+    .nav-actions .theme-label { display: none; }
+    .nav-actions .btn,
+    .nav-actions .btn-ghost,
+    .nav-actions .zeno-nav-openapp-btn {
+      padding: 6px 10px;
+      font-size: 12px;
+      white-space: nowrap;
+      min-height: 40px;
+    }
+    .zeno-nav-openapp-btn { padding: 6px 10px; font-size: 12px; }
+  }
   @media (max-width: 720px) {
     .nav-inner { gap: 6px; flex-wrap: wrap; }
     .nav-actions {
@@ -13281,15 +13405,6 @@
       justify-content: flex-end;
       max-width: 100%;
     }
-    .nav-actions .btn,
-    .nav-actions .btn-ghost,
-    .nav-actions .zeno-nav-openapp-btn {
-      padding: 6px 10px;
-      font-size: 12px;
-      white-space: nowrap;
-    }
-    .zeno-nav-openapp-btn { padding: 6px 10px; font-size: 12px; }
-    header.navbar .nav-links { display: none; }
   }
   @media (max-width: 400px) {
     .nav-actions .btn { padding: 6px 8px; font-size: 11px; }
@@ -13308,7 +13423,15 @@
       btn.type = 'button';
       btn.id = 'zenoNavOpenAppBtn';
       btn.className = 'zeno-nav-openapp-btn';
-      btn.textContent = document.documentElement.lang === 'de' ? 'App öffnen' : 'Open App';
+      var openLang = 'en';
+      try {
+        var savedOpen = localStorage.getItem('zeno-lang');
+        if (savedOpen === 'de' || savedOpen === 'en') openLang = savedOpen;
+        else if (document.documentElement.lang === 'de') openLang = 'de';
+      } catch (_) {
+        if (document.documentElement.lang === 'de') openLang = 'de';
+      }
+      btn.textContent = openLang === 'de' ? 'App öffnen' : 'Open App';
       btn.addEventListener('click', function() {
         window.parent.postMessage({ type: 'zeno:navigate', view: 'home' }, '*');
       });
@@ -17949,10 +18072,32 @@
   html[data-ui-theme="dark"] .bg-cream,
   html[data-ui-theme="dark"] .bg-paper,
   html[data-ui-theme="dark"] .paper-sheet,
+  html[data-ui-theme="dark"] .paper-page,
+  html[data-ui-theme="dark"] .grid-paper,
   html[data-ui-theme="dark"] [class*="a4"] {
     background-color: #26221F !important;
     color: #F5F0EA !important;
     border-color: #3D3632 !important;
+  }
+  html[data-ui-theme="dark"] .paper-page {
+    background: #2A2623 !important;
+    border-color: #4A423C !important;
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.35),
+      0 12px 32px rgba(0, 0, 0, 0.45) !important;
+    color: #F5F0EA !important;
+  }
+  html[data-ui-theme="dark"] .ruled-paper {
+    background-color: transparent !important;
+    background-image: linear-gradient(transparent 31px, #4A423C 31px, #4A423C 32px) !important;
+    color: #F5F0EA !important;
+  }
+  html[data-ui-theme="dark"] .grid-paper {
+    background-color: #2A2623 !important;
+    background-image:
+      linear-gradient(to right, rgba(185, 174, 163, 0.22) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(185, 174, 163, 0.22) 1px, transparent 1px) !important;
+    color: #F5F0EA !important;
   }
   html[data-ui-theme="dark"] .border-line,
   html[data-ui-theme="dark"] .border-ink,
@@ -17960,11 +18105,20 @@
     border-color: #3D3632 !important;
   }
   html[data-ui-theme="dark"] .text-ink,
-  html[data-ui-theme="dark"] .text-inkSoft {
+  html[data-ui-theme="dark"] .text-inkSoft,
+  html[data-ui-theme="dark"] .paper-page,
+  html[data-ui-theme="dark"] .paper-page p,
+  html[data-ui-theme="dark"] .paper-page span,
+  html[data-ui-theme="dark"] .paper-page li,
+  html[data-ui-theme="dark"] .paper-page label,
+  html[data-ui-theme="dark"] .paper-page h1,
+  html[data-ui-theme="dark"] .paper-page h2,
+  html[data-ui-theme="dark"] .paper-page h3 {
     color: #F5F0EA !important;
   }
-  html[data-ui-theme="dark"] .text-inkMuted {
-    color: #B9AEA3 !important;
+  html[data-ui-theme="dark"] .text-inkMuted,
+  html[data-ui-theme="dark"] .paper-page .text-inkMuted {
+    color: #C4B8AB !important;
   }
   html[data-ui-theme="dark"] .red-ink {
     color: #FF8068 !important;
@@ -17974,7 +18128,9 @@
   }
   html[data-ui-theme="dark"] input,
   html[data-ui-theme="dark"] textarea,
-  html[data-ui-theme="dark"] select {
+  html[data-ui-theme="dark"] select,
+  html[data-ui-theme="dark"] .paper-page input,
+  html[data-ui-theme="dark"] .paper-page textarea {
     background-color: #1D1A18 !important;
     color: #F5F0EA !important;
     border-color: #463E39 !important;
@@ -17998,19 +18154,64 @@
     background: rgba(59, 125, 109, 0.18) !important;
   }
   @media print {
+    html,
     html[data-ui-theme="dark"],
+    html[data-ui-theme="light"],
+    body,
     html[data-ui-theme="dark"] body,
-    html[data-ui-theme="dark"] #app,
-    html[data-ui-theme="dark"] main,
-    html[data-ui-theme="dark"] .bg-sheet,
-    html[data-ui-theme="dark"] .bg-cream,
-    html[data-ui-theme="dark"] .paper-sheet {
+    #app,
+    main,
+    .bg-sheet,
+    .bg-cream,
+    .bg-paper,
+    .paper-sheet,
+    .paper-page,
+    .grid-paper,
+    .ruled-paper {
       background: #FFFFFF !important;
-      color: #111111 !important;
+      background-color: #FFFFFF !important;
+      color: #1E1C19 !important;
       filter: none !important;
+      box-shadow: none !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
-    html[data-ui-theme="dark"] .ruled-lines,
-    html[data-ui-theme="dark"] [style*="repeating-linear-gradient"] {
+    .paper-page,
+    .grid-paper {
+      border-color: #DDD3C6 !important;
+    }
+    .ruled-paper {
+      background-image: linear-gradient(transparent 31px, #DED6CB 31px, #DED6CB 32px) !important;
+      color: #1E1C19 !important;
+    }
+    .grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(164, 152, 138, 0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(164, 152, 138, 0.22) 1px, transparent 1px) !important;
+    }
+    .text-ink,
+    .text-inkSoft,
+    .paper-page,
+    .paper-page p,
+    .paper-page span,
+    .paper-page li,
+    .paper-page label,
+    .paper-page h1,
+    .paper-page h2,
+    .paper-page h3,
+    input,
+    textarea {
+      color: #1E1C19 !important;
+      background: transparent !important;
+    }
+    .text-inkMuted,
+    .paper-page .text-inkMuted {
+      color: #5C564F !important;
+    }
+    .red-ink { color: #C23A24 !important; }
+    .text-sage { color: #2B5E52 !important; }
+    .ruled-lines,
+    [style*="repeating-linear-gradient"] {
       filter: none !important;
     }
   }
@@ -19065,21 +19266,23 @@
             ` : ''}
           </div>
 
-          <div class="hidden sm:flex flex-col justify-between py-5 pl-4 border-l border-lineStrong/70 text-right">
+          <div class="flex flex-col justify-between py-3 sm:py-5 pl-0 sm:pl-4 border-t sm:border-t-0 sm:border-l border-lineStrong/70 text-left sm:text-right mt-2 sm:mt-0">
             <div>
               ${graded && evalResult ? `
-                <div class="font-serif font-bold text-base tabular ${perfect ? 'text-sage' : 'red-ink'}">${earned.toString().replace('.', ',')} / ${tk.points}</div>
-                <div class="font-mono text-[10px] text-inkMuted">BE</div>
-                <div class="mt-3 font-serif italic text-xs leading-snug text-left ${perfect ? 'text-sage' : 'red-ink'}">${evalResult.margin}</div>
+                <div class="hidden sm:block">
+                  <div class="font-serif font-bold text-base tabular ${perfect ? 'text-sage' : 'red-ink'}">${earned.toString().replace('.', ',')} / ${tk.points}</div>
+                  <div class="font-mono text-[10px] text-inkMuted">BE</div>
+                </div>
+                <div class="mt-0 sm:mt-3 font-serif italic text-xs leading-snug text-left ${perfect ? 'text-sage' : 'red-ink'}">${evalResult.margin}</div>
                 ${!perfect ? `
                   <div class="mt-2.5 flex flex-col gap-1.5 text-left zeno-mistake-actions">
-                    <button type="button" class="px-2 py-1 rounded-md border border-[#F06449]/40 bg-[#F06449]/10 text-[#C23A24] hover:bg-[#F06449]/20 text-[10px] font-sans font-semibold transition leading-tight" data-pl-action="miniquiz" data-pl-topic="${String(tk.title || tk.label || 'Task').replace(/"/g,'&quot;')}" data-pl-note="${String(evalResult.margin || '').replace(/"/g,'&quot;')}">${state.lang === 'de' ? '3-Fragen Mini-Quiz' : 'Practice 3-Q Mini-Quiz'}</button>
-                    <button type="button" class="px-2 py-1 rounded-md border border-[#3B7D6D]/35 bg-[#3B7D6D]/10 text-[#2B5E52] hover:bg-[#3B7D6D]/20 text-[10px] font-sans font-semibold transition leading-tight" data-pl-action="wbwalk" data-pl-topic="${String(tk.title || tk.label || 'Task').replace(/"/g,'&quot;')}" data-pl-note="${String(evalResult.margin || '').replace(/"/g,'&quot;')}">${state.lang === 'de' ? 'Auf Whiteboard klären' : 'Walk through on Whiteboard'}</button>
+                    <button type="button" class="px-2.5 py-2 sm:px-2 sm:py-1 rounded-md border border-[#F06449]/40 bg-[#F06449]/10 text-[#C23A24] hover:bg-[#F06449]/20 text-[11px] sm:text-[10px] font-sans font-semibold transition leading-tight min-h-[40px] sm:min-h-0" data-pl-action="miniquiz" data-pl-topic="${String(tk.title || tk.label || 'Task').replace(/"/g,'&quot;')}" data-pl-note="${String(evalResult.margin || '').replace(/"/g,'&quot;')}">${state.lang === 'de' ? '3-Fragen Mini-Quiz' : 'Practice 3-Q Mini-Quiz'}</button>
+                    <button type="button" class="px-2.5 py-2 sm:px-2 sm:py-1 rounded-md border border-[#3B7D6D]/35 bg-[#3B7D6D]/10 text-[#2B5E52] hover:bg-[#3B7D6D]/20 text-[11px] sm:text-[10px] font-sans font-semibold transition leading-tight min-h-[40px] sm:min-h-0" data-pl-action="wbwalk" data-pl-topic="${String(tk.title || tk.label || 'Task').replace(/"/g,'&quot;')}" data-pl-note="${String(evalResult.margin || '').replace(/"/g,'&quot;')}">${state.lang === 'de' ? 'Auf Whiteboard klären' : 'Walk through on Whiteboard'}</button>
                   </div>
                 ` : ''}
               ` : `
-                <div class="font-mono text-xs text-inkMuted tabular">___ / ${tk.points} BE</div>
-                <div class="font-mono text-[10px] text-inkMuted/70 mt-1">${tk.afb}</div>
+                <div class="font-mono text-xs text-inkMuted tabular hidden sm:block">___ / ${tk.points} BE</div>
+                <div class="font-mono text-[10px] text-inkMuted/70 mt-1 hidden sm:block">${tk.afb}</div>
               `}
             </div>
           </div>
@@ -22548,6 +22751,33 @@ document.addEventListener('click', function(e) {
     background-color: #2A2522 !important;
     color: #F5F0EA !important;
     border-color: #F4B942 !important;
+  }
+  body.ui-dark .sticky-title,
+  body.ui-dark .sticky-lines,
+  body.ui-dark .sticky-lines li,
+  body.ui-dark .sticky-icon-btn,
+  body.ui-dark .sticky-editor,
+  body.ui-dark .sticky-card .sticky-title,
+  body.ui-dark .sticky-card .sticky-lines,
+  body.ui-dark article.sticky-card .sticky-title,
+  body.ui-dark article.sticky-card .sticky-lines {
+    color: #F5F0EA !important;
+  }
+  body.ui-dark .sticky-lines li.is-trap {
+    color: #FFB4A2 !important;
+  }
+  body.ui-dark .sticky-lines li.is-formula {
+    background: rgba(255, 248, 240, 0.08) !important;
+    border-color: rgba(245, 240, 234, 0.28) !important;
+    color: #F5F0EA !important;
+  }
+  body.ui-dark .sticky-badge {
+    color: #FFB4A2 !important;
+    background: rgba(240, 100, 73, 0.22) !important;
+  }
+  body.ui-dark .sticky-editor {
+    background: rgba(255, 248, 240, 0.06) !important;
+    border-color: rgba(245, 240, 234, 0.28) !important;
   }
   body.ui-dark .sticky-card textarea,
   body.ui-dark .sticky-card input {
@@ -28627,6 +28857,13 @@ document.addEventListener('click', function(e) {
     var d = ev && ev.data;
     if (!d || !d.type) return;
     if (d.type === 'zeno:navigate' && d.view) {
+      try {
+        var savedNavLang = localStorage.getItem('zeno-lang');
+        if ((savedNavLang === 'en' || savedNavLang === 'de') && getHostLang() !== savedNavLang && typeof origApplyLang === 'function') {
+          origApplyLang(savedNavLang);
+          broadcastSync();
+        }
+      } catch (_) {}
       var navOpts = {};
       if (d.tab) navOpts.tab = d.tab;
       if (d.seedSticky) navOpts.seedSticky = d.seedSticky;
@@ -28643,8 +28880,10 @@ document.addEventListener('click', function(e) {
         broadcastSync();
       }
     } else if (d.type === 'zeno:lang' && (d.lang === 'en' || d.lang === 'de')) {
-      if (getHostLang() !== d.lang && typeof origApplyLang === 'function') {
-        origApplyLang(d.lang);
+      if (typeof origApplyLang === 'function') {
+        if (getHostLang() !== d.lang || (typeof currentLang !== 'undefined' && currentLang !== d.lang)) {
+          origApplyLang(d.lang);
+        }
         broadcastSync();
       }
     }
