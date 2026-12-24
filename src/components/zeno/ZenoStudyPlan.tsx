@@ -115,7 +115,7 @@ export function ZenoStudyPlan({ lang, isSignedIn, globalSubject, gradingScale = 
   const [selectedDay, setSelectedDay] = useState(today);
   const [dayForm, setDayForm] = useState<'event' | 'test' | null>(null);
   const [formTitle, setFormTitle] = useState('');
-  const [formSubject, setFormSubject] = useState('ALL');
+  const [formSubject, setFormSubject] = useState('');
   const [testModal, setTestModal] = useState(false);
   const [gradeModal, setGradeModal] = useState(false);
   const [testTitle, setTestTitle] = useState('');
@@ -152,6 +152,7 @@ export function ZenoStudyPlan({ lang, isSignedIn, globalSubject, gradingScale = 
 
   const subjectOptions = folders.map((f) => f.code);
   const defaultSubject = globalSubject !== 'ALL' ? globalSubject : subjectOptions[0] || 'GEN';
+  const subjectChoices = subjectOptions.length > 0 ? subjectOptions : [defaultSubject];
 
   const savePlan = (next: PlanItem[]) => {
     setPlanItems(next);
@@ -207,7 +208,7 @@ export function ZenoStudyPlan({ lang, isSignedIn, globalSubject, gradingScale = 
         id: `${dayForm === 'test' ? 't' : 'e'}-${Date.now()}`,
         type: dayForm,
         title: formTitle.trim(),
-        subject: formSubject === 'ALL' ? defaultSubject : formSubject,
+        subject: formSubject || defaultSubject,
         date: selectedDay,
       },
     ]);
@@ -421,15 +422,15 @@ export function ZenoStudyPlan({ lang, isSignedIn, globalSubject, gradingScale = 
                     </label>
                     <label className="modal-field">
                       {t(lang, 'subjectLabel')}
-                      <select value={formSubject} onChange={(e) => setFormSubject(e.target.value)}>
-                        <option value={defaultSubject}>{defaultSubject}</option>
-                        {subjectOptions
-                          .filter((c) => c !== defaultSubject)
-                          .map((c) => (
-                            <option key={c} value={c}>
-                              {c}
-                            </option>
-                          ))}
+                      <select
+                        value={formSubject || defaultSubject}
+                        onChange={(e) => setFormSubject(e.target.value)}
+                      >
+                        {subjectChoices.map((c) => (
+                          <option key={c} value={c}>
+                            {c}
+                          </option>
+                        ))}
                       </select>
                     </label>
                   </div>
@@ -438,7 +439,7 @@ export function ZenoStudyPlan({ lang, isSignedIn, globalSubject, gradingScale = 
                       {t(lang, 'cancelBtn')}
                     </button>
                     <button type="button" className="btn btn-primary" onClick={addDayItem}>
-                      {lang === 'de' ? 'Speichern' : 'Save'}
+                      {t(lang, 'calSaveBtn')}
                     </button>
                   </div>
                 </div>
@@ -615,16 +616,16 @@ export function ZenoStudyPlan({ lang, isSignedIn, globalSubject, gradingScale = 
           <label className="modal-field">
             {t(lang, 'categoryLabel')}
             <select value={gCategory} onChange={(e) => setGCategory(e.target.value as GradeEntry['category'])}>
-              <option value="exam">{lang === 'de' ? 'Schriftlich / LEK · 2,0' : 'Written Exam / LEK · 2.0'}</option>
-              <option value="oral">{lang === 'de' ? 'Mündlich / Klasse · 1,5' : 'Oral / Class · 1.5'}</option>
-              <option value="quiz">{lang === 'de' ? 'Quiz / Test · 1,0' : 'Quiz / Test · 1.0'}</option>
-              <option value="homework">{lang === 'de' ? 'Hausaufgabe / Projekt · 0,5' : 'Homework / Project · 0.5'}</option>
-              <option value="custom">{lang === 'de' ? 'Eigenes Gewicht' : 'Custom weight'}</option>
+              <option value="exam">{t(lang, 'gradeCatExam')}</option>
+              <option value="oral">{t(lang, 'gradeCatOral')}</option>
+              <option value="quiz">{t(lang, 'gradeCatQuiz')}</option>
+              <option value="homework">{t(lang, 'gradeCatHomework')}</option>
+              <option value="custom">{t(lang, 'gradeCatCustom')}</option>
             </select>
           </label>
           <Field label={t(lang, 'customWeightLabel')} value={gCustomWeight} onChange={setGCustomWeight} />
           <Field
-            label={scale === '0-15' ? (lang === 'de' ? 'Punkte (0–15)' : 'Points (0–15)') : lang === 'de' ? 'Note (1–6)' : 'Grade (1–6)'}
+            label={scale === '0-15' ? t(lang, 'gradeValue015') : t(lang, 'gradeValue16')}
             value={gValue}
             onChange={setGValue}
           />
@@ -669,8 +670,16 @@ function PlanModal({
   onSave: () => void;
   saveLabel?: string;
 }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
   return (
-    <div className="modal open" role="dialog" aria-modal>
+    <div className="modal open" role="dialog" aria-modal aria-label={title}>
       <div className="modal-backdrop" onClick={onClose} aria-hidden />
       <div className="modal-card">
         <h2>{title}</h2>
@@ -680,7 +689,7 @@ function PlanModal({
             {t(lang, 'cancelBtn')}
           </button>
           <button type="button" className="btn btn-primary" onClick={onSave}>
-            {saveLabel || (lang === 'de' ? 'Speichern' : 'Save')}
+            {saveLabel || t(lang, 'saveBtn')}
           </button>
         </div>
       </div>

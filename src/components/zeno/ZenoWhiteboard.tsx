@@ -59,13 +59,14 @@ function normalizeCard(raw: Partial<WbCard> & { body?: string }): WbCard | null 
           .filter(Boolean)
           .slice(0, 3)
       : [];
-  while (bullets.length < 3) bullets.push('');
+  const filled = bullets.filter(Boolean);
+  while (filled.length < 3) filled.push('');
   return {
     id: raw.id,
     x: typeof raw.x === 'number' ? raw.x : 80,
     y: typeof raw.y === 'number' ? raw.y : 80,
     title: typeof raw.title === 'string' ? raw.title : '',
-    bullets,
+    bullets: filled,
     subject: raw.subject,
   };
 }
@@ -483,6 +484,7 @@ export function ZenoWhiteboard({ lang, globalSubject = 'ALL' }: ZenoWhiteboardPr
             {state.cards.map((card, i) => (
               <WhiteboardCard
                 key={card.id}
+                lang={lang}
                 card={card}
                 stagger={i}
                 zoom={state.camera.zoom}
@@ -529,12 +531,14 @@ function strokeHit(s: WbStroke, x: number, y: number, tol: number): boolean {
 }
 
 function WhiteboardCard({
+  lang,
   card,
   stagger,
   zoom,
   onMove,
   onDelete,
 }: {
+  lang: AppLang;
   card: WbCard;
   stagger: number;
   zoom: number;
@@ -542,6 +546,10 @@ function WhiteboardCard({
   onDelete: (id: string) => void;
 }) {
   const drag = useRef<{ x: number; y: number; cx: number; cy: number } | null>(null);
+  const visibleBullets = card.bullets.map((b) => b.trim()).filter(Boolean);
+  const titleText =
+    card.title.trim() ||
+    (lang === 'de' ? 'Thema ohne Titel' : 'Untitled topic');
   return (
     <article
       className="wb-summary-card wb-topic-card"
@@ -561,17 +569,30 @@ function WhiteboardCard({
       }}
     >
       <div className="wb-card-head">
-        <strong>{card.title}</strong>
-        <button type="button" className="del-btn" aria-label="Delete card" onClick={() => onDelete(card.id)}>
+        <strong>{titleText}</strong>
+        <button
+          type="button"
+          className="del-btn"
+          aria-label={lang === 'de' ? 'Karte löschen' : 'Delete card'}
+          onClick={() => onDelete(card.id)}
+        >
           ×
         </button>
       </div>
       {card.subject ? <span className="mono-tag">{card.subject}</span> : null}
-      <ul>
-        {card.bullets.map((b, i) => (
-          <li key={i}>{b}</li>
-        ))}
-      </ul>
+      {visibleBullets.length > 0 ? (
+        <ul>
+          {visibleBullets.map((b, i) => (
+            <li key={i}>{b}</li>
+          ))}
+        </ul>
+      ) : (
+        <p className="wb-card-placeholder">
+          {lang === 'de'
+            ? 'Tippe unten ein Thema ein, um diese Karte zu füllen.'
+            : 'Type a topic below to fill this card.'}
+        </p>
+      )}
     </article>
   );
 }

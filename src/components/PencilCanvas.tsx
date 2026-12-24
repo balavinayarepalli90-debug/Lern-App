@@ -15,6 +15,8 @@ interface PencilCanvasProps {
   height?: number;
   defaultColor?: string;
   placeholderLabel?: string;
+  inkLabel?: string;
+  redPenLabel?: string;
   backgroundStyle?: 'grid' | 'lined' | 'transparent';
   className?: string;
   testId?: string;
@@ -27,6 +29,8 @@ export const PencilCanvas: React.FC<PencilCanvasProps> = ({
   height = 170,
   defaultColor = '#C62828',
   placeholderLabel = 'Stylus / Mouse drawing layer',
+  inkLabel = 'Ink',
+  redPenLabel = 'Red Pen',
   backgroundStyle = 'grid',
   className = '',
   testId,
@@ -137,35 +141,35 @@ export const PencilCanvas: React.FC<PencilCanvasProps> = ({
 
   return (
     <div className={`space-y-1.5 ${className}`}>
-      <div className="no-print flex items-center justify-between gap-2 text-[11px] text-[#6B655F] dark:text-[#B0AA9F]">
-        <span className="inline-flex items-center gap-1.5">
-          <PenTool className="w-3 h-3" />
-          <span>{placeholderLabel}</span>
+      <div className="no-print flex flex-wrap items-center justify-between gap-x-2 gap-y-2 text-[11px] text-[#6B655F] dark:text-[#B0AA9F]">
+        <span className="inline-flex items-center gap-1.5 min-w-0">
+          <PenTool className="w-3 h-3 shrink-0" />
+          <span className="truncate">{placeholderLabel}</span>
         </span>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setPenColor('#292524')}
-            aria-label="Use charcoal ink pen"
+            aria-label={inkLabel}
             className={`min-h-[44px] px-2 rounded border text-[10px] font-medium transition-colors ${
               penColor === '#292524'
                 ? 'border-[#292524] bg-[#292524] text-white dark:border-[#F2EFE9] dark:bg-[#F2EFE9] dark:text-[#141412]'
                 : 'border-[#EAE2D8] dark:border-[#322F29] bg-white dark:bg-[#1D1C19] text-[#292524] dark:text-[#F2EFE9]'
             }`}
           >
-            Ink
+            {inkLabel}
           </button>
           <button
             type="button"
             onClick={() => setPenColor('#C62828')}
-            aria-label="Use classic red pen"
+            aria-label={redPenLabel}
             className={`min-h-[44px] px-2 rounded border text-[10px] font-medium transition-colors ${
               penColor === '#C62828'
                 ? 'border-[#C62828] bg-[#C62828] text-white dark:border-[#D84040] dark:bg-[#D84040]'
                 : 'border-[#EAE2D8] dark:border-[#322F29] bg-white dark:bg-[#1D1C19] text-[#C62828] dark:text-[#F06A6A]'
             }`}
           >
-            Red Pen
+            {redPenLabel}
           </button>
           <button
             type="button"

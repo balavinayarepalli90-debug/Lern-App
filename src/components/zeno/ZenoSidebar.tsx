@@ -27,6 +27,7 @@ export interface ZenoChatThread {
   id: string;
   title: string;
   pinned?: boolean;
+  messages?: Array<{ id: string; role: 'user' | 'zeno'; text: string; mode?: string }>;
 }
 
 export interface ZenoSidebarProps {
@@ -242,6 +243,7 @@ export function ZenoSidebar({
         />
 
         <nav className="nav-scroll" aria-label={t(lang, 'groupTools')}>
+          <SidebarGroupLabel text={lang === 'de' ? 'Schreibtisch' : 'Desk'} />
           {navItem('home', null, <MessageSquare size={17} />, 'navHome')}
           {navItem('notes', null, <FileText size={17} />, 'navNotes')}
 

@@ -20,6 +20,7 @@ import {
   ChevronUp,
 } from 'lucide-react';
 import type {
+  ActiveModeId,
   Flashcard,
   LanguageMode,
   MasteryLevel,
@@ -43,19 +44,7 @@ import { ActiveLabAddons } from './ActiveLabAddons';
 import { safeArray } from '../lib/safeArray';
 import { getSubjectSchema } from '../data/subjectSchemas';
 
-export type ActiveModeId =
-  | 'play_teacher'
-  | 'podcast'
-  | 'feynman'
-  | 'flashcards'
-  | 'diagrams'
-  | 'weak_spots'
-  | 'hint_ladder'
-  | 'silly_bootcamp'
-  | 'formula_playground'
-  | 'voice_dump'
-  | 'memory_hooks'
-  | 'oral_exam';
+export type { ActiveModeId };
 
 interface ActiveLearningViewProps {
   subject: SubjectHub;

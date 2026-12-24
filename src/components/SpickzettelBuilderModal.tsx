@@ -3,12 +3,14 @@ import { X } from 'lucide-react';
 import type { SubjectHub } from '../types/study';
 import { EMPTY_SUBJECT_PLACEHOLDER } from '../data/seedData';
 import type { AppLang } from '../lib/i18n/appDict';
+import { buildSpickzettelSubjects, loadZenoFolders } from '../lib/spickzettelSubjects';
 
 interface SpickzettelBuilderModalProps {
   open: boolean;
   lang: AppLang;
   subjects: SubjectHub[];
   activeSubjectId: string;
+  isSignedIn?: boolean;
   onClose: () => void;
   onOpenFullA4Sheet: () => void;
   onToast: (message: string) => void;
@@ -112,15 +114,26 @@ export const SpickzettelBuilderModal: React.FC<SpickzettelBuilderModalProps> = (
   lang,
   subjects,
   activeSubjectId,
+  isSignedIn = false,
   onClose,
   onOpenFullA4Sheet,
   onToast,
 }) => {
   const copy = COPY[lang === 'de' ? 'de' : 'en'];
-  const subjectOptions = useMemo(
-    () => (subjects.length > 0 ? subjects : [EMPTY_SUBJECT_PLACEHOLDER]),
-    [subjects]
-  );
+  const [folderTick, setFolderTick] = useState(0);
+
+  useEffect(() => {
+    const onFolders = () => setFolderTick((n) => n + 1);
+    window.addEventListener('zeno-folders-changed', onFolders);
+    return () => window.removeEventListener('zeno-folders-changed', onFolders);
+  }, []);
+
+  const subjectOptions = useMemo(() => {
+    void folderTick;
+    const folders = loadZenoFolders(isSignedIn);
+    const built = buildSpickzettelSubjects(subjects, folders);
+    return built.length > 0 ? built : [EMPTY_SUBJECT_PLACEHOLDER];
+  }, [subjects, isSignedIn, folderTick]);
 
   const [selectedSubjId, setSelectedSubjId] = useState(
     () => subjectOptions.find((s) => s.id === activeSubjectId)?.id ?? subjectOptions[0]!.id
@@ -228,7 +241,7 @@ export const SpickzettelBuilderModal: React.FC<SpickzettelBuilderModalProps> = (
       }}
     >
       <div
-        className="spick-print-modal w-full max-w-[540px] max-h-[88vh] overflow-y-auto rounded-[14px] border p-5 animate-modal-in"
+        className="spick-print-modal spick-print-sheet w-full max-w-[540px] max-h-[88vh] overflow-y-auto rounded-[14px] border p-5 animate-modal-in"
         style={{
           background: 'var(--paper, #FFFFFF)',
           borderColor: 'var(--border-strong, #EAE2D8)',

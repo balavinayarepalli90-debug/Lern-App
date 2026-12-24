@@ -38,6 +38,20 @@ export type DeductionCategory = 'silly_mistake' | 'concept_gap' | 'correct' | 'f
 
 export type LikelihoodTier = 'high' | 'medium' | 'wildcard';
 
+export type ActiveModeId =
+  | 'play_teacher'
+  | 'podcast'
+  | 'feynman'
+  | 'flashcards'
+  | 'diagrams'
+  | 'weak_spots'
+  | 'hint_ladder'
+  | 'silly_bootcamp'
+  | 'formula_playground'
+  | 'voice_dump'
+  | 'memory_hooks'
+  | 'oral_exam';
+
 export type MainView =
   | 'home'
   | 'overview'

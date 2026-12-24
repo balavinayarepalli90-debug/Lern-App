@@ -14,7 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import type { GroundedSource, MainView, SubjectHub } from '../types/study';
-import type { ActiveModeId } from './ActiveLearningView';
+import type { ActiveModeId } from '../types/study';
 import { safeArray } from '../lib/safeArray';
 
 interface QuickJumpModalProps {

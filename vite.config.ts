@@ -43,73 +43,47 @@ export default defineConfig(() => {
       rollupOptions: {
         output: {
           manualChunks(id) {
+            const normalized = id.replace(/\\/g, '/');
             if (
-              id.includes('node_modules/react/') ||
-              id.includes('node_modules/react-dom/') ||
-              id.includes('node_modules/scheduler/')
+              normalized.includes('node_modules/react/') ||
+              normalized.includes('node_modules/react-dom/') ||
+              normalized.includes('node_modules/scheduler/')
             ) {
               return 'vendor-react';
             }
-            if (id.includes('node_modules/lucide-react')) {
+            if (normalized.includes('node_modules/lucide-react')) {
               return 'vendor-icons';
             }
             if (
-              id.includes('node_modules/firebase/auth') ||
-              id.includes('node_modules/@firebase/auth')
+              normalized.includes('node_modules/firebase/auth') ||
+              normalized.includes('node_modules/@firebase/auth')
             ) {
               return 'vendor-firebase-auth';
             }
             if (
-              id.includes('node_modules/firebase/firestore') ||
-              id.includes('node_modules/@firebase/firestore') ||
-              id.includes('node_modules/@firebase/webchannel-wrapper')
+              normalized.includes('node_modules/firebase/firestore') ||
+              normalized.includes('node_modules/@firebase/firestore') ||
+              normalized.includes('node_modules/@firebase/webchannel-wrapper')
             ) {
               return 'vendor-firebase-firestore';
             }
             if (
-              id.includes('node_modules/firebase/app') ||
-              id.includes('node_modules/@firebase/app') ||
-              id.includes('node_modules/@firebase/util') ||
-              id.includes('node_modules/@firebase/component') ||
-              id.includes('node_modules/@firebase/logger')
+              normalized.includes('node_modules/firebase/app') ||
+              normalized.includes('node_modules/@firebase/app') ||
+              normalized.includes('node_modules/@firebase/util') ||
+              normalized.includes('node_modules/@firebase/component') ||
+              normalized.includes('node_modules/@firebase/logger')
             ) {
               return 'vendor-firebase-core';
             }
-            if (id.includes('node_modules/@google/genai')) {
+            if (normalized.includes('node_modules/@google/genai')) {
               return 'vendor-genai';
             }
-            if (id.includes('/src/data/teacherDnaProfiles')) {
-              return 'data-teacher-dna';
-            }
-            if (id.includes('/src/data/seedData')) {
+            // View-level manual chunks pulled shared shell modules into those
+            // chunks, so the entry preloaded the lazy views. Leave app modules
+            // to Vite's normal split so React.lazy stays off the initial load.
+            if (normalized.includes('/src/data/seedData')) {
               return 'data-seed';
-            }
-            if (id.includes('/src/components/ProbeLekView')) {
-              return 'tool-probe-lek';
-            }
-            if (id.includes('/src/components/ActiveLearningView')) {
-              return 'tool-active-learning';
-            }
-            if (id.includes('/src/components/LekPredictorView')) {
-              return 'tool-predictor';
-            }
-            if (id.includes('/src/components/DailyFlowView')) {
-              return 'tool-daily-flow';
-            }
-            if (id.includes('/src/components/TeacherDnaView')) {
-              return 'tool-teacher-dna';
-            }
-            if (id.includes('/src/components/TimetableTab')) {
-              return 'tool-timetable';
-            }
-            if (id.includes('/src/components/WhiteboardView')) {
-              return 'tool-whiteboard';
-            }
-            if (id.includes('/src/components/FocusedQuizRunner')) {
-              return 'tool-quiz-runner';
-            }
-            if (id.includes('/src/components/LegalPagesView')) {
-              return 'tool-legal';
             }
             return undefined;
           },

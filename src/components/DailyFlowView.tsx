@@ -198,9 +198,13 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
 
   const handlePrintSpickzettel = (cleanShare = false) => {
     setCleanSpickzettelShare(cleanShare);
+    document.body.classList.add('printing-spickzettel');
     window.setTimeout(() => {
       window.print();
-      window.setTimeout(() => setCleanSpickzettelShare(false), 300);
+      window.setTimeout(() => {
+        document.body.classList.remove('printing-spickzettel');
+        setCleanSpickzettelShare(false);
+      }, 300);
     }, 80);
   };
 

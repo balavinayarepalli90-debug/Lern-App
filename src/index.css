@@ -2070,6 +2070,20 @@ html[data-theme="dark"] .exam-sheet {
     display: none !important;
   }
 
+  body.printing-spickzettel .zeno-shell > .sidebar,
+  body.printing-spickzettel .zeno-shell .mobile-top,
+  body.printing-spickzettel .zeno-shell .page-header {
+    display: none !important;
+  }
+
+  body.printing-spickzettel .zeno-shell .main,
+  body.printing-spickzettel .zeno-main {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+
   body.printing-spickzettel .spick-print-root {
     position: static !important;
     background: #FFFFFF !important;
