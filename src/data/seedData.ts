@@ -4371,10 +4371,10 @@ export function createInitialAppState(): AppState {
 /** Minimal hub so legacy views do not crash when the user has zero subjects yet. */
 export const EMPTY_SUBJECT_PLACEHOLDER: SubjectHub = {
   id: '__unassigned__',
-  name: 'Unassigned',
-  germanName: 'Ohne Fach',
-  unitName: '',
-  klasse: '',
+  name: 'Physics (Starter)',
+  germanName: 'Physik (Starter)',
+  unitName: 'Ohmsches Gesetz',
+  klasse: '8',
   accentColor: '#F06449',
   upcomingLekDate: '',
   standardCurriculumTopics: [],
@@ -4383,9 +4383,9 @@ export const EMPTY_SUBJECT_PLACEHOLDER: SubjectHub = {
   compareTables: [],
   activeExam: {
     id: 'starter-practice-exam',
-    title: 'Starter Probe-LEK',
+    title: 'Starter Probe-LEK · Ohmsches Gesetz',
     date: new Date().toISOString().slice(0, 10),
-    klasse: '',
+    klasse: '8',
     studentName: '',
     durationMinutes: 20,
     gradingMode: 'standard',
@@ -4396,8 +4396,8 @@ export const EMPTY_SUBJECT_PLACEHOLDER: SubjectHub = {
         aufgabeId: '1',
         operator: 'Erkläre',
         promptDe:
-          'Erkläre in drei Sätzen, was Ohmsches Gesetz bedeutet, und nenne die Formel U = R × I.',
-        promptEn: 'Explain Ohm’s Law in three sentences and state the formula V = I × R.',
+          'In drei Sätzen: Was bedeutet das Ohmsche Gesetz, und welche Formel U = R × I gehört dazu?',
+        promptEn: 'In three sentences: what does Ohm’s Law mean, and which formula V = I × R belongs with it?',
         maxPoints: 4.0,
         awardedPoints: 0,
         answerStyle: 'lined',
@@ -4410,8 +4410,8 @@ export const EMPTY_SUBJECT_PLACEHOLDER: SubjectHub = {
       {
         aufgabeId: '2',
         operator: 'Berechne',
-        promptDe: 'Bei U = 12 V und I = 0,25 A berechne R. Schreib den Antwortsatz.',
-        promptEn: 'Given V = 12 V and I = 0.25 A, calculate R. Write an answer sentence.',
+        promptDe: 'Bei U = 12 V und I = 0,25 A berechne R. Schreib danach den Antwortsatz.',
+        promptEn: 'Given V = 12 V and I = 0.25 A, calculate R. Then write an answer sentence.',
         maxPoints: 4.0,
         awardedPoints: 0,
         answerStyle: 'grid',
@@ -4424,9 +4424,8 @@ export const EMPTY_SUBJECT_PLACEHOLDER: SubjectHub = {
       {
         aufgabeId: '3',
         operator: 'Begründe',
-        promptDe:
-          'Begründe, warum man Milliampere vor dem Teilen in Ampere umrechnen muss.',
-        promptEn: 'Justify why milliamps must be converted to amps before dividing.',
+        promptDe: 'Warum muss man Milliampere vor dem Teilen in Ampere umrechnen?',
+        promptEn: 'Why must milliamps be converted to amps before dividing?',
         maxPoints: 3.0,
         awardedPoints: 0,
         answerStyle: 'lined',

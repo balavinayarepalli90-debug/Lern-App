@@ -137,12 +137,12 @@ export const PencilCanvas: React.FC<PencilCanvasProps> = ({
 
   return (
     <div className={`space-y-1.5 ${className}`}>
-      <div className="no-print flex items-center justify-between gap-2 text-[11px] text-[#6B655F] dark:text-[#B0AA9F]">
-        <span className="inline-flex items-center gap-1.5">
-          <PenTool className="w-3 h-3" />
-          <span>{placeholderLabel}</span>
+      <div className="no-print flex flex-wrap items-center justify-between gap-x-2 gap-y-2 text-[11px] text-[#6B655F] dark:text-[#B0AA9F]">
+        <span className="inline-flex items-center gap-1.5 min-w-0">
+          <PenTool className="w-3 h-3 shrink-0" />
+          <span className="truncate">{placeholderLabel}</span>
         </span>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setPenColor('#292524')}

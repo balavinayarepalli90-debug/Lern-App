@@ -292,13 +292,23 @@ export function ZenoSettings({
               const autoOn = grade >= f.minGrade;
               const manual = Object.prototype.hasOwnProperty.call(featureOverrides, f.id) || manualFor[f.id];
               const on = Object.prototype.hasOwnProperty.call(featureOverrides, f.id) ? Boolean(featureOverrides[f.id]) : autoOn;
+              const autoShort =
+                f.minGrade === 1
+                  ? lang === 'de'
+                    ? 'Auto'
+                    : 'Auto'
+                  : lang === 'de'
+                    ? `Auto ${f.minGrade}+`
+                    : `Auto ${f.minGrade}+`;
               return (
-                <div key={f.id} className="ledger-row">
-                  <div>
-                    <strong>{featureName(f.id)}</strong>
-                    <p className="page-desc">{featureAutoLabel(f.id, lang)}</p>
+                <div key={f.id} className="feature-row settings-feature-row">
+                  <div className="feature-info">
+                    <div className="feature-title-line">
+                      <span className="feature-name">{featureName(f.id)}</span>
+                    </div>
+                    <p className="feature-desc">{featureAutoLabel(f.id, lang)}</p>
                   </div>
-                  <div className="segmented">
+                  <div className="segmented feature-segmented" role="group" aria-label={featureName(f.id)}>
                     <button
                       type="button"
                       className={!manual ? 'active' : ''}
@@ -309,7 +319,7 @@ export function ZenoSettings({
                         onFeatureOverridesChange(next);
                       }}
                     >
-                      {lang === 'de' ? `Auto Klasse ${f.minGrade}+` : `Auto Grade ${f.minGrade}+`}
+                      {autoShort}
                     </button>
                     <button
                       type="button"
@@ -319,7 +329,7 @@ export function ZenoSettings({
                         onFeatureOverridesChange({ ...featureOverrides, [f.id]: true });
                       }}
                     >
-                      {lang === 'de' ? 'Manuell an' : 'Manual on'}
+                      {lang === 'de' ? 'An' : 'On'}
                     </button>
                     <button
                       type="button"
@@ -329,7 +339,7 @@ export function ZenoSettings({
                         onFeatureOverridesChange({ ...featureOverrides, [f.id]: false });
                       }}
                     >
-                      {lang === 'de' ? 'Manuell aus' : 'Manual off'}
+                      {lang === 'de' ? 'Aus' : 'Off'}
                     </button>
                   </div>
                 </div>

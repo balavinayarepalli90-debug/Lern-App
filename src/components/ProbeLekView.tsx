@@ -73,14 +73,21 @@ interface StitchedPage {
   dataUrl?: string;
 }
 
-const COUNTRY_OPTIONS: { code: CountryCode; label: string }[] = [
-  { code: 'DE', label: 'DE 1–6' },
-  { code: 'US', label: 'US A–F' },
-  { code: 'UK', label: 'UK 9–1' },
-  { code: 'FR', label: 'FR 20–0' },
-  { code: 'CH', label: 'CH 6–1' },
-  { code: 'IN', label: 'IN A1–E' },
+const COUNTRY_OPTIONS: { code: CountryCode; label: string; short: string }[] = [
+  { code: 'DE', label: 'DE 1-6', short: 'DE' },
+  { code: 'US', label: 'US A-F', short: 'US' },
+  { code: 'UK', label: 'UK 9-1', short: 'UK' },
+  { code: 'FR', label: 'FR 20-0', short: 'FR' },
+  { code: 'CH', label: 'CH 6-1', short: 'CH' },
+  { code: 'IN', label: 'IN A1-E', short: 'IN' },
 ];
+
+/** Strip a leading operator from the prompt body and keep readable spacing. */
+function promptBodyWithoutOperator(prompt: string, operator: string): string {
+  const escaped = operator.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const stripped = prompt.replace(new RegExp(`^${escaped}\\s*`, 'i'), '').trim();
+  return stripped.length > 0 ? stripped : prompt.trim();
+}
 
 function getDefaultStitchedPages(subject: SubjectHub): StitchedPage[] {
   const id = subject.id.toLowerCase();
@@ -758,9 +765,9 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-5 animate-page-enter">
-      {/* Top World B Toolbar: 3 Primary Buttons + More Actions Dropdown */}
-      <div className="toolbar no-print flex flex-wrap items-center justify-between gap-2.5 rounded-[12px] border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] px-3.5 py-2.5">
+    <div className="probe-lek-root max-w-6xl mx-auto space-y-5 animate-page-enter px-3 sm:px-4 lg:px-5 py-4">
+      {/* Top World B Toolbar: grading modes stay on a dedicated row so they never collide with sheet chrome */}
+      <div className="toolbar no-print probe-lek-toolbar rounded-[12px] border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] px-3.5 py-2.5">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -790,19 +797,17 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
           >
             Clean Sheet
           </button>
-        </div>
-
-        <div className="relative" ref={moreMenuRef}>
-          <button
-            type="button"
-            aria-expanded={moreMenuOpen}
-            aria-haspopup="menu"
-            onClick={() => setMoreMenuOpen((open) => !open)}
-            className="lh-btn sm"
-          >
-            <span>More Actions</span>
-            <ChevronDown className="w-3.5 h-3.5" />
-          </button>
+          <div className="relative ml-auto" ref={moreMenuRef}>
+            <button
+              type="button"
+              aria-expanded={moreMenuOpen}
+              aria-haspopup="menu"
+              onClick={() => setMoreMenuOpen((open) => !open)}
+              className="lh-btn sm"
+            >
+              <span>More Actions</span>
+              <ChevronDown className="w-3.5 h-3.5" />
+            </button>
 
           {moreMenuOpen && (
             <div className="drop-menu" role="menu" aria-label="More Probe-LEK actions">
@@ -891,6 +896,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
               </button>
             </div>
           )}
+          </div>
         </div>
       </div>
 
@@ -944,8 +950,8 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* LEFT: WORLD B EXAM PAPER SHEET */}
             <div className="lg:col-span-8 space-y-3">
-              <div className="no-print flex flex-wrap items-center justify-between gap-2">
-                <div className="inline-flex rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-0.5 text-xs">
+              <div className="no-print probe-lek-sheet-chrome space-y-2">
+                <div className="inline-flex flex-wrap rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-0.5 text-xs">
                   <button
                     type="button"
                     onClick={() => setSheetViewMode('clean')}
@@ -970,10 +976,10 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                   </button>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
                   <span
                     title="Coherence Gate: Verified prerequisite -> rule -> application logic"
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border font-mono ${
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border font-mono shrink-0 ${
                       allCoherent
                         ? 'border-[#3A5F4C]/35 text-[#3A5F4C] dark:text-[#86C79C] bg-[#3A5F4C]/5'
                         : 'border-[#8B6D38]/40 text-[#8B6D38] dark:text-[#E2B866]'
@@ -982,7 +988,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                     <ShieldCheck className="w-3 h-3" />
                     <span>{allCoherent ? 'Coherence Gate OK' : 'Review Variation'}</span>
                   </span>
-                  <span className="text-[#6B655F] dark:text-[#C8BFB5]">
+                  <span className="text-[#6B655F] dark:text-[#C8BFB5] min-w-0">
                     Click any red underline or margin mark to inspect fix
                   </span>
                 </div>
@@ -994,8 +1000,14 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                 <header className="border-b-2 border-[#292524] pb-4 mb-6">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                      <div className="font-mono text-[11px] uppercase tracking-wider text-[#6B655F]">
-                        {exam.gradingMode === 'my_teacher' ? 'My Teacher Style' : 'Standard Rubric'} · {subject.germanName} · {exam.durationMinutes} Min.
+                      <div className="font-mono text-[11px] uppercase tracking-wider text-[#6B655F] leading-relaxed">
+                        <span className="block sm:inline">
+                          {exam.gradingMode === 'my_teacher' ? 'My Teacher Style' : 'Standard Rubric'}
+                        </span>
+                        <span className="hidden sm:inline"> · </span>
+                        <span className="block sm:inline">{subject.germanName || subject.name}</span>
+                        <span className="hidden sm:inline"> · </span>
+                        <span className="block sm:inline">{exam.durationMinutes} Min.</span>
                       </div>
                       <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#292524] mt-0.5">
                         {exam.title}
@@ -1128,15 +1140,13 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                                 </span>
                                 <span
                                   title={`${task.operator}: ${opGuide.fullPointTipEn}`}
-                                  className="inline-block font-mono text-xs font-semibold px-1.5 py-0.5 mr-1.5 rounded border border-[#292524]/30 bg-[#FFF8F0] text-[#292524] align-baseline"
+                                  className="inline-block font-mono text-xs font-semibold px-1.5 py-0.5 mr-2 rounded border border-[#292524]/30 bg-[#FFF8F0] text-[#292524] align-baseline"
                                 >
                                   {task.operator}
                                 </span>
                                 <span>
-                                  {task.promptDe.replace(
-                                    new RegExp(`^${task.operator}\\s*`, 'i'),
-                                    ''
-                                  )}
+                                  {' '}
+                                  {promptBodyWithoutOperator(task.promptDe, task.operator)}
                                 </span>
                               </div>
 
@@ -1346,32 +1356,31 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                 )}
 
                 {!cleanShareMode && (
-                  <div className="no-print mt-6 pt-5 border-t border-dashed border-[#D5D0C6] space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <label className="inline-flex items-center gap-2 text-xs text-[#6B655F] cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={allowFolgefehler}
-                          onChange={(e) => setAllowFolgefehler(e.target.checked)}
-                          className="accent-[#C62828]"
-                        />
-                        <span>Allow Folgefehler partial credit (+1.0 P. for right reasoning)</span>
-                      </label>
+                  <div className="no-print mt-6 pt-5 border-t border-dashed border-[#D5D0C6] space-y-4 probe-lek-grade-actions">
+                    <label className="inline-flex items-start gap-2 text-xs text-[#6B655F] cursor-pointer max-w-prose">
+                      <input
+                        type="checkbox"
+                        checked={allowFolgefehler}
+                        onChange={(e) => setAllowFolgefehler(e.target.checked)}
+                        className="accent-[#C62828] mt-0.5 shrink-0"
+                      />
+                      <span>Allow Folgefehler partial credit (+1.0 P. for right reasoning)</span>
+                    </label>
 
-                      <button
-                        type="button"
-                        onClick={() => void handleSubmitAndGradeExam()}
-                        className="lh-btn red sm"
-                      >
-                        Grade Full Exam ({baseSummary.totalMax.toFixed(1)} P.)
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void handleSubmitAndGradeExam()}
+                      className="lh-btn red sm w-full sm:w-auto"
+                    >
+                      Grade Full Exam ({baseSummary.totalMax.toFixed(1)} P.)
+                    </button>
 
                     <PencilCanvas
                       height={148}
                       defaultColor="#292524"
                       backgroundStyle="grid"
                       placeholderLabel="Scratch Pad (Ink / Red Pen)"
+                      className="probe-lek-scratchpad"
                     />
                   </div>
                 )}
@@ -1462,19 +1471,21 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-1">
+                <div className="probe-lek-country-pills grid grid-cols-3 gap-1.5 sm:grid-cols-3">
                   {COUNTRY_OPTIONS.map((c) => (
                     <button
                       key={c.code}
                       type="button"
+                      title={c.label}
                       onClick={() => setActiveCountry(c.code)}
-                      className={`px-2 py-0.5 rounded border text-[10px] font-mono transition-colors ${
+                      className={`min-h-[36px] px-1.5 py-1 rounded border text-[10px] font-mono transition-colors text-center leading-tight ${
                         activeCountry === c.code
                           ? 'bg-[#292524] text-white border-[#292524] dark:bg-[#FFF8F0] dark:text-[#292524] dark:border-[#FFF8F0]'
                           : 'border-[#EAE2D8] dark:border-[#443E3A] text-[#6B655F] dark:text-[#C8BFB5]'
                       }`}
                     >
-                      {c.label}
+                      <span className="sm:hidden">{c.short}</span>
+                      <span className="hidden sm:inline">{c.label}</span>
                     </button>
                   ))}
                 </div>
@@ -1546,14 +1557,14 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                 )}
 
                 <div className="space-y-1.5 pt-1">
-                  <div className="flex items-center justify-between text-xs">
+                  <div className="flex flex-col gap-1 text-xs sm:flex-row sm:items-center sm:justify-between">
                     <label
                       htmlFor="curve-slider"
-                      className="font-medium text-[#292524] dark:text-[#FFF8F0]"
+                      className="font-medium text-[#292524] dark:text-[#FFF8F0] leading-snug"
                     >
                       Grade Curve Strictness
                     </label>
-                    <span className="font-mono text-[11px] text-[#6B655F] dark:text-[#C8BFB5] tabular-nums">
+                    <span className="font-mono text-[11px] text-[#6B655F] dark:text-[#C8BFB5] tabular-nums shrink-0">
                       Top grade ≥ {curveStrictness}%
                     </span>
                   </div>
@@ -1983,11 +1994,12 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                     <div className="space-y-1">
                       <p className="font-serif text-sm text-[#292524] leading-relaxed">
                         <span className="font-bold mr-1.5">Aufgabe {task.aufgabeId}:</span>
-                        <span className="inline-block font-mono text-xs font-semibold px-1.5 py-0.5 mr-1.5 rounded border border-[#292524]/30 bg-[#FFF8F0] text-[#292524] align-baseline">
+                        <span className="inline-block font-mono text-xs font-semibold px-1.5 py-0.5 mr-2 rounded border border-[#292524]/30 bg-[#FFF8F0] text-[#292524] align-baseline">
                           {task.operator}
                         </span>
                         <span>
-                          {task.promptDe.replace(new RegExp(`^${task.operator}\\s*`, 'i'), '')}
+                          {' '}
+                          {promptBodyWithoutOperator(task.promptDe, task.operator)}
                         </span>
                       </p>
                       {renderTaskToolBadges(task)}

@@ -4531,3 +4531,106 @@
       .settings-scroll { height: auto; overflow: visible; }
       .home-view { padding-bottom: 24px; }
     }
+
+    /* Settings Features: stack label + segmented control cleanly at tablet/phone */
+    .settings-feature-row {
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+    }
+    .settings-feature-row .feature-info {
+      flex: 1 1 180px;
+      min-width: 0;
+    }
+    .settings-feature-row .feature-desc {
+      margin: 2px 0 0;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+    .settings-feature-row .feature-segmented {
+      flex: 0 1 auto;
+      max-width: 100%;
+      flex-wrap: wrap;
+    }
+    .settings-feature-row .feature-segmented button {
+      flex: 0 1 auto;
+      white-space: nowrap;
+      padding: 0 10px;
+      min-height: 36px;
+    }
+
+    @media (max-width: 768px) {
+      .settings-feature-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .settings-feature-row .feature-segmented {
+        display: flex;
+        width: 100%;
+      }
+      .settings-feature-row .feature-segmented button {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 0 8px;
+        font-size: 0.75rem;
+      }
+    }
+
+    @media (max-width: 375px) {
+      .settings-feature-row .feature-segmented button {
+        padding: 0 6px;
+        font-size: 0.72rem;
+      }
+    }
+
+    /* Probe-LEK legacy surface: use full main width, avoid cramped 860px shell */
+    .legacy-view-wrap {
+      width: 100%;
+      max-width: none;
+      padding: 12px 0 48px;
+      overflow-x: hidden;
+    }
+    .probe-lek-root {
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .probe-lek-toolbar {
+      position: relative;
+      z-index: 2;
+    }
+    .probe-lek-grade-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+    }
+    .probe-lek-scratchpad {
+      margin-top: 4px;
+    }
+
+    @media (max-width: 768px) {
+      .probe-lek-root {
+        padding-left: 10px;
+        padding-right: 10px;
+      }
+      .probe-lek-country-pills {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 375px) {
+      .probe-lek-root {
+        padding-left: 6px;
+        padding-right: 6px;
+      }
+      .probe-lek-toolbar .lh-btn.sm {
+        min-height: 40px;
+      }
+    }
+
+    @media (min-width: 1440px) {
+      .legacy-view-wrap .probe-lek-root {
+        max-width: 1180px;
+      }
+    }

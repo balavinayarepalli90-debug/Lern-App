@@ -48,7 +48,7 @@ export function featureAutoLabel(id: ZenoFeatureId, lang: 'en' | 'de'): string {
   const f = FEATURES.find((x) => x.id === id);
   if (!f) return '';
   if (lang === 'de') {
-    return f.minGrade === 1 ? 'Auto (Alle Klassen)' : `Auto (Klasse ${f.minGrade}+)`;
+    return f.minGrade === 1 ? 'Standard: alle Klassen' : `Standard ab Klasse ${f.minGrade}`;
   }
-  return f.minGrade === 1 ? 'Auto (All grades)' : `Auto (Grade ${f.minGrade}+)`;
+  return f.minGrade === 1 ? 'Default: all grades' : `Default from grade ${f.minGrade}`;
 }

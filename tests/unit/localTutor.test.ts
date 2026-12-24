@@ -22,6 +22,37 @@ describe('local guest tutor (BUG-07)', () => {
     expect(de).not.toContain('—');
   });
 
+  it('answers German Pepsin school question with a real location', () => {
+    const de = buildLocalTutorReply({
+      prompt: 'Wo wirkt Pepsin?',
+      mode: 'Step-by-Step',
+      lang: 'de',
+    });
+    expect(de.toLowerCase()).toContain('magen');
+    expect(de.toLowerCase()).toContain('pepsin');
+    expect(de).not.toMatch(/Schritt-für-Schritt/);
+    expect(de).not.toMatch(/Ziel klären/);
+  });
+
+  it('honestly declines unknown topics instead of a fake template', () => {
+    const de = buildLocalTutorReply({
+      prompt: 'Was ist die Halbwertszeit von Technetium-99m im Schulversuch XY?',
+      mode: 'Auto',
+      lang: 'de',
+    });
+    expect(de).toMatch(/keine sichere Fachantwort|anmelden|Notiz|PDF/i);
+    expect(de).not.toMatch(/Schritt-für-Schritt/);
+    expect(de).not.toMatch(/Ziel klären: Was genau wird gefragt/);
+
+    const en = buildLocalTutorReply({
+      prompt: 'Derive the closed-form solution for obscure topic ZQ-17',
+      mode: 'Auto',
+      lang: 'en',
+    });
+    expect(en).toMatch(/do not have a reliable answer|sign in|upload/i);
+    expect(en).not.toMatch(/Step-by-step for/i);
+  });
+
   it('grounds answers in saved notes', () => {
     const reply = buildLocalTutorReply({
       prompt: 'What did I write about chloroplasts?',
