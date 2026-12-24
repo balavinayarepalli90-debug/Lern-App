@@ -32,4 +32,10 @@ for (const name of fs.readdirSync(distDir)) {
   fs.cpSync(src, dest, { recursive: true, force: true });
 }
 
+const firebaseSrc = path.join(root, 'firebase-applet-config.json');
+const firebaseDest = path.join(distDir, 'firebase-applet-config.json');
+if (fs.existsSync(firebaseSrc)) {
+  fs.copyFileSync(firebaseSrc, firebaseDest);
+}
+
 console.log('Synced Vite client build into public/ for host static CDN.');

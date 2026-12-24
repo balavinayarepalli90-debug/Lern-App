@@ -1,9 +1,15 @@
-import 'dotenv/config';
+import { createRequire } from 'node:module';
 import fs from 'fs';
 import express from 'express';
 import compression from 'compression';
 import path from 'path';
 import { fileURLToPath } from 'url';
+
+try {
+  createRequire(import.meta.url)('dotenv').config();
+} catch {
+  // Published hosts inject secrets as environment variables.
+}
 import { GoogleGenAI } from '@google/genai';
 import { getLocalEncyclopediaReferences, runLocalEncyclopediaCrossCheck } from './src/lib/encyclopediaCrossCheck';
 import { createGeminiRouteGuard } from './src/lib/geminiRouteGuard';
@@ -47,25 +53,90 @@ function getAudioGeminiClient(): GoogleGenAI | null {
   return sharedAudioAi;
 }
 
-function loadFirebaseWebConfig(): Record<string, unknown> | null {
-  const candidates = [
-    path.join(process.cwd(), 'firebase-applet-config.json'),
-    path.join(__dirname, 'firebase-applet-config.json'),
-    path.join(__dirname, '..', 'firebase-applet-config.json'),
-  ];
+function firstExistingPath(candidates: string[]): string | null {
   for (const filePath of candidates) {
     try {
-      if (fs.existsSync(filePath)) {
-        const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-        if (parsed && typeof parsed.apiKey === 'string' && typeof parsed.projectId === 'string') {
-          return parsed;
-        }
-      }
+      if (filePath && fs.existsSync(filePath)) return filePath;
     } catch {
       // Ignore unreadable candidate
     }
   }
   return null;
+}
+
+function loadFirebaseWebConfig(): Record<string, unknown> | null {
+  const filePath = firstExistingPath([
+    path.join(process.cwd(), 'firebase-applet-config.json'),
+    path.join(__dirname, 'firebase-applet-config.json'),
+    path.join(__dirname, '..', 'firebase-applet-config.json'),
+    path.join(process.cwd(), 'dist', 'firebase-applet-config.json'),
+  ]);
+  if (!filePath) return null;
+  try {
+    const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    if (parsed && typeof parsed.apiKey === 'string' && typeof parsed.projectId === 'string') {
+      return parsed;
+    }
+  } catch {
+    // Ignore unreadable config
+  }
+  return null;
+}
+
+function resolveClientIndexHtml(): string | null {
+  return firstExistingPath([
+    path.join(process.cwd(), 'public', 'index.html'),
+    path.join(process.cwd(), 'dist', 'index.html'),
+    path.join(__dirname, 'index.html'),
+    path.join(__dirname, '..', 'public', 'index.html'),
+    path.join(__dirname, '..', 'dist', 'index.html'),
+  ]);
+}
+
+function resolveClientStaticDirs(): string[] {
+  const dirs = [
+    path.join(process.cwd(), 'public'),
+    path.join(process.cwd(), 'dist'),
+    __dirname,
+    path.join(__dirname, '..', 'public'),
+    path.join(__dirname, '..', 'dist'),
+  ];
+  const seen = new Set<string>();
+  const existing: string[] = [];
+  for (const dir of dirs) {
+    try {
+      const resolved = path.resolve(dir);
+      if (seen.has(resolved) || !fs.existsSync(resolved)) continue;
+      seen.add(resolved);
+      existing.push(resolved);
+    } catch {
+      // Ignore missing dir
+    }
+  }
+  return existing;
+}
+
+function isServerlessHost(): boolean {
+  return Boolean(
+    process.env.VERCEL ||
+      process.env.AWS_LAMBDA_FUNCTION_NAME ||
+      process.env.CURSOR_APP_ID ||
+      process.env.NOW_REGION
+  );
+}
+
+function isCliEntry(): boolean {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  try {
+    const resolvedEntry = path.resolve(entry);
+    const self = path.resolve(__filename);
+    if (resolvedEntry === self) return true;
+    const stripExt = (filePath: string) => filePath.replace(/\.(mjs|cjs|js|ts)$/i, '');
+    return stripExt(resolvedEntry) === stripExt(self);
+  } catch {
+    return false;
+  }
 }
 
 async function withRetry<T>(fn: () => Promise<T>, maxRetries = 2): Promise<T> {
@@ -382,7 +453,7 @@ function buildLocalTutorReply(params: {
   };
 }
 
-async function startServer() {
+function createApp() {
   const app = express();
   app.disable('x-powered-by');
   app.use(compression());
@@ -1219,11 +1290,37 @@ Detect subjectId, concise topic title, docType (board_scan | worksheet | graded_
     }
   });
 
-  // On Vercel / Grok Build, static SPA files are served from public/ via CDN.
-  // Express only needs to own /api/* there. Locally (and on Cloud Run) we still
-  // serve the Vite build and SPA fallback from Express.
-  const onVercel = Boolean(process.env.VERCEL);
-  if (process.env.NODE_ENV !== 'production' && !onVercel) {
+  return app;
+}
+
+function attachSpaFallback(app: express.Express) {
+  for (const staticDir of resolveClientStaticDirs()) {
+    app.use(express.static(staticDir, { index: false, fallthrough: true }));
+  }
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api/')) {
+      next();
+      return;
+    }
+    const indexHtml = resolveClientIndexHtml();
+    if (!indexHtml) {
+      res.status(503).type('text').send('App shell is unavailable.');
+      return;
+    }
+    res.sendFile(indexHtml, (err) => {
+      if (err) next(err);
+    });
+  });
+}
+
+const isLocalDev = !isServerlessHost() && process.env.NODE_ENV !== 'production';
+const app = createApp();
+if (!isLocalDev) {
+  attachSpaFallback(app);
+}
+
+async function bootLocal() {
+  if (isLocalDev) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: {
@@ -1233,25 +1330,17 @@ Detect subjectId, concise topic title, docType (board_scan | worksheet | graded_
       appType: 'spa',
     });
     app.use(vite.middlewares);
-  } else if (!onVercel) {
-    const distPath = fs.existsSync(path.join(__dirname, 'index.html'))
-      ? __dirname
-      : path.join(__dirname, 'dist');
-    app.use(express.static(distPath));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
+  }
+  if (!isServerlessHost() && isCliEntry()) {
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`Lernheft server running on http://localhost:${PORT}`);
     });
   }
-
-  return app;
 }
 
-const app = await startServer();
-
-if (!process.env.VERCEL) {
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Lernheft server running on http://localhost:${PORT}`);
-  });
-}
+void bootLocal().catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+});
 
 export default app;
