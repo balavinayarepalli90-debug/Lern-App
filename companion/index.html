@@ -4,6 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Zeno | Unified Study Companion</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('zeno-app-theme') || localStorage.getItem('zeno-theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
   <meta property="og:title" content="Zeno">
   <meta property="og:image" content="/og.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -2601,7 +2609,7 @@
       background-size: 100% 28px;
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 900px) {
       .settings-layout {
         grid-template-columns: 1fr;
         gap: 18px;
@@ -2609,6 +2617,7 @@
       .settings-nav {
         position: static;
         flex-direction: row;
+        flex-wrap: wrap;
         overflow-x: auto;
         padding-bottom: 6px;
         border-bottom: 1px solid var(--hairline);
@@ -2616,11 +2625,16 @@
       }
       .settings-nav::-webkit-scrollbar { display: none; }
       .settings-tab { min-height: 44px; }
+      .settings-panel .seg-row,
+      .settings-panel .chip-row,
+      .settings-panel .subject-chip-row {
+        flex-wrap: wrap;
+      }
     }
 
     
     /* Locked Desktop Sidebar & Independent Main Scroll Pane */
-    @media (min-width: 641px) {
+    @media (min-width: 901px) {
       .app {
         height: 100vh;
         height: 100dvh;
@@ -3955,8 +3969,17 @@
         bottom: 0;
         width: 266px;
         transform: translateX(-100%);
+        overflow-y: auto;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: max(28px, env(safe-area-inset-bottom));
       }
       .sidebar.mobile-open { transform: translateX(0); }
+      .sidebar .nav-scroll,
+      .sidebar .sidebar-nav,
+      .sidebar nav {
+        padding-bottom: 20px;
+      }
       .collapse-btn { display: none; }
       .view-wrap { padding: 24px 18px 48px; }
     }
@@ -4034,6 +4057,12 @@
   #view-landing.active {
     display: flex !important;
     flex-direction: column;
+  }
+  .zeno-footer-link,
+  .sidebar-footer a,
+  .zeno-sidebar-footer-links a {
+    white-space: nowrap;
+    font-size: 0.72rem;
   }
   .zeno-showcase-btn {
     border: 1px dashed rgba(240, 100, 73, 0.35);
@@ -4544,6 +4573,51 @@
     border-color: #5EC2A9;
   }
 
+  @media (max-width: 480px) {
+    .composer.capsule textarea,
+    .composer.capsule input,
+    #capsuleInput,
+    .capsule-input {
+      white-space: normal !important;
+      overflow-wrap: anywhere;
+      line-height: 1.35;
+      min-height: 2.6em;
+    }
+    .sidebar-drawer,
+    .mobile-drawer,
+    .nav-drawer,
+    aside.sidebar {
+      padding-bottom: max(24px, env(safe-area-inset-bottom));
+    }
+    .nav-item[data-nav="probelek"],
+    .nav-item[data-feature="probelek"] {
+      margin-bottom: 12px;
+    }
+    .view-wrap.wb-mode .zeno-wb-badge,
+    #view-whiteboard .zeno-logo-badge,
+    .wb-brand-badge {
+      top: auto !important;
+      bottom: 12px !important;
+    }
+    .quiz-mini-card,
+    .mini-quiz-card,
+    [data-mini-quiz] {
+      max-height: none;
+      overflow: visible;
+    }
+    .quizzes-header,
+    .quiz-sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+  }
+  .notes-toolbar #notesNewFolderBtn,
+  #notesNewFolderBtn {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+  }
   /* Cmd+K Trigger Pill */
   .zeno-cmdk-pill {
     margin-left: auto;
@@ -4709,6 +4783,27 @@
     color: #F4B942 !important;
   }
 
+  .zeno-global-chrome {
+    position: sticky;
+    top: 0;
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 8px 14px 0;
+    pointer-events: none;
+    background: linear-gradient(to bottom, var(--bg, #FFF8F0) 70%, transparent);
+  }
+  .zeno-global-chrome > * { pointer-events: auto; }
+  body:has(#view-landing.active) .zeno-global-chrome,
+  body:has(#view-landing.active) #zenoGlobalChrome {
+    display: none !important;
+  }
+  @media (max-width: 720px) {
+    .zeno-global-chrome { padding: 6px 10px 0; }
+    .zeno-cmdk-pill span { max-width: 88px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  }
   /* Quick one-tap theme toggle pill next to Cmd+K */
   .zeno-topbar-actions {
     display: inline-flex;
@@ -5120,21 +5215,20 @@
 
     <!-- Main Workspace -->
     <main class="main">
+      <div class="zeno-global-chrome" id="zenoGlobalChrome" aria-label="Workspace chrome">
+        <button type="button" class="zeno-quick-theme-btn" id="homeQuickThemeBtn" title="Toggle Dark / Light Mode" aria-label="Toggle Dark or Light Mode">☾</button>
+        <button type="button" class="zeno-cmdk-pill" id="homeCmdKTrigger" title="Quick jump (Cmd+K / Ctrl+K)" aria-label="Open quick jump command palette">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span id="zenoCmdKPillLabel" data-i18n="cmdkPill">Quick jump...</span>
+          <kbd>⌘K</kbd>
+        </button>
+      </div>
       <div class="view-wrap">
 
         <!-- HOME / TUTOR -->
         <section id="view-home" class="view active" aria-label="Home AI Tutor">
           <div class="home-top-bar">
-            <div class="zeno-topbar-actions">
-              <button type="button" class="zeno-quick-theme-btn" id="homeQuickThemeBtn" title="Toggle Dark / Light Mode" aria-label="Toggle Dark or Light Mode">☾</button>
-              <button type="button" class="zeno-cmdk-pill" id="homeCmdKTrigger" title="Quick jump (Cmd+K / Ctrl+K)" aria-label="Open quick jump command palette">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <span>Quick jump…</span>
-              <kbd>⌘K</kbd>
-            </button>
-            </div>
-
-            <div class="page-kicker" id="homeDateLine" style="margin-bottom:0;">Tuesday · Study Desk</div>
+            <div class="page-kicker" id="homeDateLine" style="margin-bottom:0;">Study Desk</div>
             <div style="display:flex; align-items:center; gap:8px;">
               <button class="btn" id="clearThreadBtn" type="button" style="display:none; min-height:40px; padding:0 12px; font-size:0.82rem;" data-i18n="clearChatBtn">Clear chat</button>
               
@@ -5499,7 +5593,7 @@
                 <div class="pref-row">
                   <div>
                     <div class="feature-name">School track</div>
-                    <div class="feature-desc">Tailors exam phrasing and study plan labels.</div>
+                    <div class="feature-desc">Tailors exam phrasing and calendar labels.</div>
                   </div>
                   <div class="segmented" id="trackGroup" role="group" aria-label="School track">
                     <button type="button" data-track="Grundschule">Grund.</button>
@@ -5778,7 +5872,7 @@
                 <div class="pref-row">
                   <div>
                     <div class="feature-name">Whiteboard paper pattern</div>
-                    <div class="feature-desc">Updates the full-bleed #FFF8F0 whiteboard background live.</div>
+                    <div class="feature-desc">Updates the full-bleed whiteboard paper texture live.</div>
                   </div>
                   <div class="segmented" id="wbPatternGroup" role="group" aria-label="Whiteboard paper pattern">
                     <button type="button" data-wb-pattern="blank">Blank</button>
@@ -6091,9 +6185,9 @@
 
     const FEATURES = [
       { id: "router", name: "Smart Auto-Subject Router", desc: "Detects subject automatically from your question without manual tags.", minGrade: 1 },
-      { id: "whiteboard", name: "Whiteboard & Sketch Explainer", desc: "Warm #FFF8F0 paper canvas that stays light even in dark mode.", minGrade: 1 },
+      { id: "whiteboard", name: "Whiteboard & Sketch Explainer", desc: "Full-bleed study canvas that follows Light or Dark Mode.", minGrade: 1 },
       { id: "quiz", name: "Quizzes & Active-Recall Cards", desc: "Short recall questions and flip flashcards with instant feedback.", minGrade: 3 },
-      { id: "plan", name: "Calendar & Upcoming Tests", desc: "Calm upcoming exam timeline and daily checklist.", minGrade: 5 },
+      { id: "plan", name: "Calendar & Upcoming Tests", desc: "Calm Day, Week, and Month views synced with Upcoming Tests.", minGrade: 5 },
       { id: "socratic", name: "Socratic Step-by-Step Tutor Mode", desc: "Guides you one hint at a time instead of jumping straight to the answer.", minGrade: 5 },
       { id: "spickzettel", name: "A4 Spickzettel Studio", desc: "Printable one-page formula and summary sheet layout.", minGrade: 7 },
       { id: "encyclopedia", name: "11-Subject Encyclopedia RAG Citations", desc: "Cites exact page numbers from the 11 German school encyclopedias.", minGrade: 7 },
@@ -6142,6 +6236,11 @@
         newChat: "New Chat", navHome: "Tutor", navLibrary: "Chat Library", navNotes: "Notes & PDFs",
         groupTools: "Study Tools", navBoard: "Whiteboard", navQuiz: "Quizzes & Cards",
         navPlan: "Calendar", navSpick: "Spickzettel", navFocus: "Focus Timer",
+        cmdkPill: "Quick jump...",
+        widgetExam: "Next Exam",
+        widgetFocus: "Focus Timer",
+        widgetGoal: "Today's Goal",
+        navShowcase: "Brand & Showcase",
         navProbe: "Probe-LEK", navTeacher: "Teacher DNA", navSettings: "Settings",
         heroGreeting: "What are you up to?", askBtn: "Ask",
         recentHeading: "Recent threads", todayPlan: "Today's plan", quickJump: "Subjects"
@@ -6150,6 +6249,11 @@
         newChat: "Neuer Chat", navHome: "Tutor", navLibrary: "Chat-Verlauf", navNotes: "Notizen & PDFs",
         groupTools: "Lernwerkzeuge", navBoard: "Whiteboard", navQuiz: "Quiz & Karten",
         navPlan: "Kalender", navSpick: "Spickzettel", navFocus: "Fokus-Timer",
+        cmdkPill: "Schnellsprung...",
+        widgetExam: "Nächste Prüfung",
+        widgetFocus: "Fokus-Timer",
+        widgetGoal: "Heutiges Ziel",
+        navShowcase: "Marke & Showcase",
         navProbe: "Probe-LEK", navTeacher: "Teacher DNA", navSettings: "Einstellungen",
         heroGreeting: "Was steht heute an?", askBtn: "Fragen",
         recentHeading: "Letzte Chats", todayPlan: "Heutiger Plan", quickJump: "Fächer"
@@ -6274,6 +6378,13 @@
       if (prefLight) prefLight.classList.toggle("active", safe === "light");
       if (prefDark) prefDark.classList.toggle("active", safe === "dark");
       try { localStorage.setItem("zeno-app-theme", safe); } catch (_) {}
+      try { localStorage.setItem("zeno-theme", safe); } catch (_) {}
+      try {
+        if (typeof prefs !== "undefined" && prefs && typeof prefs === "object") {
+          prefs.themeMode = safe;
+          if (typeof saveJSON === "function") saveJSON("zeno-prefs-v1", prefs);
+        }
+      } catch (_) {}
     }
 
     let initTheme = "light";
@@ -6348,6 +6459,11 @@
         modeQuick: "Quick",
         allFolders: "← All folders",
         newFolderBtn: "+ New Folder",
+        footerShowcase: "Brand & Showcase",
+        cmdkPill: "Quick jump...",
+        widgetExam: "Next Exam",
+        widgetFocus: "Focus Timer",
+        widgetGoal: "Today's Goal",
         deleteFolderBtn: "Delete folder",
         uploadBtn: "+ Upload",
         noFoldersMsg: "No folders yet. Create one for each subject you need.",
@@ -6453,6 +6569,11 @@
         modeQuick: "Kurz",
         allFolders: "← Alle Ordner",
         newFolderBtn: "+ Neuer Ordner",
+        footerShowcase: "Marke & Showcase",
+        cmdkPill: "Schnellsprung...",
+        widgetExam: "Nächste Prüfung",
+        widgetFocus: "Fokus-Timer",
+        widgetGoal: "Heutiges Ziel",
         deleteFolderBtn: "Ordner löschen",
         uploadBtn: "+ Hochladen",
         noFoldersMsg: "Noch keine Ordner. Erstelle für jedes Fach einen eigenen Ordner.",
@@ -6579,6 +6700,11 @@
         const val = t(k);
         if (val && val !== k) el.textContent = val;
       });
+      document.querySelectorAll("[data-i18n-ext]").forEach((el) => {
+        const k = el.dataset.i18nExt;
+        const val = t(k);
+        if (val && val !== k) el.textContent = val;
+      });
       document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
         const k = el.dataset.i18nPlaceholder;
         const val = t(k);
@@ -6594,6 +6720,28 @@
           hdEl.textContent = new Date().toDateString();
         }
       }
+      const dateLine = document.getElementById("homeDateLine");
+      if (dateLine) {
+        try {
+          const wd = new Intl.DateTimeFormat(currentLang === "de" ? "de-DE" : "en-US", { weekday: "long" }).format(new Date());
+          dateLine.textContent = currentLang === "de"
+            ? (wd.toLocaleUpperCase("de-DE") + " · Lerntisch")
+            : (wd.toLocaleUpperCase("en-US") + " · Study Desk");
+        } catch (_) {
+          dateLine.textContent = currentLang === "de" ? "Lerntisch" : "Study Desk";
+        }
+      }
+      const zell = document.querySelector('[data-prompt*="Zellatmung"], [data-prompt*="cellular respiration"]');
+      if (zell) {
+        zell.setAttribute("data-prompt", currentLang === "de" ? "Erkläre die Zellatmung" : "Explain cellular respiration (Zellatmung)");
+        const lab = zell.querySelector('.pill-label') || zell;
+        // keep chip label as Zellatmung (subject term)
+      }
+      document.querySelectorAll('#globalSubjectSelect option').forEach((opt) => {
+        const de = opt.getAttribute('data-label-de');
+        const en = opt.getAttribute('data-label-en');
+        if (de || en) opt.textContent = currentLang === 'de' ? (de || en) : (en || de);
+      });
       const wdRow = null;
       if (wdRow) {
         wdRow.innerHTML = t("weekdays").map((d) => `<span class="cal-weekday">${d}</span>`).join("");
@@ -6606,6 +6754,8 @@
         if (typeof syncGlobalSubjectUI === "function") syncGlobalSubjectUI();
         if (typeof renderQuizPrepPlan === "function") renderQuizPrepPlan();
         if (typeof applySidebarMode === "function") applySidebarMode(sidebarMode, false);
+        if (typeof renderHomeWidgets === "function") renderHomeWidgets();
+        if (typeof renderWidgets === "function") renderWidgets();
       }
       persistPrefs();
     }
@@ -6631,10 +6781,10 @@
 
     // Widget definitions & rendering
     const WIDGET_META = {
-      exam: { title: "Next Exam / LEK", desc: "Countdown title and date" },
-      focus: { title: "Focus Timer", desc: "Quick jump to Pomodoro block", feature: "focus" },
+      exam: { titleKey: "widgetExam", title: "Next Exam", desc: "Countdown title and date" },
+      focus: { titleKey: "widgetFocus", title: "Focus Timer", desc: "Quick jump to Pomodoro block", feature: "focus" },
       recent: { title: "Recent Chat", desc: "Pinned study thread shortcut" },
-      note: { title: "Quick Note / Goal", desc: "Single calm daily goal" },
+      note: { titleKey: "widgetGoal", title: "Today's Goal", desc: "Single calm daily goal" },
       progress: { title: "Today's Progress", desc: "Checklist completion count" },
       subject: { title: "Subject Shortcut", desc: "Jump to favorite PDF shelf" }
     };
@@ -6657,25 +6807,25 @@
         const v = widgetsState.values;
         if (id === "exam") {
           return `<button class="w-card" type="button" data-nav="plan">
-            <span class="w-label"><span>Next exam</span><span>${escapeHTML(v.examDate)}</span></span>
+            <span class="w-label"><span>${t("widgetExam")}</span><span>${escapeHTML(v.examDate)}</span></span>
             <span class="w-value">${escapeHTML(v.examTitle)}</span>
           </button>`;
         }
         if (id === "focus") {
           return `<button class="w-card" type="button" data-nav="focus">
-            <span class="w-label"><span>Focus timer</span><span class="status-dot spark" style="margin:0;"></span></span>
+            <span class="w-label"><span>${t("widgetFocus")}</span><span class="status-dot spark" style="margin:0;"></span></span>
             <span class="w-value num" id="miniTimerValue">${formatTimer(timerLeft)}</span>
           </button>`;
         }
         if (id === "recent") {
           return `<button class="w-card" type="button" data-open-thread="t1">
-            <span class="w-label"><span>Recent chat</span><span>BIO</span></span>
-            <span class="w-value">Chloroplasts &amp; light</span>
+            <span class="w-label"><span>${currentLang === "de" ? "Letzter Chat" : "Recent chat"}</span><span>BIO</span></span>
+            <span class="w-value">${currentLang === "de" ? "Chloroplasten &amp; Licht" : "Chloroplasts &amp; light"}</span>
           </button>`;
         }
         if (id === "note") {
           return `<div class="w-card">
-            <span class="w-label"><span>Today's goal</span></span>
+            <span class="w-label"><span>${t("widgetGoal")}</span></span>
             <span class="w-sub" style="color:var(--ink);">${escapeHTML(v.noteText)}</span>
           </div>`;
         }
@@ -6742,7 +6892,7 @@
           <div class="we-left">
             <span class="we-handle" title="Drag to reorder">::</span>
             <div>
-              <div style="font-size:0.88rem; font-weight:600;">${meta.title} ${gatedOff ? '<span class="origin-pill">Off in Settings</span>' : ''}</div>
+              <div style="font-size:0.88rem; font-weight:600;">${(meta.titleKey && typeof t === 'function' && t(meta.titleKey) !== meta.titleKey) ? t(meta.titleKey) : meta.title} ${gatedOff ? '<span class="origin-pill">Off in Settings</span>' : ''}</div>
               <div style="font-size:0.76rem; color:var(--muted);">${meta.desc}</div>
             </div>
           </div>
@@ -7961,10 +8111,19 @@
       const prefSystemBtn = document.getElementById("prefSystem");
       if (prefSystemBtn) prefSystemBtn.classList.toggle("active", prefs.themeMode === "system");
       if (prefs.themeMode === "system") {
-        const osDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-        root.setAttribute("data-theme", osDark ? "dark" : "light");
-        if (prefLight) prefLight.classList.remove("active");
-        if (prefDark) prefDark.classList.remove("active");
+        let resolved = "light";
+        try {
+          const saved = localStorage.getItem("zeno-app-theme") || localStorage.getItem("zeno-theme");
+          if (saved === "dark" || saved === "light") resolved = saved;
+          else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) resolved = "dark";
+        } catch (_) {
+          if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) resolved = "dark";
+        }
+        root.setAttribute("data-theme", resolved);
+        try { localStorage.setItem("zeno-app-theme", resolved); } catch (_) {}
+        try { localStorage.setItem("zeno-theme", resolved); } catch (_) {}
+        if (prefLight) prefLight.classList.toggle("active", resolved === "light");
+        if (prefDark) prefDark.classList.toggle("active", resolved === "dark");
       } else {
         setTheme(prefs.themeMode);
       }
@@ -11816,7 +11975,7 @@
         <div class="section-head">
           <div class="section-label" data-i18n="wbLabel">Scratchpad Surface</div>
           <h2 data-i18n="wbTitle">True warm paper, day or night.</h2>
-          <p data-i18n="wbDesc">Even in dark mode, the study whiteboard stays on sunlit cream paper so formulas, diagrams, and quick notes feel natural.</p>
+          <p data-i18n="wbDesc">The study whiteboard canvas follows your Light or Dark Mode so formulas, diagrams, and notes stay readable.</p>
         </div>
 
         <div class="board-shell">
@@ -12239,9 +12398,13 @@
       root.setAttribute("data-theme", theme);
       const isDark = theme === "dark";
       themeIcon.textContent = isDark ? "☀" : "☾";
-      themeLabel.textContent = isDark ? "Light" : "Dark";
+      const isDeTheme = (document.documentElement.lang === "de");
+      themeLabel.textContent = isDark
+        ? (isDeTheme ? "Hell" : "Light")
+        : (isDeTheme ? "Dunkel" : "Dark");
       try {
         localStorage.setItem("zeno-theme", theme);
+        localStorage.setItem("zeno-app-theme", theme);
       } catch (_) {}
     }
 
@@ -12721,7 +12884,7 @@
           compDesc: "No loud popups or distractions. Zeno responds to every moment in a study session with subtle motion and clear body language.",
           wbLabel: "Scratchpad Surface",
           wbTitle: "True warm paper, day or night.",
-          wbDesc: "Even in dark mode, the study whiteboard stays on sunlit cream paper so formulas, diagrams, and quick notes feel natural.",
+          wbDesc: "The study whiteboard canvas follows your Light or Dark Mode so formulas, diagrams, and notes stay readable.",
           wbPlaceholder: "Type Photosynthesis, Ohm's Law, Quadratic...",
           clearCanvas: "Clear canvas",
           wbCaption: "Draw freely with mouse, trackpad, or touch. Paper stays locked to #FFF8F0 across both themes.",
@@ -12847,7 +13010,7 @@
           compDesc: "Keine lauten Popups oder Ablenkungen. Zeno reagiert in jedem Moment einer Lernsession mit feiner Bewegung und klarer Körpersprache.",
           wbLabel: "Skizzenfläche",
           wbTitle: "Echtes warmes Papier, Tag und Nacht.",
-          wbDesc: "Selbst im Dunkelmodus bleibt das Whiteboard auf hellem Cremepapier, damit Formeln, Skizzen und schnelle Notizen natürlich wirken.",
+          wbDesc: "Das Whiteboard-Canvas folgt Hell- oder Dunkelmodus, damit Formeln, Skizzen und Notizen gut lesbar bleiben.",
           wbPlaceholder: "Fotosynthese, Ohmsches Gesetz, Quadratisch...",
           clearCanvas: "Fläche leeren",
           wbCaption: "Frei zeichnen mit Maus, Trackpad oder Touch. Das Papier bleibt in beiden Themes auf #FFF8F0.",
@@ -12922,6 +13085,15 @@
         const slider = document.getElementById("previewGradeSlider");
         const gLbl = document.getElementById("previewGradeLabel");
         if (slider && gLbl) gLbl.textContent = `${t("gradeWord")} ${slider.value}`;
+        const themeLabelEl = document.getElementById("themeLabel");
+        if (themeLabelEl) {
+          const dark = document.documentElement.getAttribute("data-theme") === "dark";
+          themeLabelEl.textContent = dark
+            ? (lang === "de" ? "Hell" : "Light")
+            : (lang === "de" ? "Dunkel" : "Dark");
+        }
+        const openApp = document.getElementById("zenoNavOpenAppBtn");
+        if (openApp) openApp.textContent = lang === "de" ? "App öffnen" : "Open App";
       }
 
       const enBtn = document.getElementById("langEnBtn");
@@ -13016,6 +13188,8 @@
           if (trigger) trigger.click();
         });
       }
+      window.applyLandingLang = applyLandingLang;
+      window.setTheme = setTheme;
       applyLandingLang(lang);
     })();
   <\/script>
@@ -13100,9 +13274,25 @@
     color: #FFFFFF;
   }
   @media (max-width: 720px) {
-    .nav-inner { gap: 8px; }
-    .nav-actions { gap: 6px; flex-wrap: nowrap; overflow-x: auto; }
+    .nav-inner { gap: 6px; flex-wrap: wrap; }
+    .nav-actions {
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      max-width: 100%;
+    }
+    .nav-actions .btn,
+    .nav-actions .btn-ghost,
+    .nav-actions .zeno-nav-openapp-btn {
+      padding: 6px 10px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
     .zeno-nav-openapp-btn { padding: 6px 10px; font-size: 12px; }
+    header.navbar .nav-links { display: none; }
+  }
+  @media (max-width: 400px) {
+    .nav-actions .btn { padding: 6px 8px; font-size: 11px; }
   }
 </style>
 <script id="zeno-navbar-fix-js">
@@ -13118,7 +13308,7 @@
       btn.type = 'button';
       btn.id = 'zenoNavOpenAppBtn';
       btn.className = 'zeno-nav-openapp-btn';
-      btn.textContent = document.documentElement.lang === 'de' ? 'App öffnen →' : 'Open App →';
+      btn.textContent = document.documentElement.lang === 'de' ? 'App öffnen' : 'Open App';
       btn.addEventListener('click', function() {
         window.parent.postMessage({ type: 'zeno:navigate', view: 'home' }, '*');
       });
@@ -13151,7 +13341,7 @@
       var d = ev && ev.data;
       if (d && d.type === 'zeno:sync' && d.lang) {
         var ob = document.getElementById('zenoNavOpenAppBtn');
-        if (ob) ob.textContent = d.lang === 'de' ? 'App öffnen →' : 'Open App →';
+        if (ob) ob.textContent = d.lang === 'de' ? 'App öffnen' : 'Open App';
       }
     });
   }
@@ -13690,7 +13880,6 @@
         <button type="button" data-mode="day" class="seg-btn" data-i18n="mode_day">Day</button>
         <button type="button" data-mode="week" class="seg-btn active" data-i18n="mode_week">Week</button>
         <button type="button" data-mode="month" class="seg-btn" data-i18n="mode_month">Month</button>
-        <button type="button" data-mode="plan" class="seg-btn" data-i18n="mode_plan">Plan</button>
       </div>
 
       <!-- Right: + Add and ••• Options -->
@@ -13750,9 +13939,7 @@
         <span class="w-2 h-2 rounded-full shrink-0" style="background: var(--coral);"></span>
         <span id="footer-next-test" class="truncate font-medium">Next test: Physics LEK · Jan 6 (13d)</span>
       </button>
-      <button type="button" id="btn-open-plan" class="font-medium hover:underline shrink-0" style="color: var(--muted);">
-        <span id="footer-tasks-count">3 open tasks</span>
-      </button>
+      <span id="footer-tasks-count" class="font-medium shrink-0" style="color: var(--muted);"></span>
     </footer>
   </div>
 
@@ -13838,11 +14025,40 @@
   <!-- Quiet Toast -->
   <div id="toast" class="hidden fixed bottom-12 right-5 z-50 px-3.5 py-2 rounded-full text-xs font-semibold" style="background: var(--ink); color: var(--bg);"></div>
 
+  <style id="zeno-cal-mobile-css">
+    @media (max-width: 640px) {
+      header.cal-header, .cal-header {
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        align-items: flex-start !important;
+        padding: 10px 12px !important;
+      }
+      .cal-header .seg-wrap, .seg-wrap {
+        order: 3;
+        width: 100%;
+        justify-content: stretch;
+      }
+      .seg-btn { flex: 1; min-width: 0; font-size: 12px; padding: 6px 8px; }
+      .cal-header h1, .cal-title, #cal-title, #month-label {
+        font-size: 1.05rem !important;
+        line-height: 1.2 !important;
+        max-width: 100%;
+      }
+      .event-title, .cal-event-title, .block-title, .ev-chip span {
+        overflow: visible !important;
+        text-overflow: unset !important;
+        white-space: normal !important;
+        font-size: 11px !important;
+        line-height: 1.25 !important;
+      }
+    }
+  </style>
   <script>
     (function () {
       'use strict';
 
       const STORAGE_KEY = 'zeno_minimal_cal_v5';
+      const TEST_DATES_KEY = 'zeno-test-dates-v1';
       const TODAY_ISO = '2026-12-24';
 
       const SUBJECTS = [
@@ -13923,6 +14139,9 @@
 
       let state = loadState();
       let mode = 'week';
+      function setModeSafe(m) {
+        mode = (m === 'plan') ? 'week' : m;
+      }
       let selectedDate = TODAY_ISO;
       const layers = { school: true, exams: true, study: true, personal: true };
       let activeClassBlock = null;
@@ -13933,25 +14152,94 @@
       let timerRunning = false;
       let timerId = null;
 
+      function mapSubjToCal(subj) {
+        var m = { PHYS: 'ph', MATH: 'ma', BIO: 'bio', FRZ: 'frz', DEU: 'deu', ENG: 'eng', HIST: 'ges', GEO: 'geo' };
+        return m[subj] || 'ph';
+      }
+      function mapCalToSubj(id) {
+        var m = { ph: 'PHYS', ma: 'MATH', bio: 'BIO', frz: 'FRZ', deu: 'DEU', eng: 'ENG', ges: 'HIST', geo: 'GEO' };
+        return m[id] || 'PHYS';
+      }
+      function readSharedTests() {
+        try {
+          var raw = localStorage.getItem(TEST_DATES_KEY);
+          if (!raw) return [];
+          var arr = JSON.parse(raw);
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) { return []; }
+      }
+      function writeSharedTests(exams) {
+        try {
+          var payload = exams.map(function(e) {
+            return {
+              id: e.id,
+              title: e.title,
+              date: e.date,
+              subj: mapCalToSubj(e.subjectId),
+              time: (e.start || '') + (e.notes ? ' · ' + e.notes : ''),
+              topic: e.notes || ''
+            };
+          });
+          localStorage.setItem(TEST_DATES_KEY, JSON.stringify(payload));
+        } catch (e) {}
+      }
+      function mergeSharedTests(events) {
+        var shared = readSharedTests();
+        if (!shared.length) return events;
+        var byId = {};
+        events.forEach(function(e) { byId[e.id] = e; });
+        shared.forEach(function(t) {
+          var id = t.id || ('td-' + t.date + '-' + (t.title || ''));
+          var existing = byId[id];
+          var next = {
+            id: id,
+            date: t.date,
+            start: (t.time || '09:50').slice(0, 5).replace(/[^0-9:]/g, '') || '09:50',
+            end: '11:20',
+            type: 'exam',
+            subjectId: mapSubjToCal(t.subj),
+            title: t.title || 'Test',
+            notes: t.topic || t.time || '',
+            done: false
+          };
+          if (existing) {
+            existing.title = next.title;
+            existing.date = next.date;
+            existing.subjectId = next.subjectId;
+            existing.notes = next.notes || existing.notes;
+            existing.type = 'exam';
+          } else {
+            events.push(next);
+          }
+        });
+        return events;
+      }
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const p = JSON.parse(raw);
+            var events = Array.isArray(p.events) ? p.events : DEFAULT_EVENTS;
+            events = mergeSharedTests(events.slice());
             return {
               lang: p.lang || 'en',
               theme: p.theme || 'light',
-              events: Array.isArray(p.events) ? p.events : DEFAULT_EVENTS,
+              events: events,
               tasks: Array.isArray(p.tasks) ? p.tasks : DEFAULT_TASKS,
               blocks: Array.isArray(p.blocks) ? p.blocks : DEFAULT_BLOCKS,
             };
           }
         } catch (e) {}
-        return { lang: 'en', theme: 'light', events: DEFAULT_EVENTS, tasks: DEFAULT_TASKS, blocks: DEFAULT_BLOCKS };
+        return { lang: 'en', theme: 'light', events: mergeSharedTests(DEFAULT_EVENTS.slice()), tasks: DEFAULT_TASKS, blocks: DEFAULT_BLOCKS };
       }
 
       function saveState() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        try {
+          var exams = (state.events || []).filter(function(e) { return e.type === 'exam'; });
+          writeSharedTests(exams);
+          try { window.parent.postMessage({ type: 'zeno:tests-updated' }, '*'); } catch (_) {}
+        } catch (e) {}
       }
 
       function getSubject(id) {
@@ -14585,7 +14873,7 @@
         if (mode === 'day') renderTimeGrid(1);
         else if (mode === 'week') renderTimeGrid(7);
         else if (mode === 'month') renderMonth();
-        else renderPlan();
+        else { mode = 'week'; renderTimeGrid(7); }
 
         lucide.createIcons();
       }
@@ -14749,7 +15037,21 @@
       document.getElementById('btn-toggle-lang').addEventListener('click', () => { state.lang = state.lang === 'en' ? 'de' : 'en'; saveState(); render(); });
       document.getElementById('btn-toggle-theme').addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; saveState(); render(); });
       document.getElementById('btn-next-test-jump').addEventListener('click', () => { const dt = document.getElementById('footer-next-test').dataset.date; if (dt) { selectedDate = dt; mode = 'week'; render(); } });
-      document.getElementById('btn-open-plan').addEventListener('click', () => { mode = mode === 'plan' ? 'week' : 'plan'; render(); });
+      const openPlanBtn = document.getElementById('btn-open-plan');
+      if (openPlanBtn) openPlanBtn.addEventListener('click', () => { mode = 'week'; render(); });
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === TEST_DATES_KEY) {
+          state.events = mergeSharedTests(state.events.slice());
+          render();
+        }
+      });
+      window.addEventListener('message', (ev) => {
+        const d = ev && ev.data;
+        if (d && d.type === 'zeno:sync' && d.refreshTests) {
+          state.events = mergeSharedTests(state.events.slice());
+          render();
+        }
+      });
 
       // Event Modal Actions
       document.getElementById('btn-close-ev').addEventListener('click', closeEventModal);
@@ -17259,6 +17561,17 @@
     border-radius: 14px;
     border: 1.5px solid #F06449;
     background: rgba(240, 100, 73, 0.05);
+    position: relative;
+    z-index: 2;
+    overflow: visible;
+  }
+  .quizzes-sticky-head,
+  .tab-bar.is-sticky,
+  [data-tab-bar] {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    background: var(--bg, #FFF8F0);
   }
   .zeno-mq-opt {
     display: block;
@@ -17625,6 +17938,10 @@
     background-color: #24201E !important;
     color: #F5F0EA !important;
   }
+  html[data-ui-theme="dark"] body,
+  html[data-ui-theme="dark"] #app,
+  html[data-ui-theme="dark"] main,
+  html[data-ui-theme="dark"] .bg-cream,
   html[data-ui-theme="dark"] .bg-paper,
   html[data-ui-theme="dark"] .paper-sheet,
   html[data-ui-theme="dark"] [class*="a4"] {
@@ -17678,7 +17995,10 @@
   @media print {
     html[data-ui-theme="dark"],
     html[data-ui-theme="dark"] body,
+    html[data-ui-theme="dark"] #app,
+    html[data-ui-theme="dark"] main,
     html[data-ui-theme="dark"] .bg-sheet,
+    html[data-ui-theme="dark"] .bg-cream,
     html[data-ui-theme="dark"] .paper-sheet {
       background: #FFFFFF !important;
       color: #111111 !important;
@@ -19292,6 +19612,13 @@
           window.parent.postMessage({
             type: 'zeno:navigate',
             view: 'whiteboard',
+            seedSticky: {
+              title: state.lang === 'de' ? 'Probe-LEK Aufgabe 2 & 6' : 'Probe-LEK Task 2 & Task 6',
+              text: state.lang === 'de'
+                ? '1. Lies die Aufgabe noch einmal.\n2. Schreib die Kernformel oder Regel.\n3. Prüfe Einheiten und Begründung.'
+                : '1. Identify what was asked.\n2. Write the core formula or rule.\n3. Check units and reasoning.',
+              subject: 'Physics'
+            },
             context: state.lang === 'de' ? 'Probe-LEK Aufgabe 2 & 6 ans Whiteboard gesendet' : 'Probe-LEK Task 2 & Task 6 opened on Whiteboard'
           }, '*');
         } catch (_) {}
@@ -19477,6 +19804,9 @@ document.addEventListener('click', function(e) {
       --ink-muted: #C8BFB5;
       --border: #443E3A;
       --hairline: #443E3A;
+      --paper: #1E1B19;
+      --paper-dot: rgba(255, 248, 240, 0.18);
+      --paper-line: rgba(255, 248, 240, 0.12);
       --ui-surface: rgba(51, 47, 45, 0.96);
       --ui-surface-solid: #332F2D;
       --ui-surface-muted: #3D3835;
@@ -19506,13 +19836,13 @@ document.addEventListener('click', function(e) {
       user-select: none;
     }
 
-    /* Full-bleed Light-Paper Canvas: strictly stays #FFF8F0 even in UI Dark Mode */
+    /* Full-bleed paper canvas follows Light / Dark Mode */
     .wb-paper {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
-      background-color: #FFF8F0;
+      background-color: var(--paper, #FFF8F0);
       background-image: radial-gradient(circle, var(--paper-dot) 1.25px, transparent 1.25px);
       background-size: 26px 26px;
       background-position: 0px 0px;
@@ -21688,13 +22018,21 @@ document.addEventListener('click', function(e) {
     }
     @media (max-width: 640px) {
       .zeno-brand-stack {
-        top: 10px;
-        left: 10px;
-        right: 10px;
-        max-width: none;
+        top: 8px;
+        left: 8px;
+        right: auto;
+        max-width: min(100vw - 16px, 340px);
         flex-direction: column;
         align-items: flex-start;
         gap: 6px;
+        z-index: 30;
+      }
+      .zeno-brand-badge {
+        align-self: flex-start;
+      }
+      .zeno-brand-stack .toolbar-left {
+        margin-top: 2px;
+        max-width: calc(100vw - 16px);
       }
       .toolbar-right {
         top: 10px !important;
@@ -22199,10 +22537,27 @@ document.addEventListener('click', function(e) {
   }
   body.ui-dark .wb-note-card,
   body.ui-dark .wb-checklist-card,
-  body.ui-dark .sticky-note {
+  body.ui-dark .sticky-note,
+  body.ui-dark .sticky-card,
+  body.ui-dark article.sticky-card {
     background-color: #2A2522 !important;
     color: #F5F0EA !important;
-    border-color: #463E39 !important;
+    border-color: #F4B942 !important;
+  }
+  body.ui-dark .sticky-card textarea,
+  body.ui-dark .sticky-card input {
+    color: #F5F0EA !important;
+    background: transparent !important;
+  }
+  body.ui-dark .floating-toolbar,
+  body.ui-dark .wb-floating,
+  body.ui-dark .tool-rail,
+  body.ui-dark .wb-tool-rail,
+  body.ui-dark .composer-bar,
+  body.ui-dark .wb-composer {
+    background-color: rgba(34, 30, 28, 0.96) !important;
+    color: #F5F0EA !important;
+    border-color: #3F3834 !important;
   }
   body.ui-dark #zenoSeedStickyOverlay {
     background: #332B1A !important;
@@ -22227,7 +22582,7 @@ document.addEventListener('click', function(e) {
 
 </head>
 <body>
-  <!-- Light-Paper Canvas (strictly stays #FFF8F0 even in dark mode) -->
+  <!-- Paper canvas follows Light / Dark Mode -->
   <main id="wbPaper" class="wb-paper tool-hand tex-dots" aria-label="Zeno Whiteboard Canvas">
     <div id="wbWorld" class="wb-world">
       <svg id="wbConnectors" class="wb-connectors" viewBox="-4000 -4000 8000 8000" aria-hidden="true"></svg>
@@ -27959,12 +28314,15 @@ document.addEventListener('click', function(e) {
         return api;
       }
 
+      window.setUiDark = setUiDark;
+      window.setLanguage = setLanguage;
       window.__ZENO_WB__ = attachNewHooks({
         getState: function () { return state; },
         getPlayback: function () { return playback; },
         getActiveBoard: currentBoardRef,
         submitPrompt: function (text, key) { generateExplanationOnBoard(text, key || null); },
         setLanguage: setLanguage,
+        setUiDark: setUiDark,
         setDepth: setDepth,
         setPaperTexture: setPaperTexture,
         setTool: setTool,
@@ -27975,6 +28333,34 @@ document.addEventListener('click', function(e) {
         hitTestRegion: hitTestRegion,
         explainSelectedRegion: explainSelectedRegion,
         spawnQuickCheckSticky: spawnQuickCheckSticky,
+        spawnBlankSticky: spawnBlankSticky,
+        spawnReviewSticky: function (payload) {
+          var board = currentBoardRef();
+          if (!board.stickies) board.stickies = [];
+          var title = (payload && payload.title) || (state.lang === 'de' ? 'Probe-LEK Walkthrough' : 'Probe-LEK Walkthrough');
+          var text = (payload && payload.text) || '';
+          var st = {
+            id: generateId('sticky'),
+            kind: 'blank',
+            topicKey: (payload && payload.subject) || '',
+            title: title,
+            badge: state.lang === 'de' ? 'Klärung' : 'Review',
+            bg: '#FEF3C7',
+            lines: String(text).split(/\n+/).filter(Boolean).slice(0, 8),
+            customText: text,
+            tilt: -1.2,
+            x: 80,
+            y: 40
+          };
+          board.stickies.push(st);
+          ensureBoardPersisted(board);
+          saveState();
+          renderStickies(board);
+          if (typeof updateEmptyState === 'function') updateEmptyState();
+          var empty = document.getElementById('emptyState');
+          if (empty) empty.classList.add('is-hidden');
+          return st;
+        },
         exportBoardPng: exportBoardPng,
         rankVoices: rankVoices,
         pickBestVoice: pickBestVoice,
@@ -28012,10 +28398,16 @@ document.addEventListener('click', function(e) {
     syncing = true;
     try {
       if (d.theme === 'dark' || d.theme === 'light') {
-        if (typeof setUiDark === 'function') setUiDark(d.theme === 'dark');
+        var dark = d.theme === 'dark';
+        if (window.__ZENO_WB__ && typeof window.__ZENO_WB__.setUiDark === 'function') window.__ZENO_WB__.setUiDark(dark);
+        else if (typeof window.setUiDark === 'function') window.setUiDark(dark);
+        else if (typeof setUiDark === 'function') setUiDark(dark);
+        else document.body.classList.toggle('ui-dark', dark);
       }
       if (d.lang === 'en' || d.lang === 'de') {
-        if (typeof setLanguage === 'function') setLanguage(d.lang);
+        if (window.__ZENO_WB__ && typeof window.__ZENO_WB__.setLanguage === 'function') window.__ZENO_WB__.setLanguage(d.lang);
+        else if (typeof window.setLanguage === 'function') window.setLanguage(d.lang);
+        else if (typeof setLanguage === 'function') setLanguage(d.lang);
       }
     } catch (_) {}
     syncing = false;
@@ -28045,11 +28437,12 @@ document.addEventListener('click', function(e) {
 
 <script id="zeno-seed-sticky-js">
 (function() {
-  window.addEventListener('message', function(ev) {
-    var d = ev && ev.data;
-    if (!d || d.type !== 'zeno:sync' || !d.seedSticky) return;
+  function applySeed(st) {
+    var api = window.__ZENO_WB__;
+    if (api && typeof api.spawnReviewSticky === 'function') {
+      try { api.spawnReviewSticky(st); return true; } catch (_) {}
+    }
     try {
-      var st = d.seedSticky;
       var old = document.getElementById('zenoSeedStickyOverlay');
       if (old) old.remove();
       var note = document.createElement('div');
@@ -28062,8 +28455,20 @@ document.addEventListener('click', function(e) {
         '</div>' +
         '<div style="font-size:12.5px;line-height:1.45;white-space:pre-line;color:#44403C;">' + String(st.text || '').replace(/</g,'&lt;') + '</div>';
       document.body.appendChild(note);
+      var empty = document.getElementById('emptyState');
+      if (empty) empty.classList.add('is-hidden');
       note.querySelector('#zenoSeedClose').addEventListener('click', function() { note.remove(); });
-    } catch (_) {}
+      return true;
+    } catch (_) { return false; }
+  }
+  window.addEventListener('message', function(ev) {
+    var d = ev && ev.data;
+    if (!d || d.type !== 'zeno:sync' || !d.seedSticky) return;
+    var st = d.seedSticky;
+    if (!applySeed(st)) {
+      setTimeout(function() { applySeed(st); }, 120);
+      setTimeout(function() { applySeed(st); }, 400);
+    }
   });
 })();
 <\/script>
@@ -28160,6 +28565,8 @@ document.addEventListener('click', function(e) {
     try { history.replaceState(null, '', '#' + name); } catch (_) {}
   };
 
+  if (typeof setTheme === 'function') window.setTheme = setTheme;
+  if (typeof applyLang === 'function') window.applyLang = applyLang;
   var origSetTheme = window.setTheme;
   if (typeof origSetTheme === 'function') {
     window.setTheme = function(t) {
@@ -28359,12 +28766,18 @@ document.addEventListener('click', function(e) {
       }, 280);
     }
     if (d.seedSticky) {
-      setTimeout(function() {
+      var stickyPayload = d.seedSticky;
+      function pushSticky(attempt) {
+        ensureModuleFrame('whiteboard');
         var wf = (document.getElementById('zeno-mount-whiteboard') || {}).firstElementChild;
         if (wf && wf.contentWindow) {
-          try { wf.contentWindow.postMessage({ type: 'zeno:sync', seedSticky: d.seedSticky }, '*'); } catch (_) {}
+          try { wf.contentWindow.postMessage({ type: 'zeno:sync', seedSticky: stickyPayload }, '*'); } catch (_) {}
+        } else if (attempt < 8) {
+          setTimeout(function() { pushSticky(attempt + 1); }, 180);
         }
-      }, 280);
+      }
+      setTimeout(function() { pushSticky(0); }, 120);
+      setTimeout(function() { pushSticky(1); }, 450);
     }
   });
 
@@ -28745,6 +29158,10 @@ document.addEventListener('click', function(e) {
   }
   function saveDates(arr) {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(arr)); } catch (_) {}
+    try {
+      var wf = (document.getElementById('zeno-mount-plan') || {}).firstElementChild;
+      if (wf && wf.contentWindow) wf.contentWindow.postMessage({ type: 'zeno:sync', refreshTests: true }, '*');
+    } catch (_) {}
   }
 
   function daysUntil(iso) {
@@ -28895,6 +29312,11 @@ document.addEventListener('click', function(e) {
         renderTestDates();
       }, 60);
     }
+  });
+
+  window.addEventListener('message', function(ev) {
+    var d = ev && ev.data;
+    if (d && d.type === 'zeno:tests-updated') renderTestDates();
   });
 
   var mo = new MutationObserver(function() { renderTestDates(); });
