@@ -14027,24 +14027,29 @@
 
   <style id="zeno-cal-mobile-css">
     @media (max-width: 640px) {
-      header.cal-header, .cal-header {
+      header.topbar, .topbar {
+        display: flex !important;
         flex-wrap: wrap !important;
         gap: 8px !important;
         align-items: flex-start !important;
         padding: 10px 12px !important;
+        row-gap: 10px !important;
       }
-      .cal-header .seg-wrap, .seg-wrap {
-        order: 3;
-        width: 100%;
-        justify-content: stretch;
+      .topbar .seg-wrap, .seg-wrap {
+        order: 3 !important;
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        justify-content: stretch !important;
       }
       .seg-btn { flex: 1; min-width: 0; font-size: 12px; padding: 6px 8px; }
-      .cal-header h1, .cal-title, #cal-title, #month-label {
+      .topbar h1, .topbar .cal-title, #cal-title, #month-label, #btn-date-picker {
         font-size: 1.05rem !important;
         line-height: 1.2 !important;
         max-width: 100%;
       }
-      .event-title, .cal-event-title, .block-title, .ev-chip span {
+      .event-title, .cal-event-title, .block-title, .ev-chip span,
+      .ev-chip, .month-ev, .day-event, .time-event {
         overflow: visible !important;
         text-overflow: unset !important;
         white-space: normal !important;
@@ -28541,6 +28546,32 @@ document.addEventListener('click', function(e) {
     return iframe;
   }
 
+  var _seedStickyLock = '';
+  function seedWhiteboardSticky(payload, attempt) {
+    if (!payload) return;
+    attempt = attempt || 0;
+    var lockKey = String(payload.title || '') + '|' + String(payload.text || '').slice(0, 80);
+    if (attempt === 0) {
+      if (_seedStickyLock === lockKey) return;
+      _seedStickyLock = lockKey;
+      setTimeout(function() { if (_seedStickyLock === lockKey) _seedStickyLock = ''; }, 2500);
+    }
+    ensureModuleFrame('whiteboard');
+    var mount = document.getElementById('zeno-mount-whiteboard');
+    var wf = mount && (mount.querySelector('iframe') || mount.firstElementChild);
+    if (wf && wf.contentWindow) {
+      try {
+        var api = wf.contentWindow.__ZENO_WB__;
+        if (api && typeof api.spawnReviewSticky === 'function') {
+          api.spawnReviewSticky(payload);
+          return;
+        }
+      } catch (_) {}
+      try { wf.contentWindow.postMessage({ type: 'zeno:sync', seedSticky: payload }, '*'); } catch (_) {}
+    }
+    if (attempt < 20) setTimeout(function() { seedWhiteboardSticky(payload, attempt + 1); }, 150);
+  }
+
   var origShowView = window.showView;
   window.showView = function(name, opts) {
     if (name === 'calendar') name = 'plan';
@@ -28560,6 +28591,9 @@ document.addEventListener('click', function(e) {
       ensureModuleFrame(name);
       if (opts && opts.tab) {
         setTimeout(function() { sendSyncTo(name, { tab: opts.tab }); }, 140);
+      }
+      if (name === 'whiteboard' && opts && opts.seedSticky) {
+        setTimeout(function() { seedWhiteboardSticky(opts.seedSticky, 0); }, 100);
       }
     }
     try { history.replaceState(null, '', '#' + name); } catch (_) {}
@@ -28593,9 +28627,15 @@ document.addEventListener('click', function(e) {
     var d = ev && ev.data;
     if (!d || !d.type) return;
     if (d.type === 'zeno:navigate' && d.view) {
-      window.showView(d.view, d.tab ? { tab: d.tab } : undefined);
+      var navOpts = {};
+      if (d.tab) navOpts.tab = d.tab;
+      if (d.seedSticky) navOpts.seedSticky = d.seedSticky;
+      window.showView(d.view, navOpts);
       if (d.context && typeof window.showToast === 'function') {
         window.showToast(d.context);
+      }
+      if (d.seedSticky && d.view === 'whiteboard') {
+        setTimeout(function() { seedWhiteboardSticky(d.seedSticky, 0); }, 180);
       }
     } else if (d.type === 'zeno:theme' && (d.theme === 'dark' || d.theme === 'light')) {
       if (getHostTheme() !== d.theme && typeof origSetTheme === 'function') {
@@ -28769,15 +28809,29 @@ document.addEventListener('click', function(e) {
       var stickyPayload = d.seedSticky;
       function pushSticky(attempt) {
         ensureModuleFrame('whiteboard');
-        var wf = (document.getElementById('zeno-mount-whiteboard') || {}).firstElementChild;
+        var mount = document.getElementById('zeno-mount-whiteboard');
+        var wf = mount && (mount.querySelector('iframe') || mount.firstElementChild);
         if (wf && wf.contentWindow) {
-          try { wf.contentWindow.postMessage({ type: 'zeno:sync', seedSticky: stickyPayload }, '*'); } catch (_) {}
-        } else if (attempt < 8) {
-          setTimeout(function() { pushSticky(attempt + 1); }, 180);
+          var seeded = false;
+          try {
+            var api = wf.contentWindow.__ZENO_WB__;
+            if (api && typeof api.spawnReviewSticky === 'function') {
+              api.spawnReviewSticky(stickyPayload);
+              seeded = true;
+            }
+          } catch (_) {}
+          if (!seeded) {
+            try { wf.contentWindow.postMessage({ type: 'zeno:sync', seedSticky: stickyPayload }, '*'); } catch (_) {}
+            if (attempt < 12) setTimeout(function() { pushSticky(attempt + 1); }, 220);
+            return;
+          }
+          return;
         }
+        if (attempt < 12) setTimeout(function() { pushSticky(attempt + 1); }, 200);
       }
-      setTimeout(function() { pushSticky(0); }, 120);
-      setTimeout(function() { pushSticky(1); }, 450);
+      setTimeout(function() { pushSticky(0); }, 80);
+      setTimeout(function() { pushSticky(1); }, 350);
+      setTimeout(function() { pushSticky(2); }, 900);
     }
   });
 
@@ -28853,23 +28907,26 @@ document.addEventListener('click', function(e) {
   }
 
   function openCmdK() {
+    if (!backdrop) return;
     backdrop.classList.add('open');
-    input.value = '';
+    if (input) input.value = '';
     activeIdx = 0;
     renderPalette();
-    setTimeout(function() { input.focus(); }, 20);
+    setTimeout(function() { if (input) input.focus(); }, 20);
   }
   function closeCmdK() {
-    backdrop.classList.remove('open');
+    if (backdrop) backdrop.classList.remove('open');
   }
+  window.openZenoCmdK = openCmdK;
+  window.closeZenoCmdK = closeCmdK;
 
   var trigger = document.getElementById('homeCmdKTrigger');
   if (trigger) trigger.addEventListener('click', openCmdK);
-  backdrop.addEventListener('click', function(e) {
+  if (backdrop) backdrop.addEventListener('click', function(e) {
     if (e.target === backdrop) closeCmdK();
   });
-  input.addEventListener('input', function() { activeIdx = 0; renderPalette(); });
-  input.addEventListener('keydown', function(e) {
+  if (input) input.addEventListener('input', function() { activeIdx = 0; renderPalette(); });
+  if (input) input.addEventListener('keydown', function(e) {
     var items = list._items || [];
     if (e.key === 'Escape') { closeCmdK(); return; }
     if (e.key === 'ArrowDown') { e.preventDefault(); activeIdx = (activeIdx + 1) % Math.max(1, items.length); renderPalette(); }
@@ -28881,19 +28938,22 @@ document.addEventListener('click', function(e) {
       fn();
     }
   });
-  list.addEventListener('click', function(e) {
+  if (list) list.addEventListener('click', function(e) {
     var b = e.target.closest('[data-cmdk-idx]');
     if (!b || !list._items) return;
     var it = list._items[parseInt(b.getAttribute('data-cmdk-idx'), 10)];
     if (it) { closeCmdK(); it.run(); }
   });
   document.addEventListener('keydown', function(e) {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    var key = (e.key || '').toLowerCase();
+    var isK = key === 'k' || e.code === 'KeyK' || e.keyCode === 75;
+    if ((e.metaKey || e.ctrlKey) && isK) {
       e.preventDefault();
-      if (backdrop.classList.contains('open')) closeCmdK();
+      e.stopPropagation();
+      if (backdrop && backdrop.classList.contains('open')) closeCmdK();
       else openCmdK();
     }
-  });
+  }, true);
 
   renderPinnedSpickzettel();
 })();
