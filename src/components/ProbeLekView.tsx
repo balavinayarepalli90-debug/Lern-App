@@ -1494,7 +1494,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                 >
                   {isAllUnanswered ? (
                     <span className="text-[#6B655F] dark:text-[#C8BFB5] font-medium">
-                      {baseSummary.examBanner.label}
+                      {t.isDe ? baseSummary.examBanner.labelDe : baseSummary.examBanner.label}
                     </span>
                   ) : activeCountry === 'DE' && isQualitativeSheet ? (
                     <span className="text-[#292524] dark:text-[#FFF8F0] font-medium">

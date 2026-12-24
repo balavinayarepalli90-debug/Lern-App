@@ -236,7 +236,7 @@ export interface ExamScoreSummary {
   perTaskUnanswered: Record<string, boolean>;
   answeredCount: number;
   unansweredCount: number;
-  examBanner: { label: string; tone: 'neutral' | 'pass' | 'warn' };
+  examBanner: { label: string; labelDe: string; tone: 'neutral' | 'pass' | 'warn' };
 }
 
 /**
