@@ -13,6 +13,7 @@ try {
 import { GoogleGenAI } from '@google/genai';
 import { getLocalEncyclopediaReferences, runLocalEncyclopediaCrossCheck } from './src/lib/encyclopediaCrossCheck';
 import { createGeminiRouteGuard } from './src/lib/geminiRouteGuard';
+import { EMBEDDED_INDEX_HTML } from './src/serverEmbed';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1303,13 +1304,30 @@ function attachSpaFallback(app: express.Express) {
       return;
     }
     const indexHtml = resolveClientIndexHtml();
-    if (!indexHtml) {
-      res.status(503).type('text').send('App shell is unavailable.');
+    if (indexHtml) {
+      res.sendFile(indexHtml, (err) => {
+        if (!err) return;
+        if (EMBEDDED_INDEX_HTML) {
+          res.status(200).type('html').send(EMBEDDED_INDEX_HTML);
+          return;
+        }
+        next(err);
+      });
       return;
     }
-    res.sendFile(indexHtml, (err) => {
-      if (err) next(err);
-    });
+    if (EMBEDDED_INDEX_HTML) {
+      res.status(200).type('html').send(EMBEDDED_INDEX_HTML);
+      return;
+    }
+    res.status(503).type('text').send('App shell is unavailable.');
+  });
+  app.use((err: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+    if (res.headersSent) {
+      next(err);
+      return;
+    }
+    console.error(err);
+    res.status(500).type('text').send('Request failed.');
   });
 }
 
