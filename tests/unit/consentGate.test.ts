@@ -10,6 +10,10 @@ import {
 import { askGroundedTutor, crossCheckNotesWithEncyclopedia } from '@/services/geminiService';
 import { createInitialAppState } from '@/data/seedData';
 
+vi.mock('@/services/cloudSync', () => ({
+  getFirebaseIdToken: vi.fn(async () => 'test-id-token'),
+}));
+
 describe('Art. 8 DSGVO consent gate', () => {
   const seed = createInitialAppState();
   const bio = seed.subjects.find((s) => s.id === 'biology')!;
@@ -108,7 +112,7 @@ describe('Art. 8 DSGVO consent gate', () => {
     expect(window.localStorage.getItem(CONSENT_STORAGE_KEY)).toContain('under_16_blocked');
   });
 
-  it('allows /api/gemini/* calls when age_16_plus is confirmed and attaches consent header', async () => {
+  it('allows /api/gemini/* calls when age_16_plus is confirmed and attaches consent + auth headers', async () => {
     saveDsgvoConsent({
       mode: 'age_16_plus',
       decidedAt: new Date().toISOString(),
@@ -130,7 +134,32 @@ describe('Art. 8 DSGVO consent gate', () => {
     expect(url).toBe('/api/gemini/tutor');
     expect((init as RequestInit).headers).toMatchObject({
       'X-Lernheft-AI-Consent': 'granted',
+      Authorization: 'Bearer test-id-token',
     });
+  });
+
+  it('does not call /api/gemini/* when consented but signed out', async () => {
+    const { getFirebaseIdToken } = await import('@/services/cloudSync');
+    vi.mocked(getFirebaseIdToken).mockResolvedValueOnce(null);
+
+    saveDsgvoConsent({
+      mode: 'age_16_plus',
+      decidedAt: new Date().toISOString(),
+      parentalConsentConfirmed: false,
+      allowCloudAi: true,
+    });
+
+    const tutorRes = await askGroundedTutor({
+      subject: bio,
+      question: 'Explain Photosynthesis',
+      mode: 'quick_answer',
+      adaptiveMode: 'builder',
+      complexityOverride: 'my_grade',
+      languageMode: 'en_de',
+    });
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+    expect(tutorRes.engine).toBe('local');
+    expect(tutorRes.notice).toMatch(/sign in|melde dich an/i);
   });
 
   it('dedupes concurrent requester prompts on clean session', async () => {

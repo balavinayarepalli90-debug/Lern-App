@@ -6,6 +6,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
 import { getLocalEncyclopediaReferences, runLocalEncyclopediaCrossCheck } from './src/lib/encyclopediaCrossCheck';
+import { createGeminiRouteGuard } from './src/lib/geminiRouteGuard';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -425,6 +426,9 @@ async function startServer() {
     res.setHeader('Cache-Control', 'public, max-age=300');
     res.json(cfg);
   });
+
+  // Live AI: Firebase session + Art. 8 consent header + per-user/IP throttling
+  app.use('/api/gemini', createGeminiRouteGuard(() => loadFirebaseWebConfig()));
 
   // 1. Blackboard & Worksheet Scanner OCR + Formula Transcription
   app.post('/api/gemini/scan', async (req, res) => {
