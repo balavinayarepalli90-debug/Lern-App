@@ -132,7 +132,18 @@ export type AppDictKey =
   | "wbHand"
   | "wbHighlighter"
   | "wbPen"
-  | "weekdays";
+  | "weekdays"
+  | "widgetExam"
+  | "widgetFocus"
+  | "widgetRecent"
+  | "widgetNote"
+  | "widgetProgress"
+  | "widgetSubject"
+  | "tutorWeb"
+  | "planDeskName"
+  | "planFocusName"
+  | "planScholarName"
+  | "planClassName";
 
 const I18N = {
   "en": {
@@ -300,7 +311,18 @@ const EXTRA_I18N = {
       "Fri",
       "Sat",
       "Sun"
-    ]
+    ],
+    "widgetExam": "Exam",
+    "widgetFocus": "Focus",
+    "widgetRecent": "Recent",
+    "widgetNote": "Note",
+    "widgetProgress": "Progress",
+    "widgetSubject": "Subject",
+    "tutorWeb": "Web",
+    "planDeskName": "Desk",
+    "planFocusName": "Focus",
+    "planScholarName": "Scholar",
+    "planClassName": "Class"
   },
   "de": {
     "chatHistory": "Chatverlauf",
@@ -424,9 +446,34 @@ const EXTRA_I18N = {
       "Fr",
       "Sa",
       "So"
-    ]
+    ],
+    "widgetExam": "Prüfung",
+    "widgetFocus": "Fokus",
+    "widgetRecent": "Zuletzt",
+    "widgetNote": "Notiz",
+    "widgetProgress": "Fortschritt",
+    "widgetSubject": "Fach",
+    "tutorWeb": "Web",
+    "planDeskName": "Desk",
+    "planFocusName": "Focus",
+    "planScholarName": "Scholar",
+    "planClassName": "Class"
   }
 } as const;
+
+const WIDGET_LABEL_KEYS: Record<string, AppDictKey> = {
+  exam: 'widgetExam',
+  focus: 'widgetFocus',
+  recent: 'widgetRecent',
+  note: 'widgetNote',
+  progress: 'widgetProgress',
+  subject: 'widgetSubject',
+};
+
+export function widgetLabel(lang: AppLang, id: string): string {
+  const key = WIDGET_LABEL_KEYS[id];
+  return key ? t(lang, key) : id;
+}
 
 type DictValue = string | readonly string[];
 

@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowLeft, Shield, FileText } from 'lucide-react';
+import { langFromLanguageMode, t } from '../lib/i18n';
 import type { LanguageMode } from '../types/study';
 
 interface LegalPagesViewProps {
@@ -24,7 +25,8 @@ export const LegalPagesView: React.FC<LegalPagesViewProps> = ({
   onBack,
   onOpenConsent,
 }) => {
-  const isDe = languageMode === 'de_only';
+  const lang = langFromLanguageMode(languageMode);
+  const tr = (key: string, vars?: Record<string, string | number>) => t(lang, key, vars);
 
   return (
     <div className="max-w-[680px] mx-auto px-1 sm:px-4 py-4 sm:py-8 space-y-6 animate-page-enter">
@@ -35,7 +37,7 @@ export const LegalPagesView: React.FC<LegalPagesViewProps> = ({
           className="inline-flex items-center gap-2 min-h-[44px] px-3 rounded-[6px] border border-[#EAE2D8] dark:border-[#443E3A] text-xs font-medium text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>{isDe ? 'Zurück' : 'Back'}</span>
+          <span>{tr('legalBack')}</span>
         </button>
 
         <div className="inline-flex rounded-[6px] border border-[#EAE2D8] dark:border-[#443E3A] p-0.5 bg-[#FFF8F0] dark:bg-[#292524]">
@@ -48,7 +50,7 @@ export const LegalPagesView: React.FC<LegalPagesViewProps> = ({
                 : 'text-[#6B655F] dark:text-[#C8BFB5]'
             }`}
           >
-            Impressum (§ 5 DDG)
+            {tr('legalTabImpressum')}
           </button>
           <button
             type="button"
@@ -59,7 +61,7 @@ export const LegalPagesView: React.FC<LegalPagesViewProps> = ({
                 : 'text-[#6B655F] dark:text-[#C8BFB5]'
             }`}
           >
-            Datenschutz
+            {tr('legalTabDatenschutz')}
           </button>
         </div>
       </div>
@@ -69,58 +71,57 @@ export const LegalPagesView: React.FC<LegalPagesViewProps> = ({
           <header className="space-y-1 border-b border-[#EAE2D8] dark:border-[#443E3A] pb-4">
             <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#6B655F] dark:text-[#C8BFB5]">
               <FileText className="w-3.5 h-3.5" />
-              <span>Angaben gemäß § 5 DDG</span>
+              <span>{tr('legalImpressumKicker')}</span>
             </div>
             <h1 className="font-serif text-2xl font-semibold text-[#292524] dark:text-[#FFF8F0] m-0">
-              Impressum
+              {tr('legalImpressumTitle')}
             </h1>
           </header>
 
           <section className="space-y-2 text-sm leading-relaxed text-[#292524] dark:text-[#FFF8F0]">
-            <h2 className="font-serif text-base font-semibold m-0">Verantwortlicher Anbieter</h2>
+            <h2 className="font-serif text-base font-semibold m-0">{tr('legalResponsibleProvider')}</h2>
             {hasOperatorDetails ? (
               <div className="text-sm bg-[#FFF8F0] dark:bg-[#292524] border border-[#EAE2D8] dark:border-[#443E3A] rounded-[6px] p-3.5 leading-6">
                 <div>{OPERATOR_NAME}</div>
                 <div className="whitespace-pre-line">{OPERATOR_ADDRESS}</div>
                 <div>
-                  E-Mail:{' '}
+                  {tr('legalEmailLabel')}:{' '}
                   <a href={`mailto:${CONTACT_EMAIL}`} className="underline">
                     {CONTACT_EMAIL}
                   </a>
                 </div>
-                {OPERATOR_PHONE && <div>Telefon: {OPERATOR_PHONE}</div>}
+                {OPERATOR_PHONE && (
+                  <div>
+                    {tr('legalPhoneLabel')}: {OPERATOR_PHONE}
+                  </div>
+                )}
               </div>
             ) : (
               <p className="text-sm bg-[#FFF8F0] dark:bg-[#292524] border border-[#EAE2D8] dark:border-[#443E3A] rounded-[6px] p-3.5 leading-6 text-[#6B655F] dark:text-[#C8BFB5] m-0">
-                {isDe
-                  ? 'Betreiberangaben (§ 5 DDG) sind noch nicht veröffentlicht. Sie erscheinen hier, sobald der Diensteanbieter konfiguriert wurde.'
-                  : 'Operator details (§ 5 DDG) are not published yet. They will appear here once the service operator has been configured.'}
+                {tr('legalImpressumOperatorPending')}
               </p>
             )}
           </section>
 
           <section className="space-y-2 text-sm leading-relaxed text-[#6B655F] dark:text-[#C8BFB5]">
             <h2 className="font-serif text-base font-semibold text-[#292524] dark:text-[#FFF8F0] m-0">
-              Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV
+              {tr('legalMstvHeading')}
             </h2>
             <p className="m-0">
               {OPERATOR_NAME
-                ? `${OPERATOR_NAME}, Anschrift wie oben.`
-                : isDe
-                  ? 'Noch nicht konfiguriert (siehe Betreiberangaben oben).'
-                  : 'Not configured yet (see operator notice above).'}
+                ? tr('legalMstvConfigured', { name: OPERATOR_NAME })
+                : tr('legalMstvPending')}
             </p>
           </section>
 
           <section className="space-y-2 text-sm leading-relaxed text-[#6B655F] dark:text-[#C8BFB5]">
             <h2 className="font-serif text-base font-semibold text-[#292524] dark:text-[#FFF8F0] m-0">
-              Haftungsausschluss &amp; Bildungshinweis
+              {tr('legalDisclaimerHeading')}
             </h2>
-            <p className="m-0">
-              Zeno ist ein privates Lern- und Übungswerkzeug für Schülerinnen und Schüler.
-              Korrekturvorschläge, Probe-LEK-Bewertungen und Lernpläne ersetzen keine amtliche
-              schulische Leistungsbewertung.
-            </p>
+            {tr('legalDisclaimerBindingNote') ? (
+              <p className="m-0 text-xs italic">{tr('legalDisclaimerBindingNote')}</p>
+            ) : null}
+            <p className="m-0">{tr('legalDisclaimerBody')}</p>
           </section>
         </article>
       ) : (
@@ -149,9 +150,7 @@ export const LegalPagesView: React.FC<LegalPagesViewProps> = ({
               </p>
             ) : (
               <p className="text-sm bg-[#FFF8F0] dark:bg-[#292524] border border-[#EAE2D8] dark:border-[#443E3A] rounded-[6px] p-3.5 text-[#6B655F] dark:text-[#C8BFB5] m-0">
-                {isDe
-                  ? 'Betreiberangaben sind noch nicht veröffentlicht. Sie erscheinen hier, sobald der Diensteanbieter konfiguriert wurde.'
-                  : 'Operator details are not published yet. They will appear here once the service operator has been configured.'}
+                {tr('operatorPending')}
               </p>
             )}
           </section>
@@ -184,7 +183,7 @@ export const LegalPagesView: React.FC<LegalPagesViewProps> = ({
               onClick={onOpenConsent}
               className="mt-1 inline-flex items-center gap-2 min-h-[44px] px-3.5 rounded-[6px] border border-[#EAE2D8] dark:border-[#443E3A] text-xs font-medium text-[#292524] dark:text-[#FFF8F0] hover:bg-[#FFF8F0] dark:hover:bg-[#3D3835]"
             >
-              {isDe ? 'Einwilligungseinstellungen öffnen' : 'Manage Art. 8 Consent Settings'}
+              {lang === 'de' ? 'Einwilligungseinstellungen öffnen' : 'Manage Art. 8 Consent Settings'}
             </button>
           </section>
 
@@ -208,7 +207,11 @@ export const LegalPagesView: React.FC<LegalPagesViewProps> = ({
               Du hast jederzeit das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der
               Verarbeitung, Datenübertragbarkeit sowie Widerruf erteilter Einwilligungen. Lokale
               Daten können jederzeit direkt im Browser zurückgesetzt werden.
-              {CONTACT_EMAIL ? ` Kontakt: ${CONTACT_EMAIL}.` : isDe ? ' Kontakt: ausstehend.' : ' Contact: pending.'}
+              {CONTACT_EMAIL
+                ? ` Kontakt: ${CONTACT_EMAIL}.`
+                : lang === 'de'
+                  ? ' Kontakt: ausstehend.'
+                  : ' Contact: pending.'}
             </p>
           </section>
         </article>

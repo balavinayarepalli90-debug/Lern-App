@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { AppLang } from '../../lib/i18n/appDict';
-import { t } from '../../lib/i18n/appDict';
+import { t, widgetLabel } from '../../lib/i18n/appDict';
 import { FEATURES, featureAutoLabel, type FeatureOverrides, type ZenoFeatureId } from '../../lib/zenoFeatures';
 import {
   foldersStorageKey,
@@ -166,14 +166,14 @@ export function ZenoSettings({
 
   const featureName = (id: ZenoFeatureId) => {
     const map: Record<ZenoFeatureId, Record<AppLang, string>> = {
-      router: { en: 'Auto Router', de: 'Auto-Router' },
+      router: { en: 'Auto Router', de: 'Automatische Fach-Erkennung' },
       whiteboard: { en: 'Whiteboard', de: 'Whiteboard' },
-      quiz: { en: 'Quizzes', de: 'Quizze' },
+      quiz: { en: 'Quizzes', de: 'Quiz & Karten' },
       plan: { en: 'Study Plan', de: 'Lernplan' },
-      spickzettel: { en: 'A4 Spickzettel Studio', de: 'A4 Spickzettel Studio' },
+      spickzettel: { en: 'A4 Spickzettel Studio', de: 'A4-Spickzettel-Studio' },
       probelek: { en: 'Probe-LEK', de: 'Probe-LEK' },
-      teacherdna: { en: 'Teacher DNA', de: 'Teacher DNA' },
-      encyclopedia: { en: 'Encyclopedia RAG', de: 'Lexikon-RAG' },
+      teacherdna: { en: 'Teacher DNA', de: 'Lehrer-DNA' },
+      encyclopedia: { en: 'Encyclopedia RAG', de: 'Lexikon mit Seitenzitaten' },
       socratic: { en: 'Socratic Mode', de: 'Sokratischer Modus' },
       focus: { en: 'Focus Timer', de: 'Fokus-Timer' },
     };
@@ -357,7 +357,7 @@ export function ZenoSettings({
                     checked={!!widgets.enabled[id]}
                     onChange={() => onWidgetsChange({ ...widgets, enabled: { ...widgets.enabled, [id]: !widgets.enabled[id] } })}
                   />
-                  <span>{id}</span>
+                  <span>{widgetLabel(lang, id)}</span>
                 </label>
                 <div style={{ display: 'flex', gap: 6 }}>
                   <button
@@ -424,7 +424,7 @@ export function ZenoSettings({
               <input type="checkbox" checked={tutor.encyclopedia} onChange={() => persistTutor({ ...tutor, encyclopedia: !tutor.encyclopedia })} />
             </label>
             <label className="ledger-row">
-              <span>Web</span>
+              <span>{t(lang, 'tutorWeb')}</span>
               <input type="checkbox" checked={tutor.web} onChange={() => persistTutor({ ...tutor, web: !tutor.web })} />
             </label>
             <p className="page-kicker">{lang === 'de' ? 'Zitierweise' : 'Citation format'}</p>
@@ -574,11 +574,21 @@ export function ZenoSettings({
             <h2 className="section-title">{t(lang, 'plansHeading')}</h2>
             <p className="page-desc">{t(lang, 'plansSub')}</p>
             <div className="plans-preview-grid">
-              {(['Desk', 'Focus', 'Scholar', 'Class'] as const).map((name) => (
-                <article key={name} className="plan-preview-card">
-                  <strong>{name}</strong>
+              {(
+                [
+                  { id: 'Desk', nameKey: 'planDeskName', descKey: 'planDeskDesc' },
+                  { id: 'Focus', nameKey: 'planFocusName', descKey: 'planFocusDesc' },
+                  { id: 'Scholar', nameKey: 'planScholarName', descKey: 'planScholarDesc' },
+                  { id: 'Class', nameKey: 'planClassName', descKey: 'planClassDesc' },
+                ] as const
+              ).map((plan) => (
+                <article key={plan.id} className="plan-preview-card">
+                  <strong>{t(lang, plan.nameKey)}</strong>
+                  <p className="page-desc" style={{ marginTop: 8 }}>
+                    {t(lang, plan.descKey)}
+                  </p>
                   <p className="mono-tag">{t(lang, 'planPricePlaceholder')}</p>
-                  {name === 'Desk' ? <span className="mono-tag">{t(lang, 'planCurrentPill')}</span> : null}
+                  {plan.id === 'Desk' ? <span className="mono-tag">{t(lang, 'planCurrentPill')}</span> : null}
                 </article>
               ))}
             </div>
@@ -638,9 +648,6 @@ export function ZenoSettings({
                 }}
               >
                 {t(lang, 'clearHistBtn')}
-              </button>
-              <button type="button" className="btn" onClick={() => onWidgetsChange(JSON.parse(JSON.stringify(DEFAULT_WIDGETS)) as WidgetsState)}>
-                {t(lang, 'resetWidgetsBtn')}
               </button>
               <button
                 type="button"

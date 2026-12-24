@@ -162,7 +162,27 @@ export type LandingDictKey =
   | 'folderHistory'
   | 'chipPhotosynthesis'
   | 'chipOhm'
-  | 'chipPasse';
+  | 'chipPasse'
+  | 'flowChipNotes'
+  | 'flowChipPdf'
+  | 'flowChipTest'
+  | 'flowChipAudio'
+  | 'flowChipMath'
+  | 'flowChipPhys'
+  | 'flowChipBio'
+  | 'flowChipAiIndex'
+  | 'flowChipPageRef'
+  | 'flowChipWhiteboard'
+  | 'flowChipSpickzettel'
+  | 'flowChipGrades'
+  | 'wbAskTopicLabel'
+  | 'poseBadgeIdle'
+  | 'poseBadgeThinking'
+  | 'poseBadgeNailed'
+  | 'poseBadgeHint'
+  | 'penCharcoal'
+  | 'penCoral'
+  | 'penHighlighter';
 
 export type LandingStrings = Record<LandingDictKey, string>;
 
@@ -330,6 +350,26 @@ export const LANDING_DICT: Record<LandingLang, LandingStrings> = {
     chipPhotosynthesis: "Explain Photosynthesis",
     chipOhm: "Ohm's Law formula",
     chipPasse: "Passé composé rules",
+    flowChipNotes: "Notes",
+    flowChipPdf: "PDF",
+    flowChipTest: "Test",
+    flowChipAudio: "Audio",
+    flowChipMath: "MATH",
+    flowChipPhys: "PHYS",
+    flowChipBio: "BIO",
+    flowChipAiIndex: "AI Index",
+    flowChipPageRef: "#page=N",
+    flowChipWhiteboard: "Whiteboard",
+    flowChipSpickzettel: "Spickzettel",
+    flowChipGrades: "Grades",
+    wbAskTopicLabel: "Ask a topic on the whiteboard",
+    poseBadgeIdle: "IDLE",
+    poseBadgeThinking: "THINKING",
+    poseBadgeNailed: "NAILED IT",
+    poseBadgeHint: "HINT",
+    penCharcoal: "Charcoal",
+    penCoral: "Coral",
+    penHighlighter: "Highlighter",
   },
   de: {
     aboutCardBody: "Viele Lern-Apps wirken wie Spielhallen voller Popups, Münzen und blinkender Erinnerungen. Zeno geht den ruhigen Weg: warmes Cremepapier, guter Kontrast und klare Erklärungen passend zu deinen Fächern.",
@@ -454,7 +494,7 @@ export const LANDING_DICT: Record<LandingLang, LandingStrings> = {
     poseHintDesc: "Sanfter Stups in die richtige Richtung",
     poseHintTitle: "Hinweis",
     poseIdleDesc: "Ruhige Präsenz am offenen Tisch",
-    poseIdleTitle: "Idle",
+    poseIdleTitle: "Bereit",
     poseNailedDesc: "Warmer Nicken-Moment",
     poseNailedTitle: "Geschafft",
     poseThinkingDesc: "Prüft deine Notizen und Seiten",
@@ -477,7 +517,7 @@ export const LANDING_DICT: Record<LandingLang, LandingStrings> = {
     wbCaption: "Frei zeichnen mit Maus, Trackpad oder Touch. Das Papier bleibt in beiden Themes auf #FFF8F0.",
     wbDesc: "Selbst im Dunkelmodus bleibt das Whiteboard auf hellem Cremepapier, damit Formeln, Skizzen und schnelle Notizen natürlich wirken.",
     wbLabel: "Skizzenfläche",
-    wbPlaceholder: "Fotosynthese, Ohmsches Gesetz, Quadratisch...",
+    wbPlaceholder: "Thema eingeben: Fotosynthese, Ohmsches Gesetz…",
     wbTitle: "Echtes warmes Papier, Tag und Nacht.",
     yourNotes: "Deine Notizen",
     sourceWeb: "Web",
@@ -494,6 +534,26 @@ export const LANDING_DICT: Record<LandingLang, LandingStrings> = {
     chipPhotosynthesis: "Erkläre Fotosynthese",
     chipOhm: "Formel Ohmsches Gesetz",
     chipPasse: "Regeln passé composé",
+    flowChipNotes: "Notizen",
+    flowChipPdf: "PDF",
+    flowChipTest: "Klausur",
+    flowChipAudio: "Aufnahme",
+    flowChipMath: "MATHE",
+    flowChipPhys: "PHYS",
+    flowChipBio: "BIO",
+    flowChipAiIndex: "KI-Index",
+    flowChipPageRef: "#page=N",
+    flowChipWhiteboard: "Whiteboard",
+    flowChipSpickzettel: "Spickzettel",
+    flowChipGrades: "Noten",
+    wbAskTopicLabel: "Thema auf dem Whiteboard eingeben",
+    poseBadgeIdle: "BEREIT",
+    poseBadgeThinking: "NACHDENKEN",
+    poseBadgeNailed: "GESCHAFFT",
+    poseBadgeHint: "HINWEIS",
+    penCharcoal: "Kohle",
+    penCoral: "Koralle",
+    penHighlighter: "Textmarker",
   },
 };
 

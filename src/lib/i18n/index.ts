@@ -21,6 +21,24 @@ const CORE_DICT: Record<ZenoLang, Record<string, string>> = {
     pricingComingSoon: 'Price coming soon',
     operatorPending:
       'Operator details for the legal notice are not published yet. They will appear here once the service operator has been configured.',
+    legalBack: 'Back',
+    legalTabImpressum: 'Legal Notice (§ 5 DDG)',
+    legalTabDatenschutz: 'Privacy Policy',
+    legalImpressumKicker: 'Information pursuant to § 5 DDG',
+    legalImpressumTitle: 'Legal Notice',
+    legalResponsibleProvider: 'Responsible service provider',
+    legalImpressumOperatorPending:
+      'Operator details (§ 5 DDG) are not published yet. They will appear here once the service operator has been configured.',
+    legalMstvHeading: 'Responsible for content under § 18 (2) MStV',
+    legalMstvConfigured: '{name}, address as above.',
+    legalMstvPending: 'Not configured yet (see operator notice above).',
+    legalDisclaimerHeading: 'Disclaimer & educational notice',
+    legalDisclaimerBindingNote:
+      'Where German law applies, the German wording of this legal notice is authoritative; the summary below is for convenience only.',
+    legalDisclaimerBody:
+      'Zeno is a private learning and practice tool for students. Correction suggestions, mock LEK assessments, and study plans do not replace official school grading or assessment.',
+    legalEmailLabel: 'Email',
+    legalPhoneLabel: 'Phone',
     openApp: 'Open study desk',
     themeLight: 'Light',
     themeDark: 'Dark',
@@ -39,6 +57,23 @@ const CORE_DICT: Record<ZenoLang, Record<string, string>> = {
     pricingComingSoon: 'Preis folgt in Kürze',
     operatorPending:
       'Betreiberangaben für das Impressum sind noch nicht veröffentlicht. Sie erscheinen hier, sobald der Diensteanbieter konfiguriert wurde.',
+    legalBack: 'Zurück',
+    legalTabImpressum: 'Impressum (§ 5 DDG)',
+    legalTabDatenschutz: 'Datenschutz',
+    legalImpressumKicker: 'Angaben gemäß § 5 DDG',
+    legalImpressumTitle: 'Impressum',
+    legalResponsibleProvider: 'Verantwortlicher Anbieter',
+    legalImpressumOperatorPending:
+      'Betreiberangaben (§ 5 DDG) sind noch nicht veröffentlicht. Sie erscheinen hier, sobald der Diensteanbieter konfiguriert wurde.',
+    legalMstvHeading: 'Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV',
+    legalMstvConfigured: '{name}, Anschrift wie oben.',
+    legalMstvPending: 'Noch nicht konfiguriert (siehe Betreiberangaben oben).',
+    legalDisclaimerHeading: 'Haftungsausschluss & Bildungshinweis',
+    legalDisclaimerBindingNote: '',
+    legalDisclaimerBody:
+      'Zeno ist ein privates Lern- und Übungswerkzeug für Schülerinnen und Schüler. Korrekturvorschläge, Probe-LEK-Bewertungen und Lernpläne ersetzen keine amtliche schulische Leistungsbewertung.',
+    legalEmailLabel: 'E-Mail',
+    legalPhoneLabel: 'Telefon',
     openApp: 'Lerntisch öffnen',
     themeLight: 'Hell',
     themeDark: 'Dunkel',

@@ -8,7 +8,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import '../styles/zeno-landing.css';
-import { landingFormat, landingT, type LandingLang } from '../lib/i18n/landingDict';
+import { landingFormat, landingT, type LandingDictKey, type LandingLang } from '../lib/i18n/landingDict';
 import {
   MINI_FOLDER_COLORS,
   POSE_ASSETS,
@@ -19,6 +19,7 @@ import {
   UNLOCK_CHIPS,
   answerHeroQuery,
   detectTopic,
+  poseBadgeLabel,
   whiteboardTopicCard,
   type PenId,
   type PoseId,
@@ -508,9 +509,27 @@ export default function LandingPage({
             <div className="flow-grid">
               {(
                 [
-                  ['flowS1Num', 'flowS1Title', 'flowS1Desc', '#F06449', ['Notes', 'PDF', 'Test', 'Audio']],
-                  ['flowS2Num', 'flowS2Title', 'flowS2Desc', '#4A6FA5', ['MATH', 'PHYS', 'BIO', 'AI Index']],
-                  ['flowS3Num', 'flowS3Title', 'flowS3Desc', '#3B7D6D', ['#page=N', 'Whiteboard', 'Spickzettel', 'Grades']],
+                  [
+                    'flowS1Num',
+                    'flowS1Title',
+                    'flowS1Desc',
+                    '#F06449',
+                    ['flowChipNotes', 'flowChipPdf', 'flowChipTest', 'flowChipAudio'] as LandingDictKey[],
+                  ],
+                  [
+                    'flowS2Num',
+                    'flowS2Title',
+                    'flowS2Desc',
+                    '#4A6FA5',
+                    ['flowChipMath', 'flowChipPhys', 'flowChipBio', 'flowChipAiIndex'] as LandingDictKey[],
+                  ],
+                  [
+                    'flowS3Num',
+                    'flowS3Title',
+                    'flowS3Desc',
+                    '#3B7D6D',
+                    ['flowChipPageRef', 'flowChipWhiteboard', 'flowChipSpickzettel', 'flowChipGrades'] as LandingDictKey[],
+                  ],
                 ] as const
               ).map(([numKey, titleKey, descKey, dot, chips]) => (
                 <article key={numKey} className="flow-card">
@@ -522,7 +541,7 @@ export default function LandingPage({
                   <div className="flow-outputs">
                     {chips.map((c) => (
                       <span key={c} className="flow-chip">
-                        {c}
+                        {t(c)}
                       </span>
                     ))}
                   </div>
@@ -726,7 +745,7 @@ export default function LandingPage({
                 <div className="pose-stage-art">
                   <img className={poseAsset.anim} src={poseAsset.src} alt="Selected Zeno pose" />
                 </div>
-                <span className="pose-badge">{poseMeta.badge}</span>
+                <span className="pose-badge">{poseBadgeLabel(lang, poseId)}</span>
                 <h3>{poseMeta.title}</h3>
                 <p>{poseMeta.copy}</p>
               </div>
@@ -772,11 +791,11 @@ export default function LandingPage({
                 <div className="tool-group" role="group" aria-label="Drawing pens">
                   {(
                     [
-                      ['charcoal', '#292524', 'Charcoal'],
-                      ['coral', '#F06449', 'Coral'],
-                      ['highlighter', '#F4B942', 'Highlighter'],
+                      ['charcoal', '#292524', 'penCharcoal'],
+                      ['coral', '#F06449', 'penCoral'],
+                      ['highlighter', '#F4B942', 'penHighlighter'],
                     ] as const
-                  ).map(([id, color, label]) => (
+                  ).map(([id, color, labelKey]) => (
                     <button
                       key={id}
                       className={`tool-btn${pen === id ? ' active' : ''}`}
@@ -784,7 +803,7 @@ export default function LandingPage({
                       onClick={() => setPen(id)}
                     >
                       <span className="swatch-dot" style={{ background: color }} />
-                      {label}
+                      {t(labelKey)}
                     </button>
                   ))}
                 </div>
@@ -818,7 +837,7 @@ export default function LandingPage({
                 <form className="mini-wb-dock" onSubmit={onWbSubmit}>
                   <img src="/assets/zeno/zeno-squircle-avatar.webp" alt="" />
                   <label htmlFor={wbInputId} className="sr-only">
-                    Ask a topic on the whiteboard
+                    {t('wbAskTopicLabel')}
                   </label>
                   <input
                     id={wbInputId}
