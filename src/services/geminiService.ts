@@ -15,11 +15,46 @@ import {
 } from '../lib/gradingGuard';
 import { ensureCloudAiConsent, isCloudAiPermitted } from '../lib/consentGate';
 import type { EncyclopediaCrossCheckReport } from '../lib/encyclopediaCrossCheck';
+import {
+  AUTH_REQUIRED_EVENT,
+  liveAiSignInPromptMessage,
+  notifyLiveAiAuthRequired,
+} from '../lib/liveAiAuth';
 
 export interface ServiceResult<T> {
   data: T;
   engine: 'gemini' | 'local';
   notice?: string;
+}
+
+export { AUTH_REQUIRED_EVENT, liveAiSignInPromptMessage } from '../lib/liveAiAuth';
+
+async function buildLiveAiHeaders(): Promise<
+  | { ok: true; headers: Record<string, string> }
+  | { ok: false; code: 'AUTH_REQUIRED'; message: string }
+> {
+  const { getFirebaseIdToken } = await import('./cloudSync');
+  const token = await getFirebaseIdToken();
+  if (!token) {
+    notifyLiveAiAuthRequired();
+    return { ok: false, code: 'AUTH_REQUIRED', message: liveAiSignInPromptMessage() };
+  }
+  return {
+    ok: true,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+      'X-Lernheft-AI-Consent': 'granted',
+    },
+  };
+}
+
+function noticeForFailedLiveAi(
+  res: { ok: false; code: string; message: string },
+  fallback: string
+): string {
+  if (res.code === 'AUTH_REQUIRED') return res.message;
+  return fallback;
 }
 
 async function postJson<T>(
@@ -35,20 +70,30 @@ async function postJson<T>(
     };
   }
 
+  const authHeaders = await buildLiveAiHeaders();
+  if (!authHeaders.ok) {
+    return { ok: false, code: authHeaders.code, message: authHeaders.message };
+  }
+
   const controller = new AbortController();
   const timeoutId = globalThis.setTimeout(() => controller.abort(), 12_000);
   try {
     const res = await fetch(url, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Lernheft-AI-Consent': 'granted',
-      },
+      headers: authHeaders.headers,
       body: JSON.stringify(body),
       signal: controller.signal,
     });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
+      if (res.status === 401 || json?.error === 'AUTH_REQUIRED') {
+        notifyLiveAiAuthRequired();
+        return {
+          ok: false,
+          code: 'AUTH_REQUIRED',
+          message: liveAiSignInPromptMessage(),
+        };
+      }
       return {
         ok: false,
         code: json?.error || `HTTP_${res.status}`,
@@ -92,6 +137,8 @@ export async function scanBoardImage(params: {
     return { data: res.data, engine: 'gemini' };
   }
 
+  const authNotice = res.code === 'AUTH_REQUIRED' ? res.message : undefined;
+
   const isBio = /bio/i.test(params.subjectName);
   const isGerman = /deutsch|german/i.test(params.subjectName);
   const isEnglish = /engl/i.test(params.subjectName);
@@ -129,7 +176,10 @@ export async function scanBoardImage(params: {
 
   return {
     engine: 'local',
-    notice: 'Local OCR deskew engine used (offline fallback active).',
+    notice: noticeForFailedLiveAi(
+      res,
+      'Local OCR deskew engine used (offline fallback active).'
+    ),
     data: {
       title: params.fileName.replace(/\.[^.]+$/, '') || `${params.subjectName} Tafelbild`,
       ...fallbackBySubject,
@@ -739,57 +789,60 @@ export async function streamGroundedCoach(params: {
     })),
   }));
 
+  let authBlockedNotice: string | undefined;
   const permitted = await ensureCloudAiConsent();
   if (permitted && isCloudAiPermitted()) {
     try {
-      const res = await fetch('/api/gemini/ask-notes', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Lernheft-AI-Consent': 'granted',
-        },
-        body: JSON.stringify({
-          question: params.question,
-          subjectName: params.subject.germanName,
-          unitName: params.subject.unitName,
-          languageMode: params.languageMode,
-          teacherName: params.subject.teacherDna.teacherName,
-          sources: sourcesPayload,
-        }),
-      });
+      const authHeaders = await buildLiveAiHeaders();
+      if (!authHeaders.ok) {
+        authBlockedNotice = authHeaders.message;
+      } else {
+        const res = await fetch('/api/gemini/ask-notes', {
+          method: 'POST',
+          headers: authHeaders.headers,
+          body: JSON.stringify({
+            question: params.question,
+            subjectName: params.subject.germanName,
+            unitName: params.subject.unitName,
+            languageMode: params.languageMode,
+            teacherName: params.subject.teacherDna.teacherName,
+            sources: sourcesPayload,
+          }),
+        });
+        if (res.status === 401) {
+          notifyLiveAiAuthRequired();
+          authBlockedNotice = liveAiSignInPromptMessage();
+        } else if (res.ok && res.body) {
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
+          let fullText = '';
 
-      if (res.ok && res.body) {
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = '';
-        let fullText = '';
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const events = buffer.split('\n\n');
+            buffer = events.pop() ?? '';
 
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const events = buffer.split('\n\n');
-          buffer = events.pop() ?? '';
-
-          for (const evt of events) {
-            const line = evt
-              .split('\n')
-              .find((l) => l.startsWith('data: '));
-            if (!line) continue;
-            try {
-              const parsed = JSON.parse(line.slice(6));
-              if (typeof parsed.delta === 'string' && parsed.delta) {
-                fullText += parsed.delta;
-                params.onDelta(parsed.delta);
+            for (const evt of events) {
+              const line = evt.split('\n').find((l) => l.startsWith('data: '));
+              if (!line) continue;
+              try {
+                const parsed = JSON.parse(line.slice(6));
+                if (typeof parsed.delta === 'string' && parsed.delta) {
+                  fullText += parsed.delta;
+                  params.onDelta(parsed.delta);
+                }
+              } catch {
+                // ignore partial JSON frame
               }
-            } catch {
-              // ignore partial JSON frame
             }
           }
-        }
 
-        if (fullText.trim()) {
-          return { engine: 'gemini', fullText };
+          if (fullText.trim()) {
+            return { engine: 'gemini', fullText };
+          }
         }
       }
     } catch {
@@ -840,7 +893,7 @@ export async function streamGroundedCoach(params: {
   return {
     engine: 'local',
     fullText: fallbackText,
-    notice: 'Offline study mode: answering from local notes only.',
+    notice: authBlockedNotice || 'Offline study mode: answering from local notes only.',
   };
 }
 
@@ -1153,6 +1206,14 @@ export async function askGroundedTutor(params: {
 
   if (res.ok) {
     return { engine: res.engine, data: res.data };
+  }
+
+  if (res.code === 'AUTH_REQUIRED') {
+    return {
+      engine: 'local',
+      notice: res.message,
+      data: { reply: res.message, citations: [] },
+    };
   }
 
   // Deterministic grounded local tutor response citing real pages from active subject

@@ -64,6 +64,7 @@ import {
 } from './lib/consentGate';
 import { LegalFooter } from './components/LegalFooter';
 import type { CloudSyncStatus, CloudUserProfile } from './services/cloudSync';
+import { AUTH_REQUIRED_EVENT, liveAiSignInPromptMessage } from './lib/liveAiAuth';
 
 function zenoViewFromMain(view: MainView | null): ZenoView {
   if (view === 'inbox' || view === 'subjects') return 'notes';
@@ -467,6 +468,7 @@ export default function App() {
       }
     };
   }, []);
+
 
   // Lazy-load Firebase Auth + Firestore Cloud Sync listener
   useEffect(() => {
@@ -899,6 +901,25 @@ export default function App() {
       setSurface(surfaceFromPath(nextPath));
     }
   }, [strictExamLocked]);
+
+  // Live AI requires a signed-in account: toast + open login when guests try Cloud AI
+  useEffect(() => {
+    const onAuthRequired = (evt: Event) => {
+      const custom = evt as CustomEvent<{ message?: string }>;
+      const isDe = stateRef.current.languageMode === 'de_only';
+      const msg =
+        (typeof custom.detail?.message === 'string' && custom.detail.message) ||
+        liveAiSignInPromptMessage(isDe);
+      setToastMsg(msg);
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = window.setTimeout(() => setToastMsg(null), 4200);
+      if (!cloudUserRef.current) {
+        handleSelectView('login');
+      }
+    };
+    window.addEventListener(AUTH_REQUIRED_EVENT, onAuthRequired);
+    return () => window.removeEventListener(AUTH_REQUIRED_EVENT, onAuthRequired);
+  }, [handleSelectView]);
 
   const handleCloudSignInGoogle = useCallback(async () => {
     const isDe = stateRef.current.languageMode === 'de_only';

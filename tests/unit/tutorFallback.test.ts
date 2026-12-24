@@ -4,6 +4,10 @@ import { saveDsgvoConsent } from '@/lib/consentGate';
 import { askGroundedTutor } from '@/services/geminiService';
 import { formatStructuredTutorReply } from '@/lib/tutorReplyFormatter';
 
+vi.mock('@/services/cloudSync', () => ({
+  getFirebaseIdToken: vi.fn(async () => 'test-id-token'),
+}));
+
 describe('Consented cloud fallback for Explain Photosynthesis (RL-R3-P1-04)', () => {
   const seed = createInitialAppState();
   const bio = seed.subjects.find((s) => s.id === 'biology')!;

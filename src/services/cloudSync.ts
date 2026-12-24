@@ -115,6 +115,18 @@ async function getFirebaseServices() {
   return firebaseInstances;
 }
 
+/** Firebase ID token for server-verified /api/gemini/* calls. Null when signed out. */
+export async function getFirebaseIdToken(): Promise<string | null> {
+  const services = await getFirebaseServices();
+  const user = services?.auth.currentUser;
+  if (!user) return null;
+  try {
+    return await user.getIdToken();
+  } catch {
+    return null;
+  }
+}
+
 function handleFirestoreError(
   auth: Auth,
   error: unknown,
