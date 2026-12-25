@@ -14214,16 +14214,18 @@
         isWiping = true;
 
         const isTheme = kind === 'theme';
+        const isApp = kind === 'app';
+        const isHorizontal = isTheme || isApp;
         const isDarkTarget = isTheme ? nextVal === 'dark' : theme === 'dark';
-        wipeOverlay.style.setProperty('--wipe-bg', isTheme ? (isDarkTarget ? '#1F1B1A' : '#FFF8F0') : (isDarkTarget ? '#2E221F' : '#FDEFE9'));
+        wipeOverlay.style.setProperty('--wipe-bg', isHorizontal ? (isDarkTarget ? '#1F1B1A' : '#FFF8F0') : (isDarkTarget ? '#2E221F' : '#FDEFE9'));
         wipeOverlay.style.setProperty('--wipe-ink', '#FFF8F0');
-        wipeChip.textContent = isTheme ? (nextVal === 'dark' ? 'Dark' : 'Light') : nextVal.toUpperCase();
+        wipeChip.textContent = isApp ? nextVal : (isTheme ? (nextVal === 'dark' ? 'Dark' : 'Light') : nextVal.toUpperCase());
 
         wipeOverlay.classList.remove('mode-theme', 'mode-lang', 'show-chip');
-        wipeOverlay.classList.add(isTheme ? 'mode-theme' : 'mode-lang', 'active');
+        wipeOverlay.classList.add(isHorizontal ? 'mode-theme' : 'mode-lang', 'active');
 
-        const startT = isTheme ? 'translate3d(-102%, 0, 0)' : 'translate3d(0, -102%, 0)';
-        const endT = isTheme ? 'translate3d(102%, 0, 0)' : 'translate3d(0, 102%, 0)';
+        const startT = isHorizontal ? 'translate3d(-102%, 0, 0)' : 'translate3d(0, -102%, 0)';
+        const endT = isHorizontal ? 'translate3d(102%, 0, 0)' : 'translate3d(0, 102%, 0)';
 
         wipePanel.style.transition = 'none';
         wipePanel.style.transform = startT;
@@ -14743,12 +14745,14 @@
       document.querySelectorAll('.open-app-btn').forEach((b) => b.addEventListener('click', () => {
         setDrawer(false);
         closeModal();
-        showToast(i18n[lang].toastOpenApp);
-        if (window.parent && window.parent !== window) {
-          try { window.parent.postMessage({ type: 'zeno:navigate', view: 'home' }, '*'); return; } catch (_) {}
-        }
-        const stage = document.getElementById('how-it-teaches');
-        if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        runLineWipe('app', 'ZENO', () => {
+          if (window.parent && window.parent !== window) {
+            try { window.parent.postMessage({ type: 'zeno:navigate', view: 'home' }, '*'); return; } catch (_) {}
+          }
+          showToast(i18n[lang].toastOpenApp);
+          const stage = document.getElementById('how-it-teaches');
+          if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
       }));
 
       document.getElementById('closeModalBtn').addEventListener('click', closeModal);

@@ -370,9 +370,9 @@ export default function LandingPage({
     [cancelCalmTimers, finishCalmOval, syncCalmOvalGeometry],
   );
 
-  // --- Debounced GPU Line-Wipe Transitions (Theme & Language) ---
+  // --- Debounced GPU Line-Wipe Transitions (Theme, Language & Open App) ---
   const runLineWipe = useCallback(
-    (kind: 'theme' | 'lang', nextVal: string, swapFn: () => void) => {
+    (kind: 'theme' | 'lang' | 'app', nextVal: string, swapFn: () => void) => {
       if (isReducedMotion()) {
         swapFn();
         return;
@@ -387,31 +387,38 @@ export default function LandingPage({
       }
 
       isWipingRef.current = true;
-      const isThemeWipe = kind === 'theme';
-      const isDarkTarget = isThemeWipe ? nextVal === 'dark' : theme === 'dark';
+      const isHorizontalSwipe = kind === 'theme' || kind === 'app';
+      const isDarkTarget = kind === 'theme' ? nextVal === 'dark' : theme === 'dark';
 
       overlay.style.setProperty(
         '--wipe-bg',
-        isThemeWipe
+        kind === 'app'
           ? isDarkTarget
             ? '#1F1B1A'
             : '#FFF8F0'
-          : isDarkTarget
-            ? '#2E221F'
-            : '#FDEFE9',
+          : kind === 'theme'
+            ? isDarkTarget
+              ? '#1F1B1A'
+              : '#FFF8F0'
+            : isDarkTarget
+              ? '#2E221F'
+              : '#FDEFE9',
       );
       overlay.style.setProperty('--wipe-ink', '#FFF8F0');
-      chip.textContent = isThemeWipe
-        ? nextVal === 'dark'
-          ? 'DARK'
-          : 'LIGHT'
-        : nextVal.toUpperCase();
+      chip.textContent =
+        kind === 'app'
+          ? nextVal
+          : kind === 'theme'
+            ? nextVal === 'dark'
+              ? 'DARK'
+              : 'LIGHT'
+            : nextVal.toUpperCase();
 
       overlay.classList.remove('mode-theme', 'mode-lang', 'show-chip');
-      overlay.classList.add(isThemeWipe ? 'mode-theme' : 'mode-lang', 'active');
+      overlay.classList.add(isHorizontalSwipe ? 'mode-theme' : 'mode-lang', 'active');
 
-      const startT = isThemeWipe ? 'translate3d(-102%, 0, 0)' : 'translate3d(0, -102%, 0)';
-      const endT = isThemeWipe ? 'translate3d(102%, 0, 0)' : 'translate3d(0, 102%, 0)';
+      const startT = isHorizontalSwipe ? 'translate3d(-102%, 0, 0)' : 'translate3d(0, -102%, 0)';
+      const endT = isHorizontalSwipe ? 'translate3d(102%, 0, 0)' : 'translate3d(0, 102%, 0)';
 
       panel.style.transition = 'none';
       panel.style.transform = startT;
@@ -1054,9 +1061,10 @@ export default function LandingPage({
   const handleOpenAppClick = useCallback(() => {
     setDrawer(false, false);
     setAuthOpen(false);
-    showToast(d.toastOpenApp);
-    onOpenApp();
-  }, [d.toastOpenApp, onOpenApp, setDrawer, showToast]);
+    runLineWipe('app', 'ZENO', () => {
+      onOpenApp();
+    });
+  }, [onOpenApp, runLineWipe, setDrawer]);
 
   const handleGoogleAuth = useCallback(async () => {
     if (authBusy) return;
