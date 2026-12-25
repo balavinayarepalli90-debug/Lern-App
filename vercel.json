@@ -9,7 +9,7 @@
   },
   "rewrites": [
     {
-      "source": "/((?!api/|assets/|impressum/?$|datenschutz/?$|companion-bridge\\.js|zeno-core\\.js|zeno-tw-modules\\.css)(?!.*\\.[A-Za-z0-9]{1,8}$).*)",
+      "source": "/((?!api/|assets/|impressum/?$|datenschutz/?$|companion-bridge\\.js|zeno-core\\.js|zeno-tw-modules\\.css|encyclopedia-client\\.js|study-pals\\.js)(?!.*\\.[A-Za-z0-9]{1,8}$).*)",
       "destination": "/index.html"
     }
   ],

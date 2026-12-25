@@ -1602,7 +1602,7 @@ async function bootLocal() {
     if (req.method !== 'GET' && req.method !== 'HEAD') return next();
     if (req.path.startsWith('/api/')) return next();
     const cwd = process.cwd();
-    if (req.path === '/companion-bridge.js' || req.path === '/zeno-core.js' || req.path === '/zeno-tw-modules.css' || req.path === '/encyclopedia-client.js') {
+    if (req.path === '/companion-bridge.js' || req.path === '/zeno-core.js' || req.path === '/zeno-tw-modules.css' || req.path === '/encyclopedia-client.js' || req.path === '/study-pals.js') {
       const assetPath = path.join(cwd, 'companion', req.path.slice(1));
       if (fs.existsSync(assetPath)) return res.sendFile(assetPath);
     }
