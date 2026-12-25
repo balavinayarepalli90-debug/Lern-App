@@ -136,21 +136,26 @@ window.__zenoIsSignedIn = function () {
 };
 
 async function loadFirebase() {
-  try {
-    const res = await fetch('/api/firebase-config', { credentials: 'same-origin' });
-    if (!res.ok) return null;
-    const cfg = await res.json();
-    if (!cfg?.apiKey || !cfg?.projectId) return null;
-    const app = initializeApp(cfg);
-    auth = getAuth(app);
-    onAuthStateChanged(auth, (user) => {
-      currentUser = user;
-      syncAuthChrome();
-    });
-    return auth;
-  } catch {
-    return null;
+  for (const url of ['/api/firebase-config', '/__/firebase/init.json']) {
+    try {
+      const res = await fetch(url, { credentials: 'same-origin' });
+      if (!res.ok) continue;
+      const ct = (res.headers.get('content-type') || '').toLowerCase();
+      if (!ct.includes('json')) continue;
+      const cfg = await res.json();
+      if (!cfg?.apiKey || !cfg?.projectId) continue;
+      const app = initializeApp(cfg);
+      auth = getAuth(app);
+      onAuthStateChanged(auth, (user) => {
+        currentUser = user;
+        syncAuthChrome();
+      });
+      return auth;
+    } catch {
+      continue;
+    }
   }
+  return null;
 }
 
 function syncAuthChrome() {
