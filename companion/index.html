@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <script src="/zeno-core.js"></script>
+  <script type="module" src="/encyclopedia-client.js"></script>
+  <script type="module" src="/companion-bridge.js"></script>
   <title>Zeno | Unified Study Companion</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <script>
@@ -7949,6 +7951,10 @@
     window.addEventListener("resize", zenoClosePopover);
 
     function runPrompt(raw) {
+      const bridged = window.runPrompt;
+      if (window.__zenoBridgeWrapped && typeof bridged === "function" && bridged !== runPrompt) {
+        return bridged(raw);
+      }
       const q = (raw || "").trim();
       if (!q) return;
       zenoClosePopover();
@@ -13781,9 +13787,30 @@
       const heroReplyClose = document.getElementById("heroReplyClose");
       const heroCharImg = document.getElementById("heroCharImg");
 
-      function answerHeroQuery(raw) {
+      async function answerHeroQuery(raw) {
         const q = (raw || "").trim();
         if (!q || !heroChatReply || !heroReplyText || !heroReplySource) return false;
+        const encyclopediaApi = window.ZenoEncyclopedia || (window.parent && window.parent.ZenoEncyclopedia);
+        if (encyclopediaApi && typeof encyclopediaApi.lookup === "function") {
+          try {
+            const hit = await encyclopediaApi.lookup({
+              subjectCode: "GENERAL",
+              subjectName: "All subjects",
+              query: q,
+              languageMode: lang === "de" ? "de_only" : "en_de"
+            });
+            if (hit && hit.excerpt) {
+              heroReplySource.textContent = hit.citation || (lang === "de" ? "Enzyklopädie" : "Encyclopedia");
+              heroReplyText.textContent = hit.citation ? hit.excerpt + " · " + hit.citation : hit.excerpt;
+              heroChatReply.classList.add("open");
+              if (heroCharImg) {
+                heroCharImg.classList.add("pulse-pop");
+                setTimeout(() => heroCharImg.classList.remove("pulse-pop"), 320);
+              }
+              return true;
+            }
+          } catch (_) {}
+        }
         const low = q.toLowerCase();
         const isDe = lang === "de";
         let subj = isDe ? "Allgemein" : "General";
@@ -13831,9 +13858,9 @@
       if (heroChatForm && heroChatInput) {
         heroChatForm.addEventListener("submit", (e) => {
           e.preventDefault();
-          if (answerHeroQuery(heroChatInput.value)) {
-            heroChatInput.value = "";
-          }
+          const asked = heroChatInput.value;
+          heroChatInput.value = "";
+          answerHeroQuery(asked);
         });
       }
       if (heroReplyClose && heroChatReply) {
@@ -14103,13 +14130,40 @@
       : '';
     var c = _core();
     if (!c || typeof c.callTutor !== 'function') return Promise.resolve('');
-    return c.callTutor({
-      question: q + guide,
-      purpose: 'tutor',
-      languageMode: de ? 'de_only' : 'en_de',
-      mode: mode === 'socratic' ? 'guide_me' : 'quick_answer'
-    }, { timeoutMs: 25000, lang: de ? 'de' : 'en' }).then(function(r) {
-      return r.ok && r.data ? clean(r.data.reply || r.data.text || '') : '';
+    var encyclopediaApi = window.ZenoEncyclopedia || (window.parent && window.parent.ZenoEncyclopedia) || null;
+    var lookup = encyclopediaApi && typeof encyclopediaApi.lookup === 'function'
+      ? encyclopediaApi.lookup({
+          subjectCode: 'GENERAL',
+          subjectName: 'All subjects',
+          query: q,
+          languageMode: de ? 'de_only' : 'en_de'
+        }).catch(function() { return null; })
+      : Promise.resolve(null);
+    return lookup.then(function(hit) {
+      var sources = hit && Array.isArray(hit.hits) ? hit.hits.slice(0, 3).map(function(item) {
+        return {
+          bucket: 'encyclopedia',
+          title: encyclopediaApi.citationFor(item, de ? 'de_only' : 'en_de'),
+          anchor: 'S. ' + item.page,
+          snippet: item.excerpt || ''
+        };
+      }) : [];
+      return c.callTutor({
+        question: q + guide,
+        purpose: 'tutor',
+        languageMode: de ? 'de_only' : 'en_de',
+        mode: mode === 'socratic' ? 'guide_me' : 'quick_answer',
+        subjectId: hit && hit.subjectId ? hit.subjectId : '',
+        sources: sources
+      }, { timeoutMs: 25000, lang: de ? 'de' : 'en' }).then(function(r) {
+        if (r.ok && r.data) {
+          var reply = clean(r.data.reply || r.data.text || '');
+          if (hit && hit.citation && reply.indexOf(hit.citation) === -1) reply += '\n\n' + hit.citation;
+          return reply;
+        }
+        if (hit && hit.excerpt) return hit.excerpt + (hit.citation ? '\n\n' + hit.citation : '');
+        return '';
+      });
     });
   }
   function mode() {
@@ -14195,6 +14249,16 @@
       ask(q, 'quick').then(function(reply) {
         if (my !== hseq || !heroText) return;
         heroText.textContent = reply || (de ? 'Die Antwort konnte nicht geladen werden. Bitte versuche es erneut.' : 'The answer could not be loaded. Please try again.');
+        var encyclopediaApi = window.ZenoEncyclopedia || (window.parent && window.parent.ZenoEncyclopedia);
+        if (!encyclopediaApi || !heroSource || typeof encyclopediaApi.lookup !== 'function') return;
+        encyclopediaApi.lookup({
+          subjectCode: 'GENERAL',
+          subjectName: 'All subjects',
+          query: q,
+          languageMode: de ? 'de_only' : 'en_de'
+        }).then(function(hit) {
+          if (my === hseq && hit && hit.citation) heroSource.textContent = hit.citation;
+        }).catch(function() {});
       });
     }, true);
   }

@@ -492,33 +492,94 @@ async function callLiveTutor(question, ctx, externalSignal) {
     return { ok: true, reply: replyText, structured: null, isGreeting: true };
   }
 
+  const languageMode = de ? 'de_only' : 'en_de';
+  const encyclopediaOn = ctx?.settings?.srcEnc !== false;
+  const encyclopedia = encyclopediaOn && window.ZenoEncyclopedia
+    ? await window.ZenoEncyclopedia.lookup({
+        subjectCode: ctx?.subjectCode,
+        subjectName: ctx?.subjectName,
+        query: question,
+        languageMode,
+      }).catch(() => null)
+    : null;
+
+  const encyclopediaSources = encyclopedia && Array.isArray(encyclopedia.hits)
+    ? encyclopedia.hits.slice(0, 3).map((hit) => ({
+        bucket: 'encyclopedia',
+        title: window.ZenoEncyclopedia.citationFor(hit, languageMode),
+        anchor: 'S. ' + hit.page,
+        snippet: hit.excerpt || '',
+      }))
+    : [];
+
   const payload = {
     question,
-    languageMode: de ? 'de_only' : 'en_de',
+    languageMode,
     mode: ctx?.settings?.replyStyle === 'Quick' ? 'quick_answer' : 'guide_me',
     subjectName: ctx?.subjectName || 'General',
     subjectCode: ctx?.subjectCode || 'GENERAL',
+    subjectId: encyclopedia?.subjectId || ctx?.subjectCode || '',
     settings: ctx?.settings || {},
     teacherDna: ctx?.teacherDna || null,
-    sources: Array.isArray(ctx?.sources) ? ctx.sources : [],
+    sources: encyclopediaSources.concat(Array.isArray(ctx?.sources) ? ctx.sources : []),
     history: Array.isArray(ctx?.history) ? ctx.history : [],
   };
 
   if (!core || typeof core.callTutor !== 'function') {
-    return { ok: false, status: 0, error: de ? 'KI-Client nicht bereit.' : 'AI client is not ready.' };
+    return encyclopediaFallback(question, encyclopedia, ctx, de, de ? 'KI-Client nicht bereit.' : 'AI client is not ready.');
   }
 
   const res = await core.callTutor(payload, { timeoutMs: 32000, signal: externalSignal, lang: de ? 'de' : 'en' });
   if (!res.ok) {
-    return { ok: false, status: res.status, error: res.error };
+    return encyclopediaFallback(question, encyclopedia, ctx, de, res.error, res.status);
   }
   const structured = res.data?.structured || null;
   const rawReply = res.data?.reply || res.data?.text || '';
-  const reply = rawReply ? formatZenoReply(rawReply, { isGreeting: false }) : '';
-  if (!reply && !structured) {
+  let reply = rawReply ? formatZenoReply(rawReply, { isGreeting: false }) : '';
+  const grounded = groundEncyclopediaReply(question, reply, structured, encyclopedia, ctx, languageMode);
+  reply = grounded.reply;
+  if (!reply && !grounded.structured) {
     return { ok: false, status: 502, error: core.mapApiError(502, null, de ? 'de' : 'en') };
   }
-  return { ok: true, reply, structured, isGreeting: false };
+  return { ok: true, reply, structured: grounded.structured, isGreeting: false };
+}
+
+function notesForCheck(question, ctx) {
+  const notes = (ctx?.sources || []).filter((source) => source && source.bucket === 'notes');
+  if (notes.length) return notes;
+  if (window.ZenoEncyclopedia && window.ZenoEncyclopedia.isNotesCheck(question)) {
+    return [{ text: question, bucket: 'notes' }];
+  }
+  return notes;
+}
+
+function groundEncyclopediaReply(question, reply, structured, encyclopedia, ctx, languageMode) {
+  if (!encyclopedia || !encyclopedia.citation) return { reply, structured };
+  const next = structured && typeof structured === 'object' ? { ...structured } : {};
+  next.source = { label: encyclopedia.citation, anchor: encyclopedia.citation, grounded: true };
+  let nextReply = reply;
+  if (window.ZenoEncyclopedia && window.ZenoEncyclopedia.isNotesCheck(question)) {
+    const checked = window.ZenoEncyclopedia.crossCheckNotes(notesForCheck(question, ctx), encyclopedia.hits, languageMode);
+    nextReply = (reply ? reply + '\n\n' : '') + checked.summary;
+  }
+  return { reply: nextReply, structured: next };
+}
+
+function encyclopediaFallback(question, encyclopedia, ctx, de, error, status) {
+  if (!encyclopedia || !encyclopedia.excerpt) {
+    return { ok: false, status: status || 0, error: error || (de ? 'KI-Antwort fehlgeschlagen.' : 'AI reply failed.') };
+  }
+  const languageMode = de ? 'de_only' : 'en_de';
+  let reply = encyclopedia.excerpt;
+  if (window.ZenoEncyclopedia && window.ZenoEncyclopedia.isNotesCheck(question)) {
+    reply += '\n\n' + window.ZenoEncyclopedia.crossCheckNotes(notesForCheck(question, ctx), encyclopedia.hits, languageMode).summary;
+  }
+  return {
+    ok: true,
+    reply,
+    structured: { source: { label: encyclopedia.citation, anchor: encyclopedia.citation, grounded: true } },
+    isGreeting: false,
+  };
 }
 
 async function executeLiveTurn(question, existingAssistantIdx) {

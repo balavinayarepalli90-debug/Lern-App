@@ -15,6 +15,7 @@ import { getLocalEncyclopediaReferences, runLocalEncyclopediaCrossCheck } from '
 import {
   encyclopediaContextForPrompt,
   encyclopediaHitsToSources,
+  normalizeEncyclopediaSubjectId,
   searchEncyclopediaPages,
 } from './src/lib/encyclopediaStore';
 import { createGeminiRouteGuard } from './src/lib/geminiRouteGuard';
@@ -283,6 +284,47 @@ function isGibberishQuestion(question: string): boolean {
   return false;
 }
 
+function resolveEncyclopediaSubject(body: {
+  subjectId?: unknown;
+  subjectCode?: unknown;
+  subject?: unknown;
+  subjectName?: unknown;
+  question?: unknown;
+  query?: unknown;
+}): string {
+  const query = `${typeof body.question === 'string' ? body.question : ''} ${typeof body.query === 'string' ? body.query : ''}`.toLowerCase();
+  if (/\b(ki|ai|sprachmodell|halluzination|hallucination|overfitting|überanpassung|ueberanpassung|künstliche intelligenz|artificial intelligence)\b/i.test(query)) return 'ki';
+  const candidates = [body.subjectId, body.subjectCode, body.subject, body.subjectName];
+  for (const candidate of candidates) {
+    if (typeof candidate !== 'string' || !candidate.trim()) continue;
+    const key = candidate.trim().toLowerCase();
+    if (key === 'general' || key === 'all' || key === 'alle') continue;
+    return candidate.trim();
+  }
+  if (/fotosynthese|photosynthese|photosynthesis|chloroplast|zellatmung/.test(query)) return 'biology';
+  if (/\b(ohm|hooke|newton)\b/.test(query)) return 'physics';
+  if (/gleichung|hauptnenner|lineare funktion/.test(query)) return 'math';
+  return '';
+}
+
+function withEncyclopediaCitation(
+  data: { reply?: string; citations?: string[]; structured?: { source?: { label?: string; anchor?: string; grounded?: boolean } } },
+  citation: string
+) {
+  if (!citation) return data;
+  const citations = Array.isArray(data.citations) ? data.citations.slice() : [];
+  if (!citations.some((item) => item.includes(citation))) citations.unshift(`[${citation}]`);
+  const structured = data.structured && typeof data.structured === 'object' ? { ...data.structured } : {};
+  return {
+    ...data,
+    citations,
+    structured: {
+      ...structured,
+      source: { label: citation, anchor: citation, grounded: true },
+    },
+  };
+}
+
 function isBiologySubject(subjectId?: string, subjectName?: string): boolean {
   const id = String(subjectId || '').toLowerCase();
   const name = String(subjectName || '').toLowerCase();
@@ -522,6 +564,39 @@ function createApp() {
     res.json({
       status: 'ok',
       geminiConfigured: Boolean(getGeminiClient()),
+    });
+  });
+
+  const encyclopediaStaticDir = [
+    path.join(process.cwd(), 'data', 'encyclopedias'),
+    path.join(process.cwd(), 'dist', 'data', 'encyclopedias'),
+    path.join(process.cwd(), 'public', 'data', 'encyclopedias'),
+  ].find((dir) => fs.existsSync(path.join(dir, 'index.json')));
+  if (encyclopediaStaticDir) {
+    app.use('/data/encyclopedias', express.static(encyclopediaStaticDir, { index: false, fallthrough: false }));
+  }
+
+  app.post('/api/encyclopedia/search', (req, res) => {
+    const subjectId = resolveEncyclopediaSubject(req.body ?? {});
+    const query = typeof req.body?.query === 'string' ? req.body.query.slice(0, 1500) : '';
+    const languageMode = req.body?.languageMode === 'de_only' ? 'de_only' : 'en_de';
+    const limit = Math.min(6, Math.max(1, Number(req.body?.limit) || 4));
+    const hits = subjectId && query
+      ? searchEncyclopediaPages({ subjectId, query, limit })
+      : [];
+    res.json({
+      ok: true,
+      subjectId,
+      hits: hits.map((hit) => ({
+        subjectId: hit.subjectId,
+        titleDe: hit.titleDe,
+        titleEn: hit.titleEn,
+        page: hit.page,
+        cardIds: hit.cardIds,
+        excerpt: hit.excerpt,
+        score: hit.score,
+        citation: `${languageMode === 'de_only' ? hit.titleDe : hit.titleEn} S. ${hit.page}`,
+      })),
     });
   });
 
@@ -1163,12 +1238,27 @@ function createApp() {
           : 'Use Quick Answer mode: give a crisp, accurate verification answer in 3-5 sentences with the exact German Fachbegriffe.';
 
       const levelNote = `Adaptive level: ${adaptiveMode || 'builder'}, override: ${complexityOverride || 'my_grade'}, language: ${languageMode || 'en_de'}.`;
+      const resolvedSubjectId = resolveEncyclopediaSubject({
+        subjectId,
+        subjectCode: req.body?.subjectCode,
+        subject: req.body?.subject,
+        subjectName,
+        question,
+      });
       const encyclopediaContext = encyclopediaContextForPrompt({
-        subjectId: typeof subjectId === 'string' ? subjectId : '',
+        subjectId: resolvedSubjectId,
         query: `${question} ${unitName || ''}`,
         languageMode: languageMode === 'de_only' ? 'de_only' : 'en_de',
         limit: 4,
       });
+      const encyclopediaHits = searchEncyclopediaPages({
+        subjectId: resolvedSubjectId,
+        query: `${question} ${unitName || ''}`,
+        limit: 2,
+      });
+      const encyclopediaCitation = encyclopediaHits[0]
+        ? `${languageMode === 'de_only' ? encyclopediaHits[0].titleDe : encyclopediaHits[0].titleEn} S. ${encyclopediaHits[0].page}`
+        : '';
       const prompt = `You are a grounded school tutor for ${subjectName} (${unitName}). ${modeGuide} ${levelNote}
 ALWAYS cite uploaded source pages in brackets like [AB S. 2]. NEVER compute exam grades.
 If encyclopedia excerpts are present, check the answer against them and cite the encyclopedia page like [Biologie-Enzyklopädie S. 15].
@@ -1186,18 +1276,19 @@ Student question: ${question}`;
           : prompt;
 
       if (!getGeminiClient()) {
+        const local = buildLocalTutorReply({
+          subjectId: resolvedSubjectId || undefined,
+          subjectName: String(subjectName || ''),
+          unitName: String(unitName || ''),
+          question,
+          mode: String(mode || 'quick_answer'),
+          languageMode: String(languageMode || 'en_de'),
+          sources: Array.isArray(sources) ? sources : [],
+        });
         res.json({
           ok: true,
           engine: 'local',
-          data: buildLocalTutorReply({
-            subjectId: typeof subjectId === 'string' ? subjectId : undefined,
-            subjectName: String(subjectName || ''),
-            unitName: String(unitName || ''),
-            question,
-            mode: String(mode || 'quick_answer'),
-            languageMode: String(languageMode || 'en_de'),
-            sources: Array.isArray(sources) ? sources : [],
-          }),
+          data: withEncyclopediaCitation(local, encyclopediaCitation),
         });
         return;
       }
@@ -1215,22 +1306,31 @@ Student question: ${question}`;
           required: ['reply', 'citations'],
         },
       });
-      res.json({ ok: true, engine: 'gemini', data: JSON.parse(raw) });
+      res.json({
+        ok: true,
+        engine: 'gemini',
+        data: withEncyclopediaCitation(JSON.parse(raw), encyclopediaCitation),
+      });
     } catch (err: any) {
       const { subjectId, subjectName, unitName, question, mode, languageMode, sources } = req.body ?? {};
       if (typeof question === 'string' && question.trim()) {
+        const resolvedSubjectId = resolveEncyclopediaSubject(req.body ?? {});
+        const hits = searchEncyclopediaPages({ subjectId: resolvedSubjectId, query: question, limit: 1 });
+        const citation = hits[0]
+          ? `${languageMode === 'de_only' ? hits[0].titleDe : hits[0].titleEn} S. ${hits[0].page}`
+          : '';
         res.json({
           ok: true,
           engine: 'local',
-          data: buildLocalTutorReply({
-            subjectId: typeof subjectId === 'string' ? subjectId : undefined,
+          data: withEncyclopediaCitation(buildLocalTutorReply({
+            subjectId: resolvedSubjectId || undefined,
             subjectName: String(subjectName || ''),
             unitName: String(unitName || ''),
             question,
             mode: String(mode || 'quick_answer'),
             languageMode: String(languageMode || 'en_de'),
             sources: Array.isArray(sources) ? sources : [],
-          }),
+          }), citation),
         });
         return;
       }
@@ -1243,7 +1343,8 @@ Student question: ${question}`;
   const handleEncyclopediaCrossCheck = async (req: express.Request, res: express.Response) => {
     try {
       const { subjectId, subjectName, unitName, question, languageMode, notes } = req.body ?? {};
-      const safeSubjectId = typeof subjectId === 'string' ? subjectId.trim().toLowerCase() : 'general';
+      const resolvedCrossCheckSubject = resolveEncyclopediaSubject(req.body ?? {}) || (typeof subjectId === 'string' ? subjectId : 'general');
+      const safeSubjectId = normalizeEncyclopediaSubjectId(resolvedCrossCheckSubject) || 'general';
       const safeSubjectName = typeof subjectName === 'string' && subjectName.trim() ? subjectName.trim() : safeSubjectId;
       const safeUnitName = typeof unitName === 'string' ? unitName : safeSubjectName;
       const safeLang = languageMode === 'de_only' ? 'de_only' : 'en_de';
@@ -1500,7 +1601,7 @@ async function bootLocal() {
     if (req.method !== 'GET' && req.method !== 'HEAD') return next();
     if (req.path.startsWith('/api/')) return next();
     const cwd = process.cwd();
-    if (req.path === '/companion-bridge.js' || req.path === '/zeno-core.js' || req.path === '/zeno-tw-modules.css') {
+    if (req.path === '/companion-bridge.js' || req.path === '/zeno-core.js' || req.path === '/zeno-tw-modules.css' || req.path === '/encyclopedia-client.js') {
       const assetPath = path.join(cwd, 'companion', req.path.slice(1));
       if (fs.existsSync(assetPath)) return res.sendFile(assetPath);
     }

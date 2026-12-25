@@ -16,14 +16,15 @@ if (!fs.existsSync(companionIndex)) {
 let html = fs.readFileSync(companionIndex, 'utf8');
 // Strip any prior injections of zeno-core.js and companion-bridge.js, then inject once each.
 html = html.replace(/^\s*<script src="\/zeno-core\.js"><\/script>\r?\n?/gm, '');
+html = html.replace(/^\s*<script type="module" src="\/encyclopedia-client\.js"><\/script>\r?\n?/gm, '');
 const vpMatch = html.match(/<meta name="viewport"[^>]*>/i);
 if (vpMatch && vpMatch.index !== undefined) {
   const insertAt = vpMatch.index + vpMatch[0].length;
-  html = html.slice(0, insertAt) + '\n  <script src="/zeno-core.js"></script>' + html.slice(insertAt);
+  html = html.slice(0, insertAt) + '\n  <script src="/zeno-core.js"></script>\n  <script type="module" src="/encyclopedia-client.js"></script>' + html.slice(insertAt);
 } else {
   const headClose = html.indexOf('</head>');
   if (headClose !== -1) {
-    html = html.slice(0, headClose) + '  <script src="/zeno-core.js"></script>\n' + html.slice(headClose);
+    html = html.slice(0, headClose) + '  <script src="/zeno-core.js"></script>\n  <script type="module" src="/encyclopedia-client.js"></script>\n' + html.slice(headClose);
   }
 }
 html = html.replace(/^\s*<script type="module" src="\/companion-bridge\.js"><\/script>\r?\n?/gm, '');
@@ -43,7 +44,7 @@ for (const dir of targets) {
   fs.writeFileSync(path.join(dir, 'index.html'), html, 'utf8');
 }
 
-for (const asset of ['companion-bridge.js', 'zeno-core.js', 'zeno-tw-modules.css']) {
+for (const asset of ['companion-bridge.js', 'zeno-core.js', 'zeno-tw-modules.css', 'encyclopedia-client.js']) {
   const src = path.join(root, 'companion', asset);
   if (fs.existsSync(src)) {
     for (const dir of targets) {
@@ -71,6 +72,15 @@ for (const vf of vendorFiles) {
     const vDir = path.join(dir, 'vendor');
     fs.mkdirSync(vDir, { recursive: true });
     fs.copyFileSync(vf.src, path.join(vDir, vf.dest));
+  }
+}
+
+const encyclopediaSrc = path.join(root, 'data', 'encyclopedias');
+if (fs.existsSync(encyclopediaSrc)) {
+  for (const dir of targets) {
+    const dest = path.join(dir, 'data', 'encyclopedias');
+    fs.mkdirSync(dest, { recursive: true });
+    fs.cpSync(encyclopediaSrc, dest, { recursive: true, force: true });
   }
 }
 
