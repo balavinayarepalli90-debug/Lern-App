@@ -14,7 +14,7 @@ import type { ZenoFolder } from './types';
 import { STARTER_QUIZ_BANK, quizzesFromNotes, type StarterQuizQ } from '../../lib/starterQuizBank';
 import { StudyPal } from '../study-pal/StudyPal';
 import { useStudyPal, useStudyPalPose } from '../../context/StudyPalContext';
-import { STUDY_PAL_META, getStudyPalLine, type StudyPalPose } from '../../lib/studyPal';
+import { STUDY_PAL_META, getQuizStreakNudge, getStudyPalLine, type StudyPalPose } from '../../lib/studyPal';
 
 interface UserQuizQ {
   id: string;
@@ -118,11 +118,13 @@ export interface ZenoQuizzesProps {
 type Mode = 'practice' | 'prep';
 
 export function ZenoQuizzes({ lang, globalSubject = 'ALL', isSignedIn = false }: ZenoQuizzesProps) {
-  const { pal } = useStudyPal();
+  const { pal, calmMode } = useStudyPal();
   const [mode, setMode] = useState<Mode>('practice');
   const [index, setIndex] = useState(0);
   const [mastery, setMastery] = useState<Record<string, number>>({});
   const [answered, setAnswered] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [showWhy, setShowWhy] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
   const [pose, setPose] = useState<'idle' | 'thinking' | 'nailed' | 'hint'>('thinking');
   const desiredPalPose: StudyPalPose =
@@ -179,6 +181,7 @@ export function ZenoQuizzes({ lang, globalSubject = 'ALL', isSignedIn = false }:
     const pool = ensurePlayablePool(isSignedIn, target === 'ALL' ? globalSubject : target);
     setUserQuizzes(pool);
     setSelected(null);
+    setShowWhy(false);
     setPose('thinking');
     setIndex(stepIndex % Math.max(pool.length, 1));
     setMode('practice');
@@ -187,17 +190,28 @@ export function ZenoQuizzes({ lang, globalSubject = 'ALL', isSignedIn = false }:
   const pick = (optIdx: number) => {
     if (!current) return;
     setSelected(optIdx);
+    setShowWhy(false);
     const ok = optIdx === current.displayCorrect;
     setPose(ok ? 'nailed' : 'hint');
     setAnswered((n) => n + 1);
     if (ok) {
+      setStreak((s) => s + 1);
       const key = `${current.subj}-${index}`;
       setMastery((m) => ({ ...m, [key]: 1 }));
+    } else {
+      setStreak(0);
     }
+  };
+
+  const retryQuestion = () => {
+    setSelected(null);
+    setShowWhy(false);
+    setPose('thinking');
   };
 
   const next = useCallback(() => {
     setSelected(null);
+    setShowWhy(false);
     setPose('thinking');
     setIndex((i) => i + 1);
   }, []);
@@ -294,50 +308,72 @@ export function ZenoQuizzes({ lang, globalSubject = 'ALL', isSignedIn = false }:
                 </div>
                 {selected !== null && (
                   <div className="quiz-feedback">
-                    <p>{selected === current!.displayCorrect ? current!.explain : current!.hint}</p>
-                    <button type="button" className="btn btn-primary" onClick={next}>
-                      {lang === 'de' ? 'Weiter' : 'Next'}
-                    </button>
+                    <p>
+                      {selected === current!.displayCorrect
+                        ? current!.explain
+                        : showWhy
+                          ? current!.explain
+                          : current!.hint}
+                    </p>
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+                      {selected !== current!.displayCorrect && (
+                        <>
+                          <button type="button" className="btn" onClick={retryQuestion}>
+                            {lang === 'de' ? 'Nochmal versuchen' : 'Try again'}
+                          </button>
+                          {!showWhy && (
+                            <button type="button" className="btn" onClick={() => setShowWhy(true)}>
+                              {lang === 'de' ? 'Warum sehen' : 'See why'}
+                            </button>
+                          )}
+                        </>
+                      )}
+                      <button type="button" className="btn btn-primary" onClick={next}>
+                        {lang === 'de' ? 'Weiter' : 'Next'}
+                      </button>
+                    </div>
                   </div>
                 )}
                 <p className="page-desc" style={{ marginTop: 12 }}>
                   {lang === 'de' ? 'Richtig' : 'Correct'}: {mastered} / {answered}
                 </p>
               </div>
-              <aside className="react-panel quiz-react-panel">
-                <div className="react-frame quiz-pose-frame">
-                  <StudyPal
-                    pose={palPose}
-                    size={76}
-                    variant="svg"
-                    eyeTracking={palPose === 'thinking'}
-                    decorative
-                  />
-                </div>
-                <div>
-                  <div className="mono-tag" style={{ color: 'var(--accent)', marginBottom: 4 }}>
-                    {STUDY_PAL_META[pal].name} ·{' '}
-                    {pose === 'nailed'
-                      ? lang === 'de'
-                        ? 'GELÖST'
-                        : 'SOLVED'
-                      : pose === 'hint'
-                        ? lang === 'de'
-                          ? 'TIPP'
-                          : 'HINT'
-                        : lang === 'de'
-                          ? 'RUHIG'
-                          : 'CALM'}
+              {!calmMode && (
+                <aside className="react-panel quiz-react-panel">
+                  <div className="react-frame quiz-pose-frame">
+                    <StudyPal
+                      pose={palPose}
+                      size={76}
+                      variant="svg"
+                      eyeTracking={palPose === 'thinking'}
+                      decorative
+                    />
                   </div>
-                  <p style={{ fontSize: '0.88rem', color: 'var(--muted)', margin: 0 }}>
-                    {pose === 'nailed'
-                      ? getStudyPalLine(pal, lang, 'quizWin')
-                      : pose === 'hint'
-                        ? getStudyPalLine(pal, lang, 'mistake')
-                        : getStudyPalLine(pal, lang, 'encouragement')}
-                  </p>
-                </div>
-              </aside>
+                  <div>
+                    <div className="mono-tag" style={{ color: 'var(--accent)', marginBottom: 4 }}>
+                      {STUDY_PAL_META[pal].name} ·{' '}
+                      {pose === 'nailed'
+                        ? lang === 'de'
+                          ? 'GELÖST'
+                          : 'SOLVED'
+                        : pose === 'hint'
+                          ? lang === 'de'
+                            ? 'TIPP'
+                            : 'HINT'
+                          : lang === 'de'
+                            ? 'RUHIG'
+                            : 'CALM'}
+                    </div>
+                    <p style={{ fontSize: '0.88rem', color: 'var(--muted)', margin: 0 }}>
+                      {pose === 'nailed'
+                        ? getQuizStreakNudge(pal, lang, streak)
+                        : pose === 'hint'
+                          ? getStudyPalLine(pal, lang, 'mistake')
+                          : getStudyPalLine(pal, lang, 'encouragement')}
+                    </p>
+                  </div>
+                </aside>
+              )}
             </div>
           )
         ) : (

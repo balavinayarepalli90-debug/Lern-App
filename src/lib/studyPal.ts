@@ -1,6 +1,7 @@
 /**
- * Zeno Study Pals — Single source of truth for Milo & Sora.
+ * Zeno Study Pals: single source of truth for Milo & Sora.
  * Follows Milo_and_Sora_Character_Bible_and_Behavior_Spec.pdf (v1.0).
+ * Transparent, watermark-free inline SVG parity across all 7 poses for Light & Dark Mode.
  */
 
 export type StudyPalId = 'milo' | 'sora';
@@ -33,6 +34,8 @@ export type StudyPalCopyContext =
 
 export const STUDY_PAL_STORAGE_KEY = 'zeno.studyPal';
 export const STUDY_PAL_CHANGE_EVENT = 'zeno:studyPalChange';
+export const STUDY_PAL_CALM_KEY = 'zeno.studyPalCalmMode';
+export const STUDY_PAL_CALM_CHANGE_EVENT = 'zeno:studyPalCalmModeChange';
 
 export const STUDY_PAL_META: Record<
   StudyPalId,
@@ -210,6 +213,54 @@ export function getStudyPalGradeLine(
   return getStudyPalLine(pal, lang, 'gradeReview');
 }
 
+export interface HomeNudgeInput {
+  upcomingTest?: { title: string; daysUntil: number } | null;
+  dueCards?: number;
+}
+
+/**
+ * Concrete 1-line cramming nudge for Home: prioritizes next upcoming test,
+ * then due flashcards, then Character Bible baseline greeting.
+ */
+export function getHomeStudyNudge(
+  pal: StudyPalId,
+  lang: StudyPalLang,
+  input: HomeNudgeInput = {}
+): string {
+  const { upcomingTest, dueCards = 0 } = input;
+  if (upcomingTest && upcomingTest.title.trim()) {
+    const label = upcomingTest.title.trim();
+    const d = Math.max(0, Math.round(upcomingTest.daysUntil));
+    if (d === 0) {
+      return lang === 'de' ? `${label} heute. Ruhig starten.` : `${label} today. Start calm.`;
+    }
+    if (d === 1) {
+      return lang === 'de' ? `${label} morgen. Kurz wiederholen?` : `${label} tomorrow. Quick review?`;
+    }
+    return lang === 'de' ? `${label} in ${d} Tagen.` : `${label} in ${d} days.`;
+  }
+  if (dueCards > 0) {
+    if (lang === 'de') {
+      return dueCards === 1 ? '1 Karte fällig.' : `${dueCards} Karten fällig.`;
+    }
+    return dueCards === 1 ? '1 card due.' : `${dueCards} cards due.`;
+  }
+  return getStudyPalLine(pal, lang, 'greeting');
+}
+
+export function getQuizStreakNudge(
+  pal: StudyPalId,
+  lang: StudyPalLang,
+  streak: number
+): string {
+  if (streak >= 2) {
+    return lang === 'de'
+      ? `${streak} in Folge. Ruhig weiter.`
+      : `${streak} in a row. Steady pace.`;
+  }
+  return getStudyPalLine(pal, lang, 'quizWin');
+}
+
 export function readStoredStudyPal(): StudyPalId {
   try {
     return localStorage.getItem(STUDY_PAL_STORAGE_KEY) === 'sora' ? 'sora' : 'milo';
@@ -229,73 +280,39 @@ export function persistStudyPal(pal: StudyPalId): void {
   }
 }
 
+export function readStoredCalmMode(): boolean {
+  try {
+    return localStorage.getItem(STUDY_PAL_CALM_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function persistCalmMode(calm: boolean): void {
+  try {
+    localStorage.setItem(STUDY_PAL_CALM_KEY, calm ? 'true' : 'false');
+  } catch {
+    /* private mode / quota */
+  }
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(STUDY_PAL_CALM_CHANGE_EVENT, { detail: { calm } }));
+  }
+}
+
 export interface ResolvedPalAsset {
   src: string | null;
-  kind: 'gif' | 'png' | 'svg';
+  kind: 'svg';
   isFallbackPose: boolean;
 }
 
-const MILO_GIFS: Partial<Record<StudyPalPose, string>> = {
-  peeking: '/assets/study-pals/milo/milo_peeking.gif',
-  reading: '/assets/study-pals/milo/milo_reading.gif',
-};
-
-const MILO_PNGS: Record<StudyPalPose, string> = {
-  waving: '/assets/study-pals/milo/Milo_01_Waving.png',
-  thinking: '/assets/study-pals/milo/Milo_02_Thinking.png',
-  whiteboard: '/assets/study-pals/milo/Milo_03_Whiteboard.png',
-  celebrating: '/assets/study-pals/milo/Milo_04_Celebrating.png',
-  grading: '/assets/study-pals/milo/Milo_05_Grading.png',
-  reading: '/assets/study-pals/milo/Milo_06_Reading.png',
-  peeking: '/assets/study-pals/milo/Milo_07_Peeking.png',
-};
-
-const SORA_GIFS: Partial<Record<StudyPalPose, string>> = {
-  peeking: '/assets/study-pals/sora/sora_peeking.gif',
-  reading: '/assets/study-pals/sora/sora_reading.gif',
-};
-
-const SORA_PNGS: Partial<Record<StudyPalPose, string>> = {
-  reading: '/assets/study-pals/sora/Sora_06_Reading.png',
-  peeking: '/assets/study-pals/sora/Sora_07_Peeking.png',
-};
-
 /**
- * Deterministic 4-step fallback chain per Character Bible Section 04:
- * 1. Looping GIF (if motion allowed & uploaded)
- * 2. Static PNG (if reduced motion or no GIF)
- * 3. Nearest Pose PNG (for pending Sora poses per Bible p.8-9)
- * 4. Inline SVG (for waving/celebrating pending Sora poses or error fallback)
+ * Watermark-free, transparent inline SVG parity across all 7 poses for both Milo and Sora.
+ * Avoids raster PNGs with opaque cream square backgrounds or corner watermarks.
  */
 export function resolveStudyPalAsset(
-  pal: StudyPalId,
-  pose: StudyPalPose,
-  reducedMotion: boolean
+  _pal: StudyPalId,
+  _pose: StudyPalPose,
+  _reducedMotion: boolean
 ): ResolvedPalAsset {
-  if (pal === 'milo') {
-    if (!reducedMotion && MILO_GIFS[pose]) {
-      return { src: MILO_GIFS[pose]!, kind: 'gif', isFallbackPose: false };
-    }
-    return { src: MILO_PNGS[pose], kind: 'png', isFallbackPose: false };
-  }
-
-  // Sora
-  if (!reducedMotion && SORA_GIFS[pose]) {
-    return { src: SORA_GIFS[pose]!, kind: 'gif', isFallbackPose: false };
-  }
-  if (SORA_PNGS[pose]) {
-    return { src: SORA_PNGS[pose]!, kind: 'png', isFallbackPose: false };
-  }
-  // Pending Sora poses fallback per Character Bible pages 8-9:
-  // Sora_01_Waving -> Inline SVG wave silhouette
-  // Sora_04_Celebrating -> Inline SVG + Warm Spark ring
-  // Sora_02_Thinking / Sora_05_Grading -> Sora_06_Reading.png
-  // Sora_03_Whiteboard -> Sora_07_Peeking.png
-  if (pose === 'thinking' || pose === 'grading') {
-    return { src: SORA_PNGS.reading!, kind: 'png', isFallbackPose: true };
-  }
-  if (pose === 'whiteboard') {
-    return { src: SORA_PNGS.peeking!, kind: 'png', isFallbackPose: true };
-  }
-  return { src: null, kind: 'svg', isFallbackPose: true };
+  return { src: null, kind: 'svg', isFallbackPose: false };
 }

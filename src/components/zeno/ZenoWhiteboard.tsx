@@ -108,6 +108,7 @@ export function ZenoWhiteboard({ lang, globalSubject = 'ALL' }: ZenoWhiteboardPr
   const [spaceHeld, setSpaceHeld] = useState(false);
   const [isPanning, setIsPanning] = useState(false);
   const [isDrawing, setIsDrawing] = useState(false);
+  const [drawCursor, setDrawCursor] = useState<{ x: number; y: number } | null>(null);
   const activeStroke = useRef<WbStroke | null>(null);
   const strokeBaseLen = useRef(0);
   const panStart = useRef({ x: 0, y: 0, ox: 0, oy: 0 });
@@ -323,6 +324,7 @@ export function ZenoWhiteboard({ lang, globalSubject = 'ALL' }: ZenoWhiteboardPr
       return;
     }
     setIsDrawing(true);
+    setDrawCursor({ x: sx, y: sy });
     strokeBaseLen.current = state.strokes.length;
     const wpt = screenToWorld(sx, sy);
     activeStroke.current = {
@@ -359,7 +361,10 @@ export function ZenoWhiteboard({ lang, globalSubject = 'ALL' }: ZenoWhiteboardPr
     if (!isDrawing || !activeStroke.current) return;
     const canvas = canvasRef.current!;
     const rect = canvas.getBoundingClientRect();
-    const wpt = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+    setDrawCursor({ x: sx, y: sy });
+    const wpt = screenToWorld(sx, sy);
     activeStroke.current.points.push(wpt);
     const draft = activeStroke.current;
     setState((prev) => ({
@@ -387,6 +392,7 @@ export function ZenoWhiteboard({ lang, globalSubject = 'ALL' }: ZenoWhiteboardPr
       return prev;
     });
     setIsDrawing(false);
+    setDrawCursor(null);
     setIsPanning(false);
   };
 
@@ -462,6 +468,16 @@ export function ZenoWhiteboard({ lang, globalSubject = 'ALL' }: ZenoWhiteboardPr
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
           />
+          {isDrawing && drawCursor && (
+            <div
+              className="pal-wb-cursor-badge"
+              aria-hidden="true"
+              style={{ transform: `translate3d(${Math.round(drawCursor.x + 14)}px, ${Math.round(drawCursor.y - 26)}px, 0)` }}
+            >
+              <StudyPal pose="whiteboard" size={18} variant="svg" decorative />
+              <span>{STUDY_PAL_META[pal].name}</span>
+            </div>
+          )}
           <div className="pal-whiteboard-tray" aria-hidden="true">
             <StudyPal pose="whiteboard" size={44} variant="svg" decorative />
             <div className="pal-wb-meta">

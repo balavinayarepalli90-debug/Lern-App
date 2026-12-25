@@ -1,8 +1,9 @@
 /**
- * Zeno Study Pals — Companion SPA Runtime (Milo & Sora)
+ * Zeno Study Pals: Companion SPA Runtime (Milo & Sora)
  * Single source of truth: Milo_and_Sora_Character_Bible_and_Behavior_Spec.pdf
- * Persists under localStorage key "zeno.studyPal" ("milo" | "sora") and
- * dispatches "zeno:studyPalChange" for instant cross-screen sync.
+ * - Persists active pal under localStorage "zeno.studyPal" ("milo" | "sora")
+ * - Persists Calm Mode under localStorage "zeno.studyPalCalmMode" ("true" | "false")
+ * - 100% transparent, watermark-free inline SVG parity across all 7 poses
  */
 (function () {
   if (typeof window === 'undefined' || window.__ZENO_STUDY_PALS_INIT__) return;
@@ -10,6 +11,8 @@
 
   var STORAGE_KEY = 'zeno.studyPal';
   var CHANGE_EVENT = 'zeno:studyPalChange';
+  var CALM_KEY = 'zeno.studyPalCalmMode';
+  var CALM_EVENT = 'zeno:studyPalCalmModeChange';
 
   var META = {
     milo: {
@@ -78,6 +81,23 @@
     renderAll();
   }
 
+  function getCalmMode() {
+    try {
+      return localStorage.getItem(CALM_KEY) === 'true';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function setCalmMode(next) {
+    var clean = !!next;
+    try {
+      localStorage.setItem(CALM_KEY, clean ? 'true' : 'false');
+    } catch (_) {}
+    window.dispatchEvent(new CustomEvent(CALM_EVENT, { detail: { calm: clean } }));
+    renderAll();
+  }
+
   function getLang() {
     var docLang = (document.documentElement.lang || '').toLowerCase();
     if (docLang.indexOf('de') === 0) return 'de';
@@ -96,10 +116,55 @@
     return false;
   }
 
+  function safeParseArray(key) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return [];
+      var parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function computeHomeNudge(pal, lang) {
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+    var upcoming = null;
+    var plans = safeParseArray('zeno-plan-events-v1').concat(safeParseArray('zeno-plan-events-signedin-v1'));
+    for (var i = 0; i < plans.length; i++) {
+      var item = plans[i];
+      if (!item || item.type !== 'test' || !item.title || !item.date) continue;
+      var d = new Date(item.date + 'T00:00:00');
+      if (isNaN(d.getTime())) continue;
+      var diff = Math.round((d.getTime() - today.getTime()) / 86400000);
+      if (diff >= 0 && (!upcoming || diff < upcoming.days)) {
+        upcoming = { title: String(item.title).trim(), days: diff };
+      }
+    }
+    if (upcoming && upcoming.title) {
+      if (upcoming.days === 0) {
+        return lang === 'de' ? upcoming.title + ' heute. Ruhig starten.' : upcoming.title + ' today. Start calm.';
+      }
+      if (upcoming.days === 1) {
+        return lang === 'de' ? upcoming.title + ' morgen. Kurz wiederholen?' : upcoming.title + ' tomorrow. Quick review?';
+      }
+      return lang === 'de'
+        ? upcoming.title + ' in ' + upcoming.days + ' Tagen.'
+        : upcoming.title + ' in ' + upcoming.days + ' days.';
+    }
+    var dueCards = safeParseArray('zeno-user-quizzes-v1').length;
+    if (dueCards > 0) {
+      if (lang === 'de') return dueCards === 1 ? '1 Karte fällig.' : dueCards + ' Karten fällig.';
+      return dueCards === 1 ? '1 card due.' : dueCards + ' cards due.';
+    }
+    return COPY[pal].greeting[lang];
+  }
+
   var PAL_CSS = [
     ':root { --pal-body:#292524; --pal-eye:#FFF8F0; --pal-lashes:#FFF8F0; --pal-coral:#F06449; --pal-crease:#D84D33; --pal-spark:#F4B942; --pal-sage:#3B7D6D; --pal-card:#FFFFFF; --pal-hairline:#EAE2D8; --pal-shadow:rgba(234,226,216,0.75); --pal-ease:cubic-bezier(0.22,1,0.36,1); --pal-hand:"Caveat","Bradley Hand","Segoe Print",cursive; }',
     ':root.dark, [data-theme="dark"] { --pal-body:#F5EDE4; --pal-eye:#292524; --pal-lashes:#292524; --pal-coral:#F06449; --pal-crease:#D84D33; --pal-spark:#F4B942; --pal-sage:#3B7D6D; --pal-card:#332F2D; --pal-hairline:#443E3A; --pal-shadow:rgba(12,10,9,0.45); }',
-    '.study-pal-root { position:relative; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; user-select:none; transform:translate3d(0,0,0); transition:transform 280ms var(--pal-ease), opacity 160ms ease-out; }',
+    '.study-pal-root { position:relative; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; user-select:none; transform:translate3d(0,0,0); transition:transform 280ms var(--pal-ease), opacity 160ms ease-out; background:transparent; }',
     '.study-pal-root.is-interactive { cursor:pointer; background:transparent; border:none; padding:0; pointer-events:auto; }',
     '.study-pal-root.is-interactive:focus-visible { outline:2px solid var(--pal-coral); outline-offset:4px; border-radius:14px; }',
     '.study-pal-svg { display:block; overflow:visible; transform:translate3d(0,0,0); }',
@@ -129,11 +194,23 @@
     '.pal-picker-trait { font-size:0.78rem; font-weight:600; color:var(--pal-sage); }',
     '.pal-picker-desc { font-size:0.82rem; line-height:1.4; color:var(--muted,#5C5650); margin:0; }',
     '.pal-picker-line { font-size:0.8rem; font-style:italic; opacity:0.85; }',
+    '.pal-calm-toggle { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:14px; padding:12px 14px; border-radius:14px; border:1px solid var(--hairline,#EAE2D8); background:var(--surface,#FFFFFF); color:var(--ink,#292524); cursor:pointer; }',
+    '.pal-calm-toggle-title { font-size:0.88rem; font-weight:600; display:block; }',
+    '.pal-calm-toggle-desc { font-size:0.78rem; color:var(--muted,#5C5650); display:block; margin-top:2px; }',
+    '.pal-calm-toggle input[type="checkbox"] { width:18px; height:18px; accent-color:#F06449; flex-shrink:0; }',
     '.pal-micro-bubble { display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:999px; border:1px solid var(--hairline,#EAE2D8); background:var(--surface,#FFFFFF); color:var(--muted,#5C5650); font-size:0.82rem; line-height:1.3; margin-top:8px; }',
-    '.pal-ambient-bar { display:flex; align-items:center; gap:10px; padding:8px 12px; border-radius:14px; border:1px solid var(--hairline,#EAE2D8); background:var(--surface,#FFFFFF); margin:0 0 12px 0; max-width:440px; }',
+    '.pal-ambient-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 12px; border-radius:14px; border:1px solid var(--hairline,#EAE2D8); background:var(--surface,#FFFFFF); margin:0 0 12px 0; max-width:560px; flex-wrap:wrap; }',
+    '.pal-ambient-left { display:flex; align-items:center; gap:10px; min-width:0; }',
     '.pal-ambient-bar strong { font-size:0.78rem; color:var(--accent,#F06449); text-transform:uppercase; letter-spacing:0.04em; font-family:var(--font-mono,monospace); }',
     '.pal-ambient-bar p { margin:2px 0 0; font-size:0.82rem; color:var(--muted,#5C5650); }',
+    '.pal-mini-btn { padding:6px 12px; border-radius:999px; border:none; background:#F06449; color:#FFFFFF; font-size:0.76rem; font-weight:600; cursor:pointer; }',
+    '.pal-mini-btn:hover { background:#DC543A; }',
+    '.pal-miniquiz-box { margin:0 0 14px 0; padding:12px 14px; border-radius:14px; border:1px solid var(--hairline,#EAE2D8); background:var(--surface,#FFFFFF); max-width:560px; }',
+    '.pal-miniquiz-opt { display:block; width:100%; text-align:left; margin-top:6px; padding:8px 11px; border-radius:10px; border:1px solid var(--hairline,#EAE2D8); background:transparent; color:var(--ink,#292524); font-size:0.82rem; cursor:pointer; }',
+    '.pal-miniquiz-opt.ok { border-color:#3B7D6D; background:rgba(59,125,109,0.12); }',
+    '.pal-miniquiz-opt.miss { border-color:#F06449; background:rgba(240,100,73,0.10); }',
     '.pal-whiteboard-tray { position:absolute; left:14px; bottom:14px; z-index:5; display:inline-flex; align-items:center; gap:8px; padding:6px 12px 6px 8px; border-radius:999px; border:1px solid var(--hairline,#EAE2D8); background:var(--surface,#FFFFFF); pointer-events:none; opacity:0.94; }',
+    '.pal-wb-cursor-badge { position:absolute; top:0; left:0; z-index:20; pointer-events:none; display:none; align-items:center; gap:5px; padding:3px 9px 3px 5px; border-radius:999px; border:1px solid var(--hairline,#EAE2D8); background:var(--surface,#FFFFFF); color:var(--ink,#292524); font-size:0.72rem; font-weight:600; box-shadow:0 2px 8px rgba(41,37,36,0.08); }',
     '.pal-notes-quiet-rail { position:fixed; right:18px; bottom:calc(18px + env(safe-area-inset-bottom,0px)); z-index:5; display:inline-flex; align-items:center; gap:8px; padding:6px 10px 6px 8px; border-radius:999px; border:1px solid var(--hairline,#EAE2D8); background:var(--surface,#FFFFFF); opacity:0.55; transition:opacity 180ms ease-out; }',
     '.pal-notes-quiet-rail:hover { opacity:1; }',
     '.pal-sidebar-peek { display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:10px; background:transparent; border:1px solid transparent; width:100%; text-align:left; cursor:pointer; color:var(--muted,#5C5650); font-size:0.82rem; }',
@@ -177,9 +254,7 @@
 
     var accessory =
       pal === 'milo'
-        ? '<g transform="translate(60,' +
-          (isPeeking ? 39 : 35) +
-          ') rotate(-11)">' +
+        ? '<g transform="translate(60,' + (isPeeking ? 39 : 35) + ') rotate(-11)">' +
           '<polygon points="-24,6 -16,-14 14,-15 24,6" fill="var(--pal-coral)" stroke="var(--pal-body)" stroke-width="1.5" stroke-linejoin="round"/>' +
           '<polygon points="-16,-14 2,-2 14,-15" fill="var(--pal-crease)" opacity="0.55"/>' +
           '<line x1="-15" y1="-13" x2="2" y2="-2" stroke="var(--pal-crease)" stroke-width="1.3" stroke-linecap="round"/>' +
@@ -188,9 +263,7 @@
           '<line x1="-18" y1="7" x2="14" y2="7" stroke="var(--pal-crease)" stroke-width="1.2" stroke-linecap="round"/>' +
           '<circle cx="15" cy="7" r="2.2" fill="var(--pal-spark)"/>' +
           '</g>'
-        : '<g transform="translate(65,' +
-          (isPeeking ? 38 : 34) +
-          ') rotate(9)">' +
+        : '<g transform="translate(65,' + (isPeeking ? 38 : 34) + ') rotate(9)">' +
           '<polygon points="-2,0 -20,-10 -18,8" fill="var(--pal-coral)" stroke="var(--pal-body)" stroke-width="1.5" stroke-linejoin="round"/>' +
           '<polygon points="2,0 20,-10 18,8" fill="var(--pal-coral)" stroke="var(--pal-body)" stroke-width="1.5" stroke-linejoin="round"/>' +
           '<line x1="-15" y1="-2" x2="-4" y2="0" stroke="var(--pal-crease)" stroke-width="1.2" stroke-linecap="round"/>' +
@@ -327,7 +400,7 @@
     });
   }
 
-  function renderSettingsPicker(pal, lang) {
+  function renderSettingsPicker(pal, lang, calm) {
     var settingsView = document.getElementById('view-settings');
     if (!settingsView) return;
 
@@ -382,6 +455,15 @@
       })
       .join('');
 
+    var calmTitle =
+      lang === 'de'
+        ? 'Ruhemodus: Begleiter in Quizzen & Tests ausblenden'
+        : 'Calm mode: hide pal during quizzes & tests';
+    var calmDesc =
+      lang === 'de'
+        ? 'Blendet Milo und Sora während Quizzen und Probe-LEKs komplett aus.'
+        : 'Keeps quiz and Probe-LEK screens completely distraction-free.';
+
     sec.innerHTML =
       '<div class="settings-group-head">' +
       '<h2>' + heading + '</h2>' +
@@ -389,18 +471,31 @@
       '</div>' +
       '<div class="pal-picker-grid" role="radiogroup" aria-label="' + heading + '">' +
       cards +
-      '</div>';
+      '</div>' +
+      '<label class="pal-calm-toggle" data-testid="study-pal-calm-toggle-label">' +
+      '<span><span class="pal-calm-toggle-title">' + calmTitle + '</span>' +
+      '<span class="pal-calm-toggle-desc">' + calmDesc + '</span></span>' +
+      '<input type="checkbox" data-testid="study-pal-calm-toggle" ' + (calm ? 'checked' : '') + ' />' +
+      '</label>';
 
     sec.querySelectorAll('[data-select-pal]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         setPal(btn.getAttribute('data-select-pal'));
       });
     });
+
+    var calmInput = sec.querySelector('[data-testid="study-pal-calm-toggle"]');
+    if (calmInput) {
+      calmInput.addEventListener('change', function () {
+        setCalmMode(calmInput.checked);
+      });
+    }
   }
 
   function renderHome(pal, lang) {
     var hero = document.getElementById('homeHeroCenter');
     if (!hero) return;
+    var nudge = computeHomeNudge(pal, lang);
     var avatar = hero.querySelector('.zeno-inline-avatar');
     if (avatar) {
       avatar.style.width = '64px';
@@ -409,7 +504,7 @@
       avatar.style.padding = '0';
       avatar.innerHTML = palMarkup(pal, 'waving', 60, {
         interactive: true,
-        ariaLabel: META[pal].name + ', ' + COPY[pal].greeting[lang],
+        ariaLabel: META[pal].name + ', ' + nudge,
       });
       window.setTimeout(function () {
         var btn = avatar.querySelector('[data-pal-wave]');
@@ -430,11 +525,132 @@
     }
     bubble.innerHTML =
       '<strong style="color:var(--ink,#292524)">' + META[pal].name + ':</strong> ' +
-      '<span>' + COPY[pal].greeting[lang] + '</span>';
+      '<span>' + nudge + '</span>';
+
+    // Replace any legacy fox avatars inside AI Tutor thread replies
+    var thread = document.getElementById('homeThread');
+    if (thread) {
+      thread.querySelectorAll('.reply-pose-box').forEach(function (box) {
+        if (!box.querySelector('.study-pal-svg')) {
+          box.innerHTML = palMarkup(pal, 'peeking', 36);
+        }
+      });
+    }
   }
 
-  function renderAmbientViews(pal, lang) {
-    // Whiteboard bottom-left tray
+  function bindWhiteboardCursor(wb, pal) {
+    if (!wb) return;
+    var cursor = document.getElementById('zenoWbPalCursor');
+    if (!cursor) {
+      cursor = document.createElement('div');
+      cursor.id = 'zenoWbPalCursor';
+      cursor.className = 'pal-wb-cursor-badge';
+      cursor.setAttribute('aria-hidden', 'true');
+      wb.appendChild(cursor);
+    }
+    cursor.innerHTML = palMarkup(pal, 'whiteboard', 18) + '<span>' + META[pal].name + '</span>';
+
+    if (wb.__zenoPalCursorBound) return;
+    wb.__zenoPalCursorBound = true;
+    var active = false;
+    wb.addEventListener('pointerdown', function (e) {
+      if (e.target && e.target.closest && e.target.closest('button,input,textarea,select')) return;
+      active = true;
+      var rect = wb.getBoundingClientRect();
+      cursor.style.display = 'inline-flex';
+      cursor.style.transform = 'translate3d(' + Math.round(e.clientX - rect.left + 14) + 'px,' + Math.round(e.clientY - rect.top - 26) + 'px,0)';
+    });
+    wb.addEventListener('pointermove', function (e) {
+      if (!active) return;
+      var rect = wb.getBoundingClientRect();
+      cursor.style.transform = 'translate3d(' + Math.round(e.clientX - rect.left + 14) + 'px,' + Math.round(e.clientY - rect.top - 26) + 'px,0)';
+    });
+    var end = function () {
+      active = false;
+      cursor.style.display = 'none';
+    };
+    wb.addEventListener('pointerup', end);
+    wb.addEventListener('pointercancel', end);
+    wb.addEventListener('pointerleave', end);
+  }
+
+  function openProbeMiniQuiz(container, lang) {
+    var existing = document.getElementById('zenoProbeMiniQuizBox');
+    if (existing) {
+      existing.remove();
+      return;
+    }
+    var questions = [
+      {
+        q: lang === 'de' ? 'Was prüfst du bei einer Klausuraufgabe zuerst?' : 'What should you check first on an exam task?',
+        opts: lang === 'de'
+          ? ['Operator und gegebene Größen', 'Sofort ohne Lesen losrechnen', 'Nur die letzte Zeile']
+          : ['Operator and given values', 'Calculate before reading', 'Only the last line'],
+        ok: 0,
+      },
+      {
+        q: lang === 'de' ? 'Wie sicherst du Teilpunkte bei Rechenaufgaben?' : 'How do you secure partial credit on calculation tasks?',
+        opts: lang === 'de'
+          ? ['Nur Endergebnis angeben', 'Jeden Zwischenschritt mit Einheit notieren', 'Schritte weglassen']
+          : ['Write only the final number', 'Show each step with units', 'Skip intermediate lines'],
+        ok: 1,
+      },
+      {
+        q: lang === 'de' ? 'Letzter Kurzcheck vor der Abgabe:' : 'Final quick check before submitting:',
+        opts: lang === 'de'
+          ? ['Vorzeichen, Einheiten und Fragestellung abgleichen', 'Direkt zuklappen', 'Alles streichen']
+          : ['Verify signs, units, and question prompt', 'Close immediately', 'Cross everything out'],
+        ok: 0,
+      },
+    ];
+    var idx = 0;
+    var box = document.createElement('div');
+    box.id = 'zenoProbeMiniQuizBox';
+    box.className = 'pal-miniquiz-box';
+
+    function renderStep() {
+      var cur = questions[idx];
+      box.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+        '<strong style="font-size:0.76rem;color:#F06449;font-family:var(--font-mono,monospace)">' +
+        (lang === 'de' ? '3-FRAGEN-MINI-QUIZ' : '3-Q MINI-QUIZ') + ' · ' + (idx + 1) + ' / 3</strong>' +
+        '<button type="button" data-mq-close style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.78rem">' +
+        (lang === 'de' ? 'Schließen' : 'Close') + '</button></div>' +
+        '<p style="margin:0 0 6px;font-size:0.86rem;font-weight:600">' + cur.q + '</p>' +
+        cur.opts.map(function (o, i) {
+          return '<button type="button" class="pal-miniquiz-opt" data-mq-opt="' + i + '">' + o + '</button>';
+        }).join('') +
+        '<div data-mq-fb style="margin-top:8px;font-size:0.8rem;color:var(--muted)"></div>';
+
+      box.querySelector('[data-mq-close]').addEventListener('click', function () { box.remove(); });
+      box.querySelectorAll('[data-mq-opt]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var pick = parseInt(b.getAttribute('data-mq-opt'), 10);
+          box.querySelectorAll('[data-mq-opt]').forEach(function (other, oi) {
+            other.disabled = true;
+            if (oi === cur.ok) other.classList.add('ok');
+            else if (oi === pick) other.classList.add('miss');
+          });
+          var fb = box.querySelector('[data-mq-fb]');
+          var isOk = pick === cur.ok;
+          fb.innerHTML =
+            '<span>' + (isOk ? (lang === 'de' ? 'Sauber gelöst.' : 'Clean solve.') : (lang === 'de' ? 'Prüf den markierten Schritt.' : 'Check the highlighted step.')) + '</span> ' +
+            '<button type="button" class="pal-mini-btn" style="margin-left:8px" data-mq-next>' +
+            (idx >= 2 ? (lang === 'de' ? 'Fertig' : 'Done') : (lang === 'de' ? 'Weiter' : 'Next')) + '</button>';
+          fb.querySelector('[data-mq-next]').addEventListener('click', function () {
+            if (idx >= 2) box.remove();
+            else { idx += 1; renderStep(); }
+          });
+        });
+      });
+    }
+
+    renderStep();
+    container.insertAdjacentElement('afterend', box);
+  }
+
+  function renderAmbientViews(pal, lang, calm) {
+    // Whiteboard bottom-left tray + active stroke cursor badge
     var wb = document.getElementById('view-whiteboard');
     if (wb) {
       wb.style.position = 'relative';
@@ -452,39 +668,63 @@
         '<strong style="font-size:0.78rem;color:var(--ink)">' + META[pal].name + '</strong>' +
         '<span style="font-size:0.72rem;color:var(--muted)">' + COPY[pal].whiteboard[lang] + '</span>' +
         '</div>';
+      bindWhiteboardCursor(wb, pal);
     }
 
-    // Quizzes banner
+    // Quizzes banner (hidden when Calm Mode is enabled)
     var quiz = document.getElementById('view-quiz');
     if (quiz) {
       var qBar = document.getElementById('zenoQuizPalBar');
-      if (!qBar) {
-        qBar = document.createElement('div');
-        qBar.id = 'zenoQuizPalBar';
-        qBar.className = 'pal-ambient-bar';
-        quiz.insertBefore(qBar, quiz.firstChild);
+      if (calm) {
+        if (qBar) qBar.style.display = 'none';
+      } else {
+        if (!qBar) {
+          qBar = document.createElement('div');
+          qBar.id = 'zenoQuizPalBar';
+          qBar.className = 'pal-ambient-bar';
+          quiz.insertBefore(qBar, quiz.firstChild);
+        }
+        qBar.style.display = 'flex';
+        qBar.innerHTML =
+          '<div class="pal-ambient-left">' +
+          palMarkup(pal, 'thinking', 46) +
+          '<div><strong>' + META[pal].name + '</strong><p>' + COPY[pal].encouragement[lang] + '</p></div></div>';
       }
-      qBar.innerHTML =
-        palMarkup(pal, 'thinking', 46) +
-        '<div><strong>' + META[pal].name + '</strong><p>' + COPY[pal].encouragement[lang] + '</p></div>';
     }
 
-    // Probe-LEK banner
+    // Probe-LEK banner (hidden when Calm Mode is enabled) with Practice 3-Q Mini-Quiz shortcut
     var probe = document.getElementById('view-probelek');
     if (probe) {
       var pBar = document.getElementById('zenoProbePalBar');
-      if (!pBar) {
-        pBar = document.createElement('div');
-        pBar.id = 'zenoProbePalBar';
-        pBar.className = 'pal-ambient-bar';
-        probe.insertBefore(pBar, probe.firstChild);
+      var mqBox = document.getElementById('zenoProbeMiniQuizBox');
+      if (calm) {
+        if (pBar) pBar.style.display = 'none';
+        if (mqBox) mqBox.remove();
+      } else {
+        if (!pBar) {
+          pBar = document.createElement('div');
+          pBar.id = 'zenoProbePalBar';
+          pBar.className = 'pal-ambient-bar';
+          probe.insertBefore(pBar, probe.firstChild);
+        }
+        pBar.style.display = 'flex';
+        pBar.innerHTML =
+          '<div class="pal-ambient-left">' +
+          palMarkup(pal, 'grading', 48) +
+          '<div><strong>' + META[pal].name + ' · Probe-LEK</strong><p>' + COPY[pal].gradeDeveloping[lang] + '</p></div></div>' +
+          '<button type="button" class="pal-mini-btn" data-probe-miniquiz>' +
+          (lang === 'de' ? '3-Fragen-Mini-Quiz üben' : 'Practice 3-Q Mini-Quiz') +
+          '</button>';
+        var mqBtn = pBar.querySelector('[data-probe-miniquiz]');
+        if (mqBtn) {
+          mqBtn.addEventListener('click', function () {
+            openProbeMiniQuiz(pBar, lang);
+          });
+        }
       }
-      pBar.innerHTML =
-        palMarkup(pal, 'grading', 48) +
-        '<div><strong>' + META[pal].name + ' · Probe-LEK</strong><p>' + COPY[pal].gradeDeveloping[lang] + '</p></div>';
     }
 
-    // Notes quiet reading rail
+    // Notes quiet reading rail (zero bouncing)
     var notes = document.getElementById('view-notes');
     if (notes) {
       var nRail = document.getElementById('zenoNotesPalRail');
@@ -500,7 +740,7 @@
         '<span class="mono-tag">' + META[pal].name + '</span>';
     }
 
-    // Calendar empty / quiet companion badge
+    // Calendar quiet empty-state companion
     var plan = document.getElementById('view-plan');
     if (plan) {
       var cBar = document.getElementById('zenoPlanPalBar');
@@ -511,11 +751,12 @@
         plan.appendChild(cBar);
       }
       cBar.innerHTML =
+        '<div class="pal-ambient-left">' +
         palMarkup(pal, 'peeking', 44) +
-        '<div><strong>' + META[pal].name + '</strong><p>' + COPY[pal].emptyState[lang] + '</p></div>';
+        '<div><strong>' + META[pal].name + '</strong><p>' + COPY[pal].emptyState[lang] + '</p></div></div>';
     }
 
-    // Focus quiet reading vignette
+    // Focus quiet reading vignette (completely still)
     var focus = document.getElementById('view-focus');
     if (focus) {
       var fBar = document.getElementById('zenoFocusPalBar');
@@ -527,8 +768,9 @@
         focus.appendChild(fBar);
       }
       fBar.innerHTML =
+        '<div class="pal-ambient-left">' +
         palMarkup(pal, 'reading', 48) +
-        '<div><strong>' + META[pal].name + '</strong><p>' + COPY[pal].reading[lang] + '</p></div>';
+        '<div><strong>' + META[pal].name + '</strong><p>' + COPY[pal].reading[lang] + '</p></div></div>';
     }
 
     // Sidebar subtle Study Pal chip
@@ -585,10 +827,12 @@
         return;
       }
       if (!doc || !doc.body) return;
+      // If editorial landing already renders native Milo & Sora SVG peeks, do not duplicate
+      if (doc.querySelector('.hero-milo, .milo-peek, [data-study-pal="milo"]')) return;
+
       injectStyles(doc);
       bindWaveClicks(doc);
 
-      // 1. Milo peeking in Hero corner (NO side switcher box)
       var heroVisual = doc.querySelector('.hero-visual');
       if (heroVisual && !doc.getElementById('zeno-landing-milo-peek')) {
         heroVisual.style.position = 'relative';
@@ -601,7 +845,6 @@
         }
       }
 
-      // 2. Sora peeking near Probe-LEK / Grades preview section
       var gradePanels = doc.querySelectorAll('.mini-preview-panel');
       var targetPanel = gradePanels[gradePanels.length - 1] || doc.getElementById('companion');
       if (targetPanel && !doc.getElementById('zeno-landing-sora-peek')) {
@@ -623,18 +866,18 @@
   function renderAll() {
     var pal = getPal();
     var lang = getLang();
+    var calm = getCalmMode();
     injectStyles(document);
     bindWaveClicks(document);
-    renderSettingsPicker(pal, lang);
+    renderSettingsPicker(pal, lang, calm);
     renderHome(pal, lang);
-    renderAmbientViews(pal, lang);
+    renderAmbientViews(pal, lang, calm);
     enhanceLandingIframe();
   }
 
   function boot() {
     renderAll();
 
-    // Observe language / theme / landing mount changes
     var rootObs = new MutationObserver(function () {
       renderAll();
     });
@@ -651,9 +894,23 @@
       frameObs.observe(landingMount, { childList: true, subtree: true });
     }
 
+    var thread = document.getElementById('homeThread');
+    if (thread) {
+      var threadObs = new MutationObserver(function () {
+        var pal = getPal();
+        thread.querySelectorAll('.reply-pose-box').forEach(function (box) {
+          if (!box.querySelector('.study-pal-svg')) {
+            box.innerHTML = palMarkup(pal, 'peeking', 36);
+          }
+        });
+      });
+      threadObs.observe(thread, { childList: true, subtree: true });
+    }
+
     window.addEventListener(CHANGE_EVENT, renderAll);
+    window.addEventListener(CALM_EVENT, renderAll);
     window.addEventListener('storage', function (ev) {
-      if (ev.key === STORAGE_KEY || ev.key === 'zeno-lang') renderAll();
+      if (ev.key === STORAGE_KEY || ev.key === CALM_KEY || ev.key === 'zeno-lang') renderAll();
     });
   }
 

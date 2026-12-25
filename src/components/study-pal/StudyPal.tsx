@@ -625,7 +625,7 @@ export function StudyPalPicker({
 }: {
   lang: StudyPalLang;
 }) {
-  const { pal, setPal } = useStudyPal();
+  const { pal, setPal, calmMode, setCalmMode } = useStudyPal();
   const [wavingId, setWavingId] = useState<StudyPalId | null>(null);
   const timerRef = useRef<number | null>(null);
 
@@ -646,50 +646,73 @@ export function StudyPalPicker({
   };
 
   return (
-    <div
-      className="pal-picker-grid"
-      role="radiogroup"
-      aria-label={lang === 'de' ? 'Lernbegleiter wählen' : 'Choose your study pal'}
-    >
-      {(['milo', 'sora'] as StudyPalId[]).map((id) => {
-        const meta = STUDY_PAL_META[id];
-        const isSelected = pal === id;
-        const pose: StudyPalPose = wavingId === id ? 'waving' : isSelected ? 'waving' : 'peeking';
-        return (
-          <button
-            key={id}
-            type="button"
-            role="radio"
-            aria-checked={isSelected}
-            data-testid={`study-pal-option-${id}`}
-            className={`pal-picker-card${isSelected ? ' active' : ''}`}
-            onClick={() => handleSelect(id)}
-          >
-            <div className="pal-picker-stage">
-              <StudyPal
-                pal={id}
-                pose={pose}
-                size={84}
-                variant="svg"
-                eyeTracking={isSelected}
-                decorative={false}
-                ariaLabel={`${meta.name}, ${meta.accessoryLabel[lang]}`}
-              />
-            </div>
-            <div className="pal-picker-name-row">
-              <span>{meta.name}</span>
-              {isSelected && (
-                <span className="pal-picker-badge">
-                  {lang === 'de' ? 'Aktiv' : 'Active'}
-                </span>
-              )}
-            </div>
-            <span className="pal-picker-trait">{meta.trait[lang]}</span>
-            <p className="pal-picker-desc">{meta.summary[lang]}</p>
-            <span className="pal-picker-line">"{getStudyPalLine(id, lang, 'greeting')}"</span>
-          </button>
-        );
-      })}
+    <div>
+      <div
+        className="pal-picker-grid"
+        role="radiogroup"
+        aria-label={lang === 'de' ? 'Lernbegleiter wählen' : 'Choose your study pal'}
+      >
+        {(['milo', 'sora'] as StudyPalId[]).map((id) => {
+          const meta = STUDY_PAL_META[id];
+          const isSelected = pal === id;
+          const pose: StudyPalPose = wavingId === id ? 'waving' : isSelected ? 'waving' : 'peeking';
+          return (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={isSelected}
+              data-testid={`study-pal-option-${id}`}
+              className={`pal-picker-card${isSelected ? ' active' : ''}`}
+              onClick={() => handleSelect(id)}
+            >
+              <div className="pal-picker-stage">
+                <StudyPal
+                  pal={id}
+                  pose={pose}
+                  size={84}
+                  variant="svg"
+                  eyeTracking={isSelected}
+                  decorative={false}
+                  ariaLabel={`${meta.name}, ${meta.accessoryLabel[lang]}`}
+                />
+              </div>
+              <div className="pal-picker-name-row">
+                <span>{meta.name}</span>
+                {isSelected && (
+                  <span className="pal-picker-badge">
+                    {lang === 'de' ? 'Aktiv' : 'Active'}
+                  </span>
+                )}
+              </div>
+              <span className="pal-picker-trait">{meta.trait[lang]}</span>
+              <p className="pal-picker-desc">{meta.summary[lang]}</p>
+              <span className="pal-picker-line">"{getStudyPalLine(id, lang, 'greeting')}"</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <label className="pal-calm-toggle" data-testid="study-pal-calm-toggle-label">
+        <span className="pal-calm-toggle-text">
+          <span className="pal-calm-toggle-title">
+            {lang === 'de'
+              ? 'Ruhemodus: Begleiter in Quizzen & Tests ausblenden'
+              : 'Calm mode: hide pal during quizzes & tests'}
+          </span>
+          <span className="pal-calm-toggle-desc">
+            {lang === 'de'
+              ? 'Blendet Milo und Sora während Quizzen und Probe-LEKs komplett aus.'
+              : 'Keeps quiz and Probe-LEK screens completely distraction-free.'}
+          </span>
+        </span>
+        <input
+          type="checkbox"
+          data-testid="study-pal-calm-toggle"
+          checked={calmMode}
+          onChange={(e) => setCalmMode(e.target.checked)}
+        />
+      </label>
     </div>
   );
 }

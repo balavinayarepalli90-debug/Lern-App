@@ -509,6 +509,103 @@
   border-color: var(--hairline, #EAE2D8);
 }
 
+.pal-calm-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--hairline, #EAE2D8);
+  background: var(--surface, #FFFFFF);
+  color: var(--ink, #292524);
+  cursor: pointer;
+}
+
+.pal-calm-toggle-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pal-calm-toggle-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.pal-calm-toggle-desc {
+  font-size: 0.78rem;
+  color: var(--muted, #5C5650);
+}
+
+.pal-calm-toggle input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #F06449;
+  flex-shrink: 0;
+}
+
+.pal-wb-cursor-badge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 5px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline, #EAE2D8);
+  background: var(--surface, #FFFFFF);
+  color: var(--ink, #292524);
+  font-size: 0.72rem;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(41, 37, 36, 0.08);
+  will-change: transform;
+}
+
+.pal-miniquiz-card {
+  margin-top: 10px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--pal-hairline);
+  background: var(--pal-card);
+}
+
+.pal-miniquiz-opts {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.pal-miniquiz-opt {
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--pal-hairline);
+  background: transparent;
+  color: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: border-color 140ms ease-out, background-color 140ms ease-out;
+}
+
+.pal-miniquiz-opt:hover:not(:disabled) {
+  border-color: #F06449;
+}
+
+.pal-miniquiz-opt.is-correct {
+  border-color: #3B7D6D;
+  background: rgba(59, 125, 109, 0.12);
+}
+
+.pal-miniquiz-opt.is-wrong {
+  border-color: #F06449;
+  background: rgba(240, 100, 73, 0.1);
+}
+
 @media (max-width: 720px) {
   .pal-notes-quiet-rail {
     display: none;

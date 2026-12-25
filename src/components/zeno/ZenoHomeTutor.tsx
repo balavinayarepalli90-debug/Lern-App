@@ -6,7 +6,7 @@ import { loadJSON, saveJSON, loadInt, saveString, zenoKeys } from '../../lib/zen
 import { buildLocalTutorReply, type LocalNoteSnippet } from '../../lib/localTutor';
 import { StudyPal } from '../study-pal/StudyPal';
 import { useStudyPal, useStudyPalPose } from '../../context/StudyPalContext';
-import { STUDY_PAL_META, getStudyPalLine } from '../../lib/studyPal';
+import { STUDY_PAL_META, getHomeStudyNudge, getStudyPalLine } from '../../lib/studyPal';
 
 export type TutorMode = 'Auto' | 'Step-by-Step' | 'Quick';
 
@@ -298,6 +298,40 @@ export function ZenoHomeTutor({
 
   const visibleWidgets = widgets.order.filter((id) => widgets.enabled[id]);
 
+  const homeNudge = useMemo(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    let upcomingTest: { title: string; daysUntil: number } | null = null;
+
+    const rawPlans = [
+      ...loadJSON<Array<{ type?: string; title?: string; date?: string }>>(zenoKeys.planGuest, []),
+      ...loadJSON<Array<{ type?: string; title?: string; date?: string }>>(zenoKeys.planSignedIn, []),
+    ];
+    for (const item of rawPlans) {
+      if (item?.type !== 'test' || !item.title || !item.date) continue;
+      const d = new Date(`${item.date}T00:00:00`);
+      if (Number.isNaN(d.getTime())) continue;
+      const diff = Math.round((d.getTime() - today.getTime()) / 86400000);
+      if (diff >= 0 && (!upcomingTest || diff < upcomingTest.daysUntil)) {
+        upcomingTest = { title: item.title, daysUntil: diff };
+      }
+    }
+
+    if (!upcomingTest && widgets.values.examTitle.trim() && widgets.values.examDate.trim()) {
+      const d = new Date(`${widgets.values.examDate.trim()}T00:00:00`);
+      if (!Number.isNaN(d.getTime())) {
+        const diff = Math.round((d.getTime() - today.getTime()) / 86400000);
+        if (diff >= 0) {
+          upcomingTest = { title: widgets.values.examTitle.trim(), daysUntil: diff };
+        }
+      }
+    }
+
+    const savedQuizzes = loadJSON<unknown[]>('zeno-user-quizzes-v1', []);
+    const dueCards = Array.isArray(savedQuizzes) ? savedQuizzes.length : 0;
+    return getHomeStudyNudge(pal, lang, { upcomingTest, dueCards });
+  }, [pal, lang, widgets.values.examTitle, widgets.values.examDate]);
+
   return (
     <div className="view active home-view">
       {visibleWidgets.length > 0 && (
@@ -340,13 +374,13 @@ export function ZenoHomeTutor({
               eyeTracking
               interactive
               decorative={false}
-              ariaLabel={`${STUDY_PAL_META[pal].name}, ${getStudyPalLine(pal, lang, 'greeting')}`}
+              ariaLabel={`${STUDY_PAL_META[pal].name}, ${homeNudge}`}
             />
             <div>
               <h1 className="home-hero-question">{greeting}</h1>
               <p className="pal-micro-bubble" style={{ marginTop: 6 }}>
                 <strong style={{ marginRight: 6, color: 'var(--ink)' }}>{STUDY_PAL_META[pal].name}:</strong>
-                <span>{getStudyPalLine(pal, lang, 'greeting')}</span>
+                <span>{homeNudge}</span>
               </p>
             </div>
           </div>

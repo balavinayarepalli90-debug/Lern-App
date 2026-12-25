@@ -19,19 +19,22 @@ describe('Zeno rebrand components, assets, and storage compatibility', () => {
     expect(wordmarkHtml).toContain('Zeno');
   });
 
-  it('renders ZenoAvatar states with owner pose / squircle assets', () => {
-    const states: Array<{ state: ZenoAvatarState; srcPart: string }> = [
-      { state: 'idle', srcPart: 'zeno-squircle-avatar.webp' },
-      { state: 'thinking', srcPart: 'zeno-pose-thinking.webp' },
-      { state: 'happy', srcPart: 'zeno-pose-nailed.webp' },
-      { state: 'hint', srcPart: 'zeno-pose-hint.webp' },
-      { state: 'error', srcPart: 'zeno-pose-thinking.webp' },
+  it('renders ZenoAvatar states with watermark-free StudyPal inline SVG poses', () => {
+    const states: Array<{ state: ZenoAvatarState; poseClass: string }> = [
+      { state: 'idle', poseClass: 'pose-peeking' },
+      { state: 'thinking', poseClass: 'pose-thinking' },
+      { state: 'happy', poseClass: 'pose-celebrating' },
+      { state: 'hint', poseClass: 'pose-reading' },
+      { state: 'error', poseClass: 'pose-thinking' },
     ];
 
-    for (const { state, srcPart } of states) {
+    for (const { state, poseClass } of states) {
       const html = renderToStaticMarkup(React.createElement(ZenoAvatar, { size: 32, state }));
       expect(html).toContain(`data-zeno-avatar-state="${state}"`);
-      expect(html).toContain(srcPart);
+      expect(html).toContain('study-pal-svg');
+      expect(html).toContain(poseClass);
+      expect(html).not.toContain('zeno-pose-');
+      expect(html).not.toContain('zeno-squircle-avatar');
     }
   });
 

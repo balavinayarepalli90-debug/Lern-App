@@ -347,8 +347,11 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
   onOpenMistakePodcast,
   onAutoRebuildPlan,
 }) => {
-  const { pal } = useStudyPal();
+  const { pal, calmMode } = useStudyPal();
   const palLang = languageMode === 'de_only' ? 'de' : 'en';
+  const [miniQuizOpen, setMiniQuizOpen] = useState(false);
+  const [miniQuizIdx, setMiniQuizIdx] = useState(0);
+  const [miniQuizChoice, setMiniQuizChoice] = useState<number | null>(null);
   const t = getProbeLekStrings(languageMode);
   const exam = subject.activeExam;
   const examTasks = safeArray(exam.tasks);
@@ -989,45 +992,170 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                 </div>
               </div>
 
-              {!cleanShareMode && (
-                <div className="pal-probe-banner no-print" role="status" aria-live="polite">
-                  <div className="pal-probe-banner-left">
-                    <StudyPal
-                      pose={
-                        !isAllUnanswered && baseSummary.totalMax > 0 && (baseSummary.totalAwarded / baseSummary.totalMax) * 100 >= 85
-                          ? 'celebrating'
-                          : 'grading'
-                      }
-                      size={52}
-                      variant="svg"
-                      decorative
-                    />
-                    <div>
-                      <div className="font-mono text-[11px] uppercase tracking-wider text-[#F06449] font-semibold">
-                        {STUDY_PAL_META[pal].name} · {palLang === 'de' ? 'Probe-LEK Rückblick' : 'Probe-LEK Review'}
+              {!cleanShareMode && !calmMode && (() => {
+                const missedTask = examTasks.find((tk) => safeArray(tk.marks).length > 0) ?? examTasks[0];
+                const missedTopic = missedTask?.aufgabeId || subject.germanName || subject.name;
+                const miniQuestions = [
+                  {
+                    q: palLang === 'de'
+                      ? `Was ist der erste Schritt bei "${missedTopic}"?`
+                      : `What is the first step for "${missedTopic}"?`,
+                    opts: palLang === 'de'
+                      ? ['Gegebene Größen & Operator zuerst klären', 'Sofort ohne Einheiten rechnen', 'Aufgabe überspringen']
+                      : ['Clarify given values and operator first', 'Calculate immediately without units', 'Skip the task'],
+                    correct: 0,
+                  },
+                  {
+                    q: palLang === 'de'
+                      ? `Wie vermeidest du typische Punktabzüge bei "${missedTopic}"?`
+                      : `How do you avoid common point deductions on "${missedTopic}"?`,
+                    opts: palLang === 'de'
+                      ? ['Nur Endzahl hinschreiben', 'Jeden Rechen- oder Begründungsschritt kurz notieren', 'Antwort verkürzen']
+                      : ['Write only the final number', 'Show each short step and reasoning clearly', 'Shorten the explanation'],
+                    correct: 1,
+                  },
+                  {
+                    q: palLang === 'de'
+                      ? `Kurzcheck vor Abgabe bei "${missedTopic}":`
+                      : `Quick check before handing in "${missedTopic}":`,
+                    opts: palLang === 'de'
+                      ? ['Einheiten, Vorzeichen und Operator prüfen', 'Direkt zuklappen', 'Alles neu schreiben']
+                      : ['Check units, signs, and operator requirement', 'Close the paper immediately', 'Rewrite everything'],
+                    correct: 0,
+                  },
+                ];
+                const activeMq = miniQuestions[miniQuizIdx % miniQuestions.length]!;
+                return (
+                  <div className="no-print mb-3.5">
+                    <div className="pal-probe-banner" style={{ marginBottom: 0 }} role="status" aria-live="polite">
+                      <div className="pal-probe-banner-left">
+                        <StudyPal
+                          pose={
+                            !isAllUnanswered && baseSummary.totalMax > 0 && (baseSummary.totalAwarded / baseSummary.totalMax) * 100 >= 85
+                              ? 'celebrating'
+                              : 'grading'
+                          }
+                          size={52}
+                          variant="svg"
+                          decorative
+                        />
+                        <div>
+                          <div className="font-mono text-[11px] uppercase tracking-wider text-[#F06449] font-semibold">
+                            {STUDY_PAL_META[pal].name} · {palLang === 'de' ? 'Probe-LEK Rückblick' : 'Probe-LEK Review'}
+                          </div>
+                          <p className="text-sm text-[#292524] dark:text-[#FFF8F0] m-0">
+                            {getStudyPalGradeLine(
+                              pal,
+                              palLang,
+                              isAllUnanswered || baseSummary.totalMax <= 0
+                                ? 0
+                                : (baseSummary.totalAwarded / baseSummary.totalMax) * 100
+                            )}
+                          </p>
+                        </div>
                       </div>
-                      <p className="text-sm text-[#292524] dark:text-[#FFF8F0] m-0">
-                        {getStudyPalGradeLine(
-                          pal,
-                          palLang,
-                          isAllUnanswered || baseSummary.totalMax <= 0
-                            ? 0
-                            : (baseSummary.totalAwarded / baseSummary.totalMax) * 100
-                        )}
-                      </p>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          className="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F06449] text-white hover:bg-[#DC543A] transition-colors shrink-0"
+                          onClick={() => {
+                            setMiniQuizOpen((v) => !v);
+                            setMiniQuizIdx(0);
+                            setMiniQuizChoice(null);
+                          }}
+                        >
+                          {palLang === 'de' ? '3-Fragen-Mini-Quiz üben' : 'Practice 3-Q Mini-Quiz'}
+                        </button>
+                      </div>
                     </div>
+                    {miniQuizOpen && (
+                      <div className="pal-miniquiz-card">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-[11px] uppercase tracking-wider text-[#F06449] font-semibold">
+                            {palLang === 'de' ? 'Mini-Quiz' : '3-Q Mini-Quiz'} · {(miniQuizIdx % 3) + 1} / 3
+                          </span>
+                          <button
+                            type="button"
+                            className="text-xs text-[#6B655F] dark:text-[#C8BFB5] hover:underline"
+                            onClick={() => setMiniQuizOpen(false)}
+                          >
+                            {palLang === 'de' ? 'Schließen' : 'Close'}
+                          </button>
+                        </div>
+                        <p className="text-sm font-medium mt-1.5 mb-0">{activeMq.q}</p>
+                        <div className="pal-miniquiz-opts">
+                          {activeMq.opts.map((opt, idx) => {
+                            const cls =
+                              miniQuizChoice === null
+                                ? 'pal-miniquiz-opt'
+                                : idx === activeMq.correct
+                                  ? 'pal-miniquiz-opt is-correct'
+                                  : idx === miniQuizChoice
+                                    ? 'pal-miniquiz-opt is-wrong'
+                                    : 'pal-miniquiz-opt';
+                            return (
+                              <button
+                                key={opt}
+                                type="button"
+                                className={cls}
+                                disabled={miniQuizChoice !== null}
+                                onClick={() => setMiniQuizChoice(idx)}
+                              >
+                                {opt}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {miniQuizChoice !== null && (
+                          <div className="flex items-center justify-between gap-2 mt-3">
+                            <span className="text-xs text-[#5C5650] dark:text-[#D4CBC2]">
+                              {miniQuizChoice === activeMq.correct
+                                ? palLang === 'de'
+                                  ? 'Sauber gelöst.'
+                                  : 'Clean solve.'
+                                : palLang === 'de'
+                                  ? 'Schau dir den markierten Schritt an.'
+                                  : 'Check the highlighted step.'}
+                            </span>
+                            <div className="flex items-center gap-2">
+                              {miniQuizChoice !== activeMq.correct && (
+                                <button
+                                  type="button"
+                                  className="px-2.5 py-1 rounded-full text-xs border border-[#EAE2D8] dark:border-[#443E3A]"
+                                  onClick={() => setMiniQuizChoice(null)}
+                                >
+                                  {palLang === 'de' ? 'Nochmal' : 'Try again'}
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                className="px-3 py-1 rounded-full text-xs font-medium bg-[#F06449] text-white"
+                                onClick={() => {
+                                  if (miniQuizIdx >= 2) {
+                                    setMiniQuizOpen(false);
+                                    onAutoRebuildPlan?.([missedTopic]);
+                                  } else {
+                                    setMiniQuizIdx((i) => i + 1);
+                                    setMiniQuizChoice(null);
+                                  }
+                                }}
+                              >
+                                {miniQuizIdx >= 2
+                                  ? palLang === 'de'
+                                    ? 'Fertig'
+                                    : 'Done'
+                                  : palLang === 'de'
+                                    ? 'Nächste Frage'
+                                    : 'Next question'}
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
-                  {onAutoRebuildPlan && (
-                    <button
-                      type="button"
-                      className="px-3 py-1.5 rounded-full text-xs font-medium border border-[#EAE2D8] dark:border-[#443E3A] hover:border-[#F06449] text-[#292524] dark:text-[#FFF8F0] transition-colors shrink-0"
-                      onClick={() => onAutoRebuildPlan([subject.germanName || subject.name])}
-                    >
-                      {palLang === 'de' ? 'Lücke üben' : 'Practice gap'}
-                    </button>
-                  )}
-                </div>
-              )}
+                );
+              })()}
 
               <article
                 className={`print-container paper-sheet ${a4FrameOn ? 'a4-frame' : ''} rounded-[8px] border border-[#EAE2D8] exam-paper-surface bg-[#FFFEFC] text-[#292524] p-6 sm:p-8 shadow-[0_1px_2px_rgba(28,27,25,0.04)]`}

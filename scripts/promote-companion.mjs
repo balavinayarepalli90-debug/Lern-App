@@ -28,7 +28,7 @@ if (vpMatch && vpMatch.index !== undefined) {
   }
 }
 html = html.replace(/^\s*<script type="module" src="\/companion-bridge\.js"><\/script>\r?\n?/gm, '');
-html = html.replace(/^\s*<script src="\/study-pals\.js"><\/script>\r?\n?/gm, '');
+html = html.replace(/^\s*<script src="\/study-pals\.js(?:\?[^"]*)?"><\/script>\r?\n?/gm, '');
 const bodyClose = html.lastIndexOf('</body>');
 if (bodyClose === -1) {
   console.error('promote-companion: missing </body> in companion/index.html');
@@ -37,7 +37,7 @@ if (bodyClose === -1) {
 html =
   html.slice(0, bodyClose) +
   '  <script type="module" src="/companion-bridge.js"></script>\n' +
-  '  <script src="/study-pals.js"></script>\n' +
+  '  <script src="/study-pals.js?v=2"></script>\n' +
   html.slice(bodyClose);
 
 const targets = [path.join(root, 'public'), path.join(root, 'dist')];

@@ -1,8 +1,12 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  STUDY_PAL_CALM_CHANGE_EVENT,
+  STUDY_PAL_CALM_KEY,
   STUDY_PAL_CHANGE_EVENT,
   STUDY_PAL_STORAGE_KEY,
+  persistCalmMode,
   persistStudyPal,
+  readStoredCalmMode,
   readStoredStudyPal,
   type StudyPalId,
   type StudyPalPose,
@@ -11,12 +15,16 @@ import {
 interface StudyPalContextValue {
   pal: StudyPalId;
   setPal: (next: StudyPalId) => void;
+  calmMode: boolean;
+  setCalmMode: (next: boolean) => void;
   reducedMotion: boolean;
 }
 
 const StudyPalContext = createContext<StudyPalContextValue>({
   pal: 'milo',
   setPal: () => {},
+  calmMode: false,
+  setCalmMode: () => {},
   reducedMotion: false,
 });
 
@@ -34,11 +42,17 @@ function readReducedMotion(): boolean {
 
 export function StudyPalProvider({ children }: { children: React.ReactNode }) {
   const [pal, setPalState] = useState<StudyPalId>(() => readStoredStudyPal());
+  const [calmMode, setCalmModeState] = useState<boolean>(() => readStoredCalmMode());
   const [reducedMotion, setReducedMotion] = useState<boolean>(() => readReducedMotion());
 
   const setPal = useCallback((next: StudyPalId) => {
     setPalState(next);
     persistStudyPal(next);
+  }, []);
+
+  const setCalmMode = useCallback((next: boolean) => {
+    setCalmModeState(next);
+    persistCalmMode(next);
   }, []);
 
   useEffect(() => {
@@ -51,9 +65,21 @@ export function StudyPalProvider({ children }: { children: React.ReactNode }) {
       }
     };
 
+    const onCalmChange = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ calm?: boolean }>).detail;
+      if (typeof detail?.calm === 'boolean') {
+        setCalmModeState(detail.calm);
+      } else {
+        setCalmModeState(readStoredCalmMode());
+      }
+    };
+
     const onStorage = (ev: StorageEvent) => {
       if (ev.key === STUDY_PAL_STORAGE_KEY) {
         setPalState(readStoredStudyPal());
+      }
+      if (ev.key === STUDY_PAL_CALM_KEY) {
+        setCalmModeState(readStoredCalmMode());
       }
       if (ev.key === 'zeno-motion-v1') {
         setReducedMotion(readReducedMotion());
@@ -61,6 +87,7 @@ export function StudyPalProvider({ children }: { children: React.ReactNode }) {
     };
 
     window.addEventListener(STUDY_PAL_CHANGE_EVENT, onCustomChange);
+    window.addEventListener(STUDY_PAL_CALM_CHANGE_EVENT, onCalmChange);
     window.addEventListener('storage', onStorage);
 
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -72,13 +99,17 @@ export function StudyPalProvider({ children }: { children: React.ReactNode }) {
 
     return () => {
       window.removeEventListener(STUDY_PAL_CHANGE_EVENT, onCustomChange);
+      window.removeEventListener(STUDY_PAL_CALM_CHANGE_EVENT, onCalmChange);
       window.removeEventListener('storage', onStorage);
       mq.removeEventListener('change', onMqChange);
       mo.disconnect();
     };
   }, []);
 
-  const value = useMemo(() => ({ pal, setPal, reducedMotion }), [pal, setPal, reducedMotion]);
+  const value = useMemo(
+    () => ({ pal, setPal, calmMode, setCalmMode, reducedMotion }),
+    [pal, setPal, calmMode, setCalmMode, reducedMotion]
+  );
 
   return <StudyPalContext.Provider value={value}>{children}</StudyPalContext.Provider>;
 }
@@ -90,7 +121,7 @@ export function useStudyPal(): StudyPalContextValue {
 /**
  * Deterministic Study Pal finite state machine hook:
  * - Honors one-shot celebrating (1.6s) and waving (1.2s) auto-settle
- * - Enforces 300ms debounce on rapid state flips to prevent strobing
+ * - Enforces debounce on rapid state flips to prevent strobing
  * - Entering 'reading' immediately preempts any wave/celebration timer
  */
 export function useStudyPalPose(
