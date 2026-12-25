@@ -4,7 +4,7 @@
   "buildCommand": "npm run build",
   "functions": {
     "server.js": {
-      "includeFiles": "{public/**,dist/**,firebase-applet-config.json}"
+        "includeFiles": "{public/**,dist/**,data/encyclopedias/**,firebase-applet-config.json}"
     }
   },
   "rewrites": [

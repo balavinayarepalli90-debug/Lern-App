@@ -43,4 +43,11 @@ await esbuild.build({
   logLevel: 'info',
 });
 
+const encyclopediaSrc = path.join(root, 'data', 'encyclopedias');
+const encyclopediaDest = path.join(root, 'dist', 'data', 'encyclopedias');
+if (fs.existsSync(encyclopediaSrc)) {
+  fs.mkdirSync(path.dirname(encyclopediaDest), { recursive: true });
+  fs.cpSync(encyclopediaSrc, encyclopediaDest, { recursive: true, force: true });
+}
+
 console.log('Bundled Express server into dist/server.mjs for host entry server.js.');

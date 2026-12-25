@@ -538,7 +538,7 @@ export function runLocalEncyclopediaCrossCheck(params: {
     languageMode: params.languageMode,
   });
   const liveRefs = (params.liveEncyclopediaEntries ?? []).filter((e) => e && e.title && e.summary);
-  const encyclopediaSources = [...liveRefs, ...localRefs].slice(0, 4);
+  const encyclopediaSources = (liveRefs.length > 0 ? liveRefs : localRefs).slice(0, 4);
 
   const discrepancies: CrossCheckDiscrepancy[] = [];
   const seenRuleIds = new Set<string>();
@@ -585,7 +585,7 @@ export function runLocalEncyclopediaCrossCheck(params: {
 
   const verifiedMatches: CrossCheckMatch[] = [];
   const missingFromNotes: CrossCheckMissingFact[] = [];
-  const subjectEntries = ENCYCLOPEDIA_CATALOG.filter((entry) => entry.subjectId === subjectId);
+  const subjectEntries = liveRefs.length > 0 ? [] : ENCYCLOPEDIA_CATALOG.filter((entry) => entry.subjectId === subjectId);
 
   for (const entry of subjectEntries) {
     for (const fact of entry.keyFacts) {
@@ -611,18 +611,22 @@ export function runLocalEncyclopediaCrossCheck(params: {
   }
 
   if (liveRefs.length > 0 && params.notes.length > 0) {
-    const firstLive = liveRefs[0];
-    const hasOverlap = firstLive.summary
-      .toLowerCase()
-      .split(/[^a-zäöüß0-9]+/i)
-      .filter((w) => w.length >= 6)
-      .some((w) => allNotesLower.includes(w));
-    if (hasOverlap && verifiedMatches.length < 4) {
+    for (const live of liveRefs) {
+      if (verifiedMatches.length >= 4) break;
+      const liveHay = `${live.title} ${live.summary} ${(live.keyFacts ?? []).join(' ')}`.toLowerCase();
+      const overlappingNote = params.notes.find((note) => {
+        const noteHay = `${note.text} ${(note.formulas ?? []).join(' ')} ${(note.terms ?? []).join(' ')}`.toLowerCase();
+        return noteHay
+          .split(/[^a-zäöüß0-9]+/i)
+          .filter((word) => word.length >= 5)
+          .some((word) => liveHay.includes(word));
+      });
+      if (!overlappingNote) continue;
       verifiedMatches.unshift({
-        noteCitation: params.notes[0].citation,
-        noteExcerpt: params.notes[0].text.slice(0, 120),
-        encyclopediaSource: `${firstLive.provider}: ${firstLive.title}`,
-        confirmation: firstLive.summary.slice(0, 180),
+        noteCitation: overlappingNote.citation,
+        noteExcerpt: overlappingNote.text.slice(0, 120),
+        encyclopediaSource: `${live.provider}: ${live.title}`,
+        confirmation: live.summary.slice(0, 180),
       });
     }
   }

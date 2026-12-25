@@ -12,6 +12,11 @@ try {
 }
 import { GoogleGenAI } from '@google/genai';
 import { getLocalEncyclopediaReferences, runLocalEncyclopediaCrossCheck } from './src/lib/encyclopediaCrossCheck';
+import {
+  encyclopediaContextForPrompt,
+  encyclopediaHitsToSources,
+  searchEncyclopediaPages,
+} from './src/lib/encyclopediaStore';
 import { createGeminiRouteGuard } from './src/lib/geminiRouteGuard';
 import { EMBEDDED_INDEX_HTML } from './src/serverEmbed';
 
@@ -392,6 +397,21 @@ function buildLocalTutorReply(params: {
 
   // Encyclopedia fallback only on strong query overlap (never dump first entry on score 0)
   if (bestScore <= 0 && params.subjectId && qWords.length > 0) {
+    const bookHits = searchEncyclopediaPages({
+      subjectId: params.subjectId,
+      query: params.question,
+      limit: 1,
+    });
+    const bookHit = bookHits[0];
+    if (bookHit && bookHit.score >= 1) {
+      const title = isDe ? bookHit.titleDe : bookHit.titleEn;
+      const citation = `[${title} S. ${bookHit.page}]`;
+      return {
+        reply: `${bookHit.excerpt}\n${citation}`.trim(),
+        citations: [citation],
+        diagramHint: `${params.subjectName}: ${title} S. ${bookHit.page}`,
+      };
+    }
     const refs = getLocalEncyclopediaReferences({
       subjectId: params.subjectId,
       queryText: params.question,
@@ -1143,9 +1163,18 @@ function createApp() {
           : 'Use Quick Answer mode: give a crisp, accurate verification answer in 3-5 sentences with the exact German Fachbegriffe.';
 
       const levelNote = `Adaptive level: ${adaptiveMode || 'builder'}, override: ${complexityOverride || 'my_grade'}, language: ${languageMode || 'en_de'}.`;
+      const encyclopediaContext = encyclopediaContextForPrompt({
+        subjectId: typeof subjectId === 'string' ? subjectId : '',
+        query: `${question} ${unitName || ''}`,
+        languageMode: languageMode === 'de_only' ? 'de_only' : 'en_de',
+        limit: 4,
+      });
       const prompt = `You are a grounded school tutor for ${subjectName} (${unitName}). ${modeGuide} ${levelNote}
 ALWAYS cite uploaded source pages in brackets like [AB S. 2]. NEVER compute exam grades.
+If encyclopedia excerpts are present, check the answer against them and cite the encyclopedia page like [Biologie-Enzyklopädie S. 15].
+Use only the matching subject encyclopedia. Never mix another subject's book into this answer.
 Uploaded sources context: ${JSON.stringify(sources ?? []).slice(0, 6000)}
+Encyclopedia excerpts: ${encyclopediaContext || 'none'}
 Student question: ${question}`;
 
       const input =
@@ -1211,7 +1240,7 @@ Student question: ${question}`;
   });
 
   // 10b. Notes × Encyclopedia Cross-Check (strictly subject-isolated)
-  app.post('/api/gemini/cross-check', async (req, res) => {
+  const handleEncyclopediaCrossCheck = async (req: express.Request, res: express.Response) => {
     try {
       const { subjectId, subjectName, unitName, question, languageMode, notes } = req.body ?? {};
       const safeSubjectId = typeof subjectId === 'string' ? subjectId.trim().toLowerCase() : 'general';
@@ -1220,15 +1249,75 @@ Student question: ${question}`;
       const safeLang = languageMode === 'de_only' ? 'de_only' : 'en_de';
       const safeNotes = Array.isArray(notes) ? notes.slice(0, 24) : [];
 
-      const report = runLocalEncyclopediaCrossCheck({
+      const query = `${typeof question === 'string' ? question : ''} ${safeUnitName} ${safeNotes
+        .map((note: { text?: string }) => note?.text || '')
+        .join(' ')}`.slice(0, 4000);
+      const hits = searchEncyclopediaPages({
+        subjectId: safeSubjectId,
+        query,
+        limit: 4,
+      });
+      const liveEncyclopediaEntries = encyclopediaHitsToSources(hits, safeLang);
+
+      let report = runLocalEncyclopediaCrossCheck({
         subjectId: safeSubjectId,
         subjectName: safeSubjectName,
         unitName: safeUnitName,
         question: typeof question === 'string' ? question.slice(0, 1500) : '',
         languageMode: safeLang,
         notes: safeNotes,
-        engine: 'encyclopedia-local',
+        liveEncyclopediaEntries,
+        engine: liveEncyclopediaEntries.length > 0 ? 'encyclopedia-live' : 'encyclopedia-local',
       });
+
+      if (getGeminiClient() && liveEncyclopediaEntries.length > 0) {
+        try {
+          const raw = await runGeminiInteraction({
+            input: `Compare the student's notes with ONLY these subject encyclopedia excerpts.
+Return JSON with verdict (verified|partial|discrepancy), summary, verifiedMatches, discrepancies, and missingFromNotes.
+Do not invent page numbers. Cite encyclopedia pages exactly as given.
+Subject: ${safeSubjectName}
+Unit: ${safeUnitName}
+Question: ${typeof question === 'string' ? question.slice(0, 1500) : ''}
+Notes: ${JSON.stringify(safeNotes).slice(0, 4000)}
+Encyclopedia excerpts: ${JSON.stringify(liveEncyclopediaEntries).slice(0, 5000)}`,
+            system_instruction:
+              'You check school notes against the provided encyclopedia excerpts only. Stay inside the active subject. Return valid JSON.',
+            schema: {
+              type: 'object',
+              properties: {
+                verdict: { type: 'string' },
+                summary: { type: 'string' },
+                verifiedMatches: { type: 'array' },
+                discrepancies: { type: 'array' },
+                missingFromNotes: { type: 'array' },
+              },
+              required: ['verdict', 'summary'],
+            },
+          });
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.summary === 'string' && ['verified', 'partial', 'discrepancy'].includes(parsed.verdict)) {
+            report = {
+              ...report,
+              verdict: parsed.verdict,
+              summary: parsed.summary.slice(0, 500),
+              engine: 'encyclopedia-live',
+              verifiedMatches: Array.isArray(parsed.verifiedMatches)
+                ? parsed.verifiedMatches.slice(0, 4)
+                : report.verifiedMatches,
+              discrepancies: Array.isArray(parsed.discrepancies)
+                ? parsed.discrepancies.slice(0, 5)
+                : report.discrepancies,
+              missingFromNotes: Array.isArray(parsed.missingFromNotes)
+                ? parsed.missingFromNotes.slice(0, 4)
+                : report.missingFromNotes,
+              encyclopediaSources: liveEncyclopediaEntries,
+            };
+          }
+        } catch {
+          // Keep the grounded local encyclopedia report.
+        }
+      }
 
       res.json({
         ok: true,
@@ -1238,7 +1327,9 @@ Student question: ${question}`;
     } catch {
       res.status(500).json({ ok: false, error: 'CROSS_CHECK_FAILED', message: 'Cross-check unavailable.' });
     }
-  });
+  };
+  app.post('/api/encyclopedia/cross-check', handleEncyclopediaCrossCheck);
+  app.post('/api/gemini/cross-check', handleEncyclopediaCrossCheck);
 
   // 11. Universal Auto-Sorting School Dump Inbox (F02, F03, F11)
   app.post('/api/gemini/sort-inbox', async (req, res) => {

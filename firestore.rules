@@ -36,6 +36,12 @@ rules_version = '2';
 //     get, list, delete: owner only (isOwner(userId))
 //     create: owner only with valid schema, ownerId == userId, kind == path docId
 //     update: owner only with valid schema & immutable ownerId, kind, createdAt
+// - /encyclopedias/{subjectId}:
+//     get, list: signed-in readers (shared RAG reference books)
+//     write: denied (loaded by admin ingest only)
+// - /encyclopedias/{subjectId}/pages/{pageId}:
+//     get, list: signed-in readers
+//     write: denied
 // - All other paths: denied by default.
 
 service cloud.firestore {
@@ -218,6 +224,32 @@ service cloud.firestore {
         allow update: if isOwner(userId)
           && isValidWorkspaceDoc(request.resource.data, userId, docId)
           && areImmutableFieldsUnchanged(['ownerId', 'kind', 'createdAt']);
+      }
+    }
+
+    function isKnownEncyclopediaSubject(subjectId) {
+      return subjectId in [
+        'biology',
+        'german',
+        'english',
+        'french',
+        'geography',
+        'history',
+        'ler',
+        'math',
+        'politische_bildung',
+        'physics',
+        'wat'
+      ];
+    }
+
+    match /encyclopedias/{subjectId} {
+      allow get, list: if isAuthenticated() && isKnownEncyclopediaSubject(subjectId);
+      allow write: if false;
+
+      match /pages/{pageId} {
+        allow get, list: if isAuthenticated() && isKnownEncyclopediaSubject(subjectId);
+        allow write: if false;
       }
     }
 

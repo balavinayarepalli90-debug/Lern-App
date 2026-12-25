@@ -38,4 +38,11 @@ if (fs.existsSync(firebaseSrc)) {
   fs.copyFileSync(firebaseSrc, firebaseDest);
 }
 
+const encyclopediaSrc = path.join(root, 'data', 'encyclopedias');
+const encyclopediaDest = path.join(distDir, 'data', 'encyclopedias');
+if (fs.existsSync(encyclopediaSrc)) {
+  fs.mkdirSync(path.dirname(encyclopediaDest), { recursive: true });
+  fs.cpSync(encyclopediaSrc, encyclopediaDest, { recursive: true, force: true });
+}
+
 console.log('Synced Vite client build into public/ for host static CDN.');
