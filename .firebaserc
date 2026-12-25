@@ -1,6 +1,6 @@
 {
   "projects": {
-    "default": "directed-victory-8m2sj",
-    "production": "directed-victory-8m2sj"
+    "default": "zeno-study-host",
+    "production": "zeno-study-host"
   }
 }
