@@ -69,6 +69,15 @@ const SUBJECT_ALIASES: Record<string, string> = {
   physics: 'physics',
   physik: 'physics',
   wat: 'wat',
+  ai: 'ai',
+  ki: 'ai',
+  'künstliche intelligenz': 'ai',
+  'kuenstliche intelligenz': 'ai',
+  'artificial intelligence': 'ai',
+  ai_foundations: 'ai_foundations',
+  ai_learning: 'ai_learning',
+  ai_generative: 'ai_generative',
+  ai_ethics: 'ai_ethics',
 };
 
 const QUERY_SYNONYMS: Record<string, string[]> = {
@@ -77,6 +86,11 @@ const QUERY_SYNONYMS: Record<string, string[]> = {
   fotosynthese: ['photosynthese'],
   glucose: ['glukose', 'glucose'],
   glukose: ['glucose'],
+  hallucination: ['halluzination'],
+  halluzination: ['hallucination'],
+  overfitting: ['überanpassung', 'ueberanpassung'],
+  überanpassung: ['overfitting'],
+  rag: ['retrieval'],
 };
 
 const STOPWORDS = new Set([
@@ -168,23 +182,47 @@ export function loadEncyclopediaIndex(): EncyclopediaBookIndex[] {
   return indexCache ?? [];
 }
 
-export function loadEncyclopediaBook(subjectId: string): EncyclopediaBook | null {
-  const normalized = normalizeEncyclopediaSubjectId(subjectId);
-  if (bookCache.has(normalized)) return bookCache.get(normalized) ?? null;
-  const dir = firstExistingDir();
-  const meta = loadEncyclopediaIndex().find((entry) => entry.subjectId === normalized);
-  if (!dir || !meta) {
-    bookCache.set(normalized, null);
-    return null;
-  }
+function readBookFile(dir: string, meta: EncyclopediaBookIndex): EncyclopediaBook | null {
   try {
-    const book = JSON.parse(fs.readFileSync(path.join(dir, meta.file), 'utf8')) as EncyclopediaBook;
-    bookCache.set(normalized, book);
-    return book;
+    return JSON.parse(fs.readFileSync(path.join(dir, meta.file), 'utf8')) as EncyclopediaBook;
   } catch {
-    bookCache.set(normalized, null);
     return null;
   }
+}
+
+export function loadEncyclopediaBooks(subjectId: string): EncyclopediaBook[] {
+  const normalized = normalizeEncyclopediaSubjectId(subjectId);
+  const dir = firstExistingDir();
+  if (!dir) return [];
+  const metas =
+    normalized === 'ai'
+      ? loadEncyclopediaIndex().filter((entry) => entry.subjectId.startsWith('ai_'))
+      : loadEncyclopediaIndex().filter((entry) => entry.subjectId === normalized);
+  return metas
+    .map((meta) => {
+      if (bookCache.has(meta.subjectId)) return bookCache.get(meta.subjectId) ?? null;
+      const book = readBookFile(dir, meta);
+      bookCache.set(meta.subjectId, book);
+      return book;
+    })
+    .filter((book): book is EncyclopediaBook => Boolean(book));
+}
+
+export function loadEncyclopediaBook(subjectId: string): EncyclopediaBook | null {
+  const books = loadEncyclopediaBooks(subjectId);
+  if (books.length === 0) return null;
+  if (books.length === 1) return books[0];
+  return {
+    subjectId: 'ai',
+    code: 'AI',
+    titleDe: 'KI-Enzyklopädie',
+    titleEn: 'AI Encyclopedia',
+    sourceFile: 'AI_Encyclopedia_Original_RAG.md',
+    pageCount: books.reduce((sum, book) => sum + book.pageCount, 0),
+    cardCount: books.reduce((sum, book) => sum + book.cardCount, 0),
+    file: 'ai',
+    pages: books.flatMap((book) => book.pages),
+  };
 }
 
 function tokenize(text: string): string[] {
@@ -216,34 +254,36 @@ export function searchEncyclopediaPages(params: {
   query: string;
   limit?: number;
 }): EncyclopediaPageHit[] {
-  const book = loadEncyclopediaBook(params.subjectId);
-  if (!book) return [];
+  const books = loadEncyclopediaBooks(params.subjectId);
+  if (books.length === 0) return [];
   const tokens = expandQueryTokens(tokenize(params.query || ''));
   if (tokens.length === 0) return [];
 
   const hits: EncyclopediaPageHit[] = [];
-  for (const page of book.pages) {
-    const hay = page.text.toLowerCase();
-    const titleHay = page.text.slice(0, 240).toLowerCase();
-    let score = 0;
-    for (const token of tokens) {
-      if (titleHay.includes(token)) score += 4;
-      else if (hay.includes(token)) score += 1;
+  for (const book of books) {
+    for (const page of book.pages) {
+      const hay = page.text.toLowerCase();
+      const titleHay = page.text.slice(0, 240).toLowerCase();
+      let score = 0;
+      for (const token of tokens) {
+        if (titleHay.includes(token)) score += 4;
+        else if (hay.includes(token)) score += 1;
+      }
+      const atomicCards = page.cardIds.filter((id) => id.split('-').length >= 4);
+      if (atomicCards.length > 0) score += 1;
+      if (page.cardIds.length === 0) score *= 0.35;
+      if (page.cardIds.length > 6) score *= 0.2;
+      if (score <= 0) continue;
+      hits.push({
+        subjectId: book.subjectId,
+        titleDe: book.titleDe,
+        titleEn: book.titleEn,
+        page: page.page,
+        cardIds: page.cardIds,
+        excerpt: excerptFromPage(page.text),
+        score,
+      });
     }
-    const atomicCards = page.cardIds.filter((id) => id.split('-').length >= 4);
-    if (atomicCards.length > 0) score += 1;
-    if (page.cardIds.length === 0) score *= 0.35;
-    if (page.cardIds.length > 6) score *= 0.2;
-    if (score <= 0) continue;
-    hits.push({
-      subjectId: book.subjectId,
-      titleDe: book.titleDe,
-      titleEn: book.titleEn,
-      page: page.page,
-      cardIds: page.cardIds,
-      excerpt: excerptFromPage(page.text),
-      score,
-    });
   }
 
   hits.sort((a, b) => b.score - a.score || a.page - b.page);

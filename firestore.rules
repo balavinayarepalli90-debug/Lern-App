@@ -239,7 +239,11 @@ service cloud.firestore {
         'math',
         'politische_bildung',
         'physics',
-        'wat'
+        'wat',
+        'ai_foundations',
+        'ai_learning',
+        'ai_generative',
+        'ai_ethics'
       ];
     }
 
