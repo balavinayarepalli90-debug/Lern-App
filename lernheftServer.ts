@@ -100,9 +100,11 @@ function resolveClientStaticDirs(): string[] {
   const dirs = [
     path.join(process.cwd(), 'public'),
     path.join(process.cwd(), 'dist'),
+    path.join(process.cwd(), 'companion'),
     __dirname,
     path.join(__dirname, '..', 'public'),
     path.join(__dirname, '..', 'dist'),
+    path.join(__dirname, '..', 'companion'),
   ];
   const seen = new Set<string>();
   const existing: string[] = [];
@@ -1332,21 +1334,27 @@ function attachSpaFallback(app: express.Express) {
   }
   app.get(['/impressum', '/impressum/'], (req, res, next) => {
     for (const dir of resolveClientStaticDirs()) {
-      const file = path.join(dir, 'impressum.html');
-      if (fs.existsSync(file)) {
-        res.sendFile(file);
-        return;
+      const file = path.resolve(dir, 'impressum.html');
+      if (!fs.existsSync(file)) continue;
+      try {
+        res.status(200).type('html').send(fs.readFileSync(file, 'utf8'));
+      } catch (err) {
+        next(err);
       }
+      return;
     }
     next();
   });
   app.get(['/datenschutz', '/datenschutz/'], (req, res, next) => {
     for (const dir of resolveClientStaticDirs()) {
-      const file = path.join(dir, 'datenschutz.html');
-      if (fs.existsSync(file)) {
-        res.sendFile(file);
-        return;
+      const file = path.resolve(dir, 'datenschutz.html');
+      if (!fs.existsSync(file)) continue;
+      try {
+        res.status(200).type('html').send(fs.readFileSync(file, 'utf8'));
+      } catch (err) {
+        next(err);
       }
+      return;
     }
     next();
   });
