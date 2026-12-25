@@ -25576,6 +25576,234 @@ document.addEventListener('click', function(e) {
     .hover-actions, .card-actions, .row-actions { opacity: 0.92 !important; }
   }
 </style>
+
+<style id="zeno-wb-live-engine-css">
+  /* Live Pen Cursor + Active Pal Badge */
+  .zeno-pen-cursor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    z-index: 950;
+    opacity: 0;
+    transform: translate(-9999px, -9999px);
+    transition: opacity 0.22s ease;
+    will-change: transform, opacity;
+  }
+  .zeno-pen-cursor.is-active { opacity: 1; }
+  .zeno-pen-svg {
+    display: block;
+    transform: translate(-4px, -23px);
+    filter: drop-shadow(0 3px 6px rgba(41, 37, 36, 0.22));
+  }
+  .zeno-pen-pal-badge {
+    position: absolute;
+    left: 16px;
+    top: 4px;
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: #F06449;
+    color: #FFF8F0;
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(240, 100, 73, 0.32);
+  }
+  body.ui-dark .zeno-pen-svg path:nth-child(1) { stroke: #FFF8F0; }
+  body.ui-dark .zeno-pen-svg path:nth-child(3) { stroke: #FFF8F0; }
+  body.ui-dark .zeno-pen-svg circle { fill: #FFF8F0; }
+
+  /* Floating Thinking Pill above Composer */
+  .zeno-thinking-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    margin-bottom: 8px;
+    border-radius: 999px;
+    background: #292524;
+    color: #FFF8F0;
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    box-shadow: 0 8px 24px rgba(41, 37, 36, 0.18);
+    border: 1px solid rgba(255, 248, 240, 0.14);
+  }
+  body.ui-dark .zeno-thinking-pill {
+    background: #332F2D;
+    color: #FFF8F0;
+    border-color: rgba(244, 185, 66, 0.35);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+  }
+  .zeno-thinking-spark {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #F4B942;
+    box-shadow: 0 0 0 3px rgba(244, 185, 66, 0.25);
+    animation: zenoSparkPulse 1.1s ease-in-out infinite;
+  }
+  @keyframes zenoSparkPulse {
+    0%, 100% { transform: scale(0.85); opacity: 0.7; }
+    50% { transform: scale(1.25); opacity: 1; background: #F06449; }
+  }
+
+  /* Follow Pill in Top-Right Controls */
+  .zeno-follow-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background: #F06449;
+    color: #FFF8F0;
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(240, 100, 73, 0.28);
+    transition: transform 0.15s ease, background 0.15s ease;
+    white-space: nowrap;
+  }
+  .zeno-follow-pill:hover { background: #E0553B; transform: translateY(-1px); }
+
+  /* Active Study Pal Badge on Boards Button */
+  .zeno-pal-boards-btn { gap: 7px !important; }
+  .zeno-pal-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #F06449, #F4B942);
+    color: #FFF8F0;
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .zeno-pal-dot.is-sora {
+    background: linear-gradient(135deg, #3B7D6D, #F4B942);
+  }
+
+  /* Composer Camera & Mic Icon Buttons */
+  .composer-icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 0;
+    background: transparent;
+    color: #6B655F;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .composer-icon-btn:hover { background: rgba(41, 37, 36, 0.06); color: #292524; }
+  .composer-icon-btn.is-listening { background: rgba(240, 100, 73, 0.16); color: #F06449; }
+  body.ui-dark .composer-icon-btn { color: #C7BDB3; }
+  body.ui-dark .composer-icon-btn:hover { background: rgba(255, 248, 240, 0.08); color: #FFF8F0; }
+
+  /* Open Frameless Vertical-Flow Board */
+  .zeno-flow-board {
+    position: relative;
+    width: 720px;
+    max-width: 720px;
+    background: transparent;
+    pointer-events: none;
+    user-select: text;
+  }
+  .zeno-flow-svg {
+    display: block;
+    width: 720px;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .zeno-flow-text-reveal {
+    opacity: 0;
+    transition: opacity 0.18s ease;
+  }
+  .zeno-flow-text-reveal.is-shown { opacity: 1; }
+
+  /* Mobile Responsive Fixes (eliminates top-bar overlap & composer bottom clipping) */
+  @media (max-width: 640px) {
+    .zeno-brand-stack {
+      top: 10px !important;
+      left: 10px !important;
+      gap: 6px !important;
+      z-index: 500 !important;
+    }
+    .zeno-brand-badge { display: none !important; }
+    .draw-tools-pill {
+      height: 38px !important;
+      padding: 0 11px !important;
+      font-size: 12px !important;
+    }
+    .toolbar-right {
+      top: 10px !important;
+      right: 10px !important;
+      left: auto !important;
+      width: auto !important;
+      max-width: calc(100vw - 136px) !important;
+      padding: 3px 6px !important;
+      gap: 2px !important;
+      flex-wrap: nowrap !important;
+      z-index: 510 !important;
+    }
+    .toolbar-right .tool-label,
+    .toolbar-right .lang-toggle,
+    .toolbar-right #themeToggleBtn,
+    .toolbar-right #voiceMenuBtn {
+      display: none !important;
+    }
+    .toolbar-right .icon-btn {
+      min-width: 34px !important;
+      width: 34px !important;
+      height: 34px !important;
+      min-height: 34px !important;
+      padding: 0 !important;
+      justify-content: center !important;
+    }
+    .zeno-follow-pill {
+      height: 30px !important;
+      padding: 0 9px !important;
+      font-size: 11.5px !important;
+    }
+    .boards-tooltip { display: none !important; }
+    .composer-dock {
+      bottom: max(72px, calc(60px + env(safe-area-inset-bottom))) !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      width: calc(100vw - 20px) !important;
+      max-width: calc(100vw - 20px) !important;
+      padding: 0 !important;
+    }
+    .composer-capsule {
+      width: 100% !important;
+      max-width: 100% !important;
+      padding: 5px 6px !important;
+      gap: 4px !important;
+    }
+    .composer-input { font-size: 14px !important; min-width: 0 !important; }
+    .composer-icon-btn { width: 32px !important; height: 32px !important; min-height: 32px !important; }
+    .plus-btn, .send-btn { width: 36px !important; height: 36px !important; min-height: 36px !important; }
+    .zoom-pill { display: none !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .zeno-thinking-spark { animation: none !important; }
+    .zeno-pen-cursor { display: none !important; }
+  }
+</style>
 </head>
 <body>
   <!-- Paper canvas follows Light / Dark Mode -->
@@ -25587,6 +25815,15 @@ document.addEventListener('click', function(e) {
       <div id="wbStickiesLayer" class="wb-nodes-layer"></div>
       <div id="wbUserNotesLayer" class="wb-nodes-layer"></div>
       <div id="wbGeoLayer" class="geo-overlay-layer"></div>
+      <div id="zenoPenCursor" class="zeno-pen-cursor" aria-hidden="true">
+        <svg class="zeno-pen-svg" width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <path d="M4.5 23.5L7.2 15.6L19.4 3.4C20.3 2.5 21.8 2.5 22.7 3.4L24.6 5.3C25.5 6.2 25.5 7.7 24.6 8.6L12.4 20.8L4.5 23.5Z" fill="#F06449" stroke="#292524" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M16.8 6L22 11.2" stroke="#FFF8F0" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M4.5 23.5L9.5 21.8L6.2 18.5L4.5 23.5Z" fill="#F4B942" stroke="#292524" stroke-width="1.4" stroke-linejoin="round"/>
+          <circle cx="4.5" cy="23.5" r="1.4" fill="#292524"/>
+        </svg>
+        <span id="zenoPenPalBadge" class="zeno-pen-pal-badge">Milo</span>
+      </div>
     </div>
   </main>
 
@@ -25774,6 +26011,20 @@ document.addEventListener('click', function(e) {
 
   <!-- Top-Right Minimal Controls -->
   <header class="toolbar-right ui-pill" aria-label="Board controls">
+    <button type="button" class="zeno-follow-pill" id="zenoFollowBtn" aria-label="Follow live drawing" style="display:none;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4"/><path d="M12 18v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="m16.24 16.24 2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/></svg>
+      <span id="zenoFollowLabel">Follow</span>
+    </button>
+
+    <button type="button" class="icon-btn" id="wbReplayTopBtn" aria-label="Replay lesson" title="Replay">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+    </button>
+
+    <button type="button" class="icon-btn" id="wbPauseTopBtn" aria-label="Pause or resume drawing" title="Pause / Resume (Space)" style="display:none;">
+      <svg id="wbPauseIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+      <svg id="wbPlayIcon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+    </button>
+
     <div class="lang-toggle" role="group" aria-label="Language">
       <button type="button" class="lang-btn is-active" data-lang="en" id="langEnBtn">EN</button>
       <button type="button" class="lang-btn" data-lang="de" id="langDeBtn">DE</button>
@@ -25795,9 +26046,9 @@ document.addEventListener('click', function(e) {
       <svg id="themeIconSun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
     </button>
 
-    <button type="button" class="icon-btn" id="boardsBtn" aria-label="Your boards" aria-expanded="false" aria-controls="boardsPopover">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/><path d="M12 16v4"/></svg>
-      <span class="tool-label" data-i18n="yourBoards">Your boards</span>
+    <button type="button" class="icon-btn zeno-pal-boards-btn" id="boardsBtn" aria-label="Your boards" aria-expanded="false" aria-controls="boardsPopover">
+      <span id="boardsPalAvatar" class="zeno-pal-dot" aria-hidden="true">M</span>
+      <span class="tool-label" id="boardsPalLabel" data-i18n="yourBoards">Your boards</span>
       <span id="boardsCountBadge" class="boards-count" style="display:none">0</span>
     </button>
     <button type="button" class="icon-btn" id="prefsMenuBtn" aria-label="Preferences" aria-expanded="false" aria-controls="prefsPopover" title="Preferences">
@@ -25968,11 +26219,23 @@ document.addEventListener('click', function(e) {
       <button type="button" id="wbRetryBtn" class="playback-btn" data-i18n="retryBtn">Retry</button>
     </div>
 
+    <div id="zenoThinkingPill" class="zeno-thinking-pill" role="status" aria-live="polite" style="display:none;">
+      <span class="zeno-thinking-spark" aria-hidden="true"></span>
+      <span id="zenoThinkingText">Milo is thinking...</span>
+    </div>
+
     <form id="composerForm" class="composer-capsule" autocomplete="off">
       <button type="button" id="topicsToggleBtn" class="plus-btn" aria-label="Quick topics" aria-expanded="false" aria-controls="topicsRow">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       </button>
       <input id="composerInput" class="composer-input" type="text" placeholder="Ask anything..." aria-label="Ask anything on the whiteboard" />
+      <input id="wbImageInput" type="file" accept="image/*" style="display:none;" aria-hidden="true" />
+      <button type="button" id="wbImageUploadBtn" class="composer-icon-btn" aria-label="Upload image to explain" title="Upload photo">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+      </button>
+      <button type="button" id="wbMicBtn" class="composer-icon-btn" aria-label="Voice input" title="Speak your question">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+      </button>
       <button type="button" id="stopStreamBtn" class="send-btn wb-stop-btn" style="display:none;" aria-label="Stop explanation" title="Stop">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>
       </button>
@@ -31670,6 +31933,11 @@ document.addEventListener('click', function(e) {
         getState: function () { return state; },
         getPlayback: function () { return playback; },
         getActiveBoard: currentBoardRef,
+        applyCamera: applyCameraTransform,
+        saveState: saveState,
+        persistBoard: ensureBoardPersisted,
+        createEmptyBoard: createEmptyBoard,
+        renderBoardsList: renderBoardsList,
         submitPrompt: function (text, key) { generateExplanationOnBoard(text, key || null); },
         setLanguage: setLanguage,
         setUiDark: setUiDark,
@@ -31875,6 +32143,7 @@ document.addEventListener('click', function(e) {
   var lastPrompt = '';
   var streamTimer = null;
   function setStreamingUi(active) {
+    if (window.__ZENO_LIVE_SKETCH__) return;
     if (stopBtn) stopBtn.style.display = active ? 'inline-flex' : 'none';
     if (sendBtn) sendBtn.style.display = active ? 'none' : 'inline-flex';
   }
@@ -31940,7 +32209,8 @@ document.addEventListener('click', function(e) {
 
 <script id="zeno-wb-rough-vivus-js">
 (function() {
-  // Excalidraw-inspired deterministic seed hash so Rough.js strokes never jitter across re-renders
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+
   function hashSeed(str) {
     var h = 2166136261;
     var s = String(str || 'zeno');
@@ -31951,174 +32221,1353 @@ document.addEventListener('click', function(e) {
     return Math.abs(h) || 1;
   }
 
-  var activeVivusInstances = [];
-
-  function stopAllVivus(finishImmediately) {
-    while (activeVivusInstances.length > 0) {
-      var inst = activeVivusInstances.pop();
-      try {
-        if (finishImmediately && typeof inst.finish === 'function') inst.finish();
-        else if (typeof inst.stop === 'function') inst.stop();
-      } catch (_) {}
+  function getStudyPal() {
+    var raw = '';
+    try { raw = localStorage.getItem('zeno.studyPal') || ''; } catch (_) {}
+    if (!raw) {
+      try { if (window.parent && window.parent.localStorage) raw = window.parent.localStorage.getItem('zeno.studyPal') || ''; } catch (_) {}
     }
+    var low = String(raw || '').trim().toLowerCase();
+    if (low === 'sora') return 'Sora';
+    return 'Milo';
   }
 
-  function enhanceSvgWithRough(svgEl, seedPrefix) {
-    if (!svgEl || svgEl.dataset.roughProcessed === '1') return false;
-    if (typeof window.rough === 'undefined' || !window.rough.svg) return false;
-    svgEl.dataset.roughProcessed = '1';
-
-    var rc = window.rough.svg(svgEl);
-    var targets = Array.prototype.slice.call(
-      svgEl.querySelectorAll('rect, circle, ellipse, line, polygon, polyline')
-    );
-    var enhancedCount = 0;
-
-    for (var i = 0; i < targets.length; i++) {
-      var el = targets[i];
-      if (el.closest('defs, marker, clipPath, mask, [data-rough-skip]')) continue;
-      var tag = el.tagName.toLowerCase();
-      var stroke = el.getAttribute('stroke') || '#292524';
-      var fill = el.getAttribute('fill');
-      var sw = parseFloat(el.getAttribute('stroke-width') || '2') || 2;
-      if (stroke === 'none' && (!fill || fill === 'none')) continue;
-
-      var opts = {
-        seed: hashSeed(seedPrefix + ':' + tag + ':' + i),
-        roughness: 1.35,
-        bowing: 1.15,
-        stroke: stroke === 'none' ? 'transparent' : stroke,
-        strokeWidth: sw
-      };
-      if (fill && fill !== 'none' && fill !== 'transparent') {
-        opts.fill = fill;
-        opts.fillStyle = 'hachure';
-        opts.fillWeight = Math.max(0.8, sw * 0.55);
-        opts.hachureGap = 6;
-      }
-
-      var roughNode = null;
-      try {
-        if (tag === 'rect') {
-          var x = parseFloat(el.getAttribute('x') || '0');
-          var y = parseFloat(el.getAttribute('y') || '0');
-          var w = parseFloat(el.getAttribute('width') || '0');
-          var h = parseFloat(el.getAttribute('height') || '0');
-          if (w > 4 && h > 4) roughNode = rc.rectangle(x, y, w, h, opts);
-        } else if (tag === 'circle') {
-          var cx = parseFloat(el.getAttribute('cx') || '0');
-          var cy = parseFloat(el.getAttribute('cy') || '0');
-          var r = parseFloat(el.getAttribute('r') || '0');
-          if (r > 2) roughNode = rc.circle(cx, cy, r * 2, opts);
-        } else if (tag === 'ellipse') {
-          var ecx = parseFloat(el.getAttribute('cx') || '0');
-          var ecy = parseFloat(el.getAttribute('cy') || '0');
-          var rx = parseFloat(el.getAttribute('rx') || '0');
-          var ry = parseFloat(el.getAttribute('ry') || '0');
-          if (rx > 2 && ry > 2) roughNode = rc.ellipse(ecx, ecy, rx * 2, ry * 2, opts);
-        } else if (tag === 'line') {
-          var x1 = parseFloat(el.getAttribute('x1') || '0');
-          var y1 = parseFloat(el.getAttribute('y1') || '0');
-          var x2 = parseFloat(el.getAttribute('x2') || '0');
-          var y2 = parseFloat(el.getAttribute('y2') || '0');
-          roughNode = rc.line(x1, y1, x2, y2, opts);
-        } else if (tag === 'polygon' || tag === 'polyline') {
-          var ptsRaw = (el.getAttribute('points') || '').trim();
-          if (ptsRaw) {
-            var pts = ptsRaw.split(/\s+/).map(function(pair) {
-              var parts = pair.split(',');
-              return [parseFloat(parts[0] || '0'), parseFloat(parts[1] || '0')];
-            }).filter(function(pt) { return !isNaN(pt[0]) && !isNaN(pt[1]); });
-            if (pts.length >= 2) {
-              roughNode = tag === 'polygon' ? rc.polygon(pts, opts) : rc.linearPath(pts, opts);
-            }
-          }
-        }
-      } catch (_) {}
-
-      if (roughNode && el.parentNode) {
-        roughNode.setAttribute('data-rough-enhanced', '1');
-        var cls = el.getAttribute('class');
-        if (cls) roughNode.setAttribute('class', cls);
-        var beat = el.getAttribute('data-beat');
-        if (beat) roughNode.setAttribute('data-beat', beat);
-        el.parentNode.replaceChild(roughNode, el);
-        enhancedCount++;
-      }
-    }
-    return enhancedCount > 0;
-  }
-
-  function animateSvgWithVivus(svgEl) {
-    if (!svgEl || typeof window.Vivus !== 'function') return null;
-    if (!svgEl.id) svgEl.id = 'zeno-vivus-svg-' + Math.random().toString(36).slice(2, 9);
-    var paths = svgEl.querySelectorAll('path, line, polyline, polygon, rect, circle, ellipse');
-    if (!paths || paths.length === 0) return null;
+  function getLang() {
     try {
-      var inst = new window.Vivus(svgEl, {
-        type: 'oneByOne',
-        duration: 90,
-        animTimingFunction: window.Vivus.EASE_OUT,
-        start: 'autostart'
-      });
-      activeVivusInstances.push(inst);
-      svgEl.dataset.vivusAnimated = '1';
-      return inst;
+      var st = window.__ZENO_WB__ && window.__ZENO_WB__.getState && window.__ZENO_WB__.getState();
+      if (st && st.lang === 'de') return 'de';
+    } catch (_) {}
+    try {
+      var l = localStorage.getItem('zeno-lang') || (window.parent && window.parent.localStorage && window.parent.localStorage.getItem('zeno-lang'));
+      if (l === 'de') return 'de';
+    } catch (_) {}
+    return 'en';
+  }
+
+  function isDarkMode() {
+    return document.body.classList.contains('ui-dark') ||
+      document.documentElement.getAttribute('data-theme') === 'dark' ||
+      document.documentElement.classList.contains('dark');
+  }
+
+  function isReducedMotion() {
+    try { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; }
+  }
+
+  function palette() {
+    var dark = isDarkMode();
+    return {
+      ink: dark ? '#FFF8F0' : '#292524',
+      muted: dark ? '#C7BDB3' : '#6B655F',
+      coral: '#F06449',
+      spark: '#F4B942',
+      sparkFill: dark ? 'rgba(244, 185, 66, 0.78)' : '#F4B942',
+      sage: dark ? '#5BB9A4' : '#3B7D6D',
+      mistake: dark ? '#E07A68' : '#B84A39',
+      tableHeader: dark ? 'rgba(255, 248, 240, 0.08)' : '#F7EFE4',
+      cardFill: dark ? 'rgba(51, 47, 45, 0.86)' : '#FFFFFF',
+      hairline: dark ? 'rgba(255, 248, 240, 0.28)' : '#292524'
+    };
+  }
+
+  function syncPalUI() {
+    var pal = getStudyPal();
+    var lang = getLang();
+    var badge = document.getElementById('zenoPenPalBadge');
+    if (badge) badge.textContent = pal;
+    var av = document.getElementById('boardsPalAvatar');
+    if (av) {
+      av.textContent = pal.charAt(0).toUpperCase();
+      av.classList.toggle('is-sora', pal === 'Sora');
+    }
+    var boardsBtn = document.getElementById('boardsBtn');
+    if (boardsBtn) boardsBtn.setAttribute('title', pal + ' · ' + (lang === 'de' ? 'Deine Boards' : 'Your boards'));
+    var followLbl = document.getElementById('zenoFollowLabel');
+    if (followLbl) followLbl.textContent = lang === 'de' ? 'Folgen' : 'Follow';
+    var thinkText = document.getElementById('zenoThinkingText');
+    if (thinkText && thinkText.dataset.custom !== '1') {
+      thinkText.textContent = lang === 'de' ? (pal + ' denkt nach...') : (pal + ' is thinking...');
+    }
+  }
+
+  function showThinking(show, customMsg) {
+    var pill = document.getElementById('zenoThinkingPill');
+    var txt = document.getElementById('zenoThinkingText');
+    if (!pill || !txt) return;
+    var pal = getStudyPal();
+    var lang = getLang();
+    if (show) {
+      txt.textContent = customMsg || (lang === 'de' ? (pal + ' denkt nach...') : (pal + ' is thinking...'));
+      txt.dataset.custom = customMsg ? '1' : '';
+      pill.style.display = 'inline-flex';
+    } else {
+      pill.style.display = 'none';
+      txt.dataset.custom = '';
+    }
+  }
+
+  /* Built-in high-craft topic scripts + dynamic fallback generator */
+  function buildNewtonScript(lang) {
+    if (lang === 'de') {
+      return {
+        title: 'Newtons Drei Gesetze',
+        commands: [
+          { type: 'heading', text: 'Newtons Drei Gesetze', underlineColor: 'coral' },
+          {
+            type: 'table',
+            headers: ['Gesetz', 'Kernidee'],
+            rows: [
+              ['1', 'Bewegung ändert sich nur bei resultierender Kraft'],
+              ['2', 'Mehr Kraft -> stärkere Beschleunigung (F_net = ma)'],
+              ['3', 'Kräfte treten immer in gleichen Gegenpaaren auf']
+            ]
+          },
+          { type: 'diagram', variant: 'puck', label: 'Puck', caption: 'Gesetz 1 (Trägheit)' },
+          { type: 'equation', text: 'F_net = 0  =>  konstante Bewegung', circled: false },
+          { type: 'calloutLine', tone: 'muted', text: 'Mehr Masse bedeutet mehr Trägheit' },
+          { type: 'diagram', variant: 'force_block', massLabel: 'm = 3 kg', forceLabel: 'F = 12 N', caption: 'Gesetz 2 (Dynamik)' },
+          { type: 'equation', text: 'F_net = m * a', circled: true, circleColor: 'sage' },
+          { type: 'workedExample', text: 'a = F_net / m = 12 / 3 = 4 m/s^2' },
+          { type: 'diagram', variant: 'action_reaction', leftLabel: 'F_12', rightLabel: 'F_21', caption: 'Gesetz 3 (Wechselwirkung)' },
+          { type: 'calloutLine', tone: 'insight', text: 'Merke: Keine Kraft heißt konstante Geschwindigkeit, nicht automatisch Stillstand.' },
+          { type: 'calloutLine', tone: 'mistake', text: 'Typischer Fehler: Aktions- und Reaktionskraft wirken auf zwei verschiedene Körper.' }
+        ]
+      };
+    }
+    return {
+      title: "Newton's Three Laws",
+      commands: [
+        { type: 'heading', text: "Newton's Three Laws", underlineColor: 'coral' },
+        {
+          type: 'table',
+          headers: ['Law', 'Big idea'],
+          rows: [
+            ['1', 'Motion changes only if a net force acts'],
+            ['2', 'More net force gives more acceleration'],
+            ['3', 'Forces always come in equal opposite pairs']
+          ]
+        },
+        { type: 'diagram', variant: 'puck', label: 'puck', caption: 'Law one' },
+        { type: 'equation', text: 'F_net = 0  =>  constant motion', circled: false },
+        { type: 'calloutLine', tone: 'muted', text: 'More mass, more inertia' },
+        { type: 'diagram', variant: 'force_block', massLabel: 'm = 3 kg', forceLabel: 'F = 12 N', caption: 'Law two' },
+        { type: 'equation', text: 'F_net = ma', circled: true, circleColor: 'sage' },
+        { type: 'workedExample', text: 'a = F_net / m = 12 / 3 = 4 m/s^2' },
+        { type: 'diagram', variant: 'action_reaction', leftLabel: 'F_12', rightLabel: 'F_21', caption: 'Law three' },
+        { type: 'calloutLine', tone: 'insight', text: 'Key insight: Zero net force means steady velocity, not necessarily at rest.' },
+        { type: 'calloutLine', tone: 'mistake', text: 'Common mistake: Action and reaction forces act on two different objects.' }
+      ]
+    };
+  }
+
+  function buildPhotosynthesisScript(lang) {
+    if (lang === 'de') {
+      return {
+        title: 'Photosynthese',
+        commands: [
+          { type: 'heading', text: 'Photosynthese', underlineColor: 'sage' },
+          {
+            type: 'table',
+            headers: ['Phase', 'Was passiert?'],
+            rows: [
+              ['Lichtreaktion', 'Chlorophyll fängt Licht ein, spaltet H_2O und setzt O_2 frei'],
+              ['Calvin-Zyklus', 'CO_2 wird mithilfe von ATP zu Glucose aufgebaut']
+            ]
+          },
+          { type: 'diagram', variant: 'flow', boxes: ['Licht + H_2O', 'Chloroplast', 'Glucose + O_2'], caption: 'Stoff- und Energiefluss' },
+          { type: 'equation', text: '6 CO_2 + 6 H_2O  =>  C_6H_12O_6 + 6 O_2', circled: true, circleColor: 'sage' },
+          { type: 'calloutLine', tone: 'insight', text: 'Merke: Pflanzen wandeln Lichtenergie in chemische Energie (Glucose) um.' },
+          { type: 'calloutLine', tone: 'mistake', text: 'Typischer Fehler: Pflanzen betreiben auch Zellatmung, nicht nur Photosynthese.' }
+        ]
+      };
+    }
+    return {
+      title: 'Photosynthesis',
+      commands: [
+        { type: 'heading', text: 'Photosynthesis', underlineColor: 'sage' },
+        {
+          type: 'table',
+          headers: ['Stage', 'What happens'],
+          rows: [
+            ['Light reaction', 'Chlorophyll captures light, splits H_2O, releases O_2'],
+            ['Calvin cycle', 'Uses ATP energy to turn CO_2 into glucose']
+          ]
+        },
+        { type: 'diagram', variant: 'flow', boxes: ['Light + H_2O', 'Chloroplast', 'Glucose + O_2'], caption: 'Energy conversion' },
+        { type: 'equation', text: '6 CO_2 + 6 H_2O  =>  C_6H_12O_6 + 6 O_2', circled: true, circleColor: 'sage' },
+        { type: 'calloutLine', tone: 'insight', text: 'Key insight: Sunlight energy is stored inside the chemical bonds of glucose.' },
+        { type: 'calloutLine', tone: 'mistake', text: 'Common mistake: Plants still perform cellular respiration to use that glucose.' }
+      ]
+    };
+  }
+
+  function buildOhmsLawScript(lang) {
+    if (lang === 'de') {
+      return {
+        title: 'Ohmsches Gesetz',
+        commands: [
+          { type: 'heading', text: 'Ohmsches Gesetz', underlineColor: 'coral' },
+          {
+            type: 'table',
+            headers: ['Größe', 'Bedeutung & Einheit'],
+            rows: [
+              ['U (Spannung)', 'Antrieb der Elektronen, Einheit Volt (V)'],
+              ['I (Stromstärke)', 'Ladung pro Zeit, Einheit Ampere (A)'],
+              ['R (Widerstand)', 'Bremst den Strom, Einheit Ohm (Ω)']
+            ]
+          },
+          { type: 'diagram', variant: 'flow', boxes: ['Spannung U', 'Widerstand R', 'Strom I'], caption: 'Stromkreis-Zusammenhang' },
+          { type: 'equation', text: 'U = R * I', circled: true, circleColor: 'sage' },
+          { type: 'workedExample', text: 'I = U / R = 12 V / 4 Ω = 3 A' },
+          { type: 'calloutLine', tone: 'insight', text: 'Merke: Bei konstantem Widerstand gilt U proportional zu I.' },
+          { type: 'calloutLine', tone: 'mistake', text: 'Typischer Fehler: Einheiten mA zuerst in A umrechnen (1000 mA = 1 A).' }
+        ]
+      };
+    }
+    return {
+      title: "Ohm's Law",
+      commands: [
+        { type: 'heading', text: "Ohm's Law", underlineColor: 'coral' },
+        {
+          type: 'table',
+          headers: ['Quantity', 'Meaning & unit'],
+          rows: [
+            ['V (Voltage)', 'Electrical push across a circuit, in Volts (V)'],
+            ['I (Current)', 'Flow of charge per second, in Amps (A)'],
+            ['R (Resistance)', 'Opposition to current flow, in Ohms (Ω)']
+          ]
+        },
+        { type: 'diagram', variant: 'flow', boxes: ['Voltage V', 'Resistance R', 'Current I'], caption: 'Circuit relationship' },
+        { type: 'equation', text: 'V = I * R', circled: true, circleColor: 'sage' },
+        { type: 'workedExample', text: 'I = V / R = 12 V / 4 Ω = 3 A' },
+        { type: 'calloutLine', tone: 'insight', text: 'Key insight: Doubling voltage doubles current if resistance stays constant.' },
+        { type: 'calloutLine', tone: 'mistake', text: 'Common mistake: Always convert milliamps (mA) to Amps (A) before dividing.' }
+      ]
+    };
+  }
+
+  function buildGenericScript(prompt, lang) {
+    var cleanTitle = String(prompt || '').trim().replace(/[?!.]+$/, '');
+    if (cleanTitle.length > 44) cleanTitle = cleanTitle.slice(0, 41) + '...';
+    if (!cleanTitle) cleanTitle = lang === 'de' ? 'Lernkonzept' : 'Concept Overview';
+    if (lang === 'de') {
+      return {
+        title: cleanTitle,
+        commands: [
+          { type: 'heading', text: cleanTitle, underlineColor: 'coral' },
+          {
+            type: 'table',
+            headers: ['Schritt', 'Überblick'],
+            rows: [
+              ['1. Kernidee', 'Was beschreibt ' + cleanTitle + ' im Kern?'],
+              ['2. Mechanismus', 'Welche Ursache führt zu welcher Wirkung?'],
+              ['3. Anwendung', 'Wie nutzt du es sicher in Aufgaben?']
+            ]
+          },
+          { type: 'diagram', variant: 'flow', boxes: ['Eingang / Ursache', cleanTitle, 'Ergebnis'], caption: 'Visueller Ablauf' },
+          { type: 'calloutLine', tone: 'insight', text: 'Merke: Erkläre das Prinzip zuerst in einem einfachen Satz mit eigenen Worten.' },
+          { type: 'calloutLine', tone: 'mistake', text: 'Typischer Fehler: Details auswendig lernen, ohne die Grundbeziehung zu prüfen.' }
+        ]
+      };
+    }
+    return {
+      title: cleanTitle,
+      commands: [
+        { type: 'heading', text: cleanTitle, underlineColor: 'coral' },
+        {
+          type: 'table',
+          headers: ['Step', 'Key idea'],
+          rows: [
+            ['1. Core concept', 'What is the main idea behind ' + cleanTitle + '?'],
+            ['2. Mechanism', 'How do the parts connect cause to effect?'],
+            ['3. Practice', 'Where does it show up in exam questions?']
+          ]
+        },
+        { type: 'diagram', variant: 'flow', boxes: ['Input / Cause', cleanTitle, 'Result'], caption: 'Visual flow' },
+        { type: 'calloutLine', tone: 'insight', text: 'Key insight: Anchor the big picture first before memorizing edge cases.' },
+        { type: 'calloutLine', tone: 'mistake', text: 'Common mistake: Skipping units, labels, or boundary conditions.' }
+      ]
+    };
+  }
+
+  function matchBuiltInScript(prompt, lang) {
+    var p = String(prompt || '').toLowerCase();
+    if (/newton|3 laws|three laws|drei gesetze|gesetze der bewegung|trägheit|inertia/.test(p)) {
+      return buildNewtonScript(lang);
+    }
+    if (/photosynth|chlorophyll|calvin/.test(p)) {
+      return buildPhotosynthesisScript(lang);
+    }
+    if (/ohm|widerstand|voltage.*current|spannung.*strom/.test(p)) {
+      return buildOhmsLawScript(lang);
+    }
+    return null;
+  }
+
+  function sanitizeNoEmDash(str) {
+    return String(str || '').replace(/\u2014/g, ', ').replace(/\s+/g, ' ').trim();
+  }
+
+  function parseAiCommands(rawText) {
+    if (!rawText) return null;
+    var s = String(rawText).trim();
+    var fence = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    if (fence) s = fence[1].trim();
+    var start = s.indexOf('{');
+    var end = s.lastIndexOf('}');
+    if (start < 0 || end <= start) return null;
+    try {
+      var parsed = JSON.parse(s.slice(start, end + 1));
+      if (!parsed || !Array.isArray(parsed.commands) || parsed.commands.length < 2) return null;
+      var validTypes = { heading: 1, table: 1, diagram: 1, equation: 1, workedExample: 1, calloutLine: 1, pause: 1, narratorCue: 1 };
+      var clean = [];
+      for (var i = 0; i < parsed.commands.length; i++) {
+        var c = parsed.commands[i];
+        if (!c || !validTypes[c.type]) continue;
+        if (c.text) c.text = sanitizeNoEmDash(c.text);
+        if (c.caption) c.caption = sanitizeNoEmDash(c.caption);
+        if (Array.isArray(c.headers)) c.headers = c.headers.map(sanitizeNoEmDash);
+        if (Array.isArray(c.rows)) c.rows = c.rows.map(function(r) { return Array.isArray(r) ? r.map(sanitizeNoEmDash) : []; });
+        clean.push(c);
+      }
+      if (clean.length < 2) return null;
+      return { title: sanitizeNoEmDash(parsed.title || ''), commands: clean };
     } catch (_) {
       return null;
     }
   }
 
-  function scanAndAnimate(rootEl) {
-    if (!rootEl) return;
-    var svgs = rootEl.querySelectorAll('#wbNodesLayer svg, .wb-card svg, .wb-node svg, .sketch-card svg, .diagram-wrap svg, [data-node-id] svg');
-    for (var i = 0; i < svgs.length; i++) {
-      var svg = svgs[i];
-      if (svg.classList.contains('empty-underline') || svg.closest('button')) continue;
-      if (svg.dataset.roughProcessed === '1') continue;
-      var wAttr = parseFloat(svg.getAttribute('width') || '0');
-      var hAttr = parseFloat(svg.getAttribute('height') || '0');
-      if ((wAttr > 0 && wAttr <= 28) && (hAttr > 0 && hAttr <= 28)) continue;
-      var card = svg.closest('[data-node-id]');
-      var seedKey = (card && card.getAttribute('data-node-id')) || ('svg-' + i);
-      enhanceSvgWithRough(svg, seedKey);
-      animateSvgWithVivus(svg);
+  function requestLessonScript(prompt, lang) {
+    var builtIn = matchBuiltInScript(prompt, lang);
+    var core = window.ZenoCore || (window.parent && window.parent.ZenoCore);
+    if (!core || typeof core.callTutor !== 'function') {
+      return new Promise(function(resolve) {
+        setTimeout(function() { resolve(builtIn || buildGenericScript(prompt, lang)); }, 420);
+      });
+    }
+
+    var sysInstruction = (lang === 'de'
+      ? 'Antworte NUR mit gueltigem JSON (keine Markdown-Erklaerung, keine Gedankenstriche) im Format: '
+      : 'Respond ONLY with valid JSON (no prose outside JSON, zero em-dashes) in this exact format: ') +
+      '{"title":"Short Title","commands":[' +
+      '{"type":"heading","text":"Title","underlineColor":"coral"},' +
+      '{"type":"table","headers":["Col1","Col2"],"rows":[["a","b"],["c","d"]]},' +
+      '{"type":"diagram","variant":"flow","boxes":["Step 1","Step 2","Step 3"],"caption":"How it works"},' +
+      '{"type":"equation","text":"F_net = ma","circled":true,"circleColor":"sage"},' +
+      '{"type":"workedExample","text":"a = 12 / 3 = 4 m/s^2"},' +
+      '{"type":"calloutLine","tone":"insight","text":"Key insight..."},' +
+      '{"type":"calloutLine","tone":"mistake","text":"Common mistake..."}]}' +
+      ' Supported diagram variants: "force_block" (massLabel, forceLabel), "puck" (label), "action_reaction" (leftLabel, rightLabel), "flow" (boxes array of 3 short labels). Keep text concise and student-friendly. Topic: ' + prompt;
+
+    var timeoutHit = false;
+    return new Promise(function(resolve) {
+      var timer = setTimeout(function() {
+        timeoutHit = true;
+        resolve(builtIn || buildGenericScript(prompt, lang));
+      }, builtIn ? 2600 : 12000);
+
+      core.callTutor({
+        question: sysInstruction,
+        topic: prompt,
+        purpose: 'whiteboard_commands',
+        languageMode: lang === 'de' ? 'de_only' : 'en_de'
+      }, { timeoutMs: builtIn ? 2500 : 11500, lang: lang }).then(function(api) {
+        if (timeoutHit) return;
+        clearTimeout(timer);
+        var reply = api && api.data ? (api.data.reply || api.data.text || JSON.stringify(api.data)) : '';
+        var parsed = parseAiCommands(reply);
+        if (parsed) {
+          resolve(parsed);
+        } else {
+          resolve(builtIn || buildGenericScript(prompt, lang));
+        }
+      }).catch(function() {
+        if (timeoutHit) return;
+        clearTimeout(timer);
+        resolve(builtIn || buildGenericScript(prompt, lang));
+      });
+    });
+  }
+
+  /* SVG helpers with real subscripts (F_net -> F + sub net) and clean wrapping */
+  function createSvgEl(tag, attrs) {
+    var el = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function(k) {
+        if (attrs[k] !== undefined && attrs[k] !== null) el.setAttribute(k, String(attrs[k]));
+      });
+    }
+    return el;
+  }
+
+  function appendRichTextSpans(textEl, str) {
+    var s = sanitizeNoEmDash(str);
+    var tokenRe = /([A-Za-z0-9]+)_([A-Za-z0-9]+)|([A-Za-z0-9]+)\^([A-Za-z0-9+-]+)/g;
+    var lastIdx = 0;
+    var m;
+    while ((m = tokenRe.exec(s)) !== null) {
+      if (m.index > lastIdx) {
+        textEl.appendChild(document.createTextNode(s.slice(lastIdx, m.index)));
+      }
+      if (m[1]) {
+        textEl.appendChild(document.createTextNode(m[1]));
+        var sub = createSvgEl('tspan', { 'baseline-shift': 'sub', 'font-size': '0.68em' });
+        sub.textContent = m[2];
+        textEl.appendChild(sub);
+      } else if (m[3]) {
+        textEl.appendChild(document.createTextNode(m[3]));
+        var sup = createSvgEl('tspan', { 'baseline-shift': 'super', 'font-size': '0.68em' });
+        sup.textContent = m[4];
+        textEl.appendChild(sup);
+      }
+      lastIdx = tokenRe.lastIndex;
+    }
+    if (lastIdx < s.length) {
+      textEl.appendChild(document.createTextNode(s.slice(lastIdx)));
     }
   }
 
-  var nodesLayer = document.getElementById('wbNodesLayer') || document.getElementById('wbWorld') || document.body;
-  if (typeof MutationObserver !== 'undefined' && nodesLayer) {
-    var obs = new MutationObserver(function() {
-      scanAndAnimate(nodesLayer);
-    });
-    obs.observe(nodesLayer, { childList: true, subtree: true });
+  function wrapLines(str, maxChars) {
+    var words = sanitizeNoEmDash(str).split(' ');
+    var lines = [];
+    var cur = '';
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i];
+      var next = cur ? (cur + ' ' + w) : w;
+      if (next.length > maxChars && cur) { lines.push(cur); cur = w; }
+      else cur = next;
+    }
+    if (cur) lines.push(cur);
+    return lines;
   }
 
-  // Wire Replay, Pause/Resume, and Stop buttons to Vivus stroke playback
-  var replayBtn = document.getElementById('barReplayBtn');
-  if (replayBtn) {
-    replayBtn.addEventListener('click', function() {
-      var svgs = nodesLayer.querySelectorAll('svg[data-rough-processed="1"], svg[data-vivus-animated="1"]');
-      stopAllVivus(true);
-      for (var i = 0; i < svgs.length; i++) {
-        animateSvgWithVivus(svgs[i]);
+  /* Live Sequencer + Pen Cursor + Smart Vertical-Flow Camera */
+  var engine = {
+    running: false,
+    paused: false,
+    cancelToken: 0,
+    isFollowing: true,
+    tipX: 360,
+    tipY: 120,
+    lastScript: null,
+    lastPrompt: '',
+    rafCameraId: 0
+  };
+
+  function setFollowVisible(visible) {
+    var btn = document.getElementById('zenoFollowBtn');
+    if (!btn) return;
+    btn.style.display = visible ? 'inline-flex' : 'none';
+  }
+
+  function updatePauseIcons() {
+    var btn = document.getElementById('wbPauseTopBtn');
+    var pIcon = document.getElementById('wbPauseIcon');
+    var plIcon = document.getElementById('wbPlayIcon');
+    if (!btn) return;
+    btn.style.display = engine.running ? 'inline-flex' : 'none';
+    if (pIcon) pIcon.style.display = engine.paused ? 'none' : '';
+    if (plIcon) plIcon.style.display = engine.paused ? '' : 'none';
+  }
+
+  function setPenPosition(wx, wy, visible) {
+    engine.tipX = wx;
+    engine.tipY = wy;
+    var pen = document.getElementById('zenoPenCursor');
+    if (!pen) return;
+    if (!visible || isReducedMotion()) {
+      pen.classList.remove('is-active');
+      return;
+    }
+    pen.classList.add('is-active');
+    pen.style.transform = 'translate(' + wx.toFixed(1) + 'px, ' + wy.toFixed(1) + 'px)';
+  }
+
+  function getBoardCam() {
+    var api = window.__ZENO_WB__;
+    if (!api || !api.getActiveBoard) return null;
+    var b = api.getActiveBoard();
+    if (!b.camera) b.camera = { offsetX: 0, offsetY: 0, zoom: 1 };
+    return b.camera;
+  }
+
+  function applyBoardCam() {
+    var api = window.__ZENO_WB__;
+    if (api && typeof api.applyCamera === 'function') api.applyCamera();
+  }
+
+  function computeFlowZoom() {
+    var vw = window.innerWidth || 1280;
+    if (vw <= 640) return Math.max(0.48, Math.min(0.62, (vw - 24) / 720));
+    if (vw <= 900) return Math.min(0.88, (vw - 48) / 720);
+    return 1.0;
+  }
+
+  function panCameraToTip(instant) {
+    var cam = getBoardCam();
+    if (!cam) return;
+    var vw = window.innerWidth || 1280;
+    var vh = window.innerHeight || 800;
+    var targetZoom = computeFlowZoom();
+    var targetX = Math.round((vw - 720 * targetZoom) / 2);
+    var desiredScreenY = Math.min(vh * 0.48, Math.max(150, vh * 0.42));
+    var targetY = Math.min(72, desiredScreenY - engine.tipY * targetZoom);
+
+    if (instant || isReducedMotion()) {
+      cam.zoom = targetZoom;
+      cam.offsetX = targetX;
+      cam.offsetY = targetY;
+      applyBoardCam();
+      return;
+    }
+
+    if (engine.rafCameraId) cancelAnimationFrame(engine.rafCameraId);
+    var step = function() {
+      if (!engine.isFollowing) return;
+      cam.zoom += (targetZoom - cam.zoom) * 0.16;
+      cam.offsetX += (targetX - cam.offsetX) * 0.16;
+      cam.offsetY += (targetY - cam.offsetY) * 0.14;
+      applyBoardCam();
+      if (Math.abs(targetY - cam.offsetY) > 0.8 || Math.abs(targetX - cam.offsetX) > 0.8) {
+        engine.rafCameraId = requestAnimationFrame(step);
+      }
+    };
+    engine.rafCameraId = requestAnimationFrame(step);
+  }
+
+  function waitWhilePaused(token) {
+    return new Promise(function(resolve) {
+      function check() {
+        if (token !== engine.cancelToken) { resolve(false); return; }
+        if (!engine.paused) { resolve(true); return; }
+        setTimeout(check, 60);
+      }
+      check();
+    });
+  }
+
+  function animateStrokePath(pathEl, durationMs, token) {
+    if (isReducedMotion() || durationMs <= 0) return Promise.resolve(true);
+    var len = 0;
+    try { len = pathEl.getTotalLength(); } catch (_) { len = 0; }
+    if (!len || len < 1) return Promise.resolve(true);
+    pathEl.style.strokeDasharray = len + ' ' + (len + 4);
+    pathEl.style.strokeDashoffset = String(len);
+
+    return new Promise(function(resolve) {
+      var elapsed = 0;
+      var lastTs = 0;
+      function frame(ts) {
+        if (token !== engine.cancelToken) {
+          pathEl.style.strokeDashoffset = '0';
+          resolve(false);
+          return;
+        }
+        if (engine.paused) {
+          lastTs = ts;
+          requestAnimationFrame(frame);
+          return;
+        }
+        if (!lastTs) lastTs = ts;
+        elapsed += (ts - lastTs);
+        lastTs = ts;
+        var t = Math.min(1, elapsed / Math.max(120, durationMs));
+        var eased = 1 - Math.pow(1 - t, 2);
+        pathEl.style.strokeDashoffset = String(len * (1 - eased));
+        try {
+          var pt = pathEl.getPointAtLength(len * eased);
+          setPenPosition(pt.x, pt.y, true);
+          if (engine.isFollowing) panCameraToTip(false);
+        } catch (_) {}
+        if (t < 1) requestAnimationFrame(frame);
+        else {
+          pathEl.style.strokeDasharray = '';
+          pathEl.style.strokeDashoffset = '';
+          resolve(true);
+        }
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  function animateTextReveal(textEl, xStart, yBase, estWidth, durationMs, token) {
+    if (isReducedMotion() || durationMs <= 0) {
+      textEl.classList.add('is-shown');
+      return Promise.resolve(true);
+    }
+    var clipId = 'zeno-clip-' + Math.random().toString(36).slice(2, 9);
+    var svg = textEl.ownerSVGElement;
+    var defs = svg.querySelector('defs') || svg.insertBefore(createSvgEl('defs'), svg.firstChild);
+    var cp = createSvgEl('clipPath', { id: clipId });
+    var rect = createSvgEl('rect', { x: xStart - 8, y: yBase - 42, width: 0, height: 64 });
+    cp.appendChild(rect);
+    defs.appendChild(cp);
+    textEl.setAttribute('clip-path', 'url(#' + clipId + ')');
+    textEl.classList.add('is-shown');
+
+    return new Promise(function(resolve) {
+      var elapsed = 0;
+      var lastTs = 0;
+      var totalW = Math.max(40, estWidth + 24);
+      function frame(ts) {
+        if (token !== engine.cancelToken) {
+          textEl.removeAttribute('clip-path');
+          resolve(false);
+          return;
+        }
+        if (engine.paused) {
+          lastTs = ts;
+          requestAnimationFrame(frame);
+          return;
+        }
+        if (!lastTs) lastTs = ts;
+        elapsed += (ts - lastTs);
+        lastTs = ts;
+        var t = Math.min(1, elapsed / Math.max(140, durationMs));
+        var curW = totalW * t;
+        rect.setAttribute('width', String(curW));
+        setPenPosition(xStart + Math.min(estWidth, curW), yBase - 6, true);
+        if (engine.isFollowing) panCameraToTip(false);
+        if (t < 1) requestAnimationFrame(frame);
+        else {
+          textEl.removeAttribute('clip-path');
+          resolve(true);
+        }
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  function speakCue(text) {
+    try {
+      var st = window.__ZENO_WB__ && window.__ZENO_WB__.getState && window.__ZENO_WB__.getState();
+      if (!st || !st.voiceOn || !window.speechSynthesis || !text) return;
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = getLang() === 'de' ? 'de-DE' : 'en-US';
+      u.rate = 1.0;
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+
+  /* Render a command script sequentially onto #zenoFlowSvg */
+  function playCommandScript(script, opts) {
+    opts = opts || {};
+    var instant = Boolean(opts.instant || isReducedMotion());
+    engine.cancelToken++;
+    var token = engine.cancelToken;
+    engine.running = !instant;
+    engine.paused = false;
+    engine.isFollowing = true;
+    engine.lastScript = script;
+    setFollowVisible(false);
+    updatePauseIcons();
+
+    var emptyState = document.getElementById('emptyState');
+    if (emptyState) emptyState.classList.add('is-hidden');
+    var tutorBar = document.getElementById('tutorBar');
+    if (tutorBar) tutorBar.classList.remove('is-visible');
+    var stopBtn = document.getElementById('stopStreamBtn');
+    var sendBtn = document.getElementById('sendBtn');
+    if (stopBtn && !instant) stopBtn.style.display = 'inline-flex';
+    if (sendBtn && !instant) sendBtn.style.display = 'none';
+
+    var nodesLayer = document.getElementById('wbNodesLayer');
+    if (!nodesLayer) return Promise.resolve();
+    nodesLayer.innerHTML = '';
+
+    var wrap = document.createElement('div');
+    wrap.className = 'zeno-flow-board';
+    wrap.id = 'zenoFlowBoard';
+
+    var svg = createSvgEl('svg', {
+      id: 'zenoFlowSvg',
+      class: 'zeno-flow-svg',
+      width: 720,
+      height: 1200,
+      viewBox: '0 0 720 1200'
+    });
+    svg.dataset.roughProcessed = '1';
+    svg.dataset.vivusAnimated = '1';
+    wrap.appendChild(svg);
+    nodesLayer.appendChild(wrap);
+
+    var rc = (window.rough && window.rough.svg) ? window.rough.svg(svg) : null;
+    var pal = palette();
+    var cursorY = 48;
+
+    function ensureHeight(neededY) {
+      var h = Math.max(900, Math.ceil(neededY + 260));
+      svg.setAttribute('height', String(h));
+      svg.setAttribute('viewBox', '0 0 720 ' + h);
+    }
+
+    function addRough(node) {
+      if (!node) return [];
+      node.setAttribute('data-rough-enhanced', '1');
+      svg.appendChild(node);
+      return Array.prototype.slice.call(node.querySelectorAll('path'));
+    }
+
+    function runPaths(paths, durEach) {
+      var p = Promise.resolve(true);
+      paths.forEach(function(pathEl) {
+        p = p.then(function(ok) {
+          if (!ok) return false;
+          return waitWhilePaused(token).then(function(cont) {
+            if (!cont) return false;
+            return instant ? true : animateStrokePath(pathEl, durEach, token);
+          });
+        });
+      });
+      return p;
+    }
+
+    setPenPosition(180, 72, !instant);
+    panCameraToTip(true);
+
+    var chain = Promise.resolve(true);
+    var cmds = (script && script.commands) || [];
+
+    cmds.forEach(function(cmd, idx) {
+      chain = chain.then(function(ok) {
+        if (!ok) return false;
+        return waitWhilePaused(token).then(function(cont) {
+          if (!cont) return false;
+          var seedBase = (script.title || 'zeno') + ':' + idx + ':' + cmd.type;
+
+          if (cmd.type === 'heading') {
+            var yTitle = cursorY + 42;
+            var tEl = createSvgEl('text', {
+              x: 360, y: yTitle, 'text-anchor': 'middle',
+              'font-family': "'Caveat', 'Patrick Hand', cursive",
+              'font-size': '44', 'font-weight': '700',
+              fill: pal.ink, 'data-ink': 'ink',
+              class: 'zeno-flow-text-reveal'
+            });
+            appendRichTextSpans(tEl, cmd.text || script.title || '');
+            svg.appendChild(tEl);
+            var estW = Math.min(580, Math.max(180, (cmd.text || '').length * 20));
+            var ulY = yTitle + 12;
+            var ulColor = cmd.underlineColor === 'sage' ? pal.sage : pal.coral;
+            cursorY = ulY + 34;
+            ensureHeight(cursorY);
+
+            return animateTextReveal(tEl, 360 - estW / 2, yTitle, estW, instant ? 0 : 480, token).then(function(ok2) {
+              if (!ok2) return false;
+              if (rc) {
+                var lineNode = rc.line(360 - estW / 2, ulY, 360 + estW / 2, ulY - 2, {
+                  seed: hashSeed(seedBase + ':ul'),
+                  stroke: ulColor, strokeWidth: 3.2, roughness: 1.4, bowing: 1.6
+                });
+                return runPaths(addRough(lineNode), 260);
+              }
+              return true;
+            });
+          }
+
+          if (cmd.type === 'table') {
+            var headers = Array.isArray(cmd.headers) && cmd.headers.length >= 2 ? cmd.headers.slice(0, 2) : ['Concept', 'Summary'];
+            var rows = Array.isArray(cmd.rows) ? cmd.rows.slice(0, 5) : [];
+            var tx = 64, tw = 592, col1W = 116, rowH = 44, headH = 42;
+            var totalH = headH + rows.length * rowH;
+            var ty = cursorY + 8;
+            cursorY = ty + totalH + 34;
+            ensureHeight(cursorY);
+
+            var bgRect = createSvgEl('rect', {
+              x: tx + 2, y: ty + 2, width: tw - 4, height: headH - 2, rx: 4,
+              fill: pal.tableHeader, 'data-ink': 'tableHeader', opacity: instant ? '1' : '0'
+            });
+            svg.appendChild(bgRect);
+
+            var borderPaths = [];
+            if (rc) {
+              borderPaths = borderPaths.concat(addRough(rc.rectangle(tx, ty, tw, totalH, {
+                seed: hashSeed(seedBase + ':outer'), stroke: pal.hairline, strokeWidth: 2.1, roughness: 1.25, bowing: 1.1
+              })));
+              borderPaths = borderPaths.concat(addRough(rc.line(tx + col1W, ty, tx + col1W, ty + totalH, {
+                seed: hashSeed(seedBase + ':col'), stroke: pal.hairline, strokeWidth: 1.6, roughness: 1.1
+              })));
+              borderPaths = borderPaths.concat(addRough(rc.line(tx, ty + headH, tx + tw, ty + headH, {
+                seed: hashSeed(seedBase + ':hdiv'), stroke: pal.hairline, strokeWidth: 1.8, roughness: 1.15
+              })));
+              for (var r = 1; r < rows.length; r++) {
+                var ry = ty + headH + r * rowH;
+                borderPaths = borderPaths.concat(addRough(rc.line(tx, ry, tx + tw, ry, {
+                  seed: hashSeed(seedBase + ':r' + r), stroke: pal.hairline, strokeWidth: 1.35, roughness: 1.1
+                })));
+              }
+            }
+
+            return runPaths(borderPaths, 120).then(function(ok2) {
+              if (!ok2) return false;
+              bgRect.setAttribute('opacity', '1');
+              var cellChain = Promise.resolve(true);
+
+              // Header labels
+              var h1 = createSvgEl('text', {
+                x: tx + col1W / 2, y: ty + 28, 'text-anchor': 'middle',
+                'font-family': "'Patrick Hand', 'Caveat', cursive", 'font-size': '21', 'font-weight': '700',
+                fill: pal.ink, 'data-ink': 'ink', class: 'zeno-flow-text-reveal'
+              });
+              appendRichTextSpans(h1, headers[0]);
+              svg.appendChild(h1);
+
+              var h2 = createSvgEl('text', {
+                x: tx + col1W + (tw - col1W) / 2, y: ty + 28, 'text-anchor': 'middle',
+                'font-family': "'Patrick Hand', 'Caveat', cursive", 'font-size': '21', 'font-weight': '700',
+                fill: pal.ink, 'data-ink': 'ink', class: 'zeno-flow-text-reveal'
+              });
+              appendRichTextSpans(h2, headers[1]);
+              svg.appendChild(h2);
+
+              cellChain = cellChain.then(function(ok3) {
+                return ok3 ? animateTextReveal(h1, tx + 14, ty + 28, col1W - 20, instant ? 0 : 180, token) : false;
+              }).then(function(ok3) {
+                return ok3 ? animateTextReveal(h2, tx + col1W + 24, ty + 28, tw - col1W - 48, instant ? 0 : 220, token) : false;
+              });
+
+              rows.forEach(function(row, rIdx) {
+                cellChain = cellChain.then(function(ok3) {
+                  if (!ok3) return false;
+                  var cy = ty + headH + rIdx * rowH + 29;
+                  var c1 = createSvgEl('text', {
+                    x: tx + col1W / 2, y: cy, 'text-anchor': 'middle',
+                    'font-family': "'Patrick Hand', cursive", 'font-size': '20', 'font-weight': '600',
+                    fill: pal.coral, class: 'zeno-flow-text-reveal'
+                  });
+                  appendRichTextSpans(c1, row[0] || String(rIdx + 1));
+                  svg.appendChild(c1);
+
+                  var c2 = createSvgEl('text', {
+                    x: tx + col1W + 18, y: cy, 'text-anchor': 'start',
+                    'font-family': "'Patrick Hand', cursive", 'font-size': '19.5',
+                    fill: pal.ink, 'data-ink': 'ink', class: 'zeno-flow-text-reveal'
+                  });
+                  appendRichTextSpans(c2, row[1] || '');
+                  svg.appendChild(c2);
+
+                  var w2 = Math.min(tw - col1W - 30, Math.max(80, String(row[1] || '').length * 9));
+                  return animateTextReveal(c1, tx + 18, cy, col1W - 36, instant ? 0 : 140, token).then(function(ok4) {
+                    return ok4 ? animateTextReveal(c2, tx + col1W + 18, cy, w2, instant ? 0 : 320, token) : false;
+                  });
+                });
+              });
+              return cellChain;
+            });
+          }
+
+          if (cmd.type === 'diagram') {
+            var dy = cursorY + 12;
+            var capEl = null;
+            if (cmd.caption) {
+              capEl = createSvgEl('text', {
+                x: 92, y: dy + 16, 'font-family': "'Patrick Hand', cursive", 'font-size': '18',
+                fill: pal.muted, 'data-ink': 'muted', class: 'zeno-flow-text-reveal'
+              });
+              appendRichTextSpans(capEl, cmd.caption);
+              svg.appendChild(capEl);
+            }
+            var dPaths = [];
+            var dTexts = [];
+
+            if (cmd.variant === 'puck') {
+              var bx = 290, by = dy + 4, bw = 140, bh = 52;
+              if (rc) {
+                dPaths = dPaths.concat(addRough(rc.rectangle(bx, by, bw, bh, {
+                  seed: hashSeed(seedBase + ':puck'), stroke: pal.hairline, strokeWidth: 2.2, roughness: 1.35, bowing: 1.4
+                })));
+              }
+              var pTxt = createSvgEl('text', {
+                x: bx + bw / 2, y: by + 33, 'text-anchor': 'middle',
+                'font-family': "'Patrick Hand', cursive", 'font-size': '22', fill: pal.ink, 'data-ink': 'ink',
+                class: 'zeno-flow-text-reveal'
+              });
+              appendRichTextSpans(pTxt, cmd.label || 'puck');
+              svg.appendChild(pTxt);
+              dTexts.push({ el: pTxt, x: bx + 20, y: by + 33, w: bw - 40 });
+              cursorY = by + bh + 22;
+            } else if (cmd.variant === 'force_block') {
+              var fx = 230, fy = dy + 14, fw = 92, fh = 64;
+              if (rc) {
+                dPaths = dPaths.concat(addRough(rc.rectangle(fx, fy, fw, fh, {
+                  seed: hashSeed(seedBase + ':mass'),
+                  stroke: pal.hairline, strokeWidth: 2.2,
+                  fill: pal.sparkFill, fillStyle: 'hachure', fillWeight: 2.4, hachureGap: 4.5, roughness: 1.3
+                })));
+                // Coral force arrow pointing right
+                var ax1 = fx + fw + 6, ay = fy + fh / 2, ax2 = ax1 + 92;
+                dPaths = dPaths.concat(addRough(rc.line(ax1, ay, ax2, ay, {
+                  seed: hashSeed(seedBase + ':arrow'), stroke: pal.coral, strokeWidth: 3.0, roughness: 1.15
+                })));
+                dPaths = dPaths.concat(addRough(rc.linearPath([[ax2 - 14, ay - 9], [ax2, ay], [ax2 - 14, ay + 9]], {
+                  seed: hashSeed(seedBase + ':ahead'), stroke: pal.coral, strokeWidth: 2.8, roughness: 1.0
+                })));
+              }
+              var fLbl = createSvgEl('text', {
+                x: fx + fw + 110, y: fy + fh / 2 + 7, 'font-family': "'Patrick Hand', cursive",
+                'font-size': '23', 'font-weight': '700', fill: pal.coral, class: 'zeno-flow-text-reveal'
+              });
+              appendRichTextSpans(fLbl, cmd.forceLabel || 'F');
+              svg.appendChild(fLbl);
+              dTexts.push({ el: fLbl, x: fx + fw + 110, y: fy + fh / 2 + 7, w: 80 });
+
+              if (cmd.massLabel) {
+                var mLbl = createSvgEl('text', {
+                  x: fx + fw / 2, y: fy + fh + 22, 'text-anchor': 'middle',
+                  'font-family': "'Patrick Hand', cursive", 'font-size': '17', fill: pal.muted, 'data-ink': 'muted',
+                  class: 'zeno-flow-text-reveal'
+                });
+                appendRichTextSpans(mLbl, cmd.massLabel);
+                svg.appendChild(mLbl);
+                dTexts.push({ el: mLbl, x: fx, y: fy + fh + 22, w: fw });
+              }
+              cursorY = fy + fh + 38;
+            } else if (cmd.variant === 'action_reaction') {
+              var yMid = dy + 42;
+              if (rc) {
+                dPaths = dPaths.concat(addRough(rc.rectangle(230, dy + 14, 72, 54, {
+                  seed: hashSeed(seedBase + ':b1'), stroke: pal.hairline, strokeWidth: 2, fill: pal.sparkFill, fillStyle: 'hachure', hachureGap: 6
+                })));
+                dPaths = dPaths.concat(addRough(rc.rectangle(418, dy + 14, 72, 54, {
+                  seed: hashSeed(seedBase + ':b2'), stroke: pal.hairline, strokeWidth: 2, fill: pal.tableHeader, fillStyle: 'hachure', hachureGap: 6
+                })));
+                dPaths = dPaths.concat(addRough(rc.line(308, yMid - 8, 410, yMid - 8, {
+                  seed: hashSeed(seedBase + ':ar1'), stroke: pal.coral, strokeWidth: 2.6
+                })));
+                dPaths = dPaths.concat(addRough(rc.linearPath([[398, yMid - 15], [410, yMid - 8], [398, yMid - 1]], {
+                  seed: hashSeed(seedBase + ':ah1'), stroke: pal.coral, strokeWidth: 2.4
+                })));
+                dPaths = dPaths.concat(addRough(rc.line(410, yMid + 10, 308, yMid + 10, {
+                  seed: hashSeed(seedBase + ':ar2'), stroke: pal.sage, strokeWidth: 2.6
+                })));
+                dPaths = dPaths.concat(addRough(rc.linearPath([[320, yMid + 3], [308, yMid + 10], [320, yMid + 17]], {
+                  seed: hashSeed(seedBase + ':ah2'), stroke: pal.sage, strokeWidth: 2.4
+                })));
+              }
+              var tL = createSvgEl('text', { x: 360, y: yMid - 16, 'text-anchor': 'middle', 'font-family': "'Patrick Hand', cursive", 'font-size': '18', fill: pal.coral, class: 'zeno-flow-text-reveal' });
+              appendRichTextSpans(tL, cmd.leftLabel || 'F_12');
+              svg.appendChild(tL);
+              var tR = createSvgEl('text', { x: 360, y: yMid + 31, 'text-anchor': 'middle', 'font-family': "'Patrick Hand', cursive", 'font-size': '18', fill: pal.sage, class: 'zeno-flow-text-reveal' });
+              appendRichTextSpans(tR, cmd.rightLabel || '-F_21');
+              svg.appendChild(tR);
+              dTexts.push({ el: tL, x: 335, y: yMid - 16, w: 50 }, { el: tR, x: 335, y: yMid + 31, w: 50 });
+              cursorY = dy + 92;
+            } else {
+              // Flow 3-box diagram
+              var boxes = Array.isArray(cmd.boxes) && cmd.boxes.length >= 2 ? cmd.boxes.slice(0, 3) : ['Input', 'Process', 'Output'];
+              var boxW = 166, boxH = 58, gap = 46;
+              var startX = Math.round((720 - (boxes.length * boxW + (boxes.length - 1) * gap)) / 2);
+              var by2 = dy + 24;
+              boxes.forEach(function(label, bIdx) {
+                var bx2 = startX + bIdx * (boxW + gap);
+                if (rc) {
+                  dPaths = dPaths.concat(addRough(rc.rectangle(bx2, by2, boxW, boxH, {
+                    seed: hashSeed(seedBase + ':box' + bIdx),
+                    stroke: bIdx === 1 ? pal.coral : pal.hairline,
+                    strokeWidth: 2.1,
+                    fill: bIdx === 1 ? pal.sparkFill : pal.tableHeader,
+                    fillStyle: 'hachure', hachureGap: 7, roughness: 1.25
+                  })));
+                  if (bIdx < boxes.length - 1) {
+                    var lx1 = bx2 + boxW + 4, lx2 = bx2 + boxW + gap - 4, ly = by2 + boxH / 2;
+                    dPaths = dPaths.concat(addRough(rc.line(lx1, ly, lx2, ly, {
+                      seed: hashSeed(seedBase + ':fl' + bIdx), stroke: pal.coral, strokeWidth: 2.4
+                    })));
+                    dPaths = dPaths.concat(addRough(rc.linearPath([[lx2 - 10, ly - 7], [lx2, ly], [lx2 - 10, ly + 7]], {
+                      seed: hashSeed(seedBase + ':fh' + bIdx), stroke: pal.coral, strokeWidth: 2.2
+                    })));
+                  }
+                }
+                var bTxt = createSvgEl('text', {
+                  x: bx2 + boxW / 2, y: by2 + 35, 'text-anchor': 'middle',
+                  'font-family': "'Patrick Hand', cursive", 'font-size': '19', 'font-weight': '700',
+                  fill: pal.ink, 'data-ink': 'ink', class: 'zeno-flow-text-reveal'
+                });
+                appendRichTextSpans(bTxt, label);
+                svg.appendChild(bTxt);
+                dTexts.push({ el: bTxt, x: bx2 + 12, y: by2 + 35, w: boxW - 24 });
+              });
+              cursorY = by2 + boxH + 28;
+            }
+
+            ensureHeight(cursorY);
+            var dp = Promise.resolve(true);
+            if (capEl) dp = dp.then(function(o) { return o ? animateTextReveal(capEl, 92, dy + 16, 160, instant ? 0 : 180, token) : false; });
+            dp = dp.then(function(o) { return o ? runPaths(dPaths, 140) : false; });
+            dTexts.forEach(function(item) {
+              dp = dp.then(function(o) { return o ? animateTextReveal(item.el, item.x, item.y, item.w, instant ? 0 : 200, token) : false; });
+            });
+            return dp;
+          }
+
+          if (cmd.type === 'equation') {
+            var ey = cursorY + 34;
+            var eqText = sanitizeNoEmDash(cmd.text || '');
+            var eqW = Math.min(540, Math.max(120, eqText.length * 14));
+            var eqX = cmd.circled ? 210 : 120;
+            var eqEl = createSvgEl('text', {
+              x: eqX, y: ey, 'font-family': "'Patrick Hand', 'Caveat', cursive",
+              'font-size': '30', 'font-weight': '700', fill: pal.ink, 'data-ink': 'ink',
+              class: 'zeno-flow-text-reveal'
+            });
+            appendRichTextSpans(eqEl, eqText);
+            svg.appendChild(eqEl);
+            cursorY = ey + (cmd.circled ? 32 : 20);
+            ensureHeight(cursorY);
+
+            return animateTextReveal(eqEl, eqX, ey, eqW, instant ? 0 : 380, token).then(function(ok2) {
+              if (!ok2 || !cmd.circled || !rc) return ok2;
+              var cColor = cmd.circleColor === 'coral' ? pal.coral : pal.sage;
+              var oval = rc.ellipse(eqX + eqW / 2 - 4, ey - 9, eqW + 34, 52, {
+                seed: hashSeed(seedBase + ':oval'),
+                stroke: cColor, strokeWidth: 2.8, roughness: 1.55, bowing: 1.6
+              });
+              return runPaths(addRough(oval), 340);
+            });
+          }
+
+          if (cmd.type === 'workedExample') {
+            var wy = cursorY + 30;
+            var wx = 175;
+            var wText = sanitizeNoEmDash(cmd.text || '');
+            var wEl = createSvgEl('text', {
+              x: wx, y: wy, 'font-family': "'Patrick Hand', cursive",
+              'font-size': '25', 'font-weight': '600', fill: pal.sage, 'data-ink': 'sage',
+              class: 'zeno-flow-text-reveal'
+            });
+            appendRichTextSpans(wEl, wText);
+            svg.appendChild(wEl);
+            cursorY = wy + 26;
+            ensureHeight(cursorY);
+            return animateTextReveal(wEl, wx, wy, Math.min(480, wText.length * 12), instant ? 0 : 420, token);
+          }
+
+          if (cmd.type === 'calloutLine') {
+            var tone = cmd.tone || 'insight';
+            var color = tone === 'mistake' ? pal.mistake : (tone === 'muted' ? pal.muted : pal.sage);
+            var prefix = tone === 'mistake' ? '✗  ' : (tone === 'insight' ? '✓  ' : '');
+            var lines = wrapLines(prefix + (cmd.text || ''), 58);
+            var cChain = Promise.resolve(true);
+            var startY = cursorY + 26;
+            lines.forEach(function(ln, li) {
+              cChain = cChain.then(function(ok2) {
+                if (!ok2) return false;
+                var ly = startY + li * 28;
+                var cEl = createSvgEl('text', {
+                  x: 108, y: ly, 'font-family': "'Patrick Hand', cursive",
+                  'font-size': '21', 'font-weight': tone === 'muted' ? '500' : '600',
+                  fill: color, 'data-ink': tone, class: 'zeno-flow-text-reveal'
+                });
+                appendRichTextSpans(cEl, ln);
+                svg.appendChild(cEl);
+                return animateTextReveal(cEl, 108, ly, Math.min(540, ln.length * 9.5), instant ? 0 : 280, token);
+              });
+            });
+            cursorY = startY + lines.length * 28 + 12;
+            ensureHeight(cursorY);
+            return cChain;
+          }
+
+          if (cmd.type === 'narratorCue' && cmd.text) {
+            speakCue(cmd.text);
+            return new Promise(function(r) { setTimeout(function() { r(true); }, instant ? 0 : 260); });
+          }
+
+          if (cmd.type === 'pause') {
+            return new Promise(function(r) { setTimeout(function() { r(true); }, instant ? 0 : (cmd.ms || 320)); });
+          }
+
+          return true;
+        });
+      });
+    });
+
+    return chain.then(function() {
+      if (token !== engine.cancelToken) return;
+      engine.running = false;
+      engine.paused = false;
+      setPenPosition(engine.tipX, engine.tipY, false);
+      updatePauseIcons();
+      if (stopBtn) stopBtn.style.display = 'none';
+      if (sendBtn) sendBtn.style.display = 'inline-flex';
+      // Persist completed board script in zeno-whiteboards-v1
+      try {
+        var api = window.__ZENO_WB__;
+        if (api && api.getActiveBoard && api.persistBoard) {
+          var b = api.getActiveBoard();
+          b.title = (script && script.title) || engine.lastPrompt || b.title || 'Whiteboard';
+          b.liveScript = script;
+          api.persistBoard(b);
+          if (api.saveState) api.saveState();
+        }
+      } catch (_) {}
+    });
+  }
+
+  function handleLivePrompt(rawText) {
+    var text = String(rawText || '').trim();
+    if (!text) return;
+    engine.lastPrompt = text;
+    var lang = getLang();
+    syncPalUI();
+    showThinking(true);
+    var startedAt = Date.now();
+    var stopBtn = document.getElementById('stopStreamBtn');
+    var sendBtn = document.getElementById('sendBtn');
+    if (stopBtn) stopBtn.style.display = 'inline-flex';
+    if (sendBtn) sendBtn.style.display = 'none';
+
+    requestLessonScript(text, lang).then(function(script) {
+      var remain = Math.max(0, 550 - (Date.now() - startedAt));
+      setTimeout(function() {
+        showThinking(false);
+        // Create a fresh board if current one already has a saved lesson
+        try {
+          var api = window.__ZENO_WB__;
+          if (api && api.getActiveBoard && api.createEmptyBoard && api.getState) {
+            var cur = api.getActiveBoard();
+            if (cur && cur.saved && cur.liveScript) {
+              var st = api.getState();
+              var fresh = api.createEmptyBoard(script.title || text);
+              st.draftBoard = fresh;
+              st.activeBoardId = fresh.id;
+            }
+          }
+        } catch (_) {}
+        playCommandScript(script, { instant: false });
+      }, remain);
+    });
+  }
+
+  /* Intercept composer submit & topic chips for the live drawing-command experience */
+  var form = document.getElementById('composerForm');
+  var input = document.getElementById('composerInput');
+  if (form && input) {
+    form.addEventListener('submit', function(ev) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      var q = (input.value || '').trim();
+      if (!q) return;
+      input.value = '';
+      var topicsRow = document.getElementById('topicsRow');
+      if (topicsRow) topicsRow.classList.remove('is-open');
+      handleLivePrompt(q);
+    }, true);
+  }
+
+  var topicChips = document.querySelectorAll('#topicsRow .chip-btn[data-topic]');
+  for (var tc = 0; tc < topicChips.length; tc++) {
+    topicChips[tc].addEventListener('click', function(ev) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      var label = (this.textContent || '').trim();
+      var topicsRow = document.getElementById('topicsRow');
+      if (topicsRow) topicsRow.classList.remove('is-open');
+      if (label) handleLivePrompt(label);
+    }, true);
+  }
+
+  /* Wire Top-Right Follow, Replay, Pause, Stop, Image Upload, Mic, and Spacebar */
+  var followBtn = document.getElementById('zenoFollowBtn');
+  if (followBtn) {
+    followBtn.addEventListener('click', function() {
+      engine.isFollowing = true;
+      setFollowVisible(false);
+      panCameraToTip(false);
+    });
+  }
+
+  var replayTopBtn = document.getElementById('wbReplayTopBtn');
+  if (replayTopBtn) {
+    replayTopBtn.addEventListener('click', function() {
+      if (engine.lastScript) playCommandScript(engine.lastScript, { instant: false });
+    });
+  }
+  var barReplayBtn = document.getElementById('barReplayBtn');
+  if (barReplayBtn) {
+    barReplayBtn.addEventListener('click', function() {
+      if (engine.lastScript) playCommandScript(engine.lastScript, { instant: false });
+    });
+  }
+
+  var pauseTopBtn = document.getElementById('wbPauseTopBtn');
+  if (pauseTopBtn) {
+    pauseTopBtn.addEventListener('click', function() {
+      if (!engine.running) return;
+      engine.paused = !engine.paused;
+      updatePauseIcons();
+    });
+  }
+
+  var stopBtn = document.getElementById('stopStreamBtn');
+  if (stopBtn) {
+    stopBtn.addEventListener('click', function(ev) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      showThinking(false);
+      if (engine.lastScript && engine.running) {
+        playCommandScript(engine.lastScript, { instant: true });
+      } else {
+        engine.cancelToken++;
+        engine.running = false;
+        setPenPosition(0, 0, false);
+        updatePauseIcons();
+        stopBtn.style.display = 'none';
+        var sb = document.getElementById('sendBtn');
+        if (sb) sb.style.display = 'inline-flex';
+      }
+    }, true);
+  }
+
+  var imgBtn = document.getElementById('wbImageUploadBtn');
+  var imgInput = document.getElementById('wbImageInput');
+  if (imgBtn && imgInput) {
+    imgBtn.addEventListener('click', function() { imgInput.click(); });
+    imgInput.addEventListener('change', function() {
+      var f = imgInput.files && imgInput.files[0];
+      if (!f) return;
+      var topic = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() || 'Uploaded worksheet';
+      imgInput.value = '';
+      handleLivePrompt(topic);
+    });
+  }
+
+  var micBtn = document.getElementById('wbMicBtn');
+  if (micBtn) {
+    var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      micBtn.style.opacity = '0.45';
+      micBtn.title = 'Voice input unavailable in this browser';
+    } else {
+      micBtn.addEventListener('click', function() {
+        try {
+          var rec = new SpeechRec();
+          rec.lang = getLang() === 'de' ? 'de-DE' : 'en-US';
+          rec.interimResults = false;
+          micBtn.classList.add('is-listening');
+          rec.onresult = function(e) {
+            var transcript = e.results && e.results[0] && e.results[0][0] ? e.results[0][0].transcript : '';
+            if (transcript && input) {
+              input.value = transcript;
+              handleLivePrompt(transcript);
+            }
+          };
+          rec.onend = function() { micBtn.classList.remove('is-listening'); };
+          rec.onerror = function() { micBtn.classList.remove('is-listening'); };
+          rec.start();
+        } catch (_) { micBtn.classList.remove('is-listening'); }
+      });
+    }
+  }
+
+  /* Detect manual pan/wheel/touch drag -> show Follow pill */
+  var paper = document.getElementById('wbPaper');
+  if (paper) {
+    var dragging = false;
+    var dragMoved = false;
+    paper.addEventListener('pointerdown', function() { dragging = true; dragMoved = false; });
+    paper.addEventListener('pointermove', function() {
+      if (dragging && engine.lastScript) {
+        dragMoved = true;
+        if (engine.isFollowing) {
+          engine.isFollowing = false;
+          setFollowVisible(true);
+        }
+      }
+    });
+    window.addEventListener('pointerup', function() { dragging = false; dragMoved = false; });
+    paper.addEventListener('wheel', function() {
+      if (engine.lastScript && engine.isFollowing) {
+        engine.isFollowing = false;
+        setFollowVisible(true);
+      }
+    }, { passive: true });
+  }
+
+  /* Keyboard shortcuts: Space to pause/resume live drawing */
+  document.addEventListener('keydown', function(ev) {
+    var tag = (ev.target && ev.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || (ev.target && ev.target.isContentEditable)) return;
+    if (ev.code === 'Space' && engine.running) {
+      ev.preventDefault();
+      engine.paused = !engine.paused;
+      updatePauseIcons();
+    }
+  });
+
+  /* Re-tint flow SVG when Dark/Light mode toggles */
+  function syncSvgThemeColors() {
+    var svg = document.getElementById('zenoFlowSvg');
+    if (!svg) return;
+    var p = palette();
+    svg.querySelectorAll('[data-ink="ink"]').forEach(function(el) { el.setAttribute('fill', p.ink); });
+    svg.querySelectorAll('[data-ink="muted"]').forEach(function(el) { el.setAttribute('fill', p.muted); });
+    svg.querySelectorAll('[data-ink="sage"], [data-ink="insight"]').forEach(function(el) { el.setAttribute('fill', p.sage); });
+    svg.querySelectorAll('[data-ink="mistake"]').forEach(function(el) { el.setAttribute('fill', p.mistake); });
+    svg.querySelectorAll('[data-ink="tableHeader"]').forEach(function(el) { el.setAttribute('fill', p.tableHeader); });
+    svg.querySelectorAll('[data-rough-enhanced="1"] path').forEach(function(el) {
+      var st = (el.getAttribute('stroke') || '').toLowerCase();
+      if (st === '#292524' || st === '#fff8f0' || st.indexOf('rgba(255, 248, 240') === 0) {
+        el.setAttribute('stroke', p.hairline);
       }
     });
   }
-  var stopBtn = document.getElementById('stopStreamBtn');
-  if (stopBtn) {
-    stopBtn.addEventListener('click', function() { stopAllVivus(true); });
+
+  if (typeof MutationObserver !== 'undefined') {
+    var themeObs = new MutationObserver(function() {
+      syncSvgThemeColors();
+      syncPalUI();
+    });
+    themeObs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+  }
+  window.addEventListener('storage', syncPalUI);
+
+  /* Restore saved liveScript when switching boards in Your boards popover */
+  var boardsListEl = document.getElementById('boardsList');
+  if (boardsListEl) {
+    boardsListEl.addEventListener('click', function() {
+      setTimeout(function() {
+        try {
+          var api = window.__ZENO_WB__;
+          var b = api && api.getActiveBoard && api.getActiveBoard();
+          if (b && b.liveScript) {
+            playCommandScript(b.liveScript, { instant: true });
+          }
+        } catch (_) {}
+      }, 60);
+    });
+  }
+
+  /* Hook window.__ZENO_WB__.submitPrompt and expose diagnostic API */
+  if (window.__ZENO_WB__) {
+    window.__ZENO_WB__.submitPrompt = function(text) { handleLivePrompt(text); };
   }
 
   window.__ZENO_LIVE_SKETCH__ = {
     hasRough: function() { return typeof window.rough !== 'undefined' && typeof window.rough.svg === 'function'; },
     hasVivus: function() { return typeof window.Vivus === 'function'; },
-    enhanceSvg: enhanceSvgWithRough,
-    animateSvg: animateSvgWithVivus,
-    stopAll: stopAllVivus
+    getStudyPal: getStudyPal,
+    submitPrompt: handleLivePrompt,
+    playScript: playCommandScript,
+    setFollow: function(v) { engine.isFollowing = Boolean(v); setFollowVisible(!v); if (v) panCameraToTip(false); },
+    getEngineState: function() {
+      return {
+        running: engine.running,
+        paused: engine.paused,
+        isFollowing: engine.isFollowing,
+        tipX: engine.tipX,
+        tipY: engine.tipY,
+        pal: getStudyPal(),
+        lang: getLang(),
+        dark: isDarkMode()
+      };
+    },
+    stopAll: function() { engine.cancelToken++; engine.running = false; setPenPosition(0, 0, false); updatePauseIcons(); }
   };
 
-  setTimeout(function() { scanAndAnimate(nodesLayer); }, 120);
+  syncPalUI();
 })();
 <\/script>
 
