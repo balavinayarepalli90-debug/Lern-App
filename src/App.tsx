@@ -2035,6 +2035,47 @@ export default function App() {
               setConsentReason('settings');
               setConsentOpen(true);
             }}
+            onSignInGoogle={async () => {
+              const isDe = stateRef.current.languageMode === 'de_only';
+              const mod = await import('./services/cloudSync');
+              const res = await mod.signInWithGooglePopup(isDe);
+              if (!res.ok) {
+                if (res.error.code === 'redirecting-localhost') return { ok: false };
+                return { ok: false, error: res.error.message };
+              }
+              setCloudUser(res.user);
+              return { ok: true };
+            }}
+            onSignInEmail={async (email, password) => {
+              const isDe = stateRef.current.languageMode === 'de_only';
+              const mod = await import('./services/cloudSync');
+              const res = await mod.signInWithEmail(email, password, isDe);
+              if (!res.ok) {
+                return { ok: false, error: res.error.message };
+              }
+              setCloudUser(res.user);
+              return { ok: true };
+            }}
+            onSignUpEmail={async (email, password, displayName) => {
+              const isDe = stateRef.current.languageMode === 'de_only';
+              const mod = await import('./services/cloudSync');
+              const res = await mod.signUpWithEmail(email, password, displayName, isDe);
+              if (!res.ok) {
+                return { ok: false, error: res.error.message };
+              }
+              setCloudUser(res.user);
+              const trimmedName = displayName.trim().slice(0, 80);
+              if (trimmedName) {
+                setState((prev) => ({
+                  ...prev,
+                  userProfile: {
+                    ...prev.userProfile,
+                    name: trimmedName,
+                  },
+                }));
+              }
+              return { ok: true };
+            }}
           />
         </Suspense>
         {consentOpen && (

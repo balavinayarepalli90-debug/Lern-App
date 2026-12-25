@@ -1,2045 +1,2834 @@
-
-    .zeno-landing {
-      --bg: #FFF8F0;
-      --surface: #FFFFFF;
-      --subtle: #F7EFE4;
-      --ink: #292524;
-      --muted: #6B655F;
-      --hairline: #EAE2D8;
-      --accent: #F06449;
-      --accent-hover: #DC543A;
-      --accent-soft: rgba(240, 100, 73, 0.11);
-      --spark: #F4B942;
-      --spark-soft: rgba(244, 185, 66, 0.18);
-      --card-shadow: 0 10px 30px rgba(41, 37, 36, 0.06), 0 2px 6px rgba(41, 37, 36, 0.04);
-      --card-shadow-hover: 0 18px 42px rgba(41, 37, 36, 0.10), 0 4px 10px rgba(41, 37, 36, 0.05);
-      --stage-bg: radial-gradient(circle at 50% 45%, #FFFFFF 0%, #F7EFE4 68%, #FFF8F0 100%);
-      --char-halo: radial-gradient(circle at 50% 50%, rgba(255, 248, 240, 0) 0%, rgba(255, 248, 240, 0) 100%);
-      --nav-bg: rgba(255, 248, 240, 0.86);
-      --font-sans: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --radius-lg: 24px;
-      --radius-md: 16px;
-      --radius-pill: 999px;
-      --transition: 220ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .zeno-landing[data-theme="dark"] {
-      --bg: #292524;
-      --surface: #332F2D;
-      --subtle: #3D3835;
-      --ink: #FFF8F0;
-      --muted: #C8BFB5;
-      --hairline: #443E3A;
-      --accent: #F06449;
-      --accent-hover: #F57A62;
-      --accent-soft: rgba(240, 100, 73, 0.18);
-      --spark: #F4B942;
-      --spark-soft: rgba(244, 185, 66, 0.2);
-      --card-shadow: 0 14px 36px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.18);
-      --card-shadow-hover: 0 20px 48px rgba(0, 0, 0, 0.36), 0 4px 12px rgba(0, 0, 0, 0.22);
-      --stage-bg: radial-gradient(circle at 50% 48%, rgba(255, 248, 240, 0.16) 0%, rgba(255, 248, 240, 0.06) 52%, rgba(51, 47, 45, 0) 78%);
-      --char-halo: radial-gradient(circle at 50% 50%, rgba(255, 248, 240, 0.22) 0%, rgba(255, 248, 240, 0.06) 58%, transparent 78%);
-      --nav-bg: rgba(41, 37, 36, 0.88);
-    }
-
-    .zeno-landing * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      background-color: var(--bg);
-      color: var(--ink);
-      font-family: var(--font-sans);
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-    }
-
-    body {
-      background-color: var(--bg);
-      color: var(--ink);
-      line-height: 1.55;
-      overflow-x: hidden;
-      transition: background-color var(--transition), color var(--transition);
-    }
-
-    img {
-      max-width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    button, input {
-      font-family: inherit;
-      font-size: inherit;
-      color: inherit;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .zeno-landing .container {
-      width: 100%;
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 0 20px;
-    }
-
-    /* Navigation */
-    .zeno-landing .navbar {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: var(--nav-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--hairline);
-      transition: background-color var(--transition), border-color var(--transition);
-    }
-
-    .zeno-landing .nav-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      min-height: 72px;
-      padding: 10px 0;
-    }
-
-    .zeno-landing .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 1.25rem;
-      letter-spacing: -0.025em;
-      min-height: 44px;
-      flex-shrink: 0;
-    }
-
-    .zeno-landing .brand-logo {
-      width: 30px;
-      height: 30px;
-      object-fit: contain;
-    }
-
-    .zeno-landing .brand-logo-dark { display: none; }
-    [data-theme="dark"] .brand-logo-light { display: none; }
-    [data-theme="dark"] .brand-logo-dark { display: block; }
-
-    .zeno-landing .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-    }
-
-    .zeno-landing .nav-links a {
-      font-size: 0.94rem;
-      font-weight: 500;
-      color: var(--muted);
-      transition: color var(--transition);
-      white-space: nowrap;
-      padding: 8px 2px;
-    }
-
-    .zeno-landing .nav-links a:hover {
-      color: var(--ink);
-    }
-
-    .zeno-landing .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
-    }
-
-    .zeno-landing .icon-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-width: 44px;
-      min-height: 44px;
-      padding: 0 12px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--hairline);
-      background: var(--surface);
-      color: var(--ink);
-      cursor: pointer;
-      transition: background-color var(--transition), border-color var(--transition), transform 140ms ease;
-    }
-
-    .zeno-landing .icon-btn:hover {
-      border-color: var(--accent);
-      background: var(--subtle);
-    }
-
-    .zeno-landing .icon-btn:active {
-      transform: scale(0.96);
-    }
-
-    .zeno-landing .theme-label {
-      font-size: 0.84rem;
-      font-weight: 600;
-    }
-
-    .zeno-landing .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-height: 44px;
-      padding: 0 20px;
-      border-radius: var(--radius-pill);
-      font-size: 0.94rem;
-      font-weight: 600;
-      border: 1px solid transparent;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background-color var(--transition), border-color var(--transition), transform 140ms ease, box-shadow var(--transition);
-    }
-
-    .zeno-landing .btn:active {
-      transform: scale(0.97);
-    }
-
-    .zeno-landing .btn-primary {
-      background: var(--accent);
-      color: #FFFFFF;
-      box-shadow: 0 6px 18px rgba(240, 100, 73, 0.25);
-    }
-
-    .zeno-landing .btn-primary:hover {
-      background: var(--accent-hover);
-      box-shadow: 0 8px 22px rgba(240, 100, 73, 0.34);
-    }
-
-    .zeno-landing .btn-secondary {
-      background: var(--surface);
-      color: var(--ink);
-      border-color: var(--hairline);
-    }
-
-    .zeno-landing .btn-secondary:hover {
-      background: var(--subtle);
-      border-color: var(--muted);
-    }
-
-    /* Hero */
-    .zeno-landing .hero {
-      padding: 56px 0 64px;
-    }
-
-    .zeno-landing .hero-grid {
-      display: grid;
-      grid-template-columns: 1.08fr 0.92fr;
-      gap: 44px;
-      align-items: center;
-    }
-
-    .zeno-landing .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: var(--radius-pill);
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 0.82rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      margin-bottom: 20px;
-    }
-
-    .zeno-landing .eyebrow-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--spark);
-    }
-
-    .zeno-landing .hero h1 {
-      font-size: clamp(2.4rem, 5vw, 3.85rem);
-      font-weight: 800;
-      line-height: 1.06;
-      letter-spacing: -0.035em;
-      margin-bottom: 18px;
-    }
-
-    .zeno-landing .hero h1 .accent {
-      color: var(--accent);
-    }
-
-    .zeno-landing .hero-copy {
-      font-size: clamp(1.02rem, 1.8vw, 1.18rem);
-      color: var(--muted);
-      max-width: 520px;
-      margin-bottom: 28px;
-    }
-
-    .zeno-landing .hero-cta-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 30px;
-    }
-
-    .zeno-landing .hero-pillars {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 18px;
-      padding-top: 20px;
-      border-top: 1px solid var(--hairline);
-    }
-
-    .zeno-landing .pillar-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.9rem;
-      color: var(--muted);
-      font-weight: 500;
-    }
-
-    .zeno-landing .pillar-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-    }
-
-    .zeno-landing .hero-visual {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 410px;
-      border-radius: 32px;
-      background: var(--stage-bg);
-      border: 1px solid var(--hairline);
-      box-shadow: var(--card-shadow);
-      padding: 32px;
-      overflow: hidden;
-    }
-
-    .zeno-landing .hero-visual::before {
-      content: "";
-      position: absolute;
-      width: 300px;
-      height: 300px;
-      border-radius: 50%;
-      background: var(--accent-soft);
-      filter: blur(42px);
-      pointer-events: none;
-    }
-
-    .zeno-landing .hero-char-wrap {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      border-radius: 50%;
-      background: var(--char-halo);
-    }
-
-    .zeno-landing .hero-char {
-      width: min(310px, 78%);
-      height: auto;
-      animation: gentleFloat 4.8s ease-in-out infinite;
-      filter: drop-shadow(0 20px 28px rgba(41, 37, 36, 0.14));
-    }
-
-    [data-theme="dark"] .hero-char {
-      filter: drop-shadow(0 0 28px rgba(255, 248, 240, 0.16)) drop-shadow(0 18px 26px rgba(0, 0, 0, 0.35));
-    }
-
-    .zeno-landing .floating-note {
-      position: absolute;
-      z-index: 2;
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: 14px;
-      padding: 10px 14px;
-      box-shadow: var(--card-shadow);
-      font-size: 0.82rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 600;
-    }
-
-    .zeno-landing .note-top {
-      top: 22px;
-      right: 22px;
-    }
-
-    .zeno-landing .note-bottom {
-      bottom: 22px;
-      left: 22px;
-    }
-
-    .zeno-landing .note-badge {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--spark);
-      flex-shrink: 0;
-    }
-
-    /* Section Headers */
-    .zeno-landing .section {
-      padding: 64px 0;
-      border-top: 1px solid var(--hairline);
-    }
-
-    .zeno-landing .section-head {
-      max-width: 640px;
-      margin-bottom: 34px;
-    }
-
-    .zeno-landing .section-label {
-      font-size: 0.8rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 8px;
-    }
-
-    .zeno-landing .section-head h2 {
-      font-size: clamp(1.75rem, 3.2vw, 2.45rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.12;
-      margin-bottom: 10px;
-    }
-
-    .zeno-landing .section-head p {
-      color: var(--muted);
-      font-size: 1.02rem;
-    }
-
-    /* Auto Tutor Preview Card */
-    .zeno-landing .tutor-shell {
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--card-shadow);
-      padding: 28px;
-      display: grid;
-      grid-template-columns: 1.25fr 0.75fr;
-      gap: 28px;
-      align-items: start;
-    }
-
-    .zeno-landing .input-row {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      background: var(--subtle);
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius-pill);
-      padding: 6px 6px 6px 18px;
-      transition: border-color var(--transition), box-shadow var(--transition);
-    }
-
-    .zeno-landing .input-row:focus-within {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
-
-    .zeno-landing .input-row input {
-      flex: 1;
-      min-width: 0;
-      border: none;
-      background: transparent;
-      outline: none;
-      font-size: 0.98rem;
-      padding: 8px 0;
-    }
-
-    .zeno-landing .input-row input::placeholder {
-      color: var(--muted);
-    }
-
-    .zeno-landing .auto-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding: 4px 10px;
-      border-radius: var(--radius-pill);
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      color: var(--muted);
-      flex-shrink: 0;
-    }
-
-    .zeno-landing .chip-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 14px 0 22px;
-    }
-
-    .zeno-landing .chip {
-      min-height: 40px;
-      padding: 0 14px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--hairline);
-      background: var(--surface);
-      color: var(--ink);
-      font-size: 0.87rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: border-color var(--transition), background-color var(--transition), color var(--transition);
-    }
-
-    .zeno-landing .chip:hover, .chip.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .zeno-landing .source-strip {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 18px;
-      padding: 10px 14px;
-      border-radius: 14px;
-      background: var(--subtle);
-      border: 1px solid var(--hairline);
-      font-size: 0.83rem;
-    }
-
-    .zeno-landing .source-step {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .zeno-landing .source-step.active {
-      color: var(--ink);
-    }
-
-    .zeno-landing .source-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--hairline);
-    }
-
-    .zeno-landing .source-step.active .source-dot {
-      background: var(--accent);
-    }
-
-    .zeno-landing .source-arrow {
-      color: var(--muted);
-      opacity: 0.55;
-      font-size: 0.8rem;
-    }
-
-    .zeno-landing .mode-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .zeno-landing .subject-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 5px 12px;
-      border-radius: var(--radius-pill);
-    }
-
-    .zeno-landing .segmented {
-      display: inline-flex;
-      background: var(--subtle);
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius-pill);
-      padding: 3px;
-    }
-
-    .zeno-landing .segmented button {
-      min-height: 36px;
-      padding: 0 14px;
-      border: none;
-      border-radius: var(--radius-pill);
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color var(--transition), color var(--transition);
-    }
-
-    .zeno-landing .segmented button.active {
-      background: var(--surface);
-      color: var(--ink);
-      box-shadow: 0 1px 4px rgba(41, 37, 36, 0.08);
-    }
-
-    .zeno-landing .tutor-reply {
-      background: var(--bg);
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius-md);
-      padding: 18px 20px;
-      font-size: 0.96rem;
-      line-height: 1.62;
-    }
-
-    .zeno-landing .tutor-reply strong {
-      color: var(--ink);
-    }
-
-    .zeno-landing .tutor-reply ol {
-      padding-left: 18px;
-      margin-top: 8px;
-      display: grid;
-      gap: 6px;
-    }
-
-    .zeno-landing .tutor-side {
-      background: var(--subtle);
-      border: 1px solid var(--hairline);
-      border-radius: 20px;
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 12px;
-    }
-
-    .zeno-landing .side-avatar-stage {
-      width: 170px;
-      height: 170px;
-      border-radius: 24px;
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      position: relative;
-    }
-
-    [data-theme="dark"] .side-avatar-stage {
-      background: #FFF8F0;
-      border-color: rgba(255, 248, 240, 0.14);
-    }
-
-    .zeno-landing .side-avatar-stage img {
-      max-height: 142px;
-      width: auto;
-      object-fit: contain;
-    }
-
-    .zeno-landing .pose-badge {
-      font-size: 0.76rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      padding: 4px 12px;
-      border-radius: var(--radius-pill);
-      background: var(--spark-soft);
-      color: var(--ink);
-    }
-
-    .zeno-landing .side-note {
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    /* Companion Pose Switcher */
-    .zeno-landing .pose-layout {
-      display: grid;
-      grid-template-columns: 0.9fr 1.1fr;
-      gap: 28px;
-      align-items: stretch;
-    }
-
-    .zeno-landing .pose-stage {
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--card-shadow);
-      padding: 28px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 14px;
-    }
-
-    .zeno-landing .pose-stage-art {
-      width: 240px;
-      height: 240px;
-      border-radius: 28px;
-      background: #FFF8F0;
-      border: 1px solid var(--hairline);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-    }
-
-    [data-theme="dark"] .pose-stage-art {
-      box-shadow: inset 0 0 0 1px rgba(41, 37, 36, 0.08), 0 10px 26px rgba(0, 0, 0, 0.25);
-    }
-
-    .zeno-landing .pose-stage-art img {
-      max-height: 204px;
-      width: auto;
-      object-fit: contain;
-    }
-
-    .zeno-landing .pose-stage-art img.anim-idle { animation: gentleFloat 4.2s ease-in-out infinite; }
-    .zeno-landing .pose-stage-art img.anim-thinking { animation: subtleTilt 2.8s ease-in-out infinite; }
-    .zeno-landing .pose-stage-art img.anim-nailed { animation: gentleBounce 2s ease-in-out infinite; }
-    .zeno-landing .pose-stage-art img.anim-hint { animation: subtleNudge 2.4s ease-in-out infinite; }
-
-    .zeno-landing .pose-stage h3 {
-      font-size: 1.3rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .zeno-landing .pose-stage p {
-      color: var(--muted);
-      max-width: 340px;
-      font-size: 0.95rem;
-    }
-
-    .zeno-landing .pose-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-    }
-
-    .zeno-landing .pose-card {
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: 20px;
-      padding: 18px;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      transition: transform 160ms ease, border-color var(--transition), box-shadow var(--transition), background-color var(--transition);
-    }
-
-    .zeno-landing .pose-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--accent);
-      box-shadow: var(--card-shadow);
-    }
-
-    .zeno-landing .pose-card.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      box-shadow: 0 0 0 2px var(--accent);
-    }
-
-    .zeno-landing .pose-thumb {
-      width: 112px;
-      height: 112px;
-      border-radius: 18px;
-      background: #FFF8F0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 10px;
-      border: 1px solid #EAE2D8;
-    }
-
-    .zeno-landing .pose-thumb img {
-      max-height: 92px;
-      width: auto;
-      object-fit: contain;
-    }
-
-    .zeno-landing .pose-card-title {
-      font-size: 0.86rem;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-    }
-
-    .zeno-landing .pose-card-desc {
-      font-size: 0.84rem;
-      color: var(--muted);
-      text-align: center;
-    }
-
-    /* Mini Whiteboard */
-    .zeno-landing .board-shell {
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--card-shadow);
-      padding: 20px;
-    }
-
-    .zeno-landing .board-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .zeno-landing .tool-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .zeno-landing .tool-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      min-height: 44px;
-      padding: 0 14px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--hairline);
-      background: var(--subtle);
-      color: var(--ink);
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: border-color var(--transition), background-color var(--transition);
-    }
-
-    .zeno-landing .tool-btn.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .zeno-landing .swatch-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .zeno-landing .board-canvas-wrap {
-      border-radius: 18px;
-      overflow: hidden;
-      border: 1px solid #EAE2D8;
-      background-color: #FFF8F0;
-      background-image: radial-gradient(#D8CEC2 1px, transparent 1px);
-      background-size: 20px 20px;
-      touch-action: none;
-    }
-
-    .zeno-landing #whiteboardCanvas {
-      display: block;
-      width: 100%;
-      height: 300px;
-      cursor: crosshair;
-      touch-action: none;
-    }
-
-    .zeno-landing .board-caption {
-      margin-top: 10px;
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
-
-    /* Brand Kit */
-    .zeno-landing .asset-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-      margin-bottom: 36px;
-    }
-
-    .zeno-landing .asset-card {
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: 22px;
-      overflow: hidden;
-      box-shadow: var(--card-shadow);
-      display: flex;
-      flex-direction: column;
-      transition: transform 180ms ease, box-shadow var(--transition);
-    }
-
-    .zeno-landing .asset-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--card-shadow-hover);
-    }
-
-    .zeno-landing .asset-preview {
-      height: 210px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      background: #FFF8F0;
-      border-bottom: 1px solid var(--hairline);
-    }
-
-    .zeno-landing .asset-preview.dark-surface {
-      background: #292524;
-    }
-
-    .zeno-landing .asset-preview.sheet-surface {
-      padding: 16px;
-      background: #FFF8F0;
-    }
-
-    .zeno-landing .asset-preview img {
-      max-height: 162px;
-      max-width: 100%;
-      width: auto;
-      object-fit: contain;
-    }
-
-    .zeno-landing .asset-preview.logo-sm img {
-      max-height: 112px;
-    }
-
-    .zeno-landing .asset-meta {
-      padding: 18px;
-    }
-
-    .zeno-landing .asset-meta h3 {
-      font-size: 1rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .zeno-landing .asset-meta p {
-      font-size: 0.86rem;
-      color: var(--muted);
-    }
-
-    .zeno-landing .swatch-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-    }
-
-    .zeno-landing .swatch-card {
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: 18px;
-      padding: 10px;
-      cursor: pointer;
-      text-align: left;
-      transition: transform 150ms ease, border-color var(--transition);
-    }
-
-    .zeno-landing .swatch-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--accent);
-    }
-
-    .zeno-landing .swatch-color {
-      height: 76px;
-      border-radius: 12px;
-      border: 1px solid rgba(41, 37, 36, 0.1);
-      margin-bottom: 10px;
-    }
-
-    .zeno-landing .swatch-name {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--ink);
-    }
-
-    .zeno-landing .swatch-hex {
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    /* Footer */
-    .zeno-landing .footer {
-      border-top: 1px solid var(--hairline);
-      padding: 36px 0 44px;
-      margin-top: 20px;
-    }
-
-    .zeno-landing .footer-inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-    }
-
-    .zeno-landing .footer-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 20px;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    .zeno-landing .footer-links a:hover {
-      color: var(--ink);
-    }
-
-    .zeno-landing .footer-copy {
-      font-size: 0.86rem;
-      color: var(--muted);
-    }
-
-    /* Toast */
-    .zeno-landing .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 24px;
-      transform: translate(-50%, 16px);
-      background: #292524;
-      color: #FFF8F0;
-      padding: 10px 18px;
-      border-radius: var(--radius-pill);
-      font-size: 0.88rem;
-      font-weight: 600;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 200ms ease, transform 200ms ease;
-      z-index: 200;
-    }
-
-    [data-theme="dark"] .toast {
-      background: #FFF8F0;
-      color: #292524;
-    }
-
-    .zeno-landing .toast.show {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
-
-    /* Animations */
-    @keyframes gentleFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-9px); }
-    }
-
-    @keyframes subtleTilt {
-      0%, 100% { transform: rotate(-1.5deg); }
-      50% { transform: rotate(2deg); }
-    }
-
-    @keyframes gentleBounce {
-      0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-6px) scale(1.02); }
-    }
-
-    @keyframes subtleNudge {
-      0%, 100% { transform: translateX(0); }
-      50% { transform: translateX(5px); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .zeno-landing .hero-char,
-      .zeno-landing .pose-stage-art img {
-        animation: none !important;
-      }
-      html {
-        scroll-behavior: auto;
-      }
-    }
-
-    
-    /* Ghost button & Auth Modal */
-    .zeno-landing .btn-ghost {
-      background: transparent;
-      color: var(--ink);
-      border-color: transparent;
-    }
-    .zeno-landing .btn-ghost:hover {
-      background: var(--subtle);
-      border-color: var(--hairline);
-    }
-
-    .zeno-landing .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(41, 37, 36, 0.48);
-      z-index: 300;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .zeno-landing .modal-backdrop.open { display: flex; }
-
-    .zeno-landing .auth-modal {
-      width: 100%;
-      max-width: 410px;
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: 20px;
-      padding: 24px;
-      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.24);
-    }
-    .zeno-landing .auth-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4px;
-      padding: 4px;
-      background: var(--subtle);
-      border: 1px solid var(--hairline);
-      border-radius: 12px;
-      margin-bottom: 18px;
-    }
-    .zeno-landing .auth-tab {
-      min-height: 40px;
-      border: none;
-      border-radius: 9px;
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .zeno-landing .auth-tab.active {
-      background: var(--surface);
-      color: var(--ink);
-      box-shadow: 0 1px 4px rgba(41, 37, 36, 0.08);
-    }
-    .zeno-landing .auth-field { margin-bottom: 12px; }
-    .zeno-landing .auth-field label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
-    .zeno-landing .auth-field input {
-      width: 100%;
-      min-height: 44px;
-      padding: 0 12px;
-      border-radius: 10px;
-      border: 1px solid var(--hairline);
-      background: var(--bg);
-      color: var(--ink);
-      outline: none;
-    }
-    .zeno-landing .auth-field input:focus { border-color: var(--accent); }
-    .zeno-landing .auth-note {
-      font-size: 0.8rem;
-      color: var(--muted);
-      background: var(--subtle);
-      border: 1px solid var(--hairline);
-      border-radius: 10px;
-      padding: 9px 12px;
-      margin: 12px 0 16px;
-      line-height: 1.45;
-    }
-    .zeno-landing .auth-divider {
-      text-align: center;
-      font-size: 0.76rem;
-      color: var(--muted);
-      margin: 12px 0;
-    }
-
-    /* Mini Whiteboard floating question box & dropped card */
-    .zeno-landing .board-canvas-wrap {
-      position: relative;
-    }
-    .zeno-landing .mini-wb-card {
-      position: absolute;
-      top: 14px;
-      left: 14px;
-      width: min(260px, calc(100% - 28px));
-      background: rgba(255, 255, 255, 0.96);
-      color: #292524;
-      border: 1px solid #EAE2D8;
-      border-radius: 12px;
-      padding: 10px 12px;
-      box-shadow: 0 8px 20px -8px rgba(41, 37, 36, 0.14);
-      display: none;
-      z-index: 4;
-      pointer-events: auto;
-    }
-    .zeno-landing .mini-wb-card.show { display: block; }
-    .zeno-landing .mini-wb-card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 5px;
-      margin-bottom: 5px;
-      border-bottom: 1.5px solid #F06449;
-    }
-    .zeno-landing .mini-wb-card-head strong { font-size: 0.9rem; }
-    .zeno-landing .mini-wb-card-close {
-      border: none;
-      background: transparent;
-      color: #6B655F;
-      font-size: 0.95rem;
-      cursor: pointer;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-    }
-    .zeno-landing .mini-wb-card-close:hover { background: #F7EFE4; color: #F06449; }
-    .zeno-landing .mini-wb-card ul {
-      padding-left: 16px;
-      font-size: 0.78rem;
-      color: #4A443F;
-      display: grid;
-      gap: 3px;
-    }
-    .zeno-landing .mini-wb-dock {
-      position: absolute;
-      left: 50%;
-      bottom: 12px;
-      transform: translateX(-50%);
-      width: min(420px, calc(100% - 24px));
-      z-index: 5;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 6px 5px 12px;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.96);
-      border: 1px solid #EAE2D8;
-      box-shadow: 0 6px 18px -6px rgba(41, 37, 36, 0.16);
-    }
-    .zeno-landing .mini-wb-dock img {
-      width: 24px;
-      height: 24px;
-      object-fit: contain;
-      flex-shrink: 0;
-    }
-    .zeno-landing .mini-wb-dock input {
-      flex: 1;
-      min-width: 0;
-      border: none;
-      background: transparent;
-      color: #292524;
-      outline: none;
-      font-size: 0.86rem;
-      min-height: 36px;
-    }
-    .zeno-landing .mini-wb-dock input::placeholder { color: #6B655F; }
-    .zeno-landing .mini-wb-send {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: none;
-      background: #F06449;
-      color: #FFFFFF;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .zeno-landing .mini-wb-send:hover { background: #DC543A; }
-
-    /* Compact Grade Unlocks + Unlimited Custom Folders Preview */
-    .zeno-landing .mini-previews-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-      margin-top: 24px;
-    }
-    .zeno-landing .mini-preview-panel {
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: 20px;
-      padding: 20px 22px;
-      box-shadow: var(--card-shadow);
-    }
-    .zeno-landing .mini-preview-panel h3 {
-      font-size: 1rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-    .zeno-landing .mini-preview-panel p {
-      font-size: 0.86rem;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
-    .zeno-landing .mini-folders {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-      gap: 8px;
-    }
-    .zeno-landing .mini-folder-block {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-      min-height: 62px;
-      padding: 10px 11px;
-      border-radius: 12px;
-      border: 1px solid var(--hairline);
-      background: var(--bg);
-      color: var(--ink);
-      transition: border-color 140ms ease, transform 140ms ease;
-    }
-    .zeno-landing .mini-folder-block:hover {
-      border-color: rgba(240, 100, 73, 0.45);
-      transform: translateY(-1px);
-    }
-    .zeno-landing .mini-folder-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .zeno-landing .mini-folder-name {
-      font-size: 0.82rem;
-      font-weight: 700;
-      line-height: 1.2;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .zeno-landing .mini-folder-add-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-height: 62px;
-      padding: 10px;
-      border-radius: 12px;
-      border: 1px dashed rgba(240, 100, 73, 0.55);
-      background: transparent;
-      color: var(--accent);
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 140ms ease, border-color 140ms ease;
-    }
-    .zeno-landing .mini-folder-add-btn:hover {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-    }
-    .zeno-landing .mini-folder-form {
-      display: none;
-      margin-top: 10px;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .zeno-landing .mini-folder-form.open { display: flex; }
-    .zeno-landing .mini-folder-input {
-      flex: 1;
-      min-width: 140px;
-      min-height: 36px;
-      padding: 0 12px;
-      border-radius: 9999px;
-      border: 1px solid var(--hairline);
-      background: var(--bg);
-      color: var(--ink);
-      font-size: 0.84rem;
-      outline: none;
-    }
-    .zeno-landing .mini-folder-input:focus { border-color: var(--accent); }
-    .zeno-landing .mini-folder-submit {
-      min-height: 36px;
-      padding: 0 14px;
-      border-radius: 9999px;
-      border: 0;
-      background: var(--accent);
-      color: #FFFFFF;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .zeno-landing .sem-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-    .zeno-landing .grade-slider {
-      width: 100%;
-      accent-color: var(--accent);
-      margin: 4px 0 12px;
-      min-height: 28px;
-    }
-    .zeno-landing .unlock-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-    }
-    .zeno-landing .unlock-chip {
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 9999px;
-      border: 1px solid var(--hairline);
-      color: var(--muted);
-      background: var(--bg);
-      opacity: 0.52;
-      transition: opacity 160ms ease, border-color 160ms ease, color 160ms ease, background-color 160ms ease;
-    }
-    .zeno-landing .unlock-chip.on {
-      opacity: 1;
-      border-color: rgba(240, 100, 73, 0.45);
-      background: var(--accent-soft);
-      color: var(--ink);
-    }
-
-    /* About Us & Built by a Student */
-    .zeno-landing .about-grid {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 28px;
-      align-items: stretch;
-    }
-    .zeno-landing .about-copy-card, .builder-card {
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: 24px;
-      padding: 28px;
-      box-shadow: var(--card-shadow);
-    }
-    .zeno-landing .about-copy-card p {
-      color: var(--muted);
-      font-size: 0.98rem;
-      line-height: 1.65;
-      margin-top: 12px;
-    }
-    .zeno-landing .about-principles {
-      display: grid;
-      gap: 10px;
-      margin-top: 18px;
-      padding-top: 18px;
-      border-top: 1px solid var(--hairline);
-      font-size: 0.92rem;
-    }
-    .zeno-landing .builder-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 18px;
-      background: var(--subtle);
-    }
-    .zeno-landing .builder-emblem {
-      width: 72px;
-      height: 72px;
-      border-radius: 18px;
-      background: #FFF8F0;
-      border: 1px solid var(--hairline);
-      padding: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .zeno-landing .builder-emblem img { max-height: 54px; width: auto; object-fit: contain; }
-    .zeno-landing .builder-card h3 {
-      font-size: 1.18rem;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
-    .zeno-landing .builder-card p {
-      font-size: 0.92rem;
-      color: var(--muted);
-      line-height: 1.6;
-    }
-
-    @media (max-width: 920px) {
-      .zeno-landing .mini-previews-row, .about-grid { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 680px) {
-      .zeno-landing .nav-inner { gap: 8px; }
-      .zeno-landing .nav-actions { gap: 6px; min-width: 0; }
-      .zeno-landing .nav-actions .btn {
-        min-height: 44px;
-        padding: 0 11px;
-        font-size: 0.8rem;
-      }
-    }
-    @media (max-width: 420px) {
-      .zeno-landing .brand span { display: none; }
-      .zeno-landing .icon-btn { min-width: 44px; padding: 0 8px; }
-      .zeno-landing .mini-wb-dock input { min-height: 44px; }
-      .zeno-landing .mini-wb-send { width: 44px; height: 44px; }
-    }
-
-    /* Responsive */
-    @media (max-width: 920px) {
-      .zeno-landing .hero-grid,
-      .zeno-landing .tutor-shell,
-      .zeno-landing .pose-layout {
-        grid-template-columns: 1fr;
-      }
-
-      .zeno-landing .asset-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .zeno-landing .swatch-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .zeno-landing .hero-visual {
-        min-height: 340px;
-      }
-    }
-
-    @media (max-width: 980px) {
-      .zeno-landing .nav-links {
-        display: none;
-      }
-    }
-
-    @media (max-width: 680px) {
-      .zeno-landing .nav-links {
-        display: none;
-      }
-
-      .zeno-landing .theme-label {
-        display: none;
-      }
-
-      .zeno-landing .nav-cta-text {
-        font-size: 0.86rem;
-      }
-
-      .zeno-landing .btn {
-        padding: 0 14px;
-      }
-    }
-
-    @media (max-width: 420px) {
-      .zeno-landing .container { padding: 0 10px; }
-      .zeno-landing .navbar .container { padding: 0 10px; }
-      .zeno-landing .nav-inner { gap: 4px; }
-      .zeno-landing .nav-actions { gap: 4px; flex-wrap: nowrap; }
-      .zeno-landing .lang-pill button {
-        min-width: 32px;
-        min-height: 44px;
-        padding: 0 6px;
-      }
-      .zeno-landing .nav-actions .btn {
-        min-height: 44px;
-        padding: 0 8px;
-        font-size: 0.72rem;
-        white-space: nowrap;
-      }
-      .zeno-landing .icon-btn {
-        width: 44px;
-        min-width: 44px;
-        height: 44px;
-        padding: 0;
-      }
-    }
-
-    @media (max-width: 680px) {
-      .zeno-landing .hero {
-        padding: 36px 0 44px;
-      }
-
-      .zeno-landing .section {
-        padding: 44px 0;
-      }
-
-      .zeno-landing .floating-note {
-        font-size: 0.76rem;
-        padding: 8px 10px;
-      }
-
-      .zeno-landing .asset-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .zeno-landing .pose-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
-      }
-
-      .zeno-landing .pose-card {
-        padding: 12px;
-      }
-
-      .zeno-landing .pose-thumb {
-        width: 88px;
-        height: 88px;
-      }
-
-      .zeno-landing .pose-thumb img {
-        max-height: 72px;
-      }
-
-      .zeno-landing .tutor-shell {
-        padding: 18px;
-      }
-
-      .zeno-landing .input-row {
-        flex-wrap: wrap;
-        border-radius: 20px;
-        padding: 10px 12px;
-      }
-
-      .zeno-landing .input-row .btn {
-        width: 100%;
-      }
-    }
-    .zeno-landing .lang-pill {
-      display: inline-flex;
-      align-items: center;
-      border: 1px solid var(--hairline);
-      border-radius: 9999px;
-      padding: 2px;
-      background: var(--surface);
-      flex-shrink: 0;
-    }
-    .zeno-landing .lang-pill button {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 0 9px;
-      min-height: 30px;
-      border-radius: 9999px;
-      cursor: pointer;
-      transition: background-color 140ms ease, color 140ms ease;
-    }
-    .zeno-landing .lang-pill button.active {
-      background: var(--ink);
-      color: var(--bg);
-    }
-    @media (max-width: 640px) {
-      .zeno-landing .lang-pill button { min-height: 40px; padding: 0 10px; }
-    }
-    /* Calm 4-tier Plans placeholder section */
-    .zeno-landing .plans-toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-    .zeno-landing .plans-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 16px;
-    }
-    .zeno-landing .plan-card {
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: 18px;
-      padding: 22px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .zeno-landing .plan-card.popular {
-      border-color: rgba(240, 100, 73, 0.6);
-      box-shadow: 0 10px 26px rgba(240, 100, 73, 0.08);
-    }
-    .zeno-landing .plan-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .zeno-landing .plan-name {
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--ink);
-    }
-    .zeno-landing .plan-badge {
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 9999px;
-      border: 1px solid var(--hairline);
-      color: var(--muted);
-      white-space: nowrap;
-    }
-    .zeno-landing .plan-badge.accent {
-      border-color: rgba(240, 100, 73, 0.45);
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-    .zeno-landing .plan-sub {
-      font-size: 0.88rem;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-    .zeno-landing .plan-price-box {
-      margin-top: auto;
-      padding-top: 12px;
-      border-top: 1px solid var(--hairline);
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-    .zeno-landing .plan-price-note {
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-    @media (max-width: 1024px) {
-      .zeno-landing .plans-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 600px) {
-      .zeno-landing .plans-grid { grid-template-columns: 1fr; }
-    }
-    /* Layered Hero floating capsule & subtle motion */
-    .zeno-landing .hero-capsule-float {
-      position: absolute;
-      left: 50%;
-      bottom: 16px;
-      transform: translateX(-50%);
-      width: min(360px, 94%);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 8px 6px 12px;
-      border-radius: 9999px;
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      box-shadow: 0 14px 32px rgba(41, 37, 36, 0.14);
-      z-index: 12;
-      pointer-events: auto;
-      transition: border-color 150ms ease, box-shadow 150ms ease;
-    }
-    .zeno-landing .hero-capsule-float:focus-within {
-      border-color: var(--accent);
-      box-shadow: 0 16px 34px rgba(240, 100, 73, 0.18);
-    }
-    .zeno-landing .hero-capsule-input {
-      flex: 1;
-      min-width: 0;
-      border: none;
-      background: transparent;
-      outline: none;
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 0.84rem;
-      min-height: 32px;
-    }
-    .zeno-landing .hero-capsule-input::placeholder { color: var(--muted); }
-    .zeno-landing .hero-capsule-send {
-      border: none;
-      cursor: pointer;
-    }
-    .zeno-landing .hero-chat-reply {
-      position: absolute;
-      left: 50%;
-      bottom: 68px;
-      transform: translateX(-50%);
-      width: min(360px, 94%);
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: 16px;
-      padding: 12px 14px;
-      box-shadow: 0 14px 32px rgba(41, 37, 36, 0.14);
-      z-index: 11;
-      display: none;
-      font-size: 0.83rem;
-      line-height: 1.48;
-      color: var(--ink);
-    }
-    .zeno-landing .hero-chat-reply.open { display: block; }
-    .zeno-landing .hero-chat-reply-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 5px;
-    }
-    .zeno-landing .hero-chat-source {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: var(--accent);
-    }
-    .zeno-landing .hero-chat-close {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 1rem;
-      line-height: 1;
-      cursor: pointer;
-      min-width: 28px;
-      min-height: 28px;
-      border-radius: 8px;
-    }
-    .zeno-landing .hero-chat-close:hover { background: var(--subtle); color: var(--ink); }
-    .zeno-landing .hero-char.pulse-pop {
-      transform: translateY(-4px) scale(1.015);
-      transition: transform 220ms ease;
-    }
-    .zeno-landing .hero-capsule-send {
-      margin-left: auto;
-      width: 28px;
-      height: 28px;
-      border-radius: 9999px;
-      background: var(--accent);
-      color: #FFF8F0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    /* Signature 3-step Flow Bento */
-    .zeno-landing .flow-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-    }
-    .zeno-landing .flow-card {
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: 18px;
-      padding: 24px 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      transition: transform 180ms ease, border-color 180ms ease;
-    }
-    .zeno-landing .flow-card:hover {
-      transform: translateY(-2px);
-      border-color: rgba(240, 100, 73, 0.45);
-    }
-    .zeno-landing .flow-step-num {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--accent);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .zeno-landing .flow-card h3 {
-      font-size: 1.12rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin: 0;
-    }
-    .zeno-landing .flow-card p {
-      font-size: 0.9rem;
-      color: var(--muted);
-      line-height: 1.55;
-      margin: 0;
-    }
-    .zeno-landing .flow-outputs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: auto;
-      padding-top: 8px;
-    }
-    .zeno-landing .flow-chip {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 9999px;
-      border: 1px solid var(--hairline);
-      background: var(--subtle);
-      color: var(--ink);
-    }
-
-    /* Mini Grades preview inside Bento */
-    .zeno-landing .mini-grades-row {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-      margin-top: 16px;
-    }
-    .zeno-landing .mini-grade-ledger {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .zeno-landing .mini-grade-line {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--hairline);
-      background: var(--bg);
-      font-size: 0.82rem;
-    }
-    .zeno-landing .mini-grade-badge {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--accent);
-      background: var(--accent-soft);
-      border: 1px solid rgba(240, 100, 73, 0.35);
-      border-radius: 9999px;
-      padding: 2px 8px;
-    }
-
-    /* Regular AI Chatbot vs. Zeno Comparison Table */
-    .zeno-landing .compare-wrap {
-      border: 1px solid var(--hairline);
-      border-radius: 18px;
-      overflow: hidden;
-      background: var(--surface);
-    }
-    .zeno-landing .compare-table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-    .zeno-landing .compare-table th,
-    .zeno-landing .compare-table td {
-      padding: 16px 20px;
-      text-align: left;
-      border-bottom: 1px solid var(--hairline);
-      font-size: 0.92rem;
-      line-height: 1.5;
-      vertical-align: top;
-    }
-    .zeno-landing .compare-table tr:last-child td { border-bottom: none; }
-    .zeno-landing .compare-table th {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      background: var(--subtle);
-    }
-    .zeno-landing .compare-table th.zeno-col {
-      color: var(--accent);
-    }
-    .zeno-landing .compare-table td.generic-col {
-      color: var(--muted);
-    }
-    .zeno-landing .compare-table td.zeno-col {
-      color: var(--ink);
-      font-weight: 600;
-    }
-    .zeno-landing .compare-row-label {
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--muted);
-      white-space: nowrap;
-      width: 22%;
-    }
-
-    @media (max-width: 900px) {
-      .zeno-landing .flow-grid,
-      .zeno-landing .mini-grades-row {
-        grid-template-columns: 1fr;
-      }
-      .zeno-landing .compare-row-label {
-        white-space: normal;
-        width: auto;
-      }
-    }
-    @media (max-width: 600px) {
-      .zeno-landing .compare-table th,
-      .zeno-landing .compare-table td {
-        padding: 12px 12px;
-        font-size: 0.82rem;
-      }
-      .zeno-landing .hero-capsule-float {
-        bottom: 8px;
-        font-size: 0.76rem;
-        min-height: 52px;
-        padding: 4px 6px 4px 12px;
-      }
-      .zeno-landing .hero-capsule-input {
-        min-height: 44px;
-      }
-      .zeno-landing .hero-capsule-send {
-        width: 44px;
-        height: 44px;
-      }
-      .zeno-landing .hero-chat-reply {
-        bottom: 68px;
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .zeno-landing .flow-card { transition: none !important; }
-    }
-  
-.zeno-landing.zeno-landing-scroll {
-  scroll-behavior: smooth;
+/* Zeno Editorial Motion-Graphics Landing Page Styles (Strictly Scoped under .zeno-landing) */
+
+.zeno-landing {
+  --bg: #FFF8F0;
+  --surface: #FFFFFF;
+  --surface-soft: #F7EFE4;
+  --ink: #292524;
+  --ink-muted: #6B655F;
+  --ink-line: #292524;
+  --border: #EAE2D8;
+  --border-strong: #D6CBBF;
+  --coral: #F06449;
+  --coral-hover: #DE5136;
+  --coral-tint: #FCEAE4;
+  --coral-soft: #FDEFE9;
+  --spark: #F4B942;
+  --spark-tint: #FBF0D1;
+  --spark-soft: #FDF5DF;
+  --sage: #3B7D6D;
+  --sage-tint: #E2F0EC;
+  --sage-soft: #EBF4F1;
+  --red-ink: #C94433;
+  --paper-bg: #FFFDF8;
+  --paper-grid: rgba(59, 125, 109, 0.14);
+  --dot-color: rgba(41, 37, 36, 0.16);
+  --tape-bg: rgba(244, 185, 66, 0.45);
+  --hard-shadow: #292524;
+  --nav-bg: rgba(255, 248, 240, 0.92);
+  --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --snap: cubic-bezier(0.34, 1.48, 0.64, 1);
+
+  position: relative;
+  min-height: 100svh;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+  overflow-x: clip;
+  transition: background-color 0.25s ease, color 0.25s ease;
+  -webkit-font-smoothing: antialiased;
 }
-.zeno-landing.zeno-landing-body {
-  min-height: 100vh;
+
+.zeno-landing[data-theme="dark"],
+html[data-theme="dark"] .zeno-landing,
+html.dark .zeno-landing {
+  --bg: #1F1B1A;
+  --surface: #292524;
+  --surface-soft: #332F2D;
+  --ink: #FFF8F0;
+  --ink-muted: #C9BFB5;
+  --ink-line: #5C534E;
+  --border: #3E3734;
+  --border-strong: #554C47;
+  --coral-tint: rgba(240, 100, 73, 0.2);
+  --coral-soft: #2E221F;
+  --spark-tint: rgba(244, 185, 66, 0.2);
+  --spark-soft: #2D261C;
+  --sage-tint: rgba(59, 125, 109, 0.25);
+  --sage-soft: #1E2926;
+  --paper-bg: #FFFDF7;
+  --paper-grid: rgba(59, 125, 109, 0.16);
+  --dot-color: rgba(255, 248, 240, 0.16);
+  --tape-bg: rgba(244, 185, 66, 0.32);
+  --hard-shadow: #0F0C0B;
+  --nav-bg: rgba(31, 27, 26, 0.92);
 }
+
+.zeno-landing *,
+.zeno-landing *::before,
+.zeno-landing *::after {
+  box-sizing: border-box;
+}
+
+/* Dark Mode Polish for Every Tool, Chip, Badge, Toolbar & Control */
+.zeno-landing[data-theme="dark"] .btn-coral,
+.zeno-landing[data-theme="dark"] .btn,
+.zeno-landing[data-theme="dark"] .brand-mark,
+.zeno-landing[data-theme="dark"] .tutor-avatar,
+.zeno-landing[data-theme="dark"] .check-dot,
+.zeno-landing[data-theme="dark"] .beat-pill.active,
+.zeno-landing[data-theme="dark"] .wipe-chip {
+  border-color: rgba(255, 248, 240, 0.24);
+}
+
+.zeno-landing[data-theme="dark"] .cutout-tag {
+  background: #332F2D;
+  color: #FFF8F0;
+  border-color: #6E635D;
+}
+
+.zeno-landing[data-theme="dark"] .board-stage,
+.zeno-landing[data-theme="dark"] .scrub-board-wrap {
+  background-color: #24201E;
+  border-color: #6E635D;
+}
+
+.zeno-landing[data-theme="dark"] .board-mode-pill,
+.zeno-landing[data-theme="dark"] .scrub-board-bar {
+  color: #D8CEC4;
+}
+
+.zeno-landing[data-theme="dark"] .replay-btn,
+.zeno-landing[data-theme="dark"] .copy-mini,
+.zeno-landing[data-theme="dark"] .mini-chip-btn {
+  background: #332F2D;
+  color: #FFF8F0;
+  border-color: #6E635D;
+}
+
+.zeno-landing[data-theme="dark"] .replay-btn:hover,
+.zeno-landing[data-theme="dark"] .copy-mini:hover,
+.zeno-landing[data-theme="dark"] .mini-chip-btn:hover {
+  background: var(--coral);
+  color: #FFF8F0;
+  border-color: var(--coral);
+}
+
+.zeno-landing[data-theme="dark"] .kc-label {
+  color: #F4B942;
+}
+
+.zeno-landing[data-theme="dark"] .kc-card::after,
+.zeno-landing[data-theme="dark"] .scrub-kc::after {
+  background: linear-gradient(225deg, #292524 50%, var(--spark) 50%);
+}
+
+.zeno-landing[data-theme="dark"] .tutor-stage,
+.zeno-landing[data-theme="dark"] .scrub-tutor-card {
+  background: #24201E;
+  border-color: #6E635D;
+}
+
+.zeno-landing[data-theme="dark"] .tutor-user-pill,
+.zeno-landing[data-theme="dark"] .scrub-user-msg {
+  background: #3A2C27;
+  color: #FFF8F0;
+  border-color: #6E635D;
+}
+
+.zeno-landing[data-theme="dark"] .tutor-popover {
+  background: #332F2D;
+  color: #FFF8F0;
+  border-color: #6E635D;
+}
+
+.zeno-landing[data-theme="dark"] .hero-stamp {
+  background: #332B1E;
+  color: #FFF8F0;
+  border-color: #7A6C56;
+}
+
+.zeno-landing[data-theme="dark"] .a4-back-1 {
+  background: #3E3732;
+  border-color: #6E635D;
+}
+
+.zeno-landing[data-theme="dark"] .a4-back-2 {
+  background: #4C443E;
+  border-color: #7C7069;
+}
+
+.zeno-landing[data-theme="dark"] .a4-front,
+.zeno-landing[data-theme="dark"] .scrub-a4 {
+  border-color: #7C7069;
+}
+
+.zeno-landing[data-theme="dark"] .beat-pill {
+  background: #292524;
+  color: #C9BFB5;
+  border-color: #5C534E;
+}
+
+.zeno-landing[data-theme="dark"] .beat-pill:hover {
+  color: #FFF8F0;
+  border-color: #8C8078;
+}
+
+.zeno-landing[data-theme="dark"] .lang-btn.active {
+  background: #FFF8F0;
+  color: #1F1B1A;
+}
+
+.zeno-landing[data-theme="dark"] .icon-btn {
+  background: #332F2D;
+  color: #FFF8F0;
+  border-color: #6E635D;
+}
+
+.zeno-landing[data-theme="dark"] .icon-btn:hover {
+  background: #3E3835;
+  border-color: var(--coral);
+  color: var(--coral);
+}
+
+.zeno-landing[data-theme="dark"] .ribbon-coral {
+  border-color: #1F1B1A;
+}
+
+.zeno-landing[data-theme="dark"] .coral-footer {
+  border-top-color: #1F1B1A;
+}
+
+.zeno-landing[data-theme="dark"] .toast {
+  background: #FFF8F0;
+  color: #1F1B1A;
+  border-color: #292524;
+}
+
+.zeno-landing[data-theme="dark"] .modal-card {
+  border-color: #6E635D;
+}
+
+.zeno-landing[data-theme="dark"] .field-input {
+  background: #1F1B1A;
+  border-color: #5C534E;
+  color: #FFF8F0;
+}
+
+.zeno-landing[data-theme="dark"] .btn-paper {
+  background: #332F2D;
+  color: #FFF8F0;
+  border-color: #6E635D;
+}
+
+.zeno-landing[data-theme="dark"] .btn-paper:hover {
+  background: #3E3835;
+}
+
+/* Tactile Print Paper Grain Overlay (~3.2% opacity) */
+.zeno-landing .paper-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+
 .zeno-landing h1,
 .zeno-landing h2,
 .zeno-landing h3,
-.zeno-landing .section-head h2 {
-  font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+.zeno-landing .font-display {
+  font-family: 'Bricolage Grotesque', 'Inter', sans-serif;
+  letter-spacing: -0.04em;
+  margin: 0;
 }
-.zeno-landing .wb-paper,
-.zeno-landing .board-canvas-wrap,
-.zeno-landing #whiteboardCanvas {
-  background-color: #FFF8F0 !important;
-  color: #292524 !important;
+
+.zeno-landing p {
+  margin: 0;
 }
-.zeno-landing[data-theme="dark"] .wb-paper,
-.zeno-landing[data-theme="dark"] .board-canvas-wrap,
-.zeno-landing[data-theme="dark"] #whiteboardCanvas {
-  background-color: #FFF8F0 !important;
-  color: #292524 !important;
+
+.zeno-landing .font-hand {
+  font-family: 'Caveat', cursive;
 }
-.zeno-landing .brand-logo-light { display: block; }
-.zeno-landing .brand-logo-dark { display: none; }
-.zeno-landing[data-theme="dark"] .brand-logo-light { display: none; }
-.zeno-landing[data-theme="dark"] .brand-logo-dark { display: block; }
-.zeno-landing .footer-legal {
+
+.zeno-landing .font-math {
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.zeno-landing button,
+.zeno-landing a {
+  font-family: inherit;
+}
+
+.zeno-landing .container {
+  width: 100%;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Crisp Editorial Line-Wipe Overlay (Theme = Horizontal, Language = Vertical) */
+.zeno-landing .wipe-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 290;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.zeno-landing .wipe-overlay.active {
+  opacity: 1;
+}
+
+.zeno-landing .wipe-panel {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Theme wipe: left -> right with crisp 3px vertical Sunlit Coral leading edge */
+.zeno-landing .wipe-overlay.mode-theme .wipe-panel {
+  background: var(--wipe-bg, #1F1B1A);
+  border-right: 3px solid var(--coral);
+  box-shadow: 0 0 0 1px rgba(240, 100, 73, 0.2), 18px 0 38px rgba(240, 100, 73, 0.14);
+  transform: translate3d(-102%, 0, 0);
+}
+
+/* Language wipe: top -> bottom with crisp 3px horizontal Sunlit Coral leading edge */
+.zeno-landing .wipe-overlay.mode-lang .wipe-panel {
+  background: var(--wipe-bg, #FDEFE9);
+  border-bottom: 3px solid var(--coral);
+  box-shadow: 0 14px 34px rgba(240, 100, 73, 0.16);
+  transform: translate3d(0, -102%, 0);
+}
+
+.zeno-landing .wipe-chip {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.2rem, 3vw, 1.8rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--wipe-ink, #FFF8F0);
+  border: 2px solid var(--coral);
+  background: var(--coral);
+  padding: 8px 20px;
+  border-radius: 999px;
+  box-shadow: 4px 4px 0 #292524;
+  opacity: 0;
+  transform: scale(0.92);
+  transition: opacity 0.16s ease, transform 0.22s var(--snap);
+}
+
+.zeno-landing .wipe-overlay.show-chip .wipe-chip {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Snappy Curtain Intro (<= 0.8s) */
+.zeno-landing .curtain-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: var(--coral);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(0%);
+  transition: transform 0.52s cubic-bezier(0.76, 0, 0.24, 1);
+  pointer-events: all;
+}
+
+.zeno-landing .curtain-intro.done {
+  transform: translateY(-102%);
+  pointer-events: none;
+}
+
+.zeno-landing .curtain-z-path {
+  stroke-dasharray: 90;
+  stroke-dashoffset: 90;
+  animation: zenoDrawIntroZ 0.44s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+@keyframes zenoDrawIntroZ {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Top Scroll Progress Rule */
+.zeno-landing .progress-rail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 120;
+  pointer-events: none;
+}
+
+.zeno-landing .progress-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--coral);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+/* Custom Tactile Desktop Cursor Badge */
+.zeno-landing .zeno-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 250;
+  pointer-events: none;
+  transform: translate3d(-100px, -100px, 0);
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.zeno-landing .zeno-cursor-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--coral);
+  border: 1.5px solid #292524;
+  color: #FFF8F0;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  transition:
+    min-width 0.2s var(--snap),
+    height 0.2s var(--snap),
+    padding 0.2s var(--snap),
+    background-color 0.2s ease,
+    color 0.2s ease;
+  box-shadow: 2px 2px 0 rgba(41, 37, 36, 0.28);
+}
+
+.zeno-landing .zeno-cursor.labeled .zeno-cursor-inner {
+  min-width: 54px;
+  height: 26px;
+  padding: 0 11px;
+  background: #292524;
+  border-color: #292524;
+  color: #FFF8F0;
+}
+
+.zeno-landing[data-theme="dark"] .zeno-cursor.labeled .zeno-cursor-inner {
+  background: var(--coral);
+  border-color: #FFF8F0;
+  color: #FFF8F0;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .zeno-landing .zeno-cursor {
+    display: none !important;
+  }
+}
+
+/* Brand & Controls */
+.zeno-landing .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+  color: var(--ink);
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  font-size: 1.24rem;
+  letter-spacing: -0.04em;
+  flex-shrink: 0;
+}
+
+.zeno-landing .brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--coral);
+  border: 1.5px solid #292524;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s var(--snap);
+}
+
+.zeno-landing .brand:hover .brand-mark,
+.zeno-landing .corner-brand:hover .brand-mark {
+  transform: rotate(-8deg) scale(1.06);
+}
+
+.zeno-landing .lang-pill {
+  display: inline-flex;
+  background: var(--surface-soft);
+  border: 1.5px solid var(--ink-line);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.zeno-landing .lang-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.zeno-landing .lang-btn.active {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.zeno-landing .icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink-line);
+  background: var(--surface);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--hard-shadow);
+  transition: transform 0.18s var(--snap), box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.zeno-landing .icon-btn:hover {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--hard-shadow);
+}
+
+.zeno-landing .icon-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--hard-shadow);
+}
+
+/* Tactile Press Buttons */
+.zeno-landing .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  border: 1.5px solid #292524;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: -0.02em;
+  padding: 11px 20px;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 4px 4px 0 var(--hard-shadow);
+  transition: transform 0.18s var(--snap), box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.zeno-landing .btn:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--hard-shadow);
+}
+
+.zeno-landing .btn:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--hard-shadow);
+}
+
+.zeno-landing .btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.zeno-landing .btn-coral {
+  background: var(--coral);
+  color: #FFF8F0;
+}
+
+.zeno-landing .btn-coral:hover {
+  background: var(--coral-hover);
+}
+
+.zeno-landing .btn-paper {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--ink-line);
+}
+
+.zeno-landing .nav-text-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 0.96rem;
+  font-weight: 700;
+  padding: 7px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.zeno-landing .nav-text-btn:hover {
+  background: var(--surface-soft);
+  color: var(--coral);
+}
+
+.zeno-landing .btn-sm {
+  padding: 8px 16px;
+  font-size: 0.86rem;
+  box-shadow: 3px 3px 0 var(--hard-shadow);
+}
+
+.zeno-landing .btn-lg {
+  padding: 14px 26px;
+  font-size: 1.04rem;
+}
+
+/* === Editorial Corner Brand + Right-Edge Slide-Out Navigation (NO TOP BAR) === */
+.zeno-landing .corner-brand {
+  position: fixed;
+  top: 22px;
+  left: 26px;
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+  color: var(--ink);
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 1.08rem;
+  letter-spacing: -0.03em;
+  padding: 4px 2px;
+  transition: opacity 0.2s ease, transform 0.2s var(--spring);
+}
+
+.zeno-landing .corner-brand:hover {
+  opacity: 0.88;
+  transform: translateY(-1px);
+}
+
+.zeno-landing .edge-hover-zone {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 28px;
+  height: 100vh;
+  z-index: 95;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .zeno-landing .edge-hover-zone {
+    pointer-events: auto;
+  }
+}
+
+.zeno-landing .edge-menu-btn {
+  position: fixed;
+  top: 16px;
+  right: 22px;
+  z-index: 120;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s var(--spring);
+}
+
+.zeno-landing .edge-menu-btn:hover,
+.zeno-landing.side-nav-open .edge-menu-btn {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+.zeno-landing .edge-menu-btn .bar {
+  display: block;
+  width: 22px;
+  height: 2px;
+  border-radius: 99px;
+  background: currentColor;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, width 0.24s ease;
+  transform-origin: center;
+}
+
+.zeno-landing.side-nav-open .edge-menu-btn .bar:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.zeno-landing.side-nav-open .edge-menu-btn .bar:nth-child(2) {
+  opacity: 0;
+  width: 8px;
+}
+
+.zeno-landing.side-nav-open .edge-menu-btn .bar:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+.zeno-landing .side-nav {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  pointer-events: none;
+}
+
+.zeno-landing .side-nav-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(26, 22, 20, 0.28);
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  pointer-events: none;
+}
+
+.zeno-landing .side-nav.pinned .side-nav-backdrop {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.zeno-landing[data-theme="dark"] .side-nav-backdrop {
+  background: rgba(0, 0, 0, 0.48);
+}
+
+.zeno-landing .side-nav-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(332px, 88vw);
+  height: 100%;
+  background: var(--bg);
+  border-left: 1.5px solid var(--border);
+  box-shadow: -14px 0 38px rgba(41, 37, 36, 0.10);
+  padding: 26px 26px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transform: translateX(102%);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: auto;
+  overflow-y: auto;
+}
+
+.zeno-landing[data-theme="dark"] .side-nav-panel {
+  background: #1F1B1A;
+  border-left-color: #3A3431;
+  box-shadow: -16px 0 42px rgba(0, 0, 0, 0.42);
+}
+
+.zeno-landing .side-nav.open .side-nav-panel {
+  transform: translateX(0%);
+}
+
+.zeno-landing .side-nav-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 46px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.zeno-landing .side-nav-kicker {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.zeno-landing .side-nav-links {
+  display: flex;
+  flex-direction: column;
+  margin-top: 12px;
+}
+
+.zeno-landing .side-nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 2px;
+  border-bottom: 1px solid var(--border);
+  text-decoration: none;
+  color: var(--ink);
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.5rem;
+  letter-spacing: -0.025em;
+  transition: color 0.18s ease, transform 0.22s var(--spring);
+}
+
+.zeno-landing .side-nav-link:hover {
+  color: var(--coral);
+  transform: translateX(6px);
+}
+
+.zeno-landing .side-nav-link .arrow {
+  font-size: 1.1rem;
+  opacity: 0.45;
+  transition: opacity 0.18s ease, transform 0.2s var(--spring);
+}
+
+.zeno-landing .side-nav-link:hover .arrow {
+  opacity: 1;
+  transform: translateX(3px);
+}
+
+.zeno-landing .side-nav-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.zeno-landing .side-nav-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.zeno-landing .side-nav-auth-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.zeno-landing .side-nav-hint {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.02em;
+}
+
+/* Editorial Asymmetric Hero */
+.zeno-landing .hero {
+  position: relative;
+  min-height: 98svh;
+  padding-top: clamp(92px, 12vh, 130px);
+  padding-bottom: 42px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* Faint ruled patch ONLY behind the hero mascot corner */
+.zeno-landing .hero-notebook-lines {
+  position: absolute;
+  right: -2%;
+  bottom: 4%;
+  width: min(460px, 48vw);
+  height: 360px;
+  pointer-events: none;
+  background-image: linear-gradient(to bottom, transparent 31px, var(--border-strong) 32px);
+  background-size: 100% 32px;
+  opacity: 0.42;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 32%, transparent 74%);
+  mask-image: radial-gradient(ellipse at center, #000 32%, transparent 74%);
+}
+
+.zeno-landing .hero-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1.35fr 0.65fr;
+  gap: 32px;
+  align-items: end;
+}
+
+.zeno-landing .hero-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border: 1.5px solid var(--ink-line);
+  border-radius: 8px;
+  background: var(--spark-soft);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  transform: rotate(-1.5deg);
+  box-shadow: 3px 3px 0 var(--hard-shadow);
+  margin-bottom: 22px;
+  color: var(--ink);
+}
+
+.zeno-landing .hero-stamp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--coral);
+}
+
+.zeno-landing .hero-title {
+  font-size: clamp(2.9rem, 7.2vw, 6.1rem);
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 24px;
+}
+
+.zeno-landing .line-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding: 30px 46px 30px 44px;
+  margin: -30px -46px -30px -44px;
+}
+
+.zeno-landing.hero-settled .line-mask {
+  overflow: visible;
+}
+
+.zeno-landing .line-inner {
+  display: inline-block;
+  transform: translateY(112%);
+  transition: transform 0.72s var(--spring);
+  will-change: transform;
+}
+
+.zeno-landing.hero-ready .line-inner {
+  transform: translateY(0%);
+}
+
+.zeno-landing .circled-word {
+  position: relative;
+  display: inline-block;
+  color: var(--coral);
+  z-index: 1;
+}
+
+.zeno-landing .hand-oval-svg {
+  position: absolute;
+  left: -14%;
+  top: -24%;
+  width: 128%;
+  height: 150%;
+  z-index: -1;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.zeno-landing .hand-oval-path {
+  fill: none;
+  stroke: #F4B942;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.zeno-landing .hero-sub {
+  font-size: clamp(1.04rem, 1.65vw, 1.24rem);
+  color: var(--ink-muted);
+  max-width: 44ch;
+  line-height: 1.55;
+  margin-bottom: 30px;
+  font-weight: 500;
+}
+
+.zeno-landing .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  justify-content: flex-end;
-  width: 100%;
-  margin-top: 10px;
+  align-items: center;
+  gap: 14px;
 }
-.zeno-landing .footer-legal button {
-  background: none;
+
+/* Right Hero Column: Sticky Note + Hand Arrow + Velocity Mascot */
+.zeno-landing .hero-aside {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 360px;
+}
+
+.zeno-landing .hero-sticky-note {
+  position: relative;
+  align-self: flex-start;
+  background: var(--spark-soft);
+  border: 1.5px solid #292524;
+  color: #292524;
+  padding: 14px 18px 16px;
+  border-radius: 6px 18px 6px 14px;
+  box-shadow: 4px 4px 0 var(--hard-shadow);
+  transform: rotate(-4deg) translateY(20px);
+  opacity: 0;
+  max-width: 250px;
+  transition: transform 0.7s var(--snap) 0.45s, opacity 0.45s ease 0.45s;
+  margin-bottom: 28px;
+}
+
+.zeno-landing[data-theme="dark"] .hero-sticky-note {
+  color: #FFF8F0;
+  border-color: var(--ink-line);
+}
+
+.zeno-landing.hero-ready .hero-sticky-note {
+  transform: rotate(-4deg) translateY(0);
+  opacity: 1;
+}
+
+.zeno-landing .tape-strip {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%) rotate(2deg);
+  width: 66px;
+  height: 18px;
+  background: var(--tape-bg);
+  border: 1px solid rgba(41, 37, 36, 0.16);
+  border-radius: 2px;
+}
+
+.zeno-landing .hero-sticky-note p {
+  font-family: 'Caveat', cursive;
+  font-size: 1.38rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.zeno-landing .mascot-stage {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: center bottom;
+  will-change: transform;
+  transform: translateY(56px) scale(0.92);
+  opacity: 0;
+  transition: opacity 0.5s ease 0.35s, transform 0.7s var(--snap) 0.35s;
+}
+
+.zeno-landing.hero-ready .mascot-stage {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+.zeno-landing .mascot-velocity-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform-origin: center bottom;
+  will-change: transform;
+}
+
+.zeno-landing .pal-figure {
+  position: relative;
   border: none;
+  background: transparent;
   padding: 0;
-  color: var(--muted);
+  cursor: pointer;
+  width: clamp(168px, 19vw, 218px);
+  transform-origin: center bottom;
+  transition: transform 0.34s var(--snap);
+  animation: zenoGentlePalBob 4.6s ease-in-out infinite;
+}
+
+.zeno-landing .pal-figure:hover {
+  transform: translateY(-6px) rotate(-3deg);
+}
+
+@keyframes zenoGentlePalBob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+/* Handwritten Name + Curved Arrow Callout */
+.zeno-landing .pal-callout {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.zeno-landing .pal-callout-name {
+  font-family: 'Caveat', cursive;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--coral);
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(4px) rotate(-6deg);
+  transition: opacity 0.45s ease 0.68s, transform 0.5s var(--snap) 0.68s;
+}
+
+.zeno-landing.hero-ready .milo-callout .pal-callout-name {
+  opacity: 1;
+  transform: translateY(0) rotate(-6deg);
+}
+
+.zeno-landing .milo-callout {
+  left: -82px;
+  top: 12px;
+  gap: 2px;
+}
+
+.zeno-landing .milo-arrow-path {
+  fill: none;
+  stroke: var(--coral);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 120;
+  stroke-dashoffset: 120;
+  transition: stroke-dashoffset 0.72s var(--spring) 0.58s;
+}
+
+.zeno-landing.hero-ready .milo-arrow-path {
+  stroke-dashoffset: 0;
+}
+
+/* Sora peeking organically on top-right corner of the Probe-LEK cutout */
+.zeno-landing .sora-spot {
+  position: absolute;
+  right: 26px;
+  top: -98px;
+  display: inline-flex;
+  align-items: flex-end;
+  z-index: 8;
+  pointer-events: none;
+}
+
+.zeno-landing .sora-spot .pal-figure {
+  pointer-events: auto;
+  width: 122px;
+  animation-delay: -1.8s;
+}
+
+.zeno-landing .sora-spot .pal-figure:hover {
+  transform: translateY(-5px) rotate(4deg);
+}
+
+.zeno-landing .sora-callout {
+  position: relative;
+  margin-right: 4px;
+  margin-bottom: 52px;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.zeno-landing .sora-callout .pal-callout-name {
+  opacity: 0;
+  transform: translateY(6px) rotate(5deg);
+  transition: opacity 0.4s ease 0.25s, transform 0.45s var(--snap) 0.25s;
+}
+
+.zeno-landing .cutout-full.visible .sora-callout .pal-callout-name {
+  opacity: 1;
+  transform: translateY(0) rotate(5deg);
+}
+
+.zeno-landing .sora-arrow-path {
+  fill: none;
+  stroke: var(--coral);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 120;
+  stroke-dashoffset: 120;
+  transition: stroke-dashoffset 0.7s var(--spring) 0.18s;
+}
+
+.zeno-landing .cutout-full.visible .sora-arrow-path {
+  stroke-dashoffset: 0;
+}
+
+.zeno-landing .cutout-full {
+  margin-top: 72px;
+}
+
+.zeno-landing .mascot-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.08s ease;
+}
+
+.zeno-landing .mascot-blink .mascot-eye,
+.zeno-landing .mascot-blink .pupil,
+.zeno-landing .mascot-blink .shine {
+  transform: scaleY(0.12);
+}
+
+.zeno-landing .pupil,
+.zeno-landing .shine {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.08s ease;
+}
+
+@keyframes zenoMascotNod {
+  0%, 100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  35% {
+    transform: rotate(-6deg) translateY(-6px);
+  }
+  70% {
+    transform: rotate(3deg) translateY(-2px);
+  }
+}
+
+.zeno-landing .mascot-nodding {
+  animation: zenoMascotNod 0.45s var(--snap);
+}
+
+/* Crossed Tilted Velocity-Reactive Ticker Ribbons */
+.zeno-landing .crossed-ribbons {
+  position: relative;
+  padding: 46px 0;
+  overflow: hidden;
+  z-index: 6;
+}
+
+.zeno-landing .ribbon {
+  width: 112%;
+  margin-left: -6%;
+  padding: 13px 0;
+  border-top: 1.5px solid #292524;
+  border-bottom: 1.5px solid #292524;
+  overflow: hidden;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.zeno-landing .ribbon-coral {
+  background: var(--coral);
+  color: #FFF8F0;
+  transform: rotate(-2.2deg);
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 6px 0 rgba(41, 37, 36, 0.14);
+}
+
+.zeno-landing .ribbon-dark {
+  background: #292524;
+  color: #FFF8F0;
+  transform: rotate(1.8deg);
+  margin-top: -22px;
+  position: relative;
+  z-index: 1;
+}
+
+.zeno-landing[data-theme="dark"] .ribbon-dark {
+  background: #332F2D;
+  border-color: #5C534E;
+}
+
+.zeno-landing .ribbon-track {
+  display: flex;
+  width: max-content;
+  gap: 28px;
+  will-change: transform;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  font-size: 1.08rem;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.zeno-landing .ribbon-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.zeno-landing .ribbon-star {
+  color: var(--spark);
+  font-size: 1.15rem;
+}
+
+/* CENTERPIECE: Sticky Scroll-Scrubbed "How Zeno Actually Teaches" Stage */
+.zeno-landing .story-section {
+  position: relative;
+  height: 500vh;
+}
+
+.zeno-landing .story-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 80px 0 28px;
+  overflow: hidden;
+}
+
+.zeno-landing .story-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+.zeno-landing .story-title {
+  font-size: clamp(1.9rem, 3.8vw, 3rem);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.zeno-landing .story-steps-nav {
+  display: inline-flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.zeno-landing .beat-pill {
+  border: 1.5px solid var(--ink-line);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 800;
+  padding: 6px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s var(--snap);
+}
+
+.zeno-landing .beat-pill.active {
+  background: var(--coral);
+  border-color: #292524;
+  color: #FFF8F0;
+  box-shadow: 3px 3px 0 var(--hard-shadow);
+  transform: translate(-1px, -1px);
+}
+
+.zeno-landing .story-desk {
+  position: relative;
+  width: 100%;
+  height: clamp(360px, 56vh, 480px);
+  max-height: calc(100svh - 175px);
+  background: var(--surface);
+  border: 1.5px solid var(--ink-line);
+  border-radius: 26px;
+  box-shadow: 8px 8px 0 var(--hard-shadow);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 0.42fr 0.58fr;
+}
+
+.zeno-landing .story-meta {
+  padding: 32px;
+  border-right: 1.5px dashed var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--surface-soft);
+  position: relative;
+}
+
+.zeno-landing .story-copy-slot {
+  position: relative;
+  min-height: 190px;
+}
+
+.zeno-landing .beat-copy {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.35s ease, transform 0.42s var(--spring);
+  pointer-events: none;
+}
+
+.zeno-landing .beat-copy.active {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.zeno-landing .beat-num {
+  font-family: 'Caveat', cursive;
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--coral);
+  margin-bottom: 4px;
+}
+
+.zeno-landing .beat-copy h3 {
+  font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+  line-height: 1.04;
+  margin-bottom: 12px;
+}
+
+.zeno-landing .beat-copy p {
+  font-size: 0.96rem;
+  color: var(--ink-muted);
+  line-height: 1.55;
+  max-width: 30ch;
+}
+
+.zeno-landing .story-progress-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.zeno-landing .story-meter-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.zeno-landing .story-meter-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1.5px solid var(--ink-line);
+  overflow: hidden;
+}
+
+.zeno-landing .story-meter-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--coral);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+.zeno-landing .story-visual {
+  position: relative;
+  background-color: var(--bg);
+  overflow: hidden;
+}
+
+.zeno-landing .stage-panel {
+  position: absolute;
+  inset: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  will-change: transform, opacity;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.zeno-landing .stage-panel.active {
+  pointer-events: auto;
+}
+
+/* Stage Beat 1: Tutor Sheet */
+.zeno-landing .scrub-tutor-card {
+  width: 100%;
+  max-width: 470px;
+  background: var(--surface);
+  border: 1.5px solid var(--ink-line);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 5px 5px 0 var(--hard-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.zeno-landing .scrub-user-msg {
+  align-self: flex-end;
+  background: var(--coral-soft);
+  border: 1.5px solid var(--ink-line);
+  border-radius: 16px 16px 4px 16px;
+  padding: 8px 14px;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.zeno-landing .scrub-bot-msg {
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.zeno-landing .scrub-circle-term {
+  display: inline-block;
+  font-weight: 800;
+  position: relative;
+  padding: 0 3px;
+  color: var(--coral);
+  border: none;
+  background: transparent;
   cursor: pointer;
   font: inherit;
+  border-bottom: 2.5px solid var(--coral);
+  transition: background-color 0.16s ease;
+}
+
+.zeno-landing .scrub-circle-term:hover {
+  background: var(--coral-tint);
+}
+
+.zeno-landing .scrub-kc {
+  position: relative;
+  background: var(--spark-soft);
+  border: 1.5px solid #292524;
+  color: #292524;
+  border-radius: 12px;
+  padding: 12px 16px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.zeno-landing[data-theme="dark"] .scrub-kc {
+  color: #FFF8F0;
+  border-color: var(--ink-line);
+}
+
+.zeno-landing .scrub-kc::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 20px;
+  height: 20px;
+  background: linear-gradient(225deg, var(--surface) 50%, var(--coral) 50%);
+}
+
+/* Stage Beat 2: Scroll-Scrubbed Whiteboard */
+.zeno-landing .scrub-board-wrap {
+  width: 100%;
+  max-width: 500px;
+  background-color: var(--surface);
+  background-image: radial-gradient(var(--dot-color) 1.25px, transparent 1.25px);
+  background-size: 18px 18px;
+  border: 1.5px solid var(--ink-line);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 5px 5px 0 var(--hard-shadow);
+}
+
+.zeno-landing .scrub-board-bar {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 6px;
+}
+
+/* Stage Beat 3: Real A4 Probe-LEK + Ink Thud Stamp */
+.zeno-landing .scrub-a4 {
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 210 / 236;
+  background-color: var(--paper-bg);
+  background-image:
+    linear-gradient(to right, var(--paper-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--paper-grid) 1px, transparent 1px);
+  background-size: 18px 18px;
+  border: 1.5px solid #292524;
+  border-radius: 6px;
+  box-shadow: 7px 7px 0 var(--hard-shadow);
+  position: relative;
+  padding: 18px 18px 16px 48px;
+  color: #292524;
+}
+
+.zeno-landing .scrub-a4::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 38px;
+  width: 1.5px;
+  background: rgba(201, 68, 51, 0.7);
+}
+
+.zeno-landing .scrub-ticks {
+  position: absolute;
+  left: 7px;
+  top: 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  font-family: 'Caveat', cursive;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--red-ink);
+}
+
+.zeno-landing .scrub-tick {
+  opacity: 0;
+  transform: translateX(-12px) rotate(-10deg);
+  transition: opacity 0.25s ease, transform 0.28s var(--snap);
+}
+
+.zeno-landing .scrub-tick.in {
+  opacity: 1;
+  transform: translateX(0) rotate(-3deg);
+}
+
+.zeno-landing .scrub-stamp {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  border: 3px solid var(--red-ink);
+  color: var(--red-ink);
+  border-radius: 10px;
+  padding: 6px 14px;
+  text-align: center;
+  background: rgba(255, 253, 247, 0.96);
+  transform-origin: center;
+  transform: scale(2.4) rotate(-20deg);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* Section Headings with Scroll-Drawn Hand Underlines */
+.zeno-landing .section {
+  padding: 118px 0;
+}
+
+.zeno-landing .section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 42px;
+  max-width: 720px;
+}
+
+.zeno-landing .eyebrow {
+  font-family: 'Caveat', cursive;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--coral);
+  line-height: 1;
+}
+
+.zeno-landing .section-title {
+  font-size: clamp(2.1rem, 4.4vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.02;
+}
+
+.zeno-landing .scroll-underline-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.zeno-landing .scroll-underline-svg {
+  position: absolute;
+  left: 0;
+  bottom: -8px;
+  width: 100%;
+  height: 14px;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.zeno-landing .scroll-draw-path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Asymmetric Editorial Feature Cutouts */
+.zeno-landing .editorial-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.zeno-landing .cutout {
+  border: 1.5px solid var(--ink-line);
+  border-radius: 24px;
+  padding: 28px;
+  box-shadow: 6px 6px 0 var(--hard-shadow);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 22px;
+  transition: transform 0.28s var(--snap), box-shadow 0.28s ease;
+}
+
+.zeno-landing .cutout:hover {
+  transform: translate(-2px, -3px);
+  box-shadow: 9px 9px 0 var(--hard-shadow);
+}
+
+.zeno-landing .cutout-wide {
+  grid-column: span 7;
+  background: var(--coral-soft);
+}
+
+.zeno-landing .cutout-tall {
+  grid-column: span 5;
+  background: var(--spark-soft);
+}
+
+.zeno-landing .cutout-full {
+  grid-column: span 12;
+  background: var(--sage-soft);
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  align-items: center;
+  gap: 32px;
+}
+
+.zeno-landing .cutout-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 4px 11px;
+  border: 1.5px solid var(--ink-line);
+  border-radius: 999px;
+  background: var(--surface);
+  width: fit-content;
+  margin-bottom: 12px;
+}
+
+.zeno-landing .cutout h3 {
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-weight: 800;
+  line-height: 1.06;
+  margin-bottom: 8px;
+}
+
+.zeno-landing .cutout p {
+  color: var(--ink-muted);
+  font-size: 0.96rem;
+  line-height: 1.55;
+}
+
+/* Card 1: Tutor Stage */
+.zeno-landing .tutor-stage {
+  background: var(--surface);
+  border: 1.5px solid var(--ink-line);
+  border-radius: 18px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.zeno-landing .tutor-user-pill {
+  align-self: flex-end;
+  background: var(--surface-soft);
+  border: 1.5px solid var(--ink-line);
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 7px 13px;
+  border-radius: 16px 16px 4px 16px;
+}
+
+.zeno-landing .tutor-bot-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.zeno-landing .tutor-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--coral);
+  border: 1.5px solid #292524;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.zeno-landing .tutor-term {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 0 2px;
+  border-bottom: 2.5px solid var(--coral);
+}
+
+.zeno-landing .tutor-term:hover,
+.zeno-landing .tutor-term.active {
+  background: var(--coral-tint);
+}
+
+.zeno-landing .tutor-term-sage {
+  border-bottom-color: var(--sage);
+}
+
+.zeno-landing .tutor-term-sage:hover,
+.zeno-landing .tutor-term-sage.active {
+  background: var(--sage-tint);
+}
+
+.zeno-landing .tutor-popover {
+  display: none;
+  background: var(--surface-soft);
+  border: 1.5px solid var(--ink-line);
+  border-radius: 12px;
+  padding: 11px 13px;
+  font-size: 0.82rem;
+}
+
+.zeno-landing .tutor-popover.open {
+  display: block;
+  animation: zenoPopUp 0.24s var(--snap);
+}
+
+@keyframes zenoPopUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.zeno-landing .tutor-popover-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.zeno-landing .mini-chip-btn {
+  border: 1.5px solid var(--ink-line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--hard-shadow);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.zeno-landing .mini-chip-btn:hover {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--hard-shadow);
+}
+
+.zeno-landing .kc-card {
+  position: relative;
+  background: var(--spark-soft);
+  border: 1.5px solid #292524;
+  color: #292524;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.zeno-landing[data-theme="dark"] .kc-card {
+  color: #FFF8F0;
+  border-color: var(--ink-line);
+}
+
+.zeno-landing .kc-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 16px;
+  height: 16px;
+  background: linear-gradient(225deg, var(--surface) 50%, var(--coral) 50%);
+}
+
+.zeno-landing .kc-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--coral);
+}
+
+.zeno-landing .kc-eq {
+  font-family: Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.zeno-landing .copy-mini {
+  border: 1.5px solid var(--ink-line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  margin-right: 14px;
+}
+
+/* Card 2: Whiteboard Sketch Pad */
+.zeno-landing .board-stage {
+  background-color: var(--surface);
+  background-image: radial-gradient(var(--dot-color) 1.25px, transparent 1.25px);
+  background-size: 18px 18px;
+  border: 1.5px solid var(--ink-line);
+  border-radius: 18px;
+  padding: 14px;
+}
+
+.zeno-landing .board-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.zeno-landing .board-mode-pill {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.zeno-landing .replay-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1.5px solid var(--ink-line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--hard-shadow);
+}
+
+.zeno-landing .replay-icon {
+  transition: transform 0.52s var(--spring);
+}
+
+.zeno-landing .replay-btn.spinning .replay-icon {
+  transform: rotate(-360deg);
+}
+
+.zeno-landing .draw-stroke {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Card 3: Full-Width Probe-LEK Cutout */
+.zeno-landing .paper-fan {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 290px;
+  padding: 12px;
+}
+
+.zeno-landing .a4-back-1 {
+  position: absolute;
+  width: 245px;
+  aspect-ratio: 210 / 230;
+  background: #ECE2D2;
+  border: 1.5px solid #292524;
+  border-radius: 6px;
+  transform: rotate(-9deg) translate(-28px, 10px);
+  transition: transform 0.45s var(--snap);
+}
+
+.zeno-landing .a4-back-2 {
+  position: absolute;
+  width: 250px;
+  aspect-ratio: 210 / 232;
+  background: #F4ECE0;
+  border: 1.5px solid #292524;
+  border-radius: 6px;
+  transform: rotate(-4.5deg) translate(-12px, 5px);
+  transition: transform 0.42s var(--snap);
+}
+
+.zeno-landing .a4-front {
+  position: relative;
+  width: 264px;
+  aspect-ratio: 210 / 235;
+  background-color: var(--paper-bg);
+  background-image:
+    linear-gradient(to right, var(--paper-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--paper-grid) 1px, transparent 1px);
+  background-size: 16px 16px;
+  border: 1.5px solid #292524;
+  border-radius: 6px;
+  box-shadow: 6px 6px 0 var(--hard-shadow);
+  padding: 16px 16px 14px 44px;
+  color: #292524;
+  transition: transform 0.42s var(--snap);
+}
+
+.zeno-landing .cutout-full:hover .a4-back-1 {
+  transform: rotate(-15deg) translate(-46px, 14px);
+}
+
+.zeno-landing .cutout-full:hover .a4-back-2 {
+  transform: rotate(-8deg) translate(-22px, 8px);
+}
+
+.zeno-landing .cutout-full:hover .a4-front {
+  transform: rotate(3deg) translate(10px, -6px);
+}
+
+.zeno-landing .a4-front::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 34px;
+  width: 1.5px;
+  background: rgba(201, 68, 51, 0.72);
+}
+
+.zeno-landing .a4-margin-notes {
+  position: absolute;
+  left: 6px;
+  top: 52px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  font-family: 'Caveat', cursive;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--red-ink);
+}
+
+.zeno-landing .a4-head {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1.5px solid #292524;
+  padding-bottom: 5px;
+  margin-bottom: 10px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.zeno-landing .a4-q {
+  font-size: 0.74rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.zeno-landing .a4-ans {
+  font-family: 'Caveat', cursive;
+  font-size: 1.02rem;
+  color: #26517D;
+  line-height: 1.2;
+  margin-bottom: 10px;
+}
+
+.zeno-landing .a4-stamp {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  border: 2.5px solid var(--red-ink);
+  color: var(--red-ink);
+  border-radius: 9px;
+  padding: 4px 10px;
+  transform: rotate(-8deg);
+  text-align: center;
+  background: rgba(255, 253, 247, 0.95);
+  transition: transform 0.36s var(--snap);
+}
+
+.zeno-landing .cutout-full:hover .a4-stamp {
+  transform: rotate(-2deg) scale(1.12);
+}
+
+.zeno-landing .stamp-big {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  font-size: 1.38rem;
+  line-height: 1;
+}
+
+.zeno-landing .stamp-sub {
+  font-size: 0.6rem;
+  font-weight: 800;
+}
+
+.zeno-landing .probe-bullets {
+  list-style: none;
+  padding: 0;
+  margin: 18px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.zeno-landing .probe-bullets li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.zeno-landing .check-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--sage);
+  color: #FFF8F0;
+  border: 1.5px solid #292524;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  flex-shrink: 0;
+}
+
+/* Hairline Editorial Value Strip */
+.zeno-landing .value-strip {
+  border-top: 1.5px solid var(--ink-line);
+  border-bottom: 1.5px solid var(--ink-line);
+  background: var(--surface);
+  padding: 48px 0;
+}
+
+.zeno-landing .value-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.zeno-landing .value-item {
+  border-left: 3px solid var(--coral);
+  padding-left: 16px;
+}
+
+.zeno-landing .value-item:nth-child(2) {
+  border-left-color: var(--sage);
+}
+
+.zeno-landing .value-item:nth-child(3) {
+  border-left-color: var(--spark);
+}
+
+.zeno-landing .value-item:nth-child(4) {
+  border-left-color: var(--ink);
+}
+
+.zeno-landing .value-big {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: clamp(1.7rem, 2.8vw, 2.3rem);
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.zeno-landing .value-sub {
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+}
+
+/* Calm Single-Column Q&A */
+.zeno-landing .faq-wrap {
+  max-width: 760px;
+}
+
+.zeno-landing .faq-list {
+  border-top: 1.5px solid var(--border-strong);
+  margin-top: 28px;
+}
+
+.zeno-landing .faq-item {
+  border-bottom: 1.5px solid var(--border-strong);
+}
+
+.zeno-landing .faq-trigger {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  padding: 24px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  text-align: left;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: clamp(1.08rem, 1.8vw, 1.28rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.zeno-landing .faq-trigger:hover {
+  color: var(--coral);
+}
+
+.zeno-landing .faq-plus {
+  width: 30px;
+  height: 30px;
+  color: var(--coral);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.3s var(--snap);
+}
+
+.zeno-landing .faq-item.open .faq-plus {
+  transform: rotate(45deg);
+}
+
+.zeno-landing .faq-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.34s var(--spring);
+}
+
+.zeno-landing .faq-item.open .faq-body {
+  grid-template-rows: 1fr;
+}
+
+.zeno-landing .faq-inner {
+  overflow: hidden;
+}
+
+.zeno-landing .faq-answer {
+  padding: 0 36px 24px 0;
+  color: var(--ink-muted);
+  font-size: 0.98rem;
+  line-height: 1.62;
+  max-width: 62ch;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.25s ease 0.04s, transform 0.28s var(--spring) 0.04s;
+}
+
+.zeno-landing .faq-item.open .faq-answer {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Full-Bleed Sunlit Coral Giant Wordmark Footer */
+.zeno-landing .coral-footer {
+  background: var(--coral);
+  color: #FFF8F0;
+  border-top: 1.5px solid #292524;
+  padding-top: 68px;
+  position: relative;
+  overflow: hidden;
+}
+
+.zeno-landing .footer-top {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  position: relative;
+  z-index: 3;
+}
+
+.zeno-landing .footer-desc {
+  font-size: 0.96rem;
+  color: rgba(255, 248, 240, 0.92);
+  max-width: 32ch;
+  margin-top: 12px;
+  line-height: 1.5;
+}
+
+.zeno-landing .footer-col h5 {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255, 248, 240, 0.78);
+  margin: 0 0 12px;
+}
+
+.zeno-landing .footer-col ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.zeno-landing .footer-col a,
+.zeno-landing .footer-col button {
+  background: none;
+  border: none;
+  color: #FFF8F0;
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.2s var(--snap);
+  display: inline-block;
+}
+
+.zeno-landing .footer-col a:hover,
+.zeno-landing .footer-col button:hover {
+  transform: translateX(4px);
+}
+
+.zeno-landing .footer-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 44px;
+  padding-top: 18px;
+  border-top: 1.5px solid rgba(255, 248, 240, 0.28);
+  font-size: 0.84rem;
+  position: relative;
+  z-index: 3;
+}
+
+.zeno-landing .footer-legal-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.zeno-landing .footer-legal-links button {
+  background: none;
+  border: none;
+  color: rgba(255, 248, 240, 0.92);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.zeno-landing .footer-legal button:hover { color: var(--ink); }
+
+.zeno-landing .footer-legal-links button:hover {
+  color: #FFFFFF;
+}
+
+.zeno-landing .footer-wordmark-stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding-top: 28px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.zeno-landing .footer-letters {
+  display: inline-flex;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  font-size: clamp(6.8rem, 27vw, 24rem);
+  letter-spacing: -0.055em;
+  line-height: 0.76;
+  color: #FFF8F0;
+  user-select: none;
+}
+
+.zeno-landing .fw-letter {
+  display: inline-block;
+  transform-origin: center bottom;
+  will-change: transform;
+  transform: translate3d(0, 48%, 0) scaleY(0.8);
+}
+
+.zeno-landing .footer-mascot {
+  position: absolute;
+  bottom: -8px;
+  right: clamp(18px, 12vw, 148px);
+  width: clamp(104px, 14vw, 185px);
+  z-index: 4;
+  pointer-events: none;
+  transform: translate3d(0, 82px, 0) rotate(8deg);
+  will-change: transform;
+}
+
+/* Tabbed Auth Modal */
+.zeno-landing .modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  background: rgba(25, 21, 20, 0.56);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.zeno-landing .modal-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.zeno-landing .modal-card {
+  width: 100%;
+  max-width: 430px;
+  background: var(--bg);
+  border: 1.5px solid var(--ink-line);
+  border-radius: 24px;
+  padding: 26px;
+  box-shadow: 8px 8px 0 var(--hard-shadow);
+  position: relative;
+  transform: translateY(14px) scale(0.96);
+  transition: transform 0.28s var(--snap);
+}
+
+.zeno-landing .modal-backdrop.open .modal-card {
+  transform: translateY(0) scale(1);
+}
+
+.zeno-landing .modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+
+.zeno-landing .modal-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--surface-soft);
+  border: 1.5px solid var(--ink-line);
+  border-radius: 999px;
+  padding: 3px;
+  margin: 16px 0 18px;
+}
+
+.zeno-landing .modal-tab {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-weight: 800;
+  font-size: 0.84rem;
+  padding: 7px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.zeno-landing .modal-tab.active {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.zeno-landing .field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 13px;
+}
+
+.zeno-landing .field-group label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.zeno-landing .field-input {
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1.5px solid var(--ink-line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.94rem;
+  outline: none;
+}
+
+.zeno-landing .field-input:focus {
+  border-color: var(--coral);
+}
+
+.zeno-landing .modal-feedback {
+  display: none;
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--sage);
+  background: var(--sage-soft);
+  color: var(--sage);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.zeno-landing .modal-feedback.error {
+  border-color: var(--red-ink);
+  background: var(--coral-soft);
+  color: var(--red-ink);
+}
+
+.zeno-landing[data-theme="dark"] .modal-feedback {
+  color: #7FD1BD;
+}
+
+.zeno-landing[data-theme="dark"] .modal-feedback.error {
+  color: #FF9482;
+}
+
+.zeno-landing .modal-feedback.show {
+  display: block;
+}
+
+.zeno-landing .btn-google {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 11px 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.16s var(--spring), background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.zeno-landing .btn-google:hover {
+  background: var(--surface-soft);
+  border-color: var(--ink);
+  transform: translateY(-1px);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.zeno-landing .btn-google:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.zeno-landing[data-theme="dark"] .btn-google {
+  background: #2C2725;
+  border-color: #4A433F;
+  color: #FFF8F0;
+}
+
+.zeno-landing[data-theme="dark"] .btn-google:hover {
+  background: #36302D;
+  border-color: #EAE2D8;
+  box-shadow: 0 3px 0 #141110;
+}
+
+.zeno-landing .auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.zeno-landing .auth-divider::before,
+.zeno-landing .auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* Toast */
+.zeno-landing .toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: #292524;
+  color: #FFF8F0;
+  border: 1.5px solid #FFF8F0;
+  padding: 9px 17px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 260;
+  transition: opacity 0.2s ease, transform 0.26s var(--snap);
+  white-space: nowrap;
+  max-width: calc(100vw - 32px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zeno-landing .toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.zeno-landing .reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.68s var(--spring);
+}
+
+.zeno-landing .reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Responsive */
+@media (max-width: 980px) {
+  .zeno-landing .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .zeno-landing .hero-aside {
+    min-height: auto;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-top: 12px;
+  }
+
+  .zeno-landing .story-desk {
+    grid-template-columns: 1fr;
+    height: auto;
+    min-height: 500px;
+    max-height: calc(100svh - 150px);
+  }
+
+  .zeno-landing .story-meta {
+    border-right: none;
+    border-bottom: 1.5px dashed var(--border-strong);
+    padding: 20px;
+  }
+
+  .zeno-landing .story-copy-slot {
+    min-height: 118px;
+  }
+
+  .zeno-landing .story-visual {
+    min-height: 300px;
+  }
+
+  .zeno-landing .cutout-wide,
+  .zeno-landing .cutout-tall,
+  .zeno-landing .cutout-full {
+    grid-column: span 12;
+  }
+
+  .zeno-landing .cutout-full {
+    grid-template-columns: 1fr;
+  }
+
+  .zeno-landing .value-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .zeno-landing .footer-top {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .zeno-landing .corner-brand {
+    top: 18px;
+    left: 18px;
+    font-size: 1rem;
+  }
+
+  .zeno-landing .edge-menu-btn {
+    top: 12px;
+    right: 14px;
+  }
+
+  .zeno-landing .side-nav-hint {
+    display: none;
+  }
+
+  .zeno-landing .hero {
+    padding-top: 94px;
+  }
+
+  .zeno-landing .hero-aside {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .zeno-landing .hero-sticky-note {
+    align-self: center;
+  }
+
+  .zeno-landing .pal-figure {
+    width: 154px;
+  }
+
+  .zeno-landing .milo-callout {
+    left: -66px;
+    top: 8px;
+  }
+
+  .zeno-landing .sora-spot {
+    top: -82px;
+    right: 14px;
+  }
+
+  .zeno-landing .sora-spot .pal-figure {
+    width: 96px;
+  }
+
+  .zeno-landing .sora-callout {
+    margin-bottom: 38px;
+  }
+
+  .zeno-landing .cutout-full {
+    margin-top: 64px;
+  }
+
+  .zeno-landing .section {
+    padding: 82px 0;
+  }
+
+  .zeno-landing .story-section {
+    height: 360vh;
+  }
+
+  .zeno-landing .footer-top {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .zeno-landing .footer-mascot {
+    width: 90px;
+    right: 12px;
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .zeno-landing .wipe-overlay {
+    display: none !important;
+  }
+
+  .zeno-landing .curtain-intro {
+    display: none !important;
+  }
+
+  .zeno-landing .zeno-cursor {
+    display: none !important;
+  }
+
+  .zeno-landing .line-inner,
+  .zeno-landing .hero-sticky-note,
+  .zeno-landing .mascot-stage,
+  .zeno-landing .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .zeno-landing .pal-figure {
+    animation: none !important;
+  }
+
+  .zeno-landing .hand-oval-path {
+    stroke-dashoffset: 0 !important;
+    stroke-dasharray: none !important;
+  }
+
+  .zeno-landing .fw-letter {
+    transform: translateY(0) scaleY(1) !important;
+  }
+
+  .zeno-landing .footer-mascot {
+    transform: translateY(0) rotate(0deg) !important;
+  }
+}
+
+/* Print: Keep Probe-LEK A4 Sheet Clean White */
+@media print {
+  .zeno-landing {
+    background: #FFFFFF !important;
+    color: #292524 !important;
+  }
+
+  .zeno-landing .paper-grain,
+  .zeno-landing .curtain-intro,
+  .zeno-landing .wipe-overlay,
+  .zeno-landing .progress-rail,
+  .zeno-landing .zeno-cursor,
+  .zeno-landing .edge-hover-zone,
+  .zeno-landing .edge-menu-btn,
+  .zeno-landing .side-nav,
+  .zeno-landing .toast,
+  .zeno-landing .modal-backdrop {
+    display: none !important;
+  }
+
+  .zeno-landing .a4-front,
+  .zeno-landing .scrub-a4 {
+    background-color: #FFFFFF !important;
+    color: #292524 !important;
+    box-shadow: none !important;
+    border-color: #292524 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
