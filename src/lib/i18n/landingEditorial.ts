@@ -106,6 +106,26 @@ export interface EditorialCopy {
   ribbonCoral: string[];
   ribbonDark: string[];
   faqs: Array<[string, string]>;
+  navPlans: string;
+  plansEyebrow: string;
+  plansPre: string;
+  plansHighlight: string;
+  plansDesc: string;
+  priceComingSoon: string;
+  plansPreviewLabel: string;
+  plansTryBtn: string;
+  plansNote: string;
+  tiers: Array<{
+    id: 'desk' | 'focus' | 'scholar' | 'class';
+    name: string;
+    badge: string;
+    accent: 'paper' | 'coral' | 'spark' | 'sage';
+    desc: string;
+    bullets: string[];
+    previewTitle: string;
+    previewSummary: string;
+    previewChips: string[];
+  }>;
 }
 
 export const EDITORIAL_I18N: Record<EditorialLang, EditorialCopy> = {
@@ -260,6 +280,82 @@ export const EDITORIAL_I18N: Record<EditorialLang, EditorialCopy> = {
         'Tap EN / DE in the side menu or footer to switch the entire page instantly, with no streaks or leaderboard clutter.',
       ],
     ],
+    navPlans: 'Plans',
+    plansEyebrow: 'Plans preview',
+    plansPre: 'Simple',
+    plansHighlight: 'tiers.',
+    plansDesc:
+      'A quiet look at how Zeno scales from a free study desk to school-safe classrooms. No checkout yet.',
+    priceComingSoon: 'Price coming soon',
+    plansPreviewLabel: 'Live tier preview',
+    plansTryBtn: 'Try in Zeno',
+    plansNote: 'All tiers are shown as a preview. Prices will appear here when billing launches.',
+    tiers: [
+      {
+        id: 'desk',
+        name: 'Desk',
+        badge: 'Free starter',
+        accent: 'paper',
+        desc: 'Custom subject folders, local Notes & PDFs, basic AI chat, Calendar, Tests & Whiteboard.',
+        bullets: [
+          'Unlimited custom subject folders',
+          'Local notes, PDFs & live Whiteboard',
+          'Basic AI tutor & exam calendar',
+        ],
+        previewTitle: 'Desk: your free everyday study table',
+        previewSummary:
+          'Start immediately with local-first privacy, custom folders for every subject, open Tutor notes, and stroke-by-stroke Whiteboard sketches.',
+        previewChips: ['Local Notes & PDFs', 'Basic AI Tutor', 'Live Whiteboard', 'Exam Calendar'],
+      },
+      {
+        id: 'focus',
+        name: 'Focus',
+        badge: 'Most popular',
+        accent: 'coral',
+        desc: 'Unlimited uploads & silent AI database, Encyclopedia PDF page citations, A4 Spickzettel Studio, Grade & credit predictions.',
+        bullets: [
+          'Unlimited uploads & silent AI index',
+          'Encyclopedia PDF #page=N citations',
+          'A4 Spickzettel Studio & grade tracker',
+        ],
+        previewTitle: 'Focus: built for every weekly test',
+        previewSummary:
+          'Every uploaded worksheet and encyclopedia volume indexes silently so Zeno cites exact pages, builds printable A4 Spickzettel sheets, and tracks weighted grades.',
+        previewChips: ['Unlimited Uploads', 'Encyclopedia #page=N', 'A4 Spickzettel Studio', 'Weighted Grade Forecast'],
+      },
+      {
+        id: 'scholar',
+        name: 'Scholar',
+        badge: 'Exam prep',
+        accent: 'spark',
+        desc: 'Probe-LEK exam predictor & rubric grading, Teacher DNA patterns, unlimited multi-topic Whiteboard boards, priority tutor speed.',
+        bullets: [
+          'A4 Probe-LEK predictor & rubric grading',
+          'Teacher DNA style calibration',
+          'Multi-topic boards & priority tutor speed',
+        ],
+        previewTitle: 'Scholar: full exam calibration & A4 Probe-LEK',
+        previewSummary:
+          'Train on teacher-calibrated Probe-LEK sheets with red-ink Korrekturrand ticks, BE point stamps, unlimited Whiteboard boards, and faster AI responses.',
+        previewChips: ['Probe-LEK Predictor', 'Teacher DNA', 'Unlimited Boards', 'Priority Tutor Speed'],
+      },
+      {
+        id: 'class',
+        name: 'Class',
+        badge: 'School / Family',
+        accent: 'sage',
+        desc: 'Multi-student seats, shared subject folders, school-safe privacy controls (DSGVO Art. 8), teacher/parent overview.',
+        bullets: [
+          'Multi-student seats & shared folders',
+          'DSGVO Art. 8 school-safe privacy',
+          'Calm teacher & parent overview',
+        ],
+        previewTitle: 'Class: calm workspace for schools & families',
+        previewSummary:
+          'Share subject folders cleanly across a class or family with school-safe DSGVO Art. 8 privacy controls and a distraction-free progress overview.',
+        previewChips: ['Multi-Student Seats', 'Shared Folders', 'DSGVO Art. 8 Safe', 'Teacher / Parent View'],
+      },
+    ],
   },
   de: {
     navStory: 'So geht es',
@@ -411,6 +507,82 @@ export const EDITORIAL_I18N: Record<EditorialLang, EditorialCopy> = {
         'Kann ich zwischen Deutsch und Englisch wechseln?',
         'Ein Tipp auf DE / EN im Seitenmenü oder im Footer übersetzt die ganze Seite sofort, ohne Streak-Druck oder Bestenlisten.',
       ],
+    ],
+    navPlans: 'Pläne',
+    plansEyebrow: 'Tarif-Vorschau',
+    plansPre: 'Klare',
+    plansHighlight: 'Stufen.',
+    plansDesc:
+      'Ein ruhiger Blick darauf, wie Zeno vom kostenlosen Lerntisch bis zur schulsicheren Klasse wächst. Noch kein Checkout.',
+    priceComingSoon: 'Preis folgt in Kürze',
+    plansPreviewLabel: 'Live-Stufen-Vorschau',
+    plansTryBtn: 'In Zeno testen',
+    plansNote: 'Alle Stufen sind eine Vorschau. Preise erscheinen hier, sobald die Abrechnung startet.',
+    tiers: [
+      {
+        id: 'desk',
+        name: 'Desk',
+        badge: 'Basis',
+        accent: 'paper',
+        desc: 'Eigene Fachordner, lokale Notizen & PDFs, Basis-KI-Chat, Kalender, Tests & Whiteboard.',
+        bullets: [
+          'Beliebig viele eigene Fachordner',
+          'Lokale Notizen, PDFs & Live Whiteboard',
+          'Basis-KI-Tutor & Klausurkalender',
+        ],
+        previewTitle: 'Desk: dein kostenloser Lerntisch für jeden Tag',
+        previewSummary:
+          'Starte sofort lokal im Browser mit eigenen Fachordnern, offenen Tutor-Notizen und Schritt-für-Schritt-Skizzen auf dem Whiteboard.',
+        previewChips: ['Lokale Notizen & PDFs', 'Basis-KI-Tutor', 'Live Whiteboard', 'Klausurkalender'],
+      },
+      {
+        id: 'focus',
+        name: 'Focus',
+        badge: 'Beliebt',
+        accent: 'coral',
+        desc: 'Unbegrenzte Uploads & stille KI-Datenbank, Lexikon-PDF-Seitenzitate, A4 Spickzettel Studio, Noten- & Credit-Prognosen.',
+        bullets: [
+          'Unbegrenzte Uploads & stiller KI-Index',
+          'Lexikon-PDF-Zitate mit #page=N',
+          'A4 Spickzettel Studio & Notenprognose',
+        ],
+        previewTitle: 'Focus: gemacht für jede wöchentliche Arbeit',
+        previewSummary:
+          'Jedes hochgeladene Blatt und Lexikon indiziert still im Hintergrund, damit Zeno genaue Seiten zitiert, A4-Spickzettel erstellt und Noten gewichtet.',
+        previewChips: ['Unbegrenzte Uploads', 'Lexikon #page=N', 'A4 Spickzettel Studio', 'Notenprognose'],
+      },
+      {
+        id: 'scholar',
+        name: 'Scholar',
+        badge: 'Prüfung',
+        accent: 'spark',
+        desc: 'Probe-LEK-Vorhersage & Bewertungsraster, Teacher-DNA-Muster, unbegrenzte Whiteboard-Boards, höhere Tutor-Geschwindigkeit.',
+        bullets: [
+          'A4-Probe-LEK-Vorhersage & Bewertungsraster',
+          'Teacher-DNA-Stilkalibrierung',
+          'Unbegrenzte Boards & schneller Tutor',
+        ],
+        previewTitle: 'Scholar: volle Prüfungskalibrierung & A4-Probe-LEK',
+        previewSummary:
+          'Übe auf lehrer-kalibrierten Probe-LEK-Bögen mit rotem Korrekturrand, BE-Punktestempel, unbegrenzten Whiteboard-Boards und schnelleren KI-Antworten.',
+        previewChips: ['Probe-LEK-Vorhersage', 'Teacher DNA', 'Unbegrenzte Boards', 'Schneller Tutor'],
+      },
+      {
+        id: 'class',
+        name: 'Class',
+        badge: 'Schule / Familie',
+        accent: 'sage',
+        desc: 'Mehrere Schülerplätze, geteilte Fachordner, schulsicherer Datenschutz (DSGVO Art. 8), Lehrer-/Eltern-Übersicht.',
+        bullets: [
+          'Mehrere Plätze & geteilte Fachordner',
+          'Schulsicherer Datenschutz (DSGVO Art. 8)',
+          'Ruhige Lehrer- & Eltern-Übersicht',
+        ],
+        previewTitle: 'Class: ruhiger Arbeitsplatz für Schule & Familie',
+        previewSummary:
+          'Teile Fachordner sauber in der Klasse oder Familie mit schulsicherem DSGVO-Art.-8-Datenschutz und einer ruhigen Fortschrittsübersicht.',
+        previewChips: ['Mehrere Plätze', 'Geteilte Ordner', 'DSGVO Art. 8 sicher', 'Lehrer- / Elternblick'],
+      },
     ],
   },
 };

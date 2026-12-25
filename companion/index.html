@@ -13129,6 +13129,62 @@
     }
 
 
+
+    /* Plans Preview Section (4 Tiers: Desk, Focus, Scholar, Class) */
+    .plans-sub { color: var(--ink-muted); font-size: 1rem; max-width: 58ch; line-height: 1.55; }
+    .plans-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-top: 32px; }
+    .tier-card {
+      position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+      background: var(--surface); border: 1.5px solid var(--ink-line); border-radius: 22px; padding: 22px;
+      box-shadow: 5px 5px 0 var(--hard-shadow); cursor: pointer; text-align: left;
+      transition: transform 0.24s var(--snap), box-shadow 0.22s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .tier-card:hover { transform: translate(-2px, -3px); box-shadow: 8px 8px 0 var(--hard-shadow); }
+    .tier-card.selected { border-color: var(--coral); box-shadow: 7px 7px 0 var(--coral); }
+    .tier-card.accent-coral { background: var(--coral-soft); }
+    .tier-card.accent-spark { background: var(--spark-soft); }
+    .tier-card.accent-sage { background: var(--sage-soft); }
+    .tier-top { display: flex; flex-direction: column; gap: 10px; }
+    .tier-badge {
+      display: inline-flex; align-items: center; width: fit-content; font-size: 0.72rem; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 999px;
+      border: 1.5px solid var(--ink-line); background: var(--surface); color: var(--ink);
+    }
+    .tier-card.accent-coral .tier-badge { background: var(--coral); color: #FFF8F0; border-color: #292524; }
+    .tier-card.accent-spark .tier-badge { background: var(--spark); color: #292524; border-color: #292524; }
+    .tier-card.accent-sage .tier-badge { background: var(--sage); color: #FFF8F0; border-color: #292524; }
+    .tier-name { font-family: "Bricolage Grotesque", sans-serif; font-size: 1.65rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1.02; color: var(--ink); }
+    .tier-price { font-family: "Caveat", cursive; font-size: 1.32rem; font-weight: 700; color: var(--coral); line-height: 1.1; }
+    .tier-desc { font-size: 0.88rem; color: var(--ink-muted); line-height: 1.5; }
+    .tier-bullets { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+    .tier-bullets li { display: flex; align-items: flex-start; gap: 8px; font-size: 0.84rem; font-weight: 600; color: var(--ink); line-height: 1.35; }
+    .tier-bullets .check-dot { width: 18px; height: 18px; font-size: 0.65rem; margin-top: 1px; }
+    .tier-preview-box {
+      margin-top: 26px; background: var(--surface); border: 1.5px solid var(--ink-line); border-radius: 22px;
+      padding: 24px 26px; box-shadow: 6px 6px 0 var(--hard-shadow); display: flex; align-items: center;
+      justify-content: space-between; gap: 24px; flex-wrap: wrap;
+    }
+    .tier-preview-copy { flex: 1 1 380px; display: flex; flex-direction: column; gap: 8px; }
+    .tier-preview-kicker { font-family: "Caveat", cursive; font-size: 1.35rem; font-weight: 700; color: var(--coral); line-height: 1; }
+    .tier-preview-title { font-family: "Bricolage Grotesque", sans-serif; font-size: clamp(1.28rem, 2.2vw, 1.65rem); font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
+    .tier-preview-summary { font-size: 0.94rem; color: var(--ink-muted); max-width: 58ch; line-height: 1.5; }
+    .tier-preview-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .tier-chip {
+      display: inline-flex; align-items: center; padding: 5px 11px; border-radius: 999px;
+      border: 1.5px solid var(--ink-line); background: var(--surface-soft); color: var(--ink); font-size: 0.76rem; font-weight: 700;
+    }
+    .plans-footnote { margin-top: 14px; font-size: 0.84rem; color: var(--ink-muted); }
+    html[data-theme="dark"] .tier-card { border-color: #6E635D; }
+    html[data-theme="dark"] .tier-card.selected { border-color: var(--coral); }
+    html[data-theme="dark"] .tier-badge { background: #332F2D; color: #FFF8F0; border-color: #6E635D; }
+    html[data-theme="dark"] .tier-card.accent-coral .tier-badge { background: var(--coral); color: #FFF8F0; border-color: rgba(255, 248, 240, 0.24); }
+    html[data-theme="dark"] .tier-card.accent-spark .tier-badge { background: var(--spark); color: #292524; border-color: rgba(255, 248, 240, 0.24); }
+    html[data-theme="dark"] .tier-card.accent-sage .tier-badge { background: var(--sage); color: #FFF8F0; border-color: rgba(255, 248, 240, 0.24); }
+    html[data-theme="dark"] .tier-preview-box { background: #24201E; border-color: #6E635D; }
+    html[data-theme="dark"] .tier-chip { background: #332F2D; color: #FFF8F0; border-color: #6E635D; }
+    @media (max-width: 980px) { .plans-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 760px) { .plans-grid { grid-template-columns: 1fr; } }
+
     @media print {
       body { background: #FFFFFF !important; color: #292524 !important; }
       .paper-grain, .curtain-intro, .wipe-overlay, .progress-rail, .zeno-cursor,
@@ -13210,6 +13266,10 @@
           </a>
           <a href="#features" class="side-nav-link" data-i18n-wrap>
             <span data-i18n="navFeatures">Features</span>
+            <span class="arrow" aria-hidden="true">&#8594;</span>
+          </a>
+          <a href="#plans" class="side-nav-link" data-i18n-wrap>
+            <span data-i18n="navPlans">Plans</span>
             <span class="arrow" aria-hidden="true">&#8594;</span>
           </a>
           <a href="#faq" class="side-nav-link" data-i18n-wrap>
@@ -13669,6 +13729,28 @@
     </div>
   </section>
 
+  <!-- Interactive 4-Tier Plans Preview -->
+  <section class="section" id="plans">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="eyebrow" data-i18n="plansEyebrow">Plans preview</div>
+        <h2 class="section-title">
+          <span data-i18n="plansPre">Simple</span>
+          <span class="scroll-underline-wrap">
+            <span data-i18n="plansHighlight">tiers.</span>
+            <svg class="scroll-underline-svg" viewBox="0 0 180 14" preserveAspectRatio="none" aria-hidden="true">
+              <path class="scroll-draw-path" d="M3 9 C56 3, 124 12, 177 6" stroke="#F06449" stroke-width="4.5"/>
+            </svg>
+          </span>
+        </h2>
+        <p class="plans-sub" data-i18n="plansDesc">A quiet look at how Zeno scales from a free study desk to school-safe classrooms. No checkout yet.</p>
+      </div>
+      <div class="plans-grid reveal" id="plansGrid" role="tablist"></div>
+      <div class="tier-preview-box reveal" id="tierPreviewBox" role="tabpanel"></div>
+      <p class="plans-footnote" data-i18n="plansNote">All tiers are shown as a preview. Prices will appear here when billing launches.</p>
+    </div>
+  </section>
+
   <!-- Calm Q&A Section -->
   <section class="section" id="faq">
     <div class="container">
@@ -13934,6 +14016,21 @@
           toastHi: 'Ready for the next test?',
           ribbonCoral: ['Mathematics', 'Physics', 'Biology', 'Chemistry', 'History', 'English', 'German', 'French', 'Geography'],
           ribbonDark: ['Open Tutor Notes', 'Stroke-by-Stroke Board', 'A4 Probe-LEK', 'Korrekturrand Ticks', 'Zero Purple', 'EN & DE', 'Dark Mode'],
+          navPlans: 'Plans',
+          plansEyebrow: 'Plans preview',
+          plansPre: 'Simple',
+          plansHighlight: 'tiers.',
+          plansDesc: 'A quiet look at how Zeno scales from a free study desk to school-safe classrooms. No checkout yet.',
+          priceComingSoon: 'Price coming soon',
+          plansPreviewLabel: 'Live tier preview',
+          plansTryBtn: 'Try in Zeno',
+          plansNote: 'All tiers are shown as a preview. Prices will appear here when billing launches.',
+          tiers: [
+            { id: 'desk', name: 'Desk', badge: 'Free starter', accent: 'paper', desc: 'Custom subject folders, local Notes & PDFs, basic AI chat, Calendar, Tests & Whiteboard.', bullets: ['Unlimited custom subject folders', 'Local notes, PDFs & live Whiteboard', 'Basic AI tutor & exam calendar'], previewTitle: 'Desk: your free everyday study table', previewSummary: 'Start immediately with local-first privacy, custom folders for every subject, open Tutor notes, and stroke-by-stroke Whiteboard sketches.', previewChips: ['Local Notes & PDFs', 'Basic AI Tutor', 'Live Whiteboard', 'Exam Calendar'] },
+            { id: 'focus', name: 'Focus', badge: 'Most popular', accent: 'coral', desc: 'Unlimited uploads & silent AI database, Encyclopedia PDF page citations, A4 Spickzettel Studio, Grade & credit predictions.', bullets: ['Unlimited uploads & silent AI index', 'Encyclopedia PDF #page=N citations', 'A4 Spickzettel Studio & grade tracker'], previewTitle: 'Focus: built for every weekly test', previewSummary: 'Every uploaded worksheet and encyclopedia volume indexes silently so Zeno cites exact pages, builds printable A4 Spickzettel sheets, and tracks weighted grades.', previewChips: ['Unlimited Uploads', 'Encyclopedia #page=N', 'A4 Spickzettel Studio', 'Weighted Grade Forecast'] },
+            { id: 'scholar', name: 'Scholar', badge: 'Exam prep', accent: 'spark', desc: 'Probe-LEK exam predictor & rubric grading, Teacher DNA patterns, unlimited multi-topic Whiteboard boards, priority tutor speed.', bullets: ['A4 Probe-LEK predictor & rubric grading', 'Teacher DNA style calibration', 'Multi-topic boards & priority tutor speed'], previewTitle: 'Scholar: full exam calibration & A4 Probe-LEK', previewSummary: 'Train on teacher-calibrated Probe-LEK sheets with red-ink Korrekturrand ticks, BE point stamps, unlimited Whiteboard boards, and faster AI responses.', previewChips: ['Probe-LEK Predictor', 'Teacher DNA', 'Unlimited Boards', 'Priority Tutor Speed'] },
+            { id: 'class', name: 'Class', badge: 'School / Family', accent: 'sage', desc: 'Multi-student seats, shared subject folders, school-safe privacy controls (DSGVO Art. 8), teacher/parent overview.', bullets: ['Multi-student seats & shared folders', 'DSGVO Art. 8 school-safe privacy', 'Calm teacher & parent overview'], previewTitle: 'Class: calm workspace for schools & families', previewSummary: 'Share subject folders cleanly across a class or family with school-safe DSGVO Art. 8 privacy controls and a distraction-free progress overview.', previewChips: ['Multi-Student Seats', 'Shared Folders', 'DSGVO Art. 8 Safe', 'Teacher / Parent View'] }
+          ],
           faqs: [
             ['How does Zeno Tutor explain?', 'Answers sit directly on the open page with serif formulas and folded Key Concept cards. Tap underlined terms to inspect units or save them to flashcards.'],
             ['Does the Whiteboard really draw live?', 'Yes. It draws boxes, force arrows, labels, and equations step by step on a dot grid, and you can hit Replay anytime.'],
@@ -14046,6 +14143,21 @@
           toastHi: 'Bereit für die nächste Arbeit?',
           ribbonCoral: ['Mathematik', 'Physik', 'Biologie', 'Chemie', 'Geschichte', 'Englisch', 'Deutsch', 'Französisch', 'Erdkunde'],
           ribbonDark: ['Offener Tutor', 'Live Whiteboard', 'A4 Probe-LEK', 'Korrekturrand', 'Kein Lila', 'DE & EN', 'Dark Mode'],
+          navPlans: 'Pläne',
+          plansEyebrow: 'Tarif-Vorschau',
+          plansPre: 'Klare',
+          plansHighlight: 'Stufen.',
+          plansDesc: 'Ein ruhiger Blick darauf, wie Zeno vom kostenlosen Lerntisch bis zur schulsicheren Klasse wächst. Noch kein Checkout.',
+          priceComingSoon: 'Preis folgt in Kürze',
+          plansPreviewLabel: 'Live-Stufen-Vorschau',
+          plansTryBtn: 'In Zeno testen',
+          plansNote: 'Alle Stufen sind eine Vorschau. Preise erscheinen hier, sobald die Abrechnung startet.',
+          tiers: [
+            { id: 'desk', name: 'Desk', badge: 'Basis', accent: 'paper', desc: 'Eigene Fachordner, lokale Notizen & PDFs, Basis-KI-Chat, Kalender, Tests & Whiteboard.', bullets: ['Beliebig viele eigene Fachordner', 'Lokale Notizen, PDFs & Live Whiteboard', 'Basis-KI-Tutor & Klausurkalender'], previewTitle: 'Desk: dein kostenloser Lerntisch für jeden Tag', previewSummary: 'Starte sofort lokal im Browser mit eigenen Fachordnern, offenen Tutor-Notizen und Schritt-für-Schritt-Skizzen auf dem Whiteboard.', previewChips: ['Lokale Notizen & PDFs', 'Basis-KI-Tutor', 'Live Whiteboard', 'Klausurkalender'] },
+            { id: 'focus', name: 'Focus', badge: 'Beliebt', accent: 'coral', desc: 'Unbegrenzte Uploads & stille KI-Datenbank, Lexikon-PDF-Seitenzitate, A4 Spickzettel Studio, Noten- & Credit-Prognosen.', bullets: ['Unbegrenzte Uploads & stiller KI-Index', 'Lexikon-PDF-Zitate mit #page=N', 'A4 Spickzettel Studio & Notenprognose'], previewTitle: 'Focus: gemacht für jede wöchentliche Arbeit', previewSummary: 'Jedes hochgeladene Blatt und Lexikon indiziert still im Hintergrund, damit Zeno genaue Seiten zitiert, A4-Spickzettel erstellt und Noten gewichtet.', previewChips: ['Unbegrenzte Uploads', 'Lexikon #page=N', 'A4 Spickzettel Studio', 'Notenprognose'] },
+            { id: 'scholar', name: 'Scholar', badge: 'Prüfung', accent: 'spark', desc: 'Probe-LEK-Vorhersage & Bewertungsraster, Teacher-DNA-Muster, unbegrenzte Whiteboard-Boards, höhere Tutor-Geschwindigkeit.', bullets: ['A4-Probe-LEK-Vorhersage & Bewertungsraster', 'Teacher-DNA-Stilkalibrierung', 'Unbegrenzte Boards & schneller Tutor'], previewTitle: 'Scholar: volle Prüfungskalibrierung & A4-Probe-LEK', previewSummary: 'Übe auf lehrer-kalibrierten Probe-LEK-Bögen mit rotem Korrekturrand, BE-Punktestempel, unbegrenzten Whiteboard-Boards und schnelleren KI-Antworten.', previewChips: ['Probe-LEK-Vorhersage', 'Teacher DNA', 'Unbegrenzte Boards', 'Schneller Tutor'] },
+            { id: 'class', name: 'Class', badge: 'Schule / Familie', accent: 'sage', desc: 'Mehrere Schülerplätze, geteilte Fachordner, schulsicherer Datenschutz (DSGVO Art. 8), Lehrer-/Eltern-Übersicht.', bullets: ['Mehrere Plätze & geteilte Fachordner', 'Schulsicherer Datenschutz (DSGVO Art. 8)', 'Ruhige Lehrer- & Eltern-Übersicht'], previewTitle: 'Class: ruhiger Arbeitsplatz für Schule & Familie', previewSummary: 'Teile Fachordner sauber in der Klasse oder Familie mit schulsicherem DSGVO-Art.-8-Datenschutz und einer ruhigen Fortschrittsübersicht.', previewChips: ['Mehrere Plätze', 'Geteilte Ordner', 'DSGVO Art. 8 sicher', 'Lehrer- / Elternblick'] }
+          ],
           faqs: [
             ['Wie erklärt der Zeno Tutor?', 'Antworten stehen offen auf der Seite mit Serif-Formeln und gefalteten Merkkarten. Tippe auf unterstrichene Begriffe für Einheiten oder Karteikarten.'],
             ['Zeichnet das Whiteboard wirklich live?', 'Ja. Klotz, Kraftpfeil, Beschriftung und Formel entstehen Strich für Strich auf dem Punktraster, mit Nochmal zum Wiederholen.'],
@@ -14080,6 +14192,60 @@
         ).join('');
         document.getElementById('ribbonCoralTrack').innerHTML = mk(d.ribbonCoral);
         document.getElementById('ribbonDarkTrack').innerHTML = mk(d.ribbonDark);
+      }
+
+      // Render Interactive 4-Tier Plans Preview
+      let selectedTierId = 'focus';
+      function renderPlans() {
+        const grid = document.getElementById('plansGrid');
+        const box = document.getElementById('tierPreviewBox');
+        if (!grid || !box) return;
+        const d = i18n[lang];
+        grid.innerHTML = d.tiers.map((tier) => {
+          const sel = tier.id === selectedTierId;
+          return `
+            <button type="button" role="tab" aria-selected="${sel ? 'true' : 'false'}" class="tier-card accent-${tier.accent} ${sel ? 'selected' : ''}" data-tier="${tier.id}" data-cursor="${tier.name.toUpperCase()}">
+              <div class="tier-top">
+                <span class="tier-badge">${tier.badge}</span>
+                <div class="tier-name">${tier.name}</div>
+                <div class="tier-price">${d.priceComingSoon}</div>
+                <p class="tier-desc">${tier.desc}</p>
+              </div>
+              <ul class="tier-bullets">
+                ${tier.bullets.map((b) => `<li><span class="check-dot" aria-hidden="true">✓</span><span>${b}</span></li>`).join('')}
+              </ul>
+            </button>`;
+        }).join('');
+
+        const active = d.tiers.find((t) => t.id === selectedTierId) || d.tiers[0];
+        box.innerHTML = `
+          <div class="tier-preview-copy">
+            <div class="tier-preview-kicker">${d.plansPreviewLabel} · ${active.name}</div>
+            <div class="tier-preview-title">${active.previewTitle}</div>
+            <p class="tier-preview-summary">${active.previewSummary}</p>
+            <div class="tier-preview-chips">
+              ${active.previewChips.map((c) => `<span class="tier-chip">${c}</span>`).join('')}
+            </div>
+          </div>
+          <button type="button" class="btn btn-coral btn-lg tier-try-btn" data-cursor="OPEN">${d.plansTryBtn}</button>`;
+
+        grid.querySelectorAll('.tier-card').forEach((card) => {
+          card.addEventListener('click', () => {
+            selectedTierId = card.dataset.tier;
+            renderPlans();
+          });
+        });
+        const tryBtn = box.querySelector('.tier-try-btn');
+        if (tryBtn) {
+          tryBtn.addEventListener('click', () => {
+            runLineWipe('app', 'ZENO', () => {
+              if (window.parent && window.parent !== window) {
+                try { window.parent.postMessage({ type: 'zeno:navigate', view: 'home' }, '*'); return; } catch (_) {}
+              }
+              showToast(i18n[lang].toastOpenApp);
+            });
+          });
+        }
       }
 
       // Render Calm Single-Column Q&A
@@ -14143,6 +14309,7 @@
         });
         document.getElementById('tutorPopoverText').textContent = activeTerm === 'force' ? d.popoverForce : d.popoverMass;
         renderRibbons();
+        renderPlans();
         renderFaqs();
         updateSvgInks();
         if (typeof syncCalmOvalGeometry === 'function') {

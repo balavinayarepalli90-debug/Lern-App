@@ -71,6 +71,7 @@ export default function LandingPage({
   const [activeTerm, setActiveTerm] = useState<TutorTerm>('force');
   const [popoverOpen, setPopoverOpen] = useState(true);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
+  const [selectedTier, setSelectedTier] = useState<'desk' | 'focus' | 'scholar' | 'class'>('focus');
   const [replaySpinning, setReplaySpinning] = useState(false);
   const [miloNodding, setMiloNodding] = useState(false);
   const [soraNodding, setSoraNodding] = useState(false);
@@ -1349,6 +1350,16 @@ export default function LandingPage({
                   &#8594;
                 </span>
               </a>
+              <a
+                href="#plans"
+                className="side-nav-link"
+                onClick={() => setDrawer(false, false)}
+              >
+                <span>{d.navPlans}</span>
+                <span className="arrow" aria-hidden="true">
+                  &#8594;
+                </span>
+              </a>
               <a href="#faq" className="side-nav-link" onClick={() => setDrawer(false, false)}>
                 <span>{d.navFaq}</span>
                 <span className="arrow" aria-hidden="true">
@@ -2362,6 +2373,100 @@ export default function LandingPage({
               <div className="value-sub">{d.val4Sub}</div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Interactive 4-Tier Plans Preview */}
+      <section className="section" id="plans">
+        <div className="container">
+          <div className="section-head reveal">
+            <div className="eyebrow">{d.plansEyebrow}</div>
+            <h2 className="section-title">
+              <span>{d.plansPre} </span>
+              <span className="scroll-underline-wrap">
+                <span>{d.plansHighlight}</span>
+                <svg
+                  className="scroll-underline-svg"
+                  viewBox="0 0 180 14"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    className="scroll-draw-path"
+                    d="M3 9 C56 3, 124 12, 177 6"
+                    stroke="#F06449"
+                    strokeWidth="4.5"
+                  />
+                </svg>
+              </span>
+            </h2>
+            <p className="plans-sub">{d.plansDesc}</p>
+          </div>
+
+          <div className="plans-grid reveal" role="tablist" aria-label={d.plansEyebrow}>
+            {d.tiers.map((tier) => {
+              const isSelected = selectedTier === tier.id;
+              return (
+                <button
+                  key={tier.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  className={`tier-card accent-${tier.accent}${isSelected ? ' selected' : ''}`}
+                  data-cursor={tier.name.toUpperCase()}
+                  onClick={() => setSelectedTier(tier.id)}
+                >
+                  <div className="tier-top">
+                    <span className="tier-badge">{tier.badge}</span>
+                    <div className="tier-name">{tier.name}</div>
+                    <div className="tier-price">{d.priceComingSoon}</div>
+                    <p className="tier-desc">{tier.desc}</p>
+                  </div>
+                  <ul className="tier-bullets">
+                    {tier.bullets.map((b, bi) => (
+                      <li key={bi}>
+                        <span className="check-dot" aria-hidden="true">
+                          ✓
+                        </span>
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </button>
+              );
+            })}
+          </div>
+
+          {(() => {
+            const active = d.tiers.find((t) => t.id === selectedTier) ?? d.tiers[0]!;
+            return (
+              <div className="tier-preview-box reveal" role="tabpanel">
+                <div className="tier-preview-copy">
+                  <div className="tier-preview-kicker">
+                    {d.plansPreviewLabel} · {active.name}
+                  </div>
+                  <div className="tier-preview-title">{active.previewTitle}</div>
+                  <p className="tier-preview-summary">{active.previewSummary}</p>
+                  <div className="tier-preview-chips">
+                    {active.previewChips.map((chip, ci) => (
+                      <span key={ci} className="tier-chip">
+                        {chip}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-coral btn-lg"
+                  data-cursor="OPEN"
+                  onClick={handleOpenAppClick}
+                >
+                  {d.plansTryBtn}
+                </button>
+              </div>
+            );
+          })()}
+          <p className="plans-footnote">{d.plansNote}</p>
         </div>
       </section>
 
