@@ -1,11 +1,11 @@
 {
-  "apiKey": "AIzaSyDwGAZK_WgJYcnpk7D0TKxUuINZ8heO5aQ",
-  "appId": "1:677951702392:web:8818355cb7c859c43b348d",
-  "authDomain": "directed-victory-8m2sj.firebaseapp.com",
-  "messagingSenderId": "677951702392",
-  "projectId": "directed-victory-8m2sj",
-  "projectNumber": "677951702392",
-  "storageBucket": "directed-victory-8m2sj.firebasestorage.app",
+  "apiKey": "AIzaSyCQcf8Wrg2lAJKuuP7pw3dCI2b1mN2R7fY",
+  "appId": "1:999509918699:web:732a323eee7d417a5b0fae",
+  "authDomain": "zeno-study-host.firebaseapp.com",
+  "messagingSenderId": "999509918699",
+  "projectId": "zeno-study-host",
+  "projectNumber": "999509918699",
+  "storageBucket": "zeno-study-host.firebasestorage.app",
   "version": "2",
   "firestoreDatabaseId": "lernheft-db"
 }
