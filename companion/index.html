@@ -24610,7 +24610,11 @@ document.addEventListener('click', function(e) {
       <span class="zeno-wordmark">Zeno</span>
       <span class="zeno-subpill" data-i18n="brandSub">Whiteboard</span>
     </div>
-    <nav class="toolbar-left ui-pill" aria-label="Drawing tools">
+    <button type="button" id="drawToolsToggleBtn" class="ui-pill draw-tools-pill" aria-expanded="false" aria-label="Draw and tools">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span data-i18n="drawTools">Draw / Tools</span>
+    </button>
+    <nav class="toolbar-left ui-pill" id="wbToolbarLeft" aria-label="Drawing tools">
     <button type="button" class="tool-btn is-active" data-tool="hand" id="toolHand" aria-label="Hand tool" aria-pressed="true">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v4"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
       <span class="tool-label" data-i18n="toolHand">Hand</span>
@@ -24911,11 +24915,19 @@ document.addEventListener('click', function(e) {
       <button type="button" id="quoteChipClose" class="quote-chip-x" aria-label="Dismiss quoted text">&times;</button>
     </div>
 
+    <div id="wbErrorBanner" class="wb-error-banner" role="alert" style="display:none;">
+      <span id="wbErrorText"></span>
+      <button type="button" id="wbRetryBtn" class="playback-btn" data-i18n="retryBtn">Retry</button>
+    </div>
+
     <form id="composerForm" class="composer-capsule" autocomplete="off">
       <button type="button" id="topicsToggleBtn" class="plus-btn" aria-label="Quick topics" aria-expanded="false" aria-controls="topicsRow">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       </button>
       <input id="composerInput" class="composer-input" type="text" placeholder="Ask anything..." aria-label="Ask anything on the whiteboard" />
+      <button type="button" id="stopStreamBtn" class="send-btn wb-stop-btn" style="display:none;" aria-label="Stop explanation" title="Stop">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>
+      </button>
       <button type="submit" id="sendBtn" class="send-btn" aria-label="Explain on the board">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
       </button>
@@ -25058,9 +25070,11 @@ document.addEventListener('click', function(e) {
     (function () {
       'use strict';
 
-      var STORAGE_KEY = 'zeno_whiteboard_state_v4';
+      var STORAGE_KEY = 'zeno-whiteboards-v1';
+      var LEGACY_STORAGE_KEY = 'zeno_whiteboard_state_v4';
       var MIN_ZOOM = 0.4;
       var MAX_ZOOM = 2.5;
+      var DAY_MS = 24 * 60 * 60 * 1000;
       var WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
       var I18N = {
@@ -25069,6 +25083,11 @@ document.addEventListener('click', function(e) {
           emptySub: 'Tap + below for a quick topic or start drawing anywhere.',
           toolHand: 'Hand',
           brandSub: 'Whiteboard',
+          drawTools: 'Draw / Tools',
+          retryBtn: 'Retry',
+          todayLabel: 'Today',
+          olderLabel: 'Older',
+          renameBoard: 'Rename board',
           toolsMore: 'Extras',
           penMode: 'Zeichenmodus',
           inkColor: 'Stiftfarbe',
@@ -26370,20 +26389,34 @@ document.addEventListener('click', function(e) {
       function loadState() {
         try {
           var raw = window.localStorage.getItem(STORAGE_KEY);
-          if (!raw) return;
-          var parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            if (parsed.lang === 'en' || parsed.lang === 'de') state.lang = parsed.lang;
-            if (parsed.depth === 'simple' || parsed.depth === 'exam') state.depth = parsed.depth;
-            if (['dots', 'ruled', 'grid', 'blank'].indexOf(parsed.texture) !== -1) state.texture = parsed.texture;
-            if (typeof parsed.uiDark === 'boolean') state.uiDark = parsed.uiDark;
-            if (typeof parsed.voiceOn === 'boolean') state.voiceOn = parsed.voiceOn;
-            if (typeof parsed.voiceName === 'string') state.voiceName = parsed.voiceName;
-            if (typeof parsed.voiceRate === 'number') state.voiceRate = parsed.voiceRate;
-            if (typeof parsed.sfxOn === 'boolean') state.sfxOn = parsed.sfxOn;
-            if (typeof parsed.tooltipDismissed === 'boolean') state.tooltipDismissed = parsed.tooltipDismissed;
-            if (Array.isArray(parsed.boards)) state.boards = parsed.boards;
-            if (parsed.activeBoardId) state.activeBoardId = parsed.activeBoardId;
+          if (!raw) {
+            var legacy = window.localStorage.getItem(LEGACY_STORAGE_KEY);
+            if (legacy) {
+              raw = legacy;
+              window.localStorage.setItem(STORAGE_KEY, legacy);
+              window.localStorage.removeItem(LEGACY_STORAGE_KEY);
+            }
+          }
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              if (parsed.lang === 'en' || parsed.lang === 'de') state.lang = parsed.lang;
+              if (parsed.depth === 'simple' || parsed.depth === 'exam') state.depth = parsed.depth;
+              if (['dots', 'ruled', 'grid', 'blank'].indexOf(parsed.texture) !== -1) state.texture = parsed.texture;
+              if (typeof parsed.uiDark === 'boolean') state.uiDark = parsed.uiDark;
+              if (typeof parsed.voiceOn === 'boolean') state.voiceOn = parsed.voiceOn;
+              if (typeof parsed.voiceName === 'string') state.voiceName = parsed.voiceName;
+              if (typeof parsed.voiceRate === 'number') state.voiceRate = parsed.voiceRate;
+              if (typeof parsed.sfxOn === 'boolean') state.sfxOn = parsed.sfxOn;
+              if (typeof parsed.tooltipDismissed === 'boolean') state.tooltipDismissed = parsed.tooltipDismissed;
+              if (Array.isArray(parsed.boards)) state.boards = parsed.boards;
+              if (parsed.activeBoardId) state.activeBoardId = parsed.activeBoardId;
+            }
+          }
+          var prefsRaw = window.localStorage.getItem('zeno-prefs-v1');
+          if (prefsRaw) {
+            var p = JSON.parse(prefsRaw);
+            if (p && ['dots', 'ruled', 'grid', 'blank'].indexOf(p.wbPaper) !== -1) state.texture = p.wbPaper;
           }
         } catch (err) {}
       }
@@ -27748,20 +27781,27 @@ document.addEventListener('click', function(e) {
           return;
         }
         var now = Date.now();
+        var today = [];
         var thisWeek = [];
-        var earlier = [];
+        var older = [];
         for (var j = 0; j < filtered.length; j++) {
-          if (now - (filtered[j].updatedAt || filtered[j].createdAt || now) < WEEK_MS) thisWeek.push(filtered[j]);
-          else earlier.push(filtered[j]);
+          var age = now - (filtered[j].updatedAt || filtered[j].createdAt || now);
+          if (age < DAY_MS) today.push(filtered[j]);
+          else if (age < WEEK_MS) thisWeek.push(filtered[j]);
+          else older.push(filtered[j]);
         }
         var html = '';
+        if (today.length > 0) {
+          html += '<div class="boards-group-label">' + escapeHtml(t.todayLabel || 'Today') + '</div>';
+          for (var td = 0; td < today.length; td++) html += buildBoardRowHtml(today[td], t);
+        }
         if (thisWeek.length > 0) {
           html += '<div class="boards-group-label">' + escapeHtml(t.thisWeek) + '</div>';
           for (var w = 0; w < thisWeek.length; w++) html += buildBoardRowHtml(thisWeek[w], t);
         }
-        if (earlier.length > 0) {
-          html += '<div class="boards-group-label">' + escapeHtml(t.earlier) + '</div>';
-          for (var e = 0; e < earlier.length; e++) html += buildBoardRowHtml(earlier[e], t);
+        if (older.length > 0) {
+          html += '<div class="boards-group-label">' + escapeHtml(t.olderLabel || t.earlier || 'Older') + '</div>';
+          for (var e = 0; e < older.length; e++) html += buildBoardRowHtml(older[e], t);
         }
         boardsList.innerHTML = html;
 
@@ -27770,11 +27810,56 @@ document.addEventListener('click', function(e) {
           (function (rowEl) {
             var id = rowEl.getAttribute('data-board-id');
             rowEl.addEventListener('click', function (ev) {
-              if (ev.target && ev.target.closest && ev.target.closest('.board-del')) return;
+              if (ev.target && ev.target.closest && ev.target.closest('.board-del, .board-rename, .board-rename-input')) return;
               switchToBoard(id);
               toggleBoardsPopover(false);
             });
           })(rows[r]);
+        }
+        var renBtns = boardsList.querySelectorAll('.board-rename');
+        for (var rn = 0; rn < renBtns.length; rn++) {
+          (function (btn) {
+            btn.addEventListener('click', function (ev) {
+              ev.stopPropagation();
+              var bid = btn.getAttribute('data-rename-id');
+              var rowEl = btn.closest('.board-row');
+              var nameEl = rowEl ? rowEl.querySelector('.board-name') : null;
+              var boardObj = null;
+              for (var bi = 0; bi < state.boards.length; bi++) {
+                if (state.boards[bi].id === bid) { boardObj = state.boards[bi]; break; }
+              }
+              if (!nameEl || !boardObj) return;
+              var inp = document.createElement('input');
+              inp.type = 'text';
+              inp.className = 'board-rename-input';
+              inp.value = boardObj.title || 'Sketch board';
+              inp.maxLength = 60;
+              inp.setAttribute('aria-label', t.renameBoard || 'Rename board');
+              nameEl.innerHTML = '';
+              nameEl.appendChild(inp);
+              inp.focus();
+              inp.select();
+              var committed = false;
+              function commitRename(saveChange) {
+                if (committed) return;
+                committed = true;
+                if (saveChange) {
+                  var nextTitle = (inp.value || '').trim();
+                  if (nextTitle) {
+                    boardObj.title = nextTitle;
+                    boardObj.updatedAt = Date.now();
+                    saveState();
+                  }
+                }
+                renderBoardsList();
+              }
+              inp.addEventListener('keydown', function (ke) {
+                if (ke.key === 'Enter') { ke.preventDefault(); commitRename(true); }
+                else if (ke.key === 'Escape') { ke.preventDefault(); commitRename(false); }
+              });
+              inp.addEventListener('blur', function () { commitRename(true); });
+            });
+          })(renBtns[rn]);
         }
         var delBtns = boardsList.querySelectorAll('.board-del');
         for (var d = 0; d < delBtns.length; d++) {
@@ -27802,6 +27887,9 @@ document.addEventListener('click', function(e) {
               '<div class="board-name">' + escapeHtml(board.title || 'Sketch board') + '</div>' +
               '<div class="board-sub">' + escapeHtml(subParts.join(' \u00b7 ')) + '</div>' +
             '</div>' +
+            '<button type="button" class="board-rename" data-rename-id="' + board.id + '" aria-label="' + escapeHtml(t.renameBoard || 'Rename board') + '" title="' + escapeHtml(t.renameBoard || 'Rename board') + '">' +
+              '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>' +
+            '</button>' +
             '<button type="button" class="board-del" data-del-id="' + board.id + '" aria-label="Delete board">' +
               '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>' +
             '</button>' +
@@ -30646,6 +30734,159 @@ document.addEventListener('click', function(e) {
       }
     };
   }
+})();
+<\/script>
+
+<style id="zeno-wb-redesign-css">
+  #themeToggleBtn { display: none !important; }
+  .draw-tools-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    min-height: 44px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink, #292524);
+    cursor: pointer;
+    border-radius: 999px;
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+  }
+  .draw-tools-pill:hover { transform: translateY(-1px); }
+  body.tools-open .draw-tools-pill {
+    background: #F06449;
+    border-color: #F06449;
+    color: #FFFFFF;
+  }
+  body:not(.tools-open) .toolbar-left,
+  body:not(.tools-open) .zoom-pill {
+    display: none !important;
+  }
+  .board-rename {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 0;
+    background: transparent;
+    color: var(--muted, #6B655F);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .board-rename:hover { background: rgba(240, 100, 73, 0.12); color: #F06449; }
+  .board-rename-input {
+    width: 100%;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 3px 6px;
+    border-radius: 6px;
+    border: 1.5px solid #F06449;
+    background: var(--surface, #FFFFFF);
+    color: var(--ink, #292524);
+    outline: none;
+  }
+  body.ui-dark .board-rename-input { background: #292524; color: #FFF8F0; }
+  .wb-stop-btn { background: #292524 !important; color: #FFF8F0 !important; }
+  body.ui-dark .wb-stop-btn { background: #FFF8F0 !important; color: #292524 !important; }
+  .wb-error-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 14px;
+    margin-bottom: 8px;
+    border-radius: 12px;
+    border: 1px solid rgba(240, 100, 73, 0.45);
+    background: rgba(240, 100, 73, 0.1);
+    color: var(--ink, #292524);
+    font-size: 12.5px;
+    max-width: 560px;
+    width: 100%;
+  }
+  body.ui-dark .wb-error-banner { color: #FFF8F0; background: rgba(240, 100, 73, 0.18); }
+  html, body, #stage, .board-stage { height: 100dvh; touch-action: none; }
+  .composer-dock { padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)) !important; }
+  .boards-popover { max-height: min(560px, calc(100dvh - 150px)) !important; }
+</style>
+<script id="zeno-wb-redesign-js">
+(function() {
+  var toggleBtn = document.getElementById('drawToolsToggleBtn');
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', function() {
+      var open = document.body.classList.toggle('tools-open');
+      toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+  var stopBtn = document.getElementById('stopStreamBtn');
+  var sendBtn = document.getElementById('sendBtn');
+  var errBanner = document.getElementById('wbErrorBanner');
+  var retryBtn = document.getElementById('wbRetryBtn');
+  var composerInput = document.getElementById('composerInput');
+  var lastPrompt = '';
+  var streamTimer = null;
+  function setStreamingUi(active) {
+    if (stopBtn) stopBtn.style.display = active ? 'inline-flex' : 'none';
+    if (sendBtn) sendBtn.style.display = active ? 'none' : 'inline-flex';
+  }
+  if (stopBtn) {
+    stopBtn.addEventListener('click', function() {
+      if (streamTimer) { clearTimeout(streamTimer); streamTimer = null; }
+      var pauseBtn = document.getElementById('pauseResumeBtn');
+      if (pauseBtn && /pause/i.test(pauseBtn.textContent || '')) {
+        try { pauseBtn.click(); } catch (_) {}
+      }
+      setStreamingUi(false);
+    });
+  }
+  if (retryBtn) {
+    retryBtn.addEventListener('click', function() {
+      if (errBanner) errBanner.style.display = 'none';
+      if (lastPrompt && window.__ZENO_WB__ && typeof window.__ZENO_WB__.submitPrompt === 'function') {
+        window.__ZENO_WB__.submitPrompt(lastPrompt);
+      }
+    });
+  }
+  var form = document.getElementById('composerForm');
+  if (form) {
+    form.addEventListener('submit', function() {
+      if (errBanner) errBanner.style.display = 'none';
+      lastPrompt = composerInput ? (composerInput.value || '').trim() : '';
+      if (lastPrompt) {
+        setStreamingUi(true);
+        if (streamTimer) clearTimeout(streamTimer);
+        streamTimer = setTimeout(function() { setStreamingUi(false); }, 3200);
+      }
+    }, true);
+  }
+  var stageEl = document.getElementById('stage') || document.querySelector('.stage') || document.body;
+  var activePenTime = 0;
+  stageEl.addEventListener('pointerdown', function(ev) {
+    if (ev.pointerType === 'pen') activePenTime = Date.now();
+    else if (ev.pointerType === 'touch' && Date.now() - activePenTime < 750) {
+      ev.stopImmediatePropagation();
+      ev.preventDefault();
+    }
+  }, true);
+  var pinchStartDist = 0;
+  stageEl.addEventListener('touchstart', function(ev) {
+    if (ev.touches && ev.touches.length === 2) {
+      ev.preventDefault();
+      pinchStartDist = Math.hypot(ev.touches[0].clientX - ev.touches[1].clientX, ev.touches[0].clientY - ev.touches[1].clientY) || 1;
+    }
+  }, { passive: false });
+  stageEl.addEventListener('touchmove', function(ev) {
+    if (ev.touches && ev.touches.length === 2 && pinchStartDist > 0) {
+      ev.preventDefault();
+      var dist = Math.hypot(ev.touches[0].clientX - ev.touches[1].clientX, ev.touches[0].clientY - ev.touches[1].clientY) || pinchStartDist;
+      if (dist / pinchStartDist > 1.12) { var zin = document.getElementById('zoomInBtn'); if (zin) zin.click(); pinchStartDist = dist; }
+      else if (dist / pinchStartDist < 0.88) { var zout = document.getElementById('zoomOutBtn'); if (zout) zout.click(); pinchStartDist = dist; }
+    }
+  }, { passive: false });
+  stageEl.addEventListener('touchend', function(ev) {
+    if (!ev.touches || ev.touches.length < 2) pinchStartDist = 0;
+  });
 })();
 <\/script>
 
