@@ -60,6 +60,32 @@
         "updatedAt"
       ]
     },
+    "EncyclopediaBook": {
+      "title": "Encyclopedia Book",
+      "description": "Shared RAG encyclopedia metadata for one school subject.",
+      "type": "object",
+      "properties": {
+        "subjectId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "code": { "type": "string", "minLength": 2, "maxLength": 8 },
+        "titleDe": { "type": "string", "maxLength": 80 },
+        "titleEn": { "type": "string", "maxLength": 80 },
+        "sourceFile": { "type": "string", "maxLength": 120 },
+        "pageCount": { "type": "number", "minimum": 1, "maximum": 400 },
+        "cardCount": { "type": "number", "minimum": 0, "maximum": 400 }
+      },
+      "required": ["subjectId", "code", "titleDe", "titleEn", "sourceFile", "pageCount", "cardCount", "updatedAt"]
+    },
+    "EncyclopediaPage": {
+      "title": "Encyclopedia Page",
+      "description": "One extracted encyclopedia page used by the AI information check.",
+      "type": "object",
+      "properties": {
+        "page": { "type": "number", "minimum": 1, "maximum": 400 },
+        "cardIds": { "type": "array", "items": { "type": "string" } },
+        "text": { "type": "string", "minLength": 1, "maxLength": 20000 }
+      },
+      "required": ["page", "cardIds", "text"]
+    },
     "WorkspaceDoc": {
       "title": "Workspace Document",
       "description": "Serialized workspace document keyed by kind.",
@@ -84,6 +110,14 @@
     "/users/{userId}/workspaceDocs/{docId}": {
       "schema": "WorkspaceDoc",
       "description": "Owner-only workspace document subcollection"
+    },
+    "/encyclopedias/{subjectId}": {
+      "schema": "EncyclopediaBook",
+      "description": "Shared RAG encyclopedia metadata for one school subject"
+    },
+    "/encyclopedias/{subjectId}/pages/{pageId}": {
+      "schema": "EncyclopediaPage",
+      "description": "One encyclopedia page used by the AI information check"
     }
   }
 }

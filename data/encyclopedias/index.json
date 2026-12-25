@@ -1,0 +1,116 @@
+{
+  "databaseId": "lernheft-db",
+  "collection": "encyclopedias",
+  "subjects": [
+    {
+      "subjectId": "biology",
+      "code": "BIO",
+      "titleDe": "Biologie-Enzyklopädie",
+      "titleEn": "Biology Encyclopedia",
+      "sourceFile": "BIO_Encyclopedia_Grades1-13_RAG.pdf",
+      "pageCount": 95,
+      "cardCount": 135,
+      "file": "biology.json"
+    },
+    {
+      "subjectId": "german",
+      "code": "DEU",
+      "titleDe": "Deutsch-Enzyklopädie",
+      "titleEn": "German Encyclopedia",
+      "sourceFile": "DEU_Encyclopedia_Grades1-13_RAG.pdf",
+      "pageCount": 81,
+      "cardCount": 112,
+      "file": "german.json"
+    },
+    {
+      "subjectId": "english",
+      "code": "ENG",
+      "titleDe": "Englisch-Enzyklopädie",
+      "titleEn": "English Encyclopedia",
+      "sourceFile": "ENG_Encyclopedia_Grades1-13_RAG.pdf",
+      "pageCount": 85,
+      "cardCount": 126,
+      "file": "english.json"
+    },
+    {
+      "subjectId": "french",
+      "code": "FRZ",
+      "titleDe": "Französisch-Enzyklopädie",
+      "titleEn": "French Encyclopedia",
+      "sourceFile": "FRZ_Encyclopedia_Grades1-13_RAG.pdf",
+      "pageCount": 89,
+      "cardCount": 94,
+      "file": "french.json"
+    },
+    {
+      "subjectId": "geography",
+      "code": "GEO",
+      "titleDe": "Geografie-Enzyklopädie",
+      "titleEn": "Geography Encyclopedia",
+      "sourceFile": "GEO_Encyclopedia_Grades1-13_RAG.pdf",
+      "pageCount": 90,
+      "cardCount": 78,
+      "file": "geography.json"
+    },
+    {
+      "subjectId": "history",
+      "code": "HIST",
+      "titleDe": "Geschichte-Enzyklopädie",
+      "titleEn": "History Encyclopedia",
+      "sourceFile": "HIST_Encyclopedia_Grades1-13_RAG.pdf",
+      "pageCount": 90,
+      "cardCount": 87,
+      "file": "history.json"
+    },
+    {
+      "subjectId": "ler",
+      "code": "LER",
+      "titleDe": "LER-Enzyklopädie",
+      "titleEn": "LER Encyclopedia",
+      "sourceFile": "LER_Encyclopedia_Grades1-13_RAG.pdf",
+      "pageCount": 60,
+      "cardCount": 88,
+      "file": "ler.json"
+    },
+    {
+      "subjectId": "math",
+      "code": "MATH",
+      "titleDe": "Mathematik-Enzyklopädie",
+      "titleEn": "Math Encyclopedia",
+      "sourceFile": "MATH_Encyclopedia_Grades1-13_RAG.pdf",
+      "pageCount": 105,
+      "cardCount": 104,
+      "file": "math.json"
+    },
+    {
+      "subjectId": "politische_bildung",
+      "code": "PB",
+      "titleDe": "Politik-Enzyklopädie",
+      "titleEn": "Politics Encyclopedia",
+      "sourceFile": "PB_Encyclopedia_Grades1-13_RAG.pdf",
+      "pageCount": 65,
+      "cardCount": 61,
+      "file": "politische_bildung.json"
+    },
+    {
+      "subjectId": "physics",
+      "code": "PHYS",
+      "titleDe": "Physik-Enzyklopädie",
+      "titleEn": "Physics Encyclopedia",
+      "sourceFile": "PHYS_Encyclopedia_Grades1-13_RAG.pdf",
+      "pageCount": 78,
+      "cardCount": 126,
+      "file": "physics.json"
+    },
+    {
+      "subjectId": "wat",
+      "code": "WAT",
+      "titleDe": "WAT-Enzyklopädie",
+      "titleEn": "WAT Encyclopedia",
+      "sourceFile": "WAT_Encyclopedia_Grades1-13_RAG.pdf",
+      "pageCount": 73,
+      "cardCount": 71,
+      "file": "wat.json"
+    }
+  ]
+}
