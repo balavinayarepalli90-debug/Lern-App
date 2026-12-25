@@ -14,7 +14,18 @@ if (!fs.existsSync(companionIndex)) {
 }
 
 let html = fs.readFileSync(companionIndex, 'utf8');
-// Strip any prior injections, then add exactly one before the final </body>.
+// Strip any prior injections of zeno-core.js and companion-bridge.js, then inject once each.
+html = html.replace(/^\s*<script src="\/zeno-core\.js"><\/script>\r?\n?/gm, '');
+const vpMatch = html.match(/<meta name="viewport"[^>]*>/i);
+if (vpMatch && vpMatch.index !== undefined) {
+  const insertAt = vpMatch.index + vpMatch[0].length;
+  html = html.slice(0, insertAt) + '\n  <script src="/zeno-core.js"></script>' + html.slice(insertAt);
+} else {
+  const headClose = html.indexOf('</head>');
+  if (headClose !== -1) {
+    html = html.slice(0, headClose) + '  <script src="/zeno-core.js"></script>\n' + html.slice(headClose);
+  }
+}
 html = html.replace(/^\s*<script type="module" src="\/companion-bridge\.js"><\/script>\r?\n?/gm, '');
 const bodyClose = html.lastIndexOf('</body>');
 if (bodyClose === -1) {
@@ -32,10 +43,12 @@ for (const dir of targets) {
   fs.writeFileSync(path.join(dir, 'index.html'), html, 'utf8');
 }
 
-const bridgeSrc = path.join(root, 'companion', 'companion-bridge.js');
-if (fs.existsSync(bridgeSrc)) {
-  for (const dir of targets) {
-    fs.copyFileSync(bridgeSrc, path.join(dir, 'companion-bridge.js'));
+for (const asset of ['companion-bridge.js', 'zeno-core.js', 'zeno-tw-modules.css']) {
+  const src = path.join(root, 'companion', asset);
+  if (fs.existsSync(src)) {
+    for (const dir of targets) {
+      fs.copyFileSync(src, path.join(dir, asset));
+    }
   }
 }
 

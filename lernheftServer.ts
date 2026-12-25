@@ -86,13 +86,13 @@ function loadFirebaseWebConfig(): Record<string, unknown> | null {
 
 function resolveClientIndexHtml(): string | null {
   return firstExistingPath([
-    path.join(process.cwd(), 'companion', 'index.html'),
-    path.join(process.cwd(), 'public', 'index.html'),
     path.join(process.cwd(), 'dist', 'index.html'),
+    path.join(process.cwd(), 'public', 'index.html'),
     path.join(__dirname, 'index.html'),
-    path.join(__dirname, '..', 'companion', 'index.html'),
-    path.join(__dirname, '..', 'public', 'index.html'),
     path.join(__dirname, '..', 'dist', 'index.html'),
+    path.join(__dirname, '..', 'public', 'index.html'),
+    path.join(process.cwd(), 'companion', 'index.html'),
+    path.join(__dirname, '..', 'companion', 'index.html'),
   ]);
 }
 
@@ -472,16 +472,16 @@ function createApp() {
       process.env.ALLOW_AISTUDIO_FRAME === '1'
         ? "frame-ancestors 'self' https://aistudio.google.com https://*.ai.studio"
         : "frame-ancestors 'none'";
-    // Companion shell loads Firebase Auth CDN, Tailwind/Lucide for Probe-LEK iframe, and Google Fonts.
+    // Companion shell loads Firebase Auth CDN, local compiled module CSS/icons, and Google Fonts.
     const scriptSrc = isProd
-      ? "script-src 'self' 'unsafe-inline' https://apis.google.com https://www.gstatic.com https://cdn.tailwindcss.com https://unpkg.com"
-      : "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://apis.google.com https://www.gstatic.com https://cdn.tailwindcss.com https://unpkg.com";
+      ? "script-src 'self' 'unsafe-inline' https://apis.google.com https://www.gstatic.com"
+      : "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://apis.google.com https://www.gstatic.com";
     const styleSrc =
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.tailwindcss.com";
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com";
     const fontSrc = "font-src 'self' data: https://fonts.gstatic.com";
     const connectSrc = isProd
-      ? "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.gstatic.com"
-      : "connect-src 'self' ws: wss: https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.gstatic.com";
+      ? "connect-src 'self' https://zeno-helium-api.vercel.app https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.gstatic.com"
+      : "connect-src 'self' ws: wss: https://zeno-helium-api.vercel.app https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.gstatic.com";
     res.setHeader(
       'Content-Security-Policy',
       `default-src 'self'; ${scriptSrc}; ${styleSrc}; ${fontSrc}; img-src 'self' data: blob: https://*.googleusercontent.com; media-src 'self' blob:; frame-src 'self' blob: data: https://*.firebaseapp.com https://accounts.google.com; worker-src 'self' blob:; ${connectSrc}; object-src 'none'; base-uri 'self'; ${frameAncestors}; form-action 'self'`
@@ -1409,9 +1409,9 @@ async function bootLocal() {
     if (req.method !== 'GET' && req.method !== 'HEAD') return next();
     if (req.path.startsWith('/api/')) return next();
     const cwd = process.cwd();
-    if (req.path === '/companion-bridge.js') {
-      const bridge = path.join(cwd, 'companion', 'companion-bridge.js');
-      if (fs.existsSync(bridge)) return res.sendFile(bridge);
+    if (req.path === '/companion-bridge.js' || req.path === '/zeno-core.js' || req.path === '/zeno-tw-modules.css') {
+      const assetPath = path.join(cwd, 'companion', req.path.slice(1));
+      if (fs.existsSync(assetPath)) return res.sendFile(assetPath);
     }
     if (req.path === '/impressum' || req.path === '/impressum/') {
       const file = path.join(cwd, 'companion', 'impressum.html');

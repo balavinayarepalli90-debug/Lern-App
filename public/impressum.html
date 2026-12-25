@@ -53,7 +53,7 @@
   <script>
     try {
       const lang = localStorage.getItem('zeno-lang') || 'en';
-      const theme = localStorage.getItem('zeno-app-theme') || localStorage.getItem('zeno-theme-pref');
+      const theme = localStorage.getItem('zeno-theme');
       if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
       if (lang === 'de') {
         document.documentElement.lang = 'de';
