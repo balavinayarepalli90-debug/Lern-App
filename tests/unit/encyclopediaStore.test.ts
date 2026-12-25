@@ -48,6 +48,16 @@ describe('Encyclopedia RAG store', () => {
     expect(JSON.stringify(bioHits)).not.toContain('KI-Enzyklopädie');
   });
 
+  it('maps companion subject codes without leaving the subject book', () => {
+    const hits = searchEncyclopediaPages({
+      subjectId: 'BIO',
+      query: 'Fotosynthese Chloroplast',
+      limit: 3,
+    });
+    expect(hits.length).toBeGreaterThan(0);
+    expect(hits.every((hit) => hit.subjectId === 'biology')).toBe(true);
+  });
+
   it('finds Fotosynthese pages in Biology and never returns Math pages', () => {
     const bioHits = searchEncyclopediaPages({
       subjectId: 'biology',
@@ -58,6 +68,15 @@ describe('Encyclopedia RAG store', () => {
     expect(bioHits.every((hit) => hit.subjectId === 'biology')).toBe(true);
     expect(bioHits.some((hit) => hit.page === 41 || /fotosynthese/i.test(hit.excerpt))).toBe(true);
     expect(bioHits[0]?.cardIds.some((id) => id.split('-').length >= 4)).toBe(true);
+    expect(bioHits[0]?.page).not.toBe(13);
+
+    const asked = searchEncyclopediaPages({
+      subjectId: 'biology',
+      query: 'Was ist Fotosynthese?',
+      limit: 3,
+    });
+    expect(asked[0]?.page).not.toBe(13);
+    expect(/fotosynthese|chloroplast|photosynthese/i.test(`${asked[0]?.excerpt || ''} ${asked[0]?.page || ''}`) || asked[0]?.page === 16 || asked[0]?.page === 41).toBe(true);
 
     const leaked = searchEncyclopediaPages({
       subjectId: 'biology',

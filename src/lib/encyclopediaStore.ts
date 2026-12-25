@@ -63,6 +63,7 @@ const SUBJECT_ALIASES: Record<string, string> = {
   maths: 'math',
   mathematik: 'math',
   pb: 'politische_bildung',
+  pol: 'politische_bildung',
   politik: 'politische_bildung',
   politische_bildung: 'politische_bildung',
   phys: 'physics',
@@ -263,11 +264,15 @@ export function searchEncyclopediaPages(params: {
   for (const book of books) {
     for (const page of book.pages) {
       const hay = page.text.toLowerCase();
-      const titleHay = page.text.slice(0, 240).toLowerCase();
+      const heading = page.text.split('\n').slice(0, 2).join(' ').toLowerCase();
+      const definitionHay = excerptFromPage(page.text).toLowerCase();
       let score = 0;
       for (const token of tokens) {
-        if (titleHay.includes(token)) score += 4;
+        if (heading.includes(token)) score += 6;
         else if (hay.includes(token)) score += 1;
+        if (definitionHay.includes(token)) score += 3;
+        const occurrences = hay.split(token).length - 1;
+        if (occurrences > 1) score += Math.min(occurrences, 4);
       }
       const atomicCards = page.cardIds.filter((id) => id.split('-').length >= 4);
       if (atomicCards.length > 0) score += 1;

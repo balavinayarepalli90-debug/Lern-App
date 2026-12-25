@@ -31,6 +31,25 @@
     return 'https://zeno-helium-api.vercel.app/api/gemini/tutor';
   })();
 
+  var sameOriginTutor = null;
+
+  async function tutorEndpoint() {
+    if (sameOriginTutor !== null) return sameOriginTutor ? '/api/gemini/tutor' : API_ENDPOINT;
+    try {
+      var health = await global.fetch('/api/health', { credentials: 'same-origin' });
+      var type = String(health.headers.get('content-type') || '');
+      if (health.ok && type.indexOf('json') !== -1) {
+        var body = await health.json();
+        sameOriginTutor = Boolean(body && body.status === 'ok');
+      } else {
+        sameOriginTutor = false;
+      }
+    } catch (_) {
+      sameOriginTutor = false;
+    }
+    return sameOriginTutor ? '/api/gemini/tutor' : API_ENDPOINT;
+  }
+
   function migrateStorage() {
     var ls;
     try { ls = global.localStorage; } catch (_) { return; }
@@ -295,7 +314,8 @@
       };
       if (token) headers.Authorization = 'Bearer ' + token;
 
-      var res = await hostWin.fetch(API_ENDPOINT, {
+      var endpoint = await tutorEndpoint();
+      var res = await hostWin.fetch(endpoint, {
         method: 'POST',
         headers: headers,
         body: JSON.stringify(payload || {}),
