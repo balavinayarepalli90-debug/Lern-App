@@ -23,31 +23,10 @@
     focusTimer: 'zeno-focus-timer-v1'
   };
 
-  var API_ENDPOINT = (function () {
-    try {
-      var override = global.__ZENO_API_URL__;
-      if (typeof override === 'string' && override.trim()) return override.trim();
-    } catch (_) {}
-    return 'https://zeno-helium-api.vercel.app/api/gemini/tutor';
-  })();
-
-  var sameOriginTutor = null;
+  var API_ENDPOINT = '/api/gemini/tutor';
 
   async function tutorEndpoint() {
-    if (sameOriginTutor !== null) return sameOriginTutor ? '/api/gemini/tutor' : API_ENDPOINT;
-    try {
-      var health = await global.fetch('/api/health', { credentials: 'same-origin' });
-      var type = String(health.headers.get('content-type') || '');
-      if (health.ok && type.indexOf('json') !== -1) {
-        var body = await health.json();
-        sameOriginTutor = Boolean(body && body.status === 'ok');
-      } else {
-        sameOriginTutor = false;
-      }
-    } catch (_) {
-      sameOriginTutor = false;
-    }
-    return sameOriginTutor ? '/api/gemini/tutor' : API_ENDPOINT;
+    return API_ENDPOINT;
   }
 
   function migrateStorage() {

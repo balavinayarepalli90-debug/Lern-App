@@ -13332,12 +13332,25 @@
       if (e.key === "Escape" && authModal.classList.contains("open")) closeAuth();
     });
 
+    function zenoSameParentOrigin() {
+      try {
+        var origin = (window.parent && window.parent !== window) ? window.parent.location.origin : window.location.origin;
+        if (!origin || origin === "null") return "";
+        return origin;
+      } catch (_) {
+        return "";
+      }
+    }
     document.getElementById("authPreviewForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      try { window.parent.postMessage({ type: 'zeno:auth-email', mode: (authTabUp && authTabUp.classList.contains('active')) ? 'up' : 'in', email: (document.getElementById('authEmail') || {}).value || '', password: (document.getElementById('authPass') || {}).value || '' }, '*'); } catch (_) {}
+      var target = zenoSameParentOrigin();
+      if (!target) return;
+      try { window.parent.postMessage({ type: 'zeno:auth-email', mode: (authTabUp && authTabUp.classList.contains('active')) ? 'up' : 'in', email: (document.getElementById('authEmail') || {}).value || '', password: (document.getElementById('authPass') || {}).value || '' }, target); } catch (_) {}
     });
     document.getElementById("authGoogleBtn").addEventListener("click", () => {
-      try { window.parent.postMessage({ type: 'zeno:google-signin' }, '*'); } catch (_) {}
+      var target = zenoSameParentOrigin();
+      if (!target) return;
+      try { window.parent.postMessage({ type: 'zeno:google-signin' }, target); } catch (_) {}
     });
 
     // Mini Grade 1-13 Smart Unlocks slider preview
@@ -31189,11 +31202,16 @@ document.addEventListener('click', function(e) {
 <script id="zeno-unified-bridge">
 window.__zenoIsTrustedMessage = function(ev) {
   if (!ev) return false;
-  if (ev.source === window) return true;
-  if (ev.origin && ev.origin === window.location.origin && ev.origin !== 'null') return true;
+  var origin = ev.origin || '';
+  if (!origin || origin === 'null' || origin !== window.location.origin) return false;
+  if (ev.source === window || ev.source === window.parent) return true;
   var iframes = document.querySelectorAll('iframe');
   for (var i = 0; i < iframes.length; i++) {
-    if (iframes[i].contentWindow && ev.source === iframes[i].contentWindow) return true;
+    if (!iframes[i].contentWindow || ev.source !== iframes[i].contentWindow) continue;
+    try {
+      var frameHref = iframes[i].contentWindow.location.href;
+      if (frameHref) return true;
+    } catch (_) {}
   }
   return false;
 };
