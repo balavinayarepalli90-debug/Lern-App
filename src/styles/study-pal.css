@@ -1,0 +1,526 @@
+/* ============================================================================
+ * Zeno Study Pals — Milo & Sora Motion, Theme Tokens & Layout Contract
+ * GPU-only (transform + opacity). Strict Sunlit Coral palette (zero purple/neon).
+ * ========================================================================== */
+
+:root {
+  --pal-body: #292524;
+  --pal-eye: #FFF8F0;
+  --pal-lashes: #FFF8F0;
+  --pal-coral: #F06449;
+  --pal-crease: #D84D33;
+  --pal-spark: #F4B942;
+  --pal-sage: #3B7D6D;
+  --pal-paper: #FFF8F0;
+  --pal-card: #FFFFFF;
+  --pal-hairline: #EAE2D8;
+  --pal-shadow: rgba(234, 226, 216, 0.75);
+  --pal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pal-hand-font: "Caveat", "Bradley Hand", "Segoe Print", cursive;
+}
+
+:root.dark,
+[data-theme="dark"] {
+  --pal-body: #F5EDE4;
+  --pal-eye: #292524;
+  --pal-lashes: #292524;
+  --pal-coral: #F06449;
+  --pal-crease: #D84D33;
+  --pal-spark: #F4B942;
+  --pal-sage: #3B7D6D;
+  --pal-paper: #292524;
+  --pal-card: #332F2D;
+  --pal-hairline: #443E3A;
+  --pal-shadow: rgba(12, 10, 9, 0.45);
+}
+
+.study-pal-root {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  transform: translate3d(0, 0, 0);
+  transition: transform 280ms var(--pal-ease), opacity 160ms ease-out;
+}
+
+.study-pal-root.is-interactive {
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 0;
+  pointer-events: auto;
+}
+
+.study-pal-root.is-interactive:focus-visible {
+  outline: 2px solid var(--pal-coral);
+  outline-offset: 4px;
+  border-radius: 14px;
+}
+
+.study-pal-svg {
+  display: block;
+  overflow: visible;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 160ms ease-out, transform 280ms var(--pal-ease);
+}
+
+.study-pal-img {
+  display: block;
+  object-fit: contain;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 160ms ease-out, transform 280ms var(--pal-ease);
+}
+
+.study-pal-eyes {
+  transform-box: fill-box;
+  transform-origin: center center;
+  transition: transform 120ms ease-out;
+}
+
+.study-pal-eye-lid {
+  transform-box: fill-box;
+  transform-origin: center center;
+}
+
+.study-pal-wave-arm {
+  transform-box: fill-box;
+  transform-origin: 20% 80%;
+}
+
+.study-pal-spark-ring {
+  transform-box: fill-box;
+  transform-origin: center center;
+}
+
+/* Idle bob & natural blink ONLY when motion is allowed and NOT in quiet reading mode */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) .study-pal-root.can-bob .study-pal-figure {
+    animation: palIdleBob 4200ms ease-in-out infinite;
+  }
+
+  :root:not([data-motion="reduced"]) .study-pal-root.can-blink .study-pal-eye-lid {
+    animation: palBlink 5400ms linear infinite;
+  }
+
+  :root:not([data-motion="reduced"]) .study-pal-root.pose-waving .study-pal-wave-arm {
+    animation: palWaveArm 460ms var(--pal-ease) 2;
+  }
+
+  :root:not([data-motion="reduced"]) .study-pal-root.pose-celebrating .study-pal-figure {
+    animation: palCelebrateHop 520ms var(--pal-ease) 2;
+  }
+
+  :root:not([data-motion="reduced"]) .study-pal-root.pose-celebrating .study-pal-spark-ring {
+    animation: palSparkPop 900ms var(--pal-ease) 1 forwards;
+  }
+
+  :root:not([data-motion="reduced"]) .study-pal-root.is-interactive:hover .study-pal-figure {
+    transform: rotate(-3deg) scale(1.03);
+  }
+
+  :root:not([data-motion="reduced"]) .study-pal-root.just-nodded .study-pal-figure {
+    animation: palClickNod 280ms var(--pal-ease) 1;
+  }
+}
+
+/* Reduced motion strict guard */
+@media (prefers-reduced-motion: reduce) {
+  .study-pal-root,
+  .study-pal-figure,
+  .study-pal-eye-lid,
+  .study-pal-wave-arm,
+  .study-pal-spark-ring {
+    animation: none !important;
+    transition: opacity 120ms ease-out !important;
+  }
+  .study-pal-root.is-interactive:hover {
+    opacity: 0.92;
+  }
+}
+
+:root[data-motion="reduced"] .study-pal-figure,
+:root[data-motion="reduced"] .study-pal-eye-lid,
+:root[data-motion="reduced"] .study-pal-wave-arm,
+:root[data-motion="reduced"] .study-pal-spark-ring {
+  animation: none !important;
+}
+
+@keyframes palIdleBob {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+@keyframes palBlink {
+  0%, 94%, 100% {
+    transform: scaleY(1);
+  }
+  96.5% {
+    transform: scaleY(0.12);
+  }
+  98.5% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes palWaveArm {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  35% {
+    transform: rotate(-14deg);
+  }
+  70% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes palCelebrateHop {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  40% {
+    transform: translate3d(0, -6px, 0) scale(1.04);
+  }
+}
+
+@keyframes palSparkPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+}
+
+@keyframes palClickNod {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  45% {
+    transform: rotate(4deg) scale(1.03);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+/* ============================================================================
+ * Landing Page Organic Corner Peeks (NO boxed switcher)
+ * ========================================================================== */
+.pal-landing-peek {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.pal-landing-peek-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--pal-hand-font);
+  font-size: 1.32rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--pal-coral);
+  letter-spacing: 0.01em;
+}
+
+.pal-landing-peek-arrow {
+  width: 34px;
+  height: 24px;
+  color: var(--pal-coral);
+  flex-shrink: 0;
+}
+
+.pal-landing-hero-peek {
+  position: absolute;
+  bottom: 78px;
+  right: 10px;
+}
+
+.pal-landing-sora-section {
+  position: relative;
+}
+
+.pal-landing-sora-peek {
+  display: flex;
+  width: fit-content;
+  margin: -6px 0 8px auto;
+}
+
+@media (max-width: 720px) {
+  .pal-landing-hero-peek {
+    position: static;
+    margin-top: 8px;
+    align-self: flex-end;
+  }
+  .pal-landing-sora-peek {
+    position: static;
+    margin: 0 0 10px auto;
+    display: flex;
+    width: fit-content;
+  }
+  .pal-landing-peek-arrow {
+    width: 26px;
+    height: 18px;
+  }
+}
+
+/* ============================================================================
+ * Study Pal Picker (Settings > Personalization & Onboarding)
+ * ========================================================================== */
+.pal-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.pal-picker-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  min-height: 160px;
+  padding: 18px 14px 16px;
+  border-radius: 16px;
+  border: 1.5px solid var(--hairline, #EAE2D8);
+  background: var(--surface, #FFFFFF);
+  color: var(--ink, #292524);
+  cursor: pointer;
+  transition: border-color 160ms var(--pal-ease), transform 180ms var(--pal-ease), background-color 160ms ease-out;
+}
+
+.pal-picker-card:hover {
+  border-color: rgba(240, 100, 73, 0.55);
+  transform: translate3d(0, -1px, 0);
+}
+
+.pal-picker-card.active {
+  border-color: #F06449;
+  background: var(--accent-soft, rgba(240, 100, 73, 0.08));
+}
+
+.pal-picker-card:focus-visible {
+  outline: 2px solid #F06449;
+  outline-offset: 2px;
+}
+
+.pal-picker-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 999px;
+  background: var(--subtle, #F7EFE4);
+}
+
+.pal-picker-name-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.pal-picker-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  background: #F06449;
+  color: #FFFFFF;
+}
+
+.pal-picker-trait {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--pal-sage);
+}
+
+.pal-picker-desc {
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--muted, #5C5650);
+  margin: 0;
+}
+
+.pal-picker-line {
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--ink, #292524);
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
+/* ============================================================================
+ * Per-Screen Ambient Badges & Speech Micro-Copy
+ * ========================================================================== */
+.pal-home-greeting {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pal-micro-bubble {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline, #EAE2D8);
+  background: var(--surface, #FFFFFF);
+  color: var(--muted, #5C5650);
+  font-size: 0.8rem;
+  line-height: 1.3;
+  max-width: 260px;
+}
+
+.pal-whiteboard-tray {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline, #EAE2D8);
+  background: var(--surface, #FFFFFF);
+  pointer-events: none;
+  opacity: 0.94;
+}
+
+.pal-whiteboard-tray .pal-wb-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.pal-whiteboard-tray strong {
+  font-size: 0.78rem;
+  color: var(--ink, #292524);
+}
+
+.pal-whiteboard-tray span {
+  font-size: 0.72rem;
+  color: var(--muted, #5C5650);
+}
+
+.pal-notes-quiet-rail {
+  position: fixed;
+  right: 18px;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline, #EAE2D8);
+  background: var(--surface, #FFFFFF);
+  opacity: 0.55;
+  pointer-events: auto;
+  transition: opacity 180ms ease-out;
+}
+
+.pal-notes-quiet-rail:hover {
+  opacity: 1;
+}
+
+.pal-calendar-empty {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px dashed var(--hairline, #EAE2D8);
+  background: var(--subtle, #F7EFE4);
+  margin-top: 8px;
+}
+
+.pal-focus-vignette {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+  opacity: 0.82;
+}
+
+.pal-probe-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--pal-hairline);
+  background: var(--pal-card);
+  margin-bottom: 14px;
+}
+
+.pal-probe-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pal-sidebar-peek {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: transparent;
+  border: 1px solid transparent;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  color: var(--muted, #5C5650);
+  font-size: 0.8rem;
+  transition: background-color 160ms ease-out, border-color 160ms ease-out;
+}
+
+.pal-sidebar-peek:hover {
+  background: var(--subtle, #F7EFE4);
+  border-color: var(--hairline, #EAE2D8);
+}
+
+@media (max-width: 720px) {
+  .pal-notes-quiet-rail {
+    display: none;
+  }
+  .pal-whiteboard-tray .pal-wb-meta span {
+    display: none;
+  }
+  .pal-picker-grid {
+    gap: 10px;
+  }
+  .pal-picker-card {
+    min-height: 120px;
+    padding: 14px 10px;
+  }
+}

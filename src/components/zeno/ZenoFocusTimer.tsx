@@ -1,10 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import type { AppLang } from '../../lib/i18n/appDict';
 import { t } from '../../lib/i18n/appDict';
+import { StudyPal } from '../study-pal/StudyPal';
+import { useStudyPal } from '../../context/StudyPalContext';
+import { STUDY_PAL_META, getStudyPalLine } from '../../lib/studyPal';
 
 const BLOCKS = [15, 25, 45] as const;
 
 export function ZenoFocusTimer({ lang }: { lang: AppLang }) {
+  const { pal } = useStudyPal();
   const [minutes, setMinutes] = useState<(typeof BLOCKS)[number]>(25);
   const [left, setLeft] = useState(25 * 60);
   const [running, setRunning] = useState(false);
@@ -31,6 +35,7 @@ export function ZenoFocusTimer({ lang }: { lang: AppLang }) {
 
   const mm = String(Math.floor(left / 60)).padStart(2, '0');
   const ss = String(left % 60).padStart(2, '0');
+  const finished = left === 0;
 
   return (
     <div className="view active">
@@ -71,6 +76,19 @@ export function ZenoFocusTimer({ lang }: { lang: AppLang }) {
             >
               {lang === 'de' ? 'Zurücksetzen' : 'Reset'}
             </button>
+          </div>
+          <div className="pal-focus-vignette" aria-live="polite">
+            <StudyPal pose="reading" size={60} variant="svg" decorative />
+            <div style={{ textAlign: 'left' }}>
+              <div className="mono-tag" style={{ color: 'var(--accent)' }}>
+                {STUDY_PAL_META[pal].name}
+              </div>
+              <p className="page-desc" style={{ margin: 0 }}>
+                {finished
+                  ? getStudyPalLine(pal, lang, 'break')
+                  : getStudyPalLine(pal, lang, 'reading')}
+              </p>
+            </div>
           </div>
         </div>
       </div>

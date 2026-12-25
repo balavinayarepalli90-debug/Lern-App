@@ -49,6 +49,9 @@ import { isEffectivelyEmptyAnswer } from '../lib/gradingGuard';
 import { safeArray } from '../lib/safeArray';
 import { getSubjectSchema } from '../data/subjectSchemas';
 import { getProbeLekStrings, getStrictExamPlaceholder } from '../lib/i18n/probeLekDict';
+import { StudyPal } from './study-pal/StudyPal';
+import { useStudyPal } from '../context/StudyPalContext';
+import { STUDY_PAL_META, getStudyPalGradeLine } from '../lib/studyPal';
 
 interface ProbeLekViewProps {
   subject: SubjectHub;
@@ -344,6 +347,8 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
   onOpenMistakePodcast,
   onAutoRebuildPlan,
 }) => {
+  const { pal } = useStudyPal();
+  const palLang = languageMode === 'de_only' ? 'de' : 'en';
   const t = getProbeLekStrings(languageMode);
   const exam = subject.activeExam;
   const examTasks = safeArray(exam.tasks);
@@ -983,6 +988,46 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                   </span>
                 </div>
               </div>
+
+              {!cleanShareMode && (
+                <div className="pal-probe-banner no-print" role="status" aria-live="polite">
+                  <div className="pal-probe-banner-left">
+                    <StudyPal
+                      pose={
+                        !isAllUnanswered && baseSummary.totalMax > 0 && (baseSummary.totalAwarded / baseSummary.totalMax) * 100 >= 85
+                          ? 'celebrating'
+                          : 'grading'
+                      }
+                      size={52}
+                      variant="svg"
+                      decorative
+                    />
+                    <div>
+                      <div className="font-mono text-[11px] uppercase tracking-wider text-[#F06449] font-semibold">
+                        {STUDY_PAL_META[pal].name} · {palLang === 'de' ? 'Probe-LEK Rückblick' : 'Probe-LEK Review'}
+                      </div>
+                      <p className="text-sm text-[#292524] dark:text-[#FFF8F0] m-0">
+                        {getStudyPalGradeLine(
+                          pal,
+                          palLang,
+                          isAllUnanswered || baseSummary.totalMax <= 0
+                            ? 0
+                            : (baseSummary.totalAwarded / baseSummary.totalMax) * 100
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                  {onAutoRebuildPlan && (
+                    <button
+                      type="button"
+                      className="px-3 py-1.5 rounded-full text-xs font-medium border border-[#EAE2D8] dark:border-[#443E3A] hover:border-[#F06449] text-[#292524] dark:text-[#FFF8F0] transition-colors shrink-0"
+                      onClick={() => onAutoRebuildPlan([subject.germanName || subject.name])}
+                    >
+                      {palLang === 'de' ? 'Lücke üben' : 'Practice gap'}
+                    </button>
+                  )}
+                </div>
+              )}
 
               <article
                 className={`print-container paper-sheet ${a4FrameOn ? 'a4-frame' : ''} rounded-[8px] border border-[#EAE2D8] exam-paper-surface bg-[#FFFEFC] text-[#292524] p-6 sm:p-8 shadow-[0_1px_2px_rgba(28,27,25,0.04)]`}

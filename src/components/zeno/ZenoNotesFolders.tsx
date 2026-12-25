@@ -8,6 +8,9 @@ import {
   uploadsStorageKey,
 } from '../../lib/zenoStorage';
 import { VALID_DOTS, type FolderDot, type ZenoFolder } from './types';
+import { StudyPal } from '../study-pal/StudyPal';
+import { useStudyPal } from '../../context/StudyPalContext';
+import { STUDY_PAL_META, getStudyPalLine } from '../../lib/studyPal';
 
 export interface ZenoUpload {
   id: string;
@@ -104,6 +107,7 @@ export function ZenoNotesFolders({
   globalSubject,
   onFoldersChange,
 }: ZenoNotesFoldersProps) {
+  const { pal } = useStudyPal();
   const [folders, setFolders] = useState<ZenoFolder[]>(() =>
     sanitizeFolders(loadJSON(foldersStorageKey(isSignedIn), []))
   );
@@ -363,6 +367,10 @@ export function ZenoNotesFolders({
 
         {!openFolder && filteredFolders.length === 0 ? (
           <div className="folder-empty-card">
+            <StudyPal pose="peeking" size={64} variant="svg" eyeTracking decorative />
+            <p className="mono-tag" style={{ color: 'var(--accent)', marginTop: 8 }}>
+              {STUDY_PAL_META[pal].name} · {getStudyPalLine(pal, lang, 'emptyState')}
+            </p>
             <p>{t(lang, 'noFoldersMsg')}</p>
             <button type="button" className="btn btn-primary" onClick={openNewFolder}>
               {t(lang, 'newFolderBtn')}
@@ -438,6 +446,13 @@ export function ZenoNotesFolders({
           </section>
         )}
       </div>
+
+      {!editingNoteId && (openFolder || visibleNotes.length > 0) && (
+        <div className="pal-notes-quiet-rail" aria-hidden="true">
+          <StudyPal pose="reading" size={44} variant="svg" decorative />
+          <span className="mono-tag">{STUDY_PAL_META[pal].name}</span>
+        </div>
+      )}
 
       {folderModalOpen && (
         <Modal title={t(lang, 'newFolderTitle')} onClose={() => setFolderModalOpen(false)} lang={lang}>

@@ -4,6 +4,9 @@ import type { AppLang } from '../../lib/i18n/appDict';
 import { t } from '../../lib/i18n/appDict';
 import { loadJSON, saveJSON, loadInt, saveString, zenoKeys } from '../../lib/zenoStorage';
 import { buildLocalTutorReply, type LocalNoteSnippet } from '../../lib/localTutor';
+import { StudyPal } from '../study-pal/StudyPal';
+import { useStudyPal, useStudyPalPose } from '../../context/StudyPalContext';
+import { STUDY_PAL_META, getStudyPalLine } from '../../lib/studyPal';
 
 export type TutorMode = 'Auto' | 'Step-by-Step' | 'Quick';
 
@@ -167,6 +170,8 @@ export function ZenoHomeTutor({
   onTurnsChange,
   allowLiveAi = true,
 }: ZenoHomeTutorProps) {
+  const { pal } = useStudyPal();
+  const { pose: homePose } = useStudyPalPose('waving', 'peeking');
   const [internalWidgets, setInternalWidgets] = useState<WidgetsState>(() =>
     sanitizeWidgets(loadJSON(zenoKeys.widgets, DEFAULT_WIDGETS))
   );
@@ -327,18 +332,30 @@ export function ZenoHomeTutor({
       {!inChat && (
         <div className="home-hero-center">
           <p className="home-hero-date">{dateLabel}</p>
-          <div className="home-greeting-row">
-            <div className="zeno-inline-avatar">
-              <img src="/assets/zeno/zeno-squircle-avatar.webp" alt="" />
+          <div className="home-greeting-row pal-home-greeting">
+            <StudyPal
+              pose={homePose}
+              size={60}
+              variant="svg"
+              eyeTracking
+              interactive
+              decorative={false}
+              ariaLabel={`${STUDY_PAL_META[pal].name}, ${getStudyPalLine(pal, lang, 'greeting')}`}
+            />
+            <div>
+              <h1 className="home-hero-question">{greeting}</h1>
+              <p className="pal-micro-bubble" style={{ marginTop: 6 }}>
+                <strong style={{ marginRight: 6, color: 'var(--ink)' }}>{STUDY_PAL_META[pal].name}:</strong>
+                <span>{getStudyPalLine(pal, lang, 'greeting')}</span>
+              </p>
             </div>
-            <h1 className="home-hero-question">{greeting}</h1>
           </div>
         </div>
       )}
 
       {turns.length > 0 && (
         <div className="home-thread has-msgs" aria-live="polite">
-          {turns.map((turn) =>
+          {turns.map((turn, idx) =>
             turn.role === 'user' ? (
               <p key={turn.id} className="home-user-turn">
                 {turn.text}
@@ -346,11 +363,17 @@ export function ZenoHomeTutor({
             ) : (
               <div key={turn.id} className="reply-block show">
                 <div className="reply-pose-box">
-                  <img src="/assets/zeno/zeno-pose-thinking.webp" alt="" />
+                  <StudyPal
+                    pose={busy && idx === turns.length - 1 ? 'thinking' : 'peeking'}
+                    size={38}
+                    variant="svg"
+                    eyeTracking={!busy}
+                    decorative
+                  />
                 </div>
                 <div>
                   <div className="reply-meta">
-                    <strong>Zeno</strong>
+                    <strong>{STUDY_PAL_META[pal].name}</strong>
                     <span className="mono-tag">
                       {turn.mode === 'Quick' ? t(lang, 'modeQuick') : turn.mode === 'Step-by-Step' ? t(lang, 'modeStep') : 'Auto'}
                     </span>
@@ -359,6 +382,20 @@ export function ZenoHomeTutor({
                 </div>
               </div>
             )
+          )}
+          {busy && (
+            <div className="reply-block show" role="status">
+              <div className="reply-pose-box">
+                <StudyPal pose="thinking" size={38} variant="svg" decorative />
+              </div>
+              <div>
+                <div className="reply-meta">
+                  <strong>{STUDY_PAL_META[pal].name}</strong>
+                  <span className="mono-tag">{lang === 'de' ? 'Denkt nach' : 'Thinking'}</span>
+                </div>
+                <p className="reply-copy">{getStudyPalLine(pal, lang, 'loading')}</p>
+              </div>
+            </div>
           )}
         </div>
       )}

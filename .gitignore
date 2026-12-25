@@ -12,6 +12,8 @@ public/assets/*
 !public/assets/zeno/
 !public/assets/zeno/**
 public/data/
+!public/assets/study-pals/
+!public/assets/study-pals/**
 public/vendor/
 .DS_Store
 *.suo

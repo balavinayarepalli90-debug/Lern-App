@@ -21,6 +21,7 @@ import { sanitizeFoldersFromStorage } from './zenoAppShellUtils';
 import type { ZenoFolder } from './types';
 import type { GradeEntry } from './ZenoStudyPlan';
 import { convertZenoGradeEntries, type ZenoGradingScale } from '../../utils/gradingEngine';
+import { StudyPalPicker } from '../study-pal/StudyPal';
 
 function sanitizeGrades(raw: unknown): GradeEntry[] {
   if (!Array.isArray(raw)) return [];
@@ -39,6 +40,7 @@ function switchGradingScale(isSignedIn: boolean, from: ZenoGradingScale, to: Zen
 }
 
 const SECTIONS = [
+  { id: 'personalization', en: 'Personalization', de: 'Personalisierung' },
   { id: 'grade', en: 'Grade & School', de: 'Klasse & Schule' },
   { id: 'features', en: 'Features', de: 'Funktionen' },
   { id: 'widgets', en: 'Home Widgets', de: 'Startseiten-Widgets' },
@@ -111,7 +113,7 @@ export function ZenoSettings({
   isSignedIn,
   onClearChats,
 }: ZenoSettingsProps) {
-  const [active, setActive] = useState('grade');
+  const [active, setActive] = useState('personalization');
   const lock = useRef(false);
   const mainRef = useRef<HTMLDivElement>(null);
   const [track, setTrack] = useState(() => loadString('zeno-school-track-v1', 'gymnasium'));
@@ -200,6 +202,16 @@ export function ZenoSettings({
           <header className="page-header">
             <h1 className="editorial-title">{t(lang, 'navSettings')}</h1>
           </header>
+
+          <section id="personalization" data-settings-section className="settings-section settings-group">
+            <h2 className="section-title">{lang === 'de' ? 'Lernbegleiter' : 'Study Pal'}</h2>
+            <p className="page-desc">
+              {lang === 'de'
+                ? 'Wähle Milo oder Sora als ruhigen Lernbegleiter. Beide können genau dasselbe und wechseln sofort auf allen Seiten.'
+                : 'Choose Milo or Sora as your calm study companion. Both share identical abilities and update immediately across every screen.'}
+            </p>
+            <StudyPalPicker lang={lang} />
+          </section>
 
           <section id="grade" data-settings-section className="settings-section settings-group">
             <h2 className="section-title">{t(lang, 'secGradeTitle')}</h2>

@@ -12,6 +12,9 @@ import {
 } from '../../lib/zenoStorage';
 import type { ZenoFolder } from './types';
 import { STARTER_QUIZ_BANK, quizzesFromNotes, type StarterQuizQ } from '../../lib/starterQuizBank';
+import { StudyPal } from '../study-pal/StudyPal';
+import { useStudyPal, useStudyPalPose } from '../../context/StudyPalContext';
+import { STUDY_PAL_META, getStudyPalLine, type StudyPalPose } from '../../lib/studyPal';
 
 interface UserQuizQ {
   id: string;
@@ -115,12 +118,16 @@ export interface ZenoQuizzesProps {
 type Mode = 'practice' | 'prep';
 
 export function ZenoQuizzes({ lang, globalSubject = 'ALL', isSignedIn = false }: ZenoQuizzesProps) {
+  const { pal } = useStudyPal();
   const [mode, setMode] = useState<Mode>('practice');
   const [index, setIndex] = useState(0);
   const [mastery, setMastery] = useState<Record<string, number>>({});
   const [answered, setAnswered] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [pose, setPose] = useState<'idle' | 'thinking' | 'nailed' | 'hint'>('thinking');
+  const desiredPalPose: StudyPalPose =
+    pose === 'nailed' ? 'celebrating' : pose === 'hint' ? 'reading' : 'thinking';
+  const { pose: palPose } = useStudyPalPose(desiredPalPose, 'thinking');
   const [userQuizzes, setUserQuizzes] = useState<UserQuizQ[]>(() => loadUserQuizzes());
   const [hasMaterial] = useState(() => hasStudyMaterial(isSignedIn));
   const [target, setTarget] = useState(() =>
@@ -236,10 +243,13 @@ export function ZenoQuizzes({ lang, globalSubject = 'ALL', isSignedIn = false }:
         {mode === 'practice' ? (
           showEmptyPractice ? (
             <div className="quiz-empty-card" data-testid="quiz-empty-state">
-              <div className="react-frame quiz-pose-frame" aria-hidden>
-                <img src="/assets/zeno/zeno-pose-idle.webp" alt="" />
+              <div className="react-frame quiz-pose-frame" aria-hidden="true">
+                <StudyPal pose="peeking" size={78} variant="svg" eyeTracking decorative />
               </div>
-              <h2 className="editorial-title" style={{ fontSize: '1.25rem', marginTop: 12 }}>
+              <p className="mono-tag" style={{ color: 'var(--accent)', marginTop: 8 }}>
+                {STUDY_PAL_META[pal].name} · {getStudyPalLine(pal, lang, 'emptyState')}
+              </p>
+              <h2 className="editorial-title" style={{ fontSize: '1.25rem', marginTop: 8 }}>
                 {emptyTitle}
               </h2>
               <p className="page-desc">{emptyBody}</p>
@@ -296,45 +306,35 @@ export function ZenoQuizzes({ lang, globalSubject = 'ALL', isSignedIn = false }:
               </div>
               <aside className="react-panel quiz-react-panel">
                 <div className="react-frame quiz-pose-frame">
-                  <img
-                    src={
-                      pose === 'nailed'
-                        ? '/assets/zeno/zeno-pose-nailed.webp'
-                        : pose === 'hint'
-                          ? '/assets/zeno/zeno-pose-hint.webp'
-                          : pose === 'thinking'
-                            ? '/assets/zeno/zeno-pose-thinking.webp'
-                            : '/assets/zeno/zeno-pose-idle.webp'
-                    }
-                    alt=""
+                  <StudyPal
+                    pose={palPose}
+                    size={76}
+                    variant="svg"
+                    eyeTracking={palPose === 'thinking'}
+                    decorative
                   />
                 </div>
                 <div>
                   <div className="mono-tag" style={{ color: 'var(--accent)', marginBottom: 4 }}>
+                    {STUDY_PAL_META[pal].name} ·{' '}
                     {pose === 'nailed'
                       ? lang === 'de'
-                        ? 'GESCHAFFT'
-                        : 'NAILED IT'
+                        ? 'GELÖST'
+                        : 'SOLVED'
                       : pose === 'hint'
                         ? lang === 'de'
-                          ? 'HINWEIS'
+                          ? 'TIPP'
                           : 'HINT'
                         : lang === 'de'
-                          ? 'DENKT NACH'
-                          : 'THINKING'}
+                          ? 'RUHIG'
+                          : 'CALM'}
                   </div>
                   <p style={{ fontSize: '0.88rem', color: 'var(--muted)', margin: 0 }}>
                     {pose === 'nailed'
-                      ? lang === 'de'
-                        ? 'Saubere Begründung.'
-                        : 'Clean reasoning.'
+                      ? getStudyPalLine(pal, lang, 'quizWin')
                       : pose === 'hint'
-                        ? lang === 'de'
-                          ? 'Hinweis prüfen und erneut versuchen.'
-                          : 'Check the clue and try again.'
-                        : lang === 'de'
-                          ? 'Optionen ruhig lesen, bevor du wählst.'
-                          : 'Read the options calmly before choosing.'}
+                        ? getStudyPalLine(pal, lang, 'mistake')
+                        : getStudyPalLine(pal, lang, 'encouragement')}
                   </p>
                 </div>
               </aside>

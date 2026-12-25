@@ -18,6 +18,9 @@ import { t } from '../../lib/i18n/appDict';
 import { isFeatureEnabled, type FeatureOverrides, type ZenoFeatureId } from '../../lib/zenoFeatures';
 import { loadString, saveString, zenoKeys } from '../../lib/zenoStorage';
 import type { ZenoFolder, ZenoView } from './types';
+import { StudyPal } from '../study-pal/StudyPal';
+import { useStudyPal } from '../../context/StudyPalContext';
+import { STUDY_PAL_META } from '../../lib/studyPal';
 
 export type SidebarMode = 'pinned' | 'icons' | 'autohide';
 
@@ -90,6 +93,7 @@ export function ZenoSidebar({
   sidebarMode: sidebarModeProp,
   onSidebarModeChange,
 }: ZenoSidebarProps) {
+  const { pal } = useStudyPal();
   const [internalMode, setInternalMode] = useState<SidebarMode>(() => {
     const saved = loadString(zenoKeys.sidebarMode, 'pinned');
     return SIDEBAR_MODES.includes(saved as SidebarMode) ? (saved as SidebarMode) : 'pinned';
@@ -280,6 +284,25 @@ export function ZenoSidebar({
               />
             )}
           </div>
+          <button
+            type="button"
+            className="pal-sidebar-peek"
+            onClick={() => {
+              onOpenSettings?.();
+              onNavigate('settings');
+              setMobileOpen(false);
+            }}
+            aria-label={
+              lang === 'de'
+                ? `Lernbegleiter: ${STUDY_PAL_META[pal].name}. In Einstellungen wechseln.`
+                : `Study pal: ${STUDY_PAL_META[pal].name}. Switch in Settings.`
+            }
+          >
+            <StudyPal pose="peeking" size={28} variant="svg" decorative />
+            <span className="nav-text">
+              {STUDY_PAL_META[pal].name} · {lang === 'de' ? 'Begleiter' : 'Study Pal'}
+            </span>
+          </button>
           <button
             type="button"
             className={`nav-item${view === 'settings' ? ' active' : ''}`}

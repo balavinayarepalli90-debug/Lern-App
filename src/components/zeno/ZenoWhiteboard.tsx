@@ -2,6 +2,9 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { AppLang } from '../../lib/i18n/appDict';
 import { t } from '../../lib/i18n/appDict';
 import { loadJSON, loadString, saveJSON, zenoKeys } from '../../lib/zenoStorage';
+import { StudyPal } from '../study-pal/StudyPal';
+import { useStudyPal } from '../../context/StudyPalContext';
+import { STUDY_PAL_META, getStudyPalLine } from '../../lib/studyPal';
 
 type WbTool = 'hand' | 'pen' | 'highlighter' | 'eraser';
 type WbPattern = 'blank' | 'dots' | 'ruled';
@@ -77,6 +80,7 @@ export interface ZenoWhiteboardProps {
 }
 
 export function ZenoWhiteboard({ lang, globalSubject = 'ALL' }: ZenoWhiteboardProps) {
+  const { pal } = useStudyPal();
   const [state, setState] = useState<WbState>(() => {
     const raw = loadJSON<WbState & { cards?: Array<Partial<WbCard> & { body?: string }> }>(zenoKeys.wb, DEFAULT_WB);
     if (!raw?.camera) return { ...DEFAULT_WB, pattern: readPattern() };
@@ -458,6 +462,13 @@ export function ZenoWhiteboard({ lang, globalSubject = 'ALL' }: ZenoWhiteboardPr
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
           />
+          <div className="pal-whiteboard-tray" aria-hidden="true">
+            <StudyPal pose="whiteboard" size={44} variant="svg" decorative />
+            <div className="pal-wb-meta">
+              <strong>{STUDY_PAL_META[pal].name}</strong>
+              <span>{getStudyPalLine(pal, lang, 'whiteboard')}</span>
+            </div>
+          </div>
           <div className="wb-zoom-pill">
             <button type="button" className="wb-zoom-btn" aria-label={lang === 'de' ? 'Verkleinern' : 'Zoom out'} onClick={() => zoomAt(0.9)}>
               −

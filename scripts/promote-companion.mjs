@@ -28,6 +28,7 @@ if (vpMatch && vpMatch.index !== undefined) {
   }
 }
 html = html.replace(/^\s*<script type="module" src="\/companion-bridge\.js"><\/script>\r?\n?/gm, '');
+html = html.replace(/^\s*<script src="\/study-pals\.js"><\/script>\r?\n?/gm, '');
 const bodyClose = html.lastIndexOf('</body>');
 if (bodyClose === -1) {
   console.error('promote-companion: missing </body> in companion/index.html');
@@ -36,6 +37,7 @@ if (bodyClose === -1) {
 html =
   html.slice(0, bodyClose) +
   '  <script type="module" src="/companion-bridge.js"></script>\n' +
+  '  <script src="/study-pals.js"></script>\n' +
   html.slice(bodyClose);
 
 const targets = [path.join(root, 'public'), path.join(root, 'dist')];
@@ -44,7 +46,7 @@ for (const dir of targets) {
   fs.writeFileSync(path.join(dir, 'index.html'), html, 'utf8');
 }
 
-for (const asset of ['companion-bridge.js', 'zeno-core.js', 'zeno-tw-modules.css', 'encyclopedia-client.js']) {
+for (const asset of ['companion-bridge.js', 'zeno-core.js', 'zeno-tw-modules.css', 'encyclopedia-client.js', 'study-pals.js']) {
   const src = path.join(root, 'companion', asset);
   if (fs.existsSync(src)) {
     for (const dir of targets) {

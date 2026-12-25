@@ -11,6 +11,9 @@ import {
   zenoKeys,
 } from '../../lib/zenoStorage';
 import { sanitizeFoldersFromStorage } from './zenoAppShellUtils';
+import { StudyPal } from '../study-pal/StudyPal';
+import { useStudyPal } from '../../context/StudyPalContext';
+import { STUDY_PAL_META, getStudyPalLine } from '../../lib/studyPal';
 
 export interface PlanItem {
   id: string;
@@ -105,6 +108,7 @@ export interface ZenoStudyPlanProps {
 type Tab = 'calendar' | 'tests' | 'grades';
 
 export function ZenoStudyPlan({ lang, isSignedIn, globalSubject, gradingScale = '1-6' }: ZenoStudyPlanProps) {
+  const { pal } = useStudyPal();
   const [tab, setTab] = useState<Tab>('calendar');
   const [planItems, setPlanItems] = useState<PlanItem[]>(() => sanitizePlan(loadJSON(planStorageKey(isSignedIn), [])));
   const [grades, setGrades] = useState<GradeEntry[]>(() => sanitizeGrades(loadJSON(gradesStorageKey(isSignedIn), [])));
@@ -391,7 +395,17 @@ export function ZenoStudyPlan({ lang, isSignedIn, globalSubject, gradingScale = 
                 </div>
               </div>
               {dayItems.length === 0 ? (
-                <p className="page-desc">{t(lang, 'calEmptyDay')}</p>
+                <div className="pal-calendar-empty">
+                  <StudyPal pose="peeking" size={48} variant="svg" decorative />
+                  <div>
+                    <div className="mono-tag" style={{ color: 'var(--accent)' }}>
+                      {STUDY_PAL_META[pal].name} · {getStudyPalLine(pal, lang, 'emptyState')}
+                    </div>
+                    <p className="page-desc" style={{ margin: '2px 0 0' }}>
+                      {t(lang, 'calEmptyDay')}
+                    </p>
+                  </div>
+                </div>
               ) : (
                 dayItems.map((x) => (
                   <div key={x.id} className="cal-item-row">
