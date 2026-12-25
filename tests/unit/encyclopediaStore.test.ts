@@ -7,9 +7,13 @@ import {
 import { runLocalEncyclopediaCrossCheck } from '@/lib/encyclopediaCrossCheck';
 
 describe('Encyclopedia RAG store', () => {
-  it('loads all 11 subject encyclopedias', () => {
+  it('loads the 11 school encyclopedias and the 4 original AI volumes', () => {
     const subjects = loadEncyclopediaIndex().map((entry) => entry.subjectId).sort();
     expect(subjects).toEqual([
+      'ai_ethics',
+      'ai_foundations',
+      'ai_generative',
+      'ai_learning',
       'biology',
       'english',
       'french',
@@ -22,6 +26,26 @@ describe('Encyclopedia RAG store', () => {
       'politische_bildung',
       'wat',
     ]);
+  });
+
+  it('searches the original AI encyclopedias without leaking school subjects', () => {
+    const hits = searchEncyclopediaPages({
+      subjectId: 'ki',
+      query: 'Was ist eine Halluzination bei einem Sprachmodell?',
+      limit: 4,
+    });
+    expect(hits.length).toBeGreaterThan(0);
+    expect(hits.every((hit) => hit.subjectId.startsWith('ai_'))).toBe(true);
+    expect(hits.some((hit) => hit.cardIds.includes('AI-03-03-01'))).toBe(true);
+    expect(JSON.stringify(hits)).not.toContain('Biologie-Enzyklopädie');
+
+    const bioHits = searchEncyclopediaPages({
+      subjectId: 'biology',
+      query: 'Halluzination Sprachmodell RAG',
+      limit: 4,
+    });
+    expect(bioHits.every((hit) => hit.subjectId === 'biology')).toBe(true);
+    expect(JSON.stringify(bioHits)).not.toContain('KI-Enzyklopädie');
   });
 
   it('finds Fotosynthese pages in Biology and never returns Math pages', () => {

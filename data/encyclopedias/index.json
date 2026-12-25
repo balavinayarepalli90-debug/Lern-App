@@ -111,6 +111,46 @@
       "pageCount": 73,
       "cardCount": 71,
       "file": "wat.json"
+    },
+    {
+      "subjectId": "ai_foundations",
+      "code": "AI-F",
+      "titleDe": "KI-Enzyklopädie · Grundlagen",
+      "titleEn": "AI Encyclopedia · Foundations",
+      "sourceFile": "AI-F_Encyclopedia_Original_RAG.md",
+      "pageCount": 10,
+      "cardCount": 8,
+      "file": "ai_foundations.json"
+    },
+    {
+      "subjectId": "ai_learning",
+      "code": "AI-L",
+      "titleDe": "KI-Enzyklopädie · Lernen",
+      "titleEn": "AI Encyclopedia · Learning",
+      "sourceFile": "AI-L_Encyclopedia_Original_RAG.md",
+      "pageCount": 10,
+      "cardCount": 8,
+      "file": "ai_learning.json"
+    },
+    {
+      "subjectId": "ai_generative",
+      "code": "AI-G",
+      "titleDe": "KI-Enzyklopädie · Generative KI",
+      "titleEn": "AI Encyclopedia · Generative AI",
+      "sourceFile": "AI-G_Encyclopedia_Original_RAG.md",
+      "pageCount": 10,
+      "cardCount": 8,
+      "file": "ai_generative.json"
+    },
+    {
+      "subjectId": "ai_ethics",
+      "code": "AI-E",
+      "titleDe": "KI-Enzyklopädie · Ethik",
+      "titleEn": "AI Encyclopedia · Ethics",
+      "sourceFile": "AI-E_Encyclopedia_Original_RAG.md",
+      "pageCount": 10,
+      "cardCount": 8,
+      "file": "ai_ethics.json"
     }
   ]
 }
