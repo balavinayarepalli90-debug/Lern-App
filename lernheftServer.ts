@@ -18,7 +18,7 @@ import {
   normalizeEncyclopediaSubjectId,
   searchEncyclopediaPages,
 } from './src/lib/encyclopediaStore';
-import { createGeminiRouteGuard } from './src/lib/geminiRouteGuard';
+import { createGeminiRouteGuard, type GeminiAuthedRequest } from './src/lib/geminiRouteGuard';
 import { EMBEDDED_INDEX_HTML } from './src/serverEmbed';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -1371,7 +1371,8 @@ Student question: ${question}`;
         engine: liveEncyclopediaEntries.length > 0 ? 'encyclopedia-live' : 'encyclopedia-local',
       });
 
-      if (getGeminiClient() && liveEncyclopediaEntries.length > 0) {
+      const signedInForLiveAi = Boolean((req as GeminiAuthedRequest).geminiUid);
+      if (signedInForLiveAi && getGeminiClient() && liveEncyclopediaEntries.length > 0) {
         try {
           const raw = await runGeminiInteraction({
             input: `Compare the student's notes with ONLY these subject encyclopedia excerpts.

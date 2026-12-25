@@ -64,4 +64,12 @@ describe('Deploy smoke (BUG-01 asset MIME, BUG-03 SPA routes)', () => {
     // Missing assets must 404, never index.html
     expect(serverSrc).toMatch(/Not found/);
   });
+
+  it('keeps the public encyclopedia cross-check off the paid AI path', () => {
+    const serverSrc = fs.readFileSync(path.join(ROOT, 'lernheftServer.ts'), 'utf8');
+    expect(serverSrc).toContain("app.post('/api/encyclopedia/cross-check', handleEncyclopediaCrossCheck)");
+    expect(serverSrc).toContain("app.post('/api/gemini/cross-check', handleEncyclopediaCrossCheck)");
+    expect(serverSrc).toContain('const signedInForLiveAi = Boolean((req as GeminiAuthedRequest).geminiUid)');
+    expect(serverSrc).toContain('if (signedInForLiveAi && getGeminiClient() && liveEncyclopediaEntries.length > 0)');
+  });
 });
