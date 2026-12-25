@@ -60,4 +60,18 @@ for (const name of ['impressum.html', 'datenschutz.html']) {
   }
 }
 
+// Copy local CSP-safe Whiteboard vendor libraries (Rough.js + Vivus)
+const vendorFiles = [
+  { src: path.join(root, 'node_modules', 'roughjs', 'bundled', 'rough.js'), dest: 'rough.js' },
+  { src: path.join(root, 'node_modules', 'vivus', 'dist', 'vivus.min.js'), dest: 'vivus.min.js' },
+];
+for (const vf of vendorFiles) {
+  if (!fs.existsSync(vf.src)) continue;
+  for (const dir of targets) {
+    const vDir = path.join(dir, 'vendor');
+    fs.mkdirSync(vDir, { recursive: true });
+    fs.copyFileSync(vf.src, path.join(vDir, vf.dest));
+  }
+}
+
 console.log('Promoted companion/index.html to public/ and dist/ as primary SPA shell.');

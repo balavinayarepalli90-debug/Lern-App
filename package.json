@@ -31,7 +31,9 @@
     "lucide-react": "^0.546.0",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
-    "vite": "^8.3.0"
+    "roughjs": "^4.6.6",
+    "vite": "^8.3.0",
+    "vivus": "^0.4.6"
   },
   "devDependencies": {
     "@types/compression": "^1.8.1",

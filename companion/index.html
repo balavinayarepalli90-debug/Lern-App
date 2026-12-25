@@ -21613,6 +21613,8 @@ document.addEventListener('click', function(e) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Zeno Whiteboard</title>
+  <script src="/vendor/rough.js"><\/script>
+  <script src="/vendor/vivus.min.js"><\/script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='12' fill='%23292524'/%3E%3Cpath d='M11 12.5H33L22 22H11V12.5Z' fill='%23FFF8F0'/%3E%3Cpath d='M33 12.5L11 31.5H33V22.5L22 22L33 12.5Z' fill='%23F06449'/%3E%3Cpath d='M22 22L33 12.5H26.5L18.5 22H22Z' fill='%23F4B942'/%3E%3Ccircle cx='33.5' cy='10.5' r='3' fill='%23F4B942'/%3E%3C/svg%3E" />
   <style>
     :root {
@@ -30887,6 +30889,190 @@ document.addEventListener('click', function(e) {
   stageEl.addEventListener('touchend', function(ev) {
     if (!ev.touches || ev.touches.length < 2) pinchStartDist = 0;
   });
+})();
+<\/script>
+
+<script id="zeno-wb-rough-vivus-js">
+(function() {
+  // Excalidraw-inspired deterministic seed hash so Rough.js strokes never jitter across re-renders
+  function hashSeed(str) {
+    var h = 2166136261;
+    var s = String(str || 'zeno');
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return Math.abs(h) || 1;
+  }
+
+  var activeVivusInstances = [];
+
+  function stopAllVivus(finishImmediately) {
+    while (activeVivusInstances.length > 0) {
+      var inst = activeVivusInstances.pop();
+      try {
+        if (finishImmediately && typeof inst.finish === 'function') inst.finish();
+        else if (typeof inst.stop === 'function') inst.stop();
+      } catch (_) {}
+    }
+  }
+
+  function enhanceSvgWithRough(svgEl, seedPrefix) {
+    if (!svgEl || svgEl.dataset.roughProcessed === '1') return false;
+    if (typeof window.rough === 'undefined' || !window.rough.svg) return false;
+    svgEl.dataset.roughProcessed = '1';
+
+    var rc = window.rough.svg(svgEl);
+    var targets = Array.prototype.slice.call(
+      svgEl.querySelectorAll('rect, circle, ellipse, line, polygon, polyline')
+    );
+    var enhancedCount = 0;
+
+    for (var i = 0; i < targets.length; i++) {
+      var el = targets[i];
+      if (el.closest('defs, marker, clipPath, mask, [data-rough-skip]')) continue;
+      var tag = el.tagName.toLowerCase();
+      var stroke = el.getAttribute('stroke') || '#292524';
+      var fill = el.getAttribute('fill');
+      var sw = parseFloat(el.getAttribute('stroke-width') || '2') || 2;
+      if (stroke === 'none' && (!fill || fill === 'none')) continue;
+
+      var opts = {
+        seed: hashSeed(seedPrefix + ':' + tag + ':' + i),
+        roughness: 1.35,
+        bowing: 1.15,
+        stroke: stroke === 'none' ? 'transparent' : stroke,
+        strokeWidth: sw
+      };
+      if (fill && fill !== 'none' && fill !== 'transparent') {
+        opts.fill = fill;
+        opts.fillStyle = 'hachure';
+        opts.fillWeight = Math.max(0.8, sw * 0.55);
+        opts.hachureGap = 6;
+      }
+
+      var roughNode = null;
+      try {
+        if (tag === 'rect') {
+          var x = parseFloat(el.getAttribute('x') || '0');
+          var y = parseFloat(el.getAttribute('y') || '0');
+          var w = parseFloat(el.getAttribute('width') || '0');
+          var h = parseFloat(el.getAttribute('height') || '0');
+          if (w > 4 && h > 4) roughNode = rc.rectangle(x, y, w, h, opts);
+        } else if (tag === 'circle') {
+          var cx = parseFloat(el.getAttribute('cx') || '0');
+          var cy = parseFloat(el.getAttribute('cy') || '0');
+          var r = parseFloat(el.getAttribute('r') || '0');
+          if (r > 2) roughNode = rc.circle(cx, cy, r * 2, opts);
+        } else if (tag === 'ellipse') {
+          var ecx = parseFloat(el.getAttribute('cx') || '0');
+          var ecy = parseFloat(el.getAttribute('cy') || '0');
+          var rx = parseFloat(el.getAttribute('rx') || '0');
+          var ry = parseFloat(el.getAttribute('ry') || '0');
+          if (rx > 2 && ry > 2) roughNode = rc.ellipse(ecx, ecy, rx * 2, ry * 2, opts);
+        } else if (tag === 'line') {
+          var x1 = parseFloat(el.getAttribute('x1') || '0');
+          var y1 = parseFloat(el.getAttribute('y1') || '0');
+          var x2 = parseFloat(el.getAttribute('x2') || '0');
+          var y2 = parseFloat(el.getAttribute('y2') || '0');
+          roughNode = rc.line(x1, y1, x2, y2, opts);
+        } else if (tag === 'polygon' || tag === 'polyline') {
+          var ptsRaw = (el.getAttribute('points') || '').trim();
+          if (ptsRaw) {
+            var pts = ptsRaw.split(/\s+/).map(function(pair) {
+              var parts = pair.split(',');
+              return [parseFloat(parts[0] || '0'), parseFloat(parts[1] || '0')];
+            }).filter(function(pt) { return !isNaN(pt[0]) && !isNaN(pt[1]); });
+            if (pts.length >= 2) {
+              roughNode = tag === 'polygon' ? rc.polygon(pts, opts) : rc.linearPath(pts, opts);
+            }
+          }
+        }
+      } catch (_) {}
+
+      if (roughNode && el.parentNode) {
+        roughNode.setAttribute('data-rough-enhanced', '1');
+        var cls = el.getAttribute('class');
+        if (cls) roughNode.setAttribute('class', cls);
+        var beat = el.getAttribute('data-beat');
+        if (beat) roughNode.setAttribute('data-beat', beat);
+        el.parentNode.replaceChild(roughNode, el);
+        enhancedCount++;
+      }
+    }
+    return enhancedCount > 0;
+  }
+
+  function animateSvgWithVivus(svgEl) {
+    if (!svgEl || typeof window.Vivus !== 'function') return null;
+    if (!svgEl.id) svgEl.id = 'zeno-vivus-svg-' + Math.random().toString(36).slice(2, 9);
+    var paths = svgEl.querySelectorAll('path, line, polyline, polygon, rect, circle, ellipse');
+    if (!paths || paths.length === 0) return null;
+    try {
+      var inst = new window.Vivus(svgEl, {
+        type: 'oneByOne',
+        duration: 90,
+        animTimingFunction: window.Vivus.EASE_OUT,
+        start: 'autostart'
+      });
+      activeVivusInstances.push(inst);
+      svgEl.dataset.vivusAnimated = '1';
+      return inst;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function scanAndAnimate(rootEl) {
+    if (!rootEl) return;
+    var svgs = rootEl.querySelectorAll('#wbNodesLayer svg, .wb-card svg, .wb-node svg, .sketch-card svg, .diagram-wrap svg, [data-node-id] svg');
+    for (var i = 0; i < svgs.length; i++) {
+      var svg = svgs[i];
+      if (svg.classList.contains('empty-underline') || svg.closest('button')) continue;
+      if (svg.dataset.roughProcessed === '1') continue;
+      var wAttr = parseFloat(svg.getAttribute('width') || '0');
+      var hAttr = parseFloat(svg.getAttribute('height') || '0');
+      if ((wAttr > 0 && wAttr <= 28) && (hAttr > 0 && hAttr <= 28)) continue;
+      var card = svg.closest('[data-node-id]');
+      var seedKey = (card && card.getAttribute('data-node-id')) || ('svg-' + i);
+      enhanceSvgWithRough(svg, seedKey);
+      animateSvgWithVivus(svg);
+    }
+  }
+
+  var nodesLayer = document.getElementById('wbNodesLayer') || document.getElementById('wbWorld') || document.body;
+  if (typeof MutationObserver !== 'undefined' && nodesLayer) {
+    var obs = new MutationObserver(function() {
+      scanAndAnimate(nodesLayer);
+    });
+    obs.observe(nodesLayer, { childList: true, subtree: true });
+  }
+
+  // Wire Replay, Pause/Resume, and Stop buttons to Vivus stroke playback
+  var replayBtn = document.getElementById('barReplayBtn');
+  if (replayBtn) {
+    replayBtn.addEventListener('click', function() {
+      var svgs = nodesLayer.querySelectorAll('svg[data-rough-processed="1"], svg[data-vivus-animated="1"]');
+      stopAllVivus(true);
+      for (var i = 0; i < svgs.length; i++) {
+        animateSvgWithVivus(svgs[i]);
+      }
+    });
+  }
+  var stopBtn = document.getElementById('stopStreamBtn');
+  if (stopBtn) {
+    stopBtn.addEventListener('click', function() { stopAllVivus(true); });
+  }
+
+  window.__ZENO_LIVE_SKETCH__ = {
+    hasRough: function() { return typeof window.rough !== 'undefined' && typeof window.rough.svg === 'function'; },
+    hasVivus: function() { return typeof window.Vivus === 'function'; },
+    enhanceSvg: enhanceSvgWithRough,
+    animateSvg: animateSvgWithVivus,
+    stopAll: stopAllVivus
+  };
+
+  setTimeout(function() { scanAndAnimate(nodesLayer); }, 120);
 })();
 <\/script>
 
