@@ -25975,6 +25975,34 @@ document.addEventListener('click', function(e) {
   </div>
 <!-- 1-Tap Shape Recognition Override Strip -->
   
+  <!-- Hand-Drawn Shapes & Formula Guides Popover -->
+  <aside id="shapesPopover" class="geo-popover" role="dialog" aria-label="Hand-drawn shapes and formula guides">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <strong style="font-size:13px" data-i18n="toolShapes">Shapes</strong>
+      <button type="button" id="shapesPopoverClose" class="popover-close" aria-label="Close shapes menu">&times;</button>
+    </div>
+    <div>
+      <div class="geo-sec-label">Draw shape</div>
+      <div class="geo-btn-grid">
+        <button type="button" class="geo-tool-btn" data-tool="shape-rect">Box</button>
+        <button type="button" class="geo-tool-btn" data-tool="shape-circle">Circle</button>
+        <button type="button" class="geo-tool-btn" data-tool="shape-arrow">Arrow</button>
+      </div>
+    </div>
+    <div>
+      <div class="geo-sec-label">Formula guides</div>
+      <div class="geo-btn-grid">
+        <button type="button" class="geo-tool-btn" data-guide-shape="circle" data-i18n="shCircle">Circle</button>
+        <button type="button" class="geo-tool-btn" data-guide-shape="square" data-i18n="shSquare">Square</button>
+        <button type="button" class="geo-tool-btn" data-guide-shape="rectangle" data-i18n="shRect">Rectangle</button>
+        <button type="button" class="geo-tool-btn" data-guide-shape="right-triangle" data-i18n="shRightTri">Right triangle</button>
+        <button type="button" class="geo-tool-btn" data-guide-shape="triangle" data-i18n="shTri">Triangle</button>
+        <button type="button" class="geo-tool-btn" data-guide-shape="parallelogram" data-i18n="shPara">Parallelogram</button>
+        <button type="button" class="geo-tool-btn" data-guide-shape="trapezoid" data-i18n="shTrap">Trapezoid</button>
+      </div>
+    </div>
+  </aside>
+
   <!-- Built-In Geometry Construction Popover -->
   <aside id="geoPopover" class="geo-popover" role="dialog" aria-label="Geometry tools">
     <div style="display:flex;align-items:center;justify-content:space-between">
@@ -26915,7 +26943,8 @@ document.addEventListener('click', function(e) {
       }
 
       function escapeHtml(str) {
-        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        if (str === null || str === undefined) return '';
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
       }
 
       /* ============================================================
@@ -27710,6 +27739,29 @@ document.addEventListener('click', function(e) {
 
       var ctx = strokeCanvas && strokeCanvas.getContext ? strokeCanvas.getContext('2d') : null;
 
+      function sanitizeBoard(b) {
+        if (!b || typeof b !== 'object' || typeof b.id !== 'string' || !b.id) return null;
+        var cam = (b.camera && typeof b.camera === 'object') ? b.camera : {};
+        return {
+          id: b.id,
+          title: typeof b.title === 'string' ? b.title : '',
+          createdAt: typeof b.createdAt === 'number' && isFinite(b.createdAt) ? b.createdAt : Date.now(),
+          updatedAt: typeof b.updatedAt === 'number' && isFinite(b.updatedAt) ? b.updatedAt : Date.now(),
+          camera: {
+            offsetX: typeof cam.offsetX === 'number' && isFinite(cam.offsetX) ? cam.offsetX : 0,
+            offsetY: typeof cam.offsetY === 'number' && isFinite(cam.offsetY) ? cam.offsetY : 0,
+            zoom: typeof cam.zoom === 'number' && isFinite(cam.zoom) && cam.zoom > 0.1 && cam.zoom < 5 ? cam.zoom : 1
+          },
+          strokes: Array.isArray(b.strokes) ? b.strokes : [],
+          stickies: Array.isArray(b.stickies) ? b.stickies : [],
+          userNotes: Array.isArray(b.userNotes) ? b.userNotes : [],
+          nodes: Array.isArray(b.nodes) ? b.nodes : [],
+          links: Array.isArray(b.links) ? b.links : [],
+          liveScript: (b.liveScript && typeof b.liveScript === 'object') ? b.liveScript : undefined,
+          saved: b.saved !== false
+        };
+      }
+
       /* Persistence */
       function loadState() {
         try {
@@ -27731,11 +27783,17 @@ document.addEventListener('click', function(e) {
               if (typeof parsed.uiDark === 'boolean') state.uiDark = parsed.uiDark;
               if (typeof parsed.voiceOn === 'boolean') state.voiceOn = parsed.voiceOn;
               if (typeof parsed.voiceName === 'string') state.voiceName = parsed.voiceName;
-              if (typeof parsed.voiceRate === 'number') state.voiceRate = parsed.voiceRate;
+              if (typeof parsed.voiceRate === 'number' && isFinite(parsed.voiceRate)) state.voiceRate = parsed.voiceRate;
               if (typeof parsed.sfxOn === 'boolean') state.sfxOn = parsed.sfxOn;
               if (typeof parsed.tooltipDismissed === 'boolean') state.tooltipDismissed = parsed.tooltipDismissed;
-              if (Array.isArray(parsed.boards)) state.boards = parsed.boards;
-              if (parsed.activeBoardId) state.activeBoardId = parsed.activeBoardId;
+              if (Array.isArray(parsed.boards)) {
+                state.boards = parsed.boards.map(sanitizeBoard).filter(Boolean);
+              }
+              if (typeof parsed.activeBoardId === 'string' && state.boards.some(function (x) { return x.id === parsed.activeBoardId; })) {
+                state.activeBoardId = parsed.activeBoardId;
+              } else {
+                state.activeBoardId = state.boards.length > 0 ? state.boards[0].id : null;
+              }
             }
           }
           var prefsRaw = window.localStorage.getItem('zeno-prefs-v1');
@@ -27743,7 +27801,10 @@ document.addEventListener('click', function(e) {
             var p = JSON.parse(prefsRaw);
             if (p && ['dots', 'ruled', 'grid', 'blank'].indexOf(p.wbPaper) !== -1) state.texture = p.wbPaper;
           }
-        } catch (err) {}
+        } catch (err) {
+          state.boards = [];
+          state.activeBoardId = null;
+        }
       }
 
       function saveState() {
@@ -28515,7 +28576,7 @@ document.addEventListener('click', function(e) {
       /* DPR Freehand Strokes */
       function resizeStrokeCanvas() {
         if (!strokeCanvas) return;
-        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var dpr = Math.min(window.devicePixelRatio || 1, 3);
         var w = window.innerWidth || 1024;
         var h = window.innerHeight || 768;
         strokeCanvas.width = Math.round(w * dpr);
@@ -28567,7 +28628,7 @@ document.addEventListener('click', function(e) {
 
       function updateEmptyState() {
         var b = currentBoardRef();
-        var hasContent = (b.nodes && b.nodes.length > 0) || (b.strokes && b.strokes.length > 0);
+        var hasContent = (b.nodes && b.nodes.length > 0) || (b.strokes && b.strokes.length > 0) || (b.stickies && b.stickies.length > 0) || (b.userNotes && b.userNotes.length > 0) || Boolean(b.liveScript);
         emptyState.classList.toggle('is-hidden', hasContent);
         boardsTooltip.classList.toggle('is-hidden', state.tooltipDismissed || state.boards.length > 0 || hasContent);
       }
@@ -28584,7 +28645,11 @@ document.addEventListener('click', function(e) {
           toastUndoBtn.style.display = 'none';
         }
         toast.classList.add('is-open');
-        toastTimer = setTimeout(function () { toast.classList.remove('is-open'); }, 4000);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove('is-open');
+          undoCallback = null;
+          toastUndoBtn.style.display = 'none';
+        }, 4000);
       }
 
       function renderConnectors(board) {
@@ -29204,7 +29269,7 @@ document.addEventListener('click', function(e) {
         subParts.push(formatRelativeTime(board.updatedAt || board.createdAt));
 
         return (
-          '<div class="board-row' + (isActive ? ' is-active' : '') + '" data-board-id="' + board.id + '">' +
+          '<div class="board-row' + (isActive ? ' is-active' : '') + '" data-board-id="' + escapeHtml(board.id) + '">' +
             '<div class="board-thumb" aria-hidden="true">' +
               '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>' +
             '</div>' +
@@ -29212,10 +29277,10 @@ document.addEventListener('click', function(e) {
               '<div class="board-name">' + escapeHtml(board.title || 'Sketch board') + '</div>' +
               '<div class="board-sub">' + escapeHtml(subParts.join(' \u00b7 ')) + '</div>' +
             '</div>' +
-            '<button type="button" class="board-rename" data-rename-id="' + board.id + '" aria-label="' + escapeHtml(t.renameBoard || 'Rename board') + '" title="' + escapeHtml(t.renameBoard || 'Rename board') + '">' +
+            '<button type="button" class="board-rename" data-rename-id="' + escapeHtml(board.id) + '" aria-label="' + escapeHtml(t.renameBoard || 'Rename board') + '" title="' + escapeHtml(t.renameBoard || 'Rename board') + '">' +
               '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>' +
             '</button>' +
-            '<button type="button" class="board-del" data-del-id="' + board.id + '" aria-label="Delete board">' +
+            '<button type="button" class="board-del" data-del-id="' + escapeHtml(board.id) + '" aria-label="Delete board">' +
               '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>' +
             '</button>' +
           '</div>'
@@ -29262,6 +29327,11 @@ document.addEventListener('click', function(e) {
         if (idx === -1) return;
         var removed = state.boards.splice(idx, 1)[0];
         if (state.activeBoardId === boardId) {
+          stopPlayback();
+          if (window.__ZENO_LIVE_SKETCH__ && window.__ZENO_LIVE_SKETCH__.stopAll) window.__ZENO_LIVE_SKETCH__.stopAll();
+          clearPendingRegion();
+          clearQuoteChip();
+          hideHighlightBar();
           if (state.boards.length > 0) {
             state.activeBoardId = state.boards[0].id;
             state.draftBoard = null;
@@ -29793,16 +29863,37 @@ document.addEventListener('click', function(e) {
         if (state.boardsOpen && !boardsPopover.contains(ev.target) && !boardsBtn.contains(ev.target)) toggleBoardsPopover(false);
         if (state.voiceMenuOpen && !voicePopover.contains(ev.target) && !voiceMenuBtn.contains(ev.target)) toggleVoicePopover(false);
         if (!hlPopover.contains(ev.target)) hideHighlightBar();
+        if (shapesPopover && shapesPopover.classList.contains('is-open') && !shapesPopover.contains(ev.target) && (!toolShapesBtn || !toolShapesBtn.contains(ev.target))) {
+          shapesPopover.classList.remove('is-open');
+          if (toolShapesBtn) toolShapesBtn.setAttribute('aria-expanded', 'false');
+        }
+        if (mathConfirmBar && mathConfirmBar.classList.contains('is-open') && !mathConfirmBar.contains(ev.target)) {
+          mathConfirmBar.classList.remove('is-open');
+        }
+        if (shapeOverrideBar && shapeOverrideBar.classList.contains('is-open') && !shapeOverrideBar.contains(ev.target)) {
+          shapeOverrideBar.classList.remove('is-open');
+        }
       });
 
+      function isEditableTarget(el) {
+        if (!el) return false;
+        var tag = el.tagName ? el.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return true;
+        if (el.isContentEditable) return true;
+        if (el.closest && el.closest('[contenteditable="true"], [contenteditable=""]')) return true;
+        return false;
+      }
+
       document.addEventListener('keydown', function (ev) {
-        var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : '';
+        if (isEditableTarget(ev.target)) return;
         if (ev.key === 'Escape') {
           toggleBoardsPopover(false); toggleVoicePopover(false); toggleTopicsRow(false);
           hideHighlightBar(); clearQuoteChip(); clearPendingRegion();
+          if (shapesPopover) { shapesPopover.classList.remove('is-open'); if (toolShapesBtn) toolShapesBtn.setAttribute('aria-expanded', 'false'); }
+          if (mathConfirmBar) mathConfirmBar.classList.remove('is-open');
+          if (shapeOverrideBar) shapeOverrideBar.classList.remove('is-open');
           return;
         }
-        if (tag === 'input' || tag === 'textarea') return;
         if (ev.code === 'Space') { state.spacePressed = true; wbPaper.style.cursor = 'grab'; }
         else if (ev.key === 'h' || ev.key === 'H') setTool('hand');
         else if (ev.key === 's' || ev.key === 'S') setTool('select');
@@ -29811,9 +29902,14 @@ document.addEventListener('click', function(e) {
         else if (ev.key === 'e' || ev.key === 'E') setTool('eraser');
       });
 
+      function resetSpacePan() {
+        state.spacePressed = false;
+        if (wbPaper) wbPaper.style.cursor = '';
+      }
       document.addEventListener('keyup', function (ev) {
-        if (ev.code === 'Space') { state.spacePressed = false; wbPaper.style.cursor = ''; }
+        if (ev.code === 'Space') resetSpacePan();
       });
+      window.addEventListener('blur', resetSpacePan);
 
       window.addEventListener('resize', resizeStrokeCanvas);
 
@@ -29830,7 +29926,7 @@ document.addEventListener('click', function(e) {
 
       var wbStickiesLayer = document.getElementById('wbStickiesLayer');
       var wbUserNotesLayer = document.getElementById('wbUserNotesLayer');
-      var shapesPopover = null;
+      var shapesPopover = document.getElementById('shapesPopover');
       var toolShapesBtn = document.getElementById('toolShapesBtn');
       var mathConfirmBar = document.getElementById('mathConfirmBar');
       var mathConfirmInput = document.getElementById('mathConfirmInput');
@@ -30050,7 +30146,7 @@ document.addEventListener('click', function(e) {
           }
 
           el.innerHTML =
-            '<div class="sticky-tape" data-drag-sticky="' + st.id + '" title="Drag sticky note"></div>' +
+            '<div class="sticky-tape" style="touch-action:none" data-drag-sticky="' + escapeHtml(st.id) + '" title="Drag sticky note"></div>' +
             '<div class="sticky-head">' +
               '<div>' +
                 (st.badge ? '<span class="sticky-badge">' + escapeHtml(st.badge) + '</span>' : '') +
@@ -30070,7 +30166,9 @@ document.addEventListener('click', function(e) {
 
           var tape = el.querySelector('.sticky-tape');
           tape.addEventListener('pointerdown', function (ev) {
+            ev.preventDefault();
             ev.stopPropagation();
+            if (tape.setPointerCapture && ev.pointerId != null) { try { tape.setPointerCapture(ev.pointerId); } catch (_) {} }
             var startSX = ev.clientX;
             var startSY = ev.clientY;
             var startX = st.x || 0;
@@ -30085,10 +30183,13 @@ document.addEventListener('click', function(e) {
             function onUp() {
               window.removeEventListener('pointermove', onMove);
               window.removeEventListener('pointerup', onUp);
+              window.removeEventListener('pointercancel', onUp);
+              ensureBoardPersisted(board);
               saveState();
             }
             window.addEventListener('pointermove', onMove);
             window.addEventListener('pointerup', onUp);
+            window.addEventListener('pointercancel', onUp);
           });
 
           el.addEventListener('click', function (ev) {
@@ -30097,10 +30198,20 @@ document.addEventListener('click', function(e) {
             ev.stopPropagation();
             var act = btn.getAttribute('data-act');
             if (act === 'delete') {
+              var removedIdx = board.stickies.indexOf(st);
+              var removedSticky = st;
               board.stickies = board.stickies.filter(function (x) { return x.id !== st.id; });
               saveState();
               renderStickies(board);
-              showToast(I18N[state.lang].stickyRemoved, false);
+              updateEmptyState();
+              showToast(I18N[state.lang].stickyRemoved, true, function () {
+                if (!board.stickies) board.stickies = [];
+                board.stickies.splice(Math.max(0, removedIdx), 0, removedSticky);
+                ensureBoardPersisted(board);
+                saveState();
+                renderStickies(board);
+                updateEmptyState();
+              });
             } else if (act === 'edit') {
               if (st._editing) {
                 var ed = el.querySelector('[data-role="sticky-editor"]');
@@ -30151,10 +30262,14 @@ document.addEventListener('click', function(e) {
       }
 
       function safeEvalArithmetic(expr) {
-        var s = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/\^/g, '**').replace(/√\s*\(([^)]+)\)/g, 'sqrt($1)').replace(/√\s*(\d+(\.\d+)?)/g, 'sqrt($1)');
+        var s = String(expr || '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/\^/g, '**').replace(/√\s*\(([^)]+)\)/g, 'sqrt($1)').replace(/√\s*(\d+(\.\d+)?)/g, 'sqrt($1)');
+        if (!s.trim()) throw new Error('empty');
         var pos = 0;
+        var depth = 0;
+        var MAX_DEPTH = 40;
         function skip() { while (pos < s.length && /\s/.test(s[pos])) pos++; }
         function parseExpr() {
+          if (++depth > MAX_DEPTH) throw new Error('depth');
           var v = parseTerm();
           while (true) {
             skip();
@@ -30162,6 +30277,7 @@ document.addEventListener('click', function(e) {
             else if (s[pos] === '-') { pos++; v -= parseTerm(); }
             else break;
           }
+          depth--;
           return v;
         }
         function parseTerm() {
@@ -30180,7 +30296,9 @@ document.addEventListener('click', function(e) {
           if (s.slice(pos, pos + 2) === '**') {
             pos += 2;
             var exp = parsePower();
-            return Math.pow(base, exp);
+            var res = Math.pow(base, exp);
+            if (!isFinite(res)) throw new Error('overflow');
+            return res;
           }
           return base;
         }
@@ -30209,6 +30327,7 @@ document.addEventListener('click', function(e) {
             pos++;
             return inner2;
           }
+          if (s[pos] === ')') throw new Error('paren');
           var m = s.slice(pos).match(/^(\d+(\.\d+)?)/);
           if (!m) throw new Error('token');
           pos += m[0].length;
@@ -30216,7 +30335,9 @@ document.addEventListener('click', function(e) {
         }
         var result = parseExpr();
         skip();
+        if (pos < s.length && s[pos] === ')') throw new Error('paren');
         if (pos !== s.length || isNaN(result)) throw new Error('trailing');
+        if (!isFinite(result)) throw new Error('overflow');
         return result;
       }
 
@@ -30383,6 +30504,10 @@ document.addEventListener('click', function(e) {
           return { ok: false, problem: input, error: I18N[lang].mathUnsupported };
         }
 
+        if (!norm) {
+          return { ok: false, problem: input, error: de ? 'Bitte gib einen mathematischen Ausdruck ein.' : 'Please enter a math expression.' };
+        }
+
         try {
           var val = safeEvalArithmetic(norm);
           var arSteps = [];
@@ -30395,7 +30520,14 @@ document.addEventListener('click', function(e) {
           arSteps.push((de ? 'Reihenfolge (Klammer, Punkt vor Strich): ' : 'Order of operations (PEMDAS): ') + input + ' = ' + fmtNum(val));
           return { ok: true, kind: 'arithmetic', problem: input, answer: fmtNum(val), steps: arSteps };
         } catch (err) {
-          return { ok: false, problem: input, error: I18N[lang].mathUnsupported };
+          var code = err && err.message ? err.message : '';
+          var msg = I18N[lang].mathUnsupported;
+          if (code === 'div0') msg = de ? 'Division durch 0 ist nicht möglich.' : 'Cannot divide by zero.';
+          else if (code === 'paren') msg = de ? 'Klammern sind nicht ausgeglichen.' : 'Unmatched parentheses.';
+          else if (code === 'neg-sqrt') msg = de ? 'Wurzel aus einer negativen Zahl ist nicht reell.' : 'Cannot take the square root of a negative number.';
+          else if (code === 'overflow') msg = de ? 'Das Ergebnis ist zu groß.' : 'Result is too large.';
+          else if (code === 'empty') msg = de ? 'Bitte gib einen mathematischen Ausdruck ein.' : 'Please enter a math expression.';
+          return { ok: false, problem: input, error: msg };
         }
       }
 
@@ -30965,7 +31097,7 @@ document.addEventListener('click', function(e) {
           }).join('');
 
           var dragBar =
-            '<div class="note-drag-bar">' +
+            '<div class="note-drag-bar" style="touch-action:none">' +
               '<div class="note-tools">' +
                 (n.kind === 'note'
                   ? '<button type="button" class="note-fmt-btn" data-nact="bold" title="Bold">B</button>' +
@@ -30980,10 +31112,10 @@ document.addEventListener('click', function(e) {
 
           if (n.kind === 'checklist') {
             var rowsHtml = (n.items || []).map(function (it) {
-              return '<div class="checklist-row" data-item-id="' + it.id + '">' +
+              return '<div class="checklist-row" data-item-id="' + escapeHtml(it.id) + '">' +
                 '<input type="checkbox"' + (it.done ? ' checked' : '') + ' />' +
                 '<span class="' + (it.done ? 'is-done' : '') + '">' + escapeHtml(it.text) + '</span>' +
-                '<button type="button" class="checklist-row-x" data-remove-item="' + it.id + '">&times;</button>' +
+                '<button type="button" class="checklist-row-x" data-remove-item="' + escapeHtml(it.id) + '">&times;</button>' +
               '</div>';
             }).join('');
             card.innerHTML = dragBar +
@@ -30992,13 +31124,14 @@ document.addEventListener('click', function(e) {
               '<input type="text" class="checklist-add-input" placeholder="' + escapeHtml(I18N[state.lang].checklistItemPh) + '" />';
 
             var tIn = card.querySelector('.checklist-title');
-            tIn.addEventListener('input', function () { n.title = tIn.value; saveState(); });
+            tIn.addEventListener('input', function () { n.title = tIn.value; ensureBoardPersisted(board); saveState(); });
             var addIn = card.querySelector('.checklist-add-input');
             addIn.addEventListener('keydown', function (ev) {
               if (ev.key === 'Enter' && addIn.value.trim()) {
                 ev.preventDefault();
                 if (!n.items) n.items = [];
                 n.items.push({ id: generateId('it'), text: addIn.value.trim(), done: false });
+                ensureBoardPersisted(board);
                 saveState();
                 renderUserNotes(board);
               }
@@ -31007,21 +31140,23 @@ document.addEventListener('click', function(e) {
               cb.addEventListener('change', function () {
                 var id = cb.closest('.checklist-row').getAttribute('data-item-id');
                 var item = (n.items || []).find(function (x) { return x.id === id; });
-                if (item) { item.done = cb.checked; saveState(); renderUserNotes(board); }
+                if (item) { item.done = cb.checked; ensureBoardPersisted(board); saveState(); renderUserNotes(board); }
               });
             });
           } else {
             card.innerHTML = dragBar +
               '<div class="note-body' + (n.heading ? ' is-heading' : '') + (n.bold ? ' is-bold' : '') + '" contenteditable="true" data-placeholder="' + escapeHtml(I18N[state.lang].notePh) + '">' + escapeHtml(n.text || '') + '</div>';
             var body = card.querySelector('.note-body');
-            body.addEventListener('input', function () { n.text = body.innerText || body.textContent || ''; saveState(); });
+            body.addEventListener('input', function () { n.text = body.innerText || body.textContent || ''; ensureBoardPersisted(board); saveState(); });
             body.addEventListener('mouseup', checkTextSelection);
           }
 
           var dBar = card.querySelector('.note-drag-bar');
           dBar.addEventListener('pointerdown', function (ev) {
             if (ev.target.closest('button')) return;
+            ev.preventDefault();
             ev.stopPropagation();
+            if (dBar.setPointerCapture && ev.pointerId != null) { try { dBar.setPointerCapture(ev.pointerId); } catch (_) {} }
             var startSX = ev.clientX, startSY = ev.clientY;
             var startX = n.x || 0, startY = n.y || 0;
             var z = (getCamera().zoom || 1);
@@ -31034,10 +31169,13 @@ document.addEventListener('click', function(e) {
             function onUp() {
               window.removeEventListener('pointermove', onMove);
               window.removeEventListener('pointerup', onUp);
+              window.removeEventListener('pointercancel', onUp);
+              ensureBoardPersisted(board);
               saveState();
             }
             window.addEventListener('pointermove', onMove);
             window.addEventListener('pointerup', onUp);
+            window.addEventListener('pointercancel', onUp);
           });
 
           card.addEventListener('click', function (ev) {
@@ -31063,10 +31201,20 @@ document.addEventListener('click', function(e) {
             ev.stopPropagation();
             var act = aBtn.getAttribute('data-nact');
             if (act === 'delete') {
+              var rmIdx = board.userNotes.indexOf(n);
+              var rmNote = n;
               board.userNotes = board.userNotes.filter(function (x) { return x.id !== n.id; });
               saveState();
               renderUserNotes(board);
-              showToast(I18N[state.lang].noteRemoved, false);
+              updateEmptyState();
+              showToast(I18N[state.lang].noteRemoved, true, function () {
+                if (!board.userNotes) board.userNotes = [];
+                board.userNotes.splice(Math.max(0, rmIdx), 0, rmNote);
+                ensureBoardPersisted(board);
+                saveState();
+                renderUserNotes(board);
+                updateEmptyState();
+              });
             } else if (act === 'bold') { n.bold = !n.bold; saveState(); renderUserNotes(board); }
             else if (act === 'heading') { n.heading = !n.heading; saveState(); renderUserNotes(board); }
             else if (act === 'font') { n.font = (n.font === 'hand' ? 'sans' : 'hand'); saveState(); renderUserNotes(board); }
@@ -31106,16 +31254,25 @@ document.addEventListener('click', function(e) {
           shapesPopover.classList.toggle('is-open', open);
           toolShapesBtn.setAttribute('aria-expanded', String(open));
         });
+        var shapesPopoverClose = document.getElementById('shapesPopoverClose');
+        if (shapesPopoverClose) {
+          shapesPopoverClose.addEventListener('click', function () {
+            shapesPopover.classList.remove('is-open');
+            toolShapesBtn.setAttribute('aria-expanded', 'false');
+          });
+        }
         shapesPopover.addEventListener('click', function (ev) {
           var gBtn = ev.target.closest('[data-guide-shape]');
           if (gBtn) {
             shapesPopover.classList.remove('is-open');
+            toolShapesBtn.setAttribute('aria-expanded', 'false');
             showShapeGuideOnBoard(gBtn.getAttribute('data-guide-shape'));
             return;
           }
           var sBtn = ev.target.closest('[data-tool]');
           if (sBtn) {
             shapesPopover.classList.remove('is-open');
+            toolShapesBtn.setAttribute('aria-expanded', 'false');
             setTool(sBtn.getAttribute('data-tool'));
           }
         });
@@ -31141,8 +31298,12 @@ document.addEventListener('click', function(e) {
           var sPt = screenToWorld(ev.clientX, ev.clientY);
           var shTool = state.tool;
           var color = state.inkColor || '#292524';
-          function finishShape(upEv) {
+          function cancelShape() {
             window.removeEventListener('pointerup', finishShape);
+            window.removeEventListener('pointercancel', cancelShape);
+          }
+          function finishShape(upEv) {
+            cancelShape();
             var ePt = screenToWorld(upEv.clientX, upEv.clientY);
             var dx = ePt.x - sPt.x, dy = ePt.y - sPt.y;
             if (Math.hypot(dx, dy) < 12) { dx = 120; dy = 80; }
@@ -31180,6 +31341,7 @@ document.addEventListener('click', function(e) {
             updateEmptyState();
           }
           window.addEventListener('pointerup', finishShape);
+          window.addEventListener('pointercancel', cancelShape);
         }
       });
 
