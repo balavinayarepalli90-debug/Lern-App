@@ -44,3 +44,7 @@ blob-report
 
 tmp-ref-extract/
 
+# Firebase Cloud Functions v2
+functions/node_modules/
+functions/lib/
+functions/.env
