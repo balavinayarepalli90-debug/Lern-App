@@ -1218,6 +1218,7 @@ function createApp() {
         unitName,
         question,
         mode,
+        studyPal,
         adaptiveMode,
         complexityOverride,
         languageMode,
@@ -1236,6 +1237,13 @@ function createApp() {
         mode === 'guide_me'
           ? 'Use Socratic Guide Me mode: give a warm, clear 2-step hint and end with 1 short guiding question so the student discovers the answer.'
           : 'Use Quick Answer mode: give a crisp, accurate verification answer in 3-5 sentences with the exact German Fachbegriffe.';
+
+      const palGuide =
+        studyPal === 'milo'
+          ? 'Companion style: Milo (practical, dry-warm, concise). Lead with the concrete formula or rule, call out units and signs, and use clean numbered steps. Never use em-dashes.'
+          : studyPal === 'sora'
+            ? 'Companion style: Sora (gentle, curious, Socratic). Open with a calm intuitive hook, break big ideas into small approachable steps, and keep a peer-like encouraging tone. Never use em-dashes.'
+            : '';
 
       const levelNote = `Adaptive level: ${adaptiveMode || 'builder'}, override: ${complexityOverride || 'my_grade'}, language: ${languageMode || 'en_de'}.`;
       const resolvedSubjectId = resolveEncyclopediaSubject({
@@ -1259,7 +1267,7 @@ function createApp() {
       const encyclopediaCitation = encyclopediaHits[0]
         ? `${languageMode === 'de_only' ? encyclopediaHits[0].titleDe : encyclopediaHits[0].titleEn} S. ${encyclopediaHits[0].page}`
         : '';
-      const prompt = `You are a grounded school tutor for ${subjectName} (${unitName}). ${modeGuide} ${levelNote}
+      const prompt = `You are a grounded school tutor for ${subjectName} (${unitName}). ${modeGuide} ${palGuide} ${levelNote}
 ALWAYS cite uploaded source pages in brackets like [AB S. 2]. NEVER compute exam grades.
 If encyclopedia excerpts are present, check the answer against them and cite the encyclopedia page like [Biologie-Enzyklopädie S. 15].
 Use only the matching subject encyclopedia. Never mix another subject's book into this answer.

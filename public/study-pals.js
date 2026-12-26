@@ -449,23 +449,45 @@
       gradeGroup.parentElement.insertBefore(sec, gradeGroup);
     }
 
+    var rawMode = 'both';
+    try {
+      var stored = localStorage.getItem(STORAGE_KEY);
+      if (stored === 'milo' || stored === 'sora' || stored === 'both') rawMode = stored;
+    } catch (_) {}
+
     var heading = lang === 'de' ? 'Lernbegleiter' : 'Study Pal';
     var desc =
       lang === 'de'
-        ? 'Wähle Milo oder Sora als ruhigen Lernbegleiter. Beide können genau dasselbe und wechseln sofort auf allen Seiten.'
-        : 'Choose Milo or Sora as your calm study companion. Both share identical abilities and update immediately across every screen.';
+        ? 'Wähle Beide, Milo oder Sora als ruhigen Lernbegleiter. Alle Optionen wechseln sofort auf allen Seiten.'
+        : 'Choose Both, Milo, or Sora as your calm study companion. Changes apply immediately across every screen.';
+
+    var modeBar =
+      '<div style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;margin-bottom:4px" role="group" aria-label="' + heading + '">' +
+      ['both', 'milo', 'sora'].map(function (m) {
+        var lbl = m === 'both' ? (lang === 'de' ? 'Beide' : 'Both') : META[m].name;
+        var isOn = rawMode === m;
+        return (
+          '<button type="button" data-select-pal="' + m + '" aria-pressed="' + (isOn ? 'true' : 'false') + '" ' +
+          'style="padding:5px 12px;border-radius:999px;font-size:0.8rem;font-weight:' + (isOn ? '600' : '500') + ';' +
+          'border:1px solid ' + (isOn ? 'var(--accent,#F06449)' : 'var(--hairline,#EAE2D8)') + ';' +
+          'background:' + (isOn ? 'var(--accent-soft,rgba(240,100,73,0.10))' : 'transparent') + ';' +
+          'color:var(--ink,#292524);cursor:pointer;">' + lbl + '</button>'
+        );
+      }).join('') +
+      '</div>';
 
     var cards = ['milo', 'sora']
       .map(function (id) {
         var m = META[id];
-        var active = pal === id;
+        var active = rawMode === id || rawMode === 'both';
+        var isSole = rawMode === id;
         return (
-          '<button type="button" role="radio" aria-checked="' + (active ? 'true' : 'false') + '" ' +
+          '<button type="button" role="radio" aria-checked="' + (isSole ? 'true' : 'false') + '" ' +
           'data-testid="study-pal-option-' + id + '" data-select-pal="' + id + '" ' +
           'class="pal-picker-card' + (active ? ' active' : '') + '">' +
           '<div class="pal-picker-stage">' + palMarkup(id, active ? 'waving' : 'peeking', 80) + '</div>' +
           '<div class="pal-picker-name-row"><span>' + m.name + '</span>' +
-          (active ? '<span class="pal-picker-badge">' + (lang === 'de' ? 'Aktiv' : 'Active') + '</span>' : '') +
+          (active ? '<span class="pal-picker-badge">' + (rawMode === 'both' ? (lang === 'de' ? 'Beide' : 'Both') : (lang === 'de' ? 'Aktiv' : 'Active')) + '</span>' : '') +
           '</div>' +
           '<span class="pal-picker-trait">' + m.trait[lang] + '</span>' +
           '<p class="pal-picker-desc">' + m.summary[lang] + '</p>' +
@@ -488,6 +510,7 @@
       '<div class="settings-group-head">' +
       '<h2>' + heading + '</h2>' +
       '<p>' + desc + '</p>' +
+      modeBar +
       '</div>' +
       '<div class="pal-picker-grid" role="radiogroup" aria-label="' + heading + '">' +
       cards +
@@ -702,13 +725,34 @@
           '<div class="pal-ambient-left">' +
           palMarkup(pal, 'grading', 48) +
           '<div><strong>' + META[pal].name + ' · Probe-LEK</strong><p>' + COPY[pal].gradeDeveloping[lang] + '</p></div></div>' +
+          '<div style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap">' +
           '<button type="button" class="pal-mini-btn" data-probe-miniquiz>' +
           (lang === 'de' ? '3-Fragen-Mini-Quiz üben' : 'Practice 3-Q Mini-Quiz') +
-          '</button>';
+          '</button>' +
+          '<button type="button" data-probe-ask-pal style="padding:6px 11px;border-radius:999px;border:1px solid var(--hairline,#EAE2D8);background:transparent;color:var(--ink,#292524);font-size:0.76rem;font-weight:600;cursor:pointer;">' +
+          (lang === 'de' ? META[pal].name + ' fragen' : 'Ask ' + META[pal].name + ' why') +
+          '</button></div>';
         var mqBtn = pBar.querySelector('[data-probe-miniquiz]');
         if (mqBtn) {
           mqBtn.addEventListener('click', function () {
             openProbeMiniQuiz(pBar, lang);
+          });
+        }
+        var askBtn = pBar.querySelector('[data-probe-ask-pal]');
+        if (askBtn) {
+          askBtn.addEventListener('click', function () {
+            var homeNav = document.querySelector('[data-view="home"]');
+            if (homeNav) homeNav.click();
+            else window.location.hash = '#home';
+            window.setTimeout(function () {
+              var input = document.getElementById('promptInput');
+              if (input) {
+                input.value = lang === 'de'
+                  ? 'Erkläre mir Schritt für Schritt den häufigsten Fehler bei meiner letzten Probe-LEK-Aufgabe.'
+                  : 'Walk me step by step through what I missed on my last Probe-LEK question.';
+                input.focus();
+              }
+            }, 80);
           });
         }
       }
@@ -986,15 +1030,24 @@
 
     var thread = document.getElementById('homeThread');
     if (thread) {
-      var threadObs = new MutationObserver(function () {
+      var syncThreadPals = function () {
         var pal = getPal();
         thread.querySelectorAll('.reply-pose-box').forEach(function (box) {
-          if (!box.querySelector('.study-pal-svg')) {
-            box.innerHTML = palMarkup(pal, 'peeking', 36);
+          var msg = box.closest('.chat-msg, .reply-card');
+          var isThinking = !!(msg && (msg.querySelector('.typing-dots, .stream-cursor, .loading-shimmer') || msg.classList.contains('is-loading')));
+          var desiredPose = isThinking ? 'thinking' : 'peeking';
+          var currentPose = box.getAttribute('data-pal-pose');
+          var currentPal = box.getAttribute('data-pal-id');
+          if (currentPose !== desiredPose || currentPal !== pal || !box.querySelector('.study-pal-svg')) {
+            box.setAttribute('data-pal-pose', desiredPose);
+            box.setAttribute('data-pal-id', pal);
+            box.innerHTML = palMarkup(pal, desiredPose, 36);
           }
         });
-      });
+      };
+      var threadObs = new MutationObserver(syncThreadPals);
       threadObs.observe(thread, { childList: true, subtree: true });
+      syncThreadPals();
     }
 
     window.addEventListener(CHANGE_EVENT, renderAll);

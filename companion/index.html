@@ -36063,21 +36063,75 @@ window.__zenoIsTrustedMessage = function(ev) {
     display: block;
     height: auto;
     object-fit: contain;
-    mix-blend-mode: multiply;
-    transition: width 220ms ease, opacity 200ms ease;
+    mix-blend-mode: normal;
+    transition: width 220ms ease, opacity 200ms ease, filter 200ms ease;
     user-select: none;
     -webkit-user-drag: none;
   }
   .desk-pal-milo { width: 76px; }
   .desk-pal-sora { width: 68px; }
 
-  /* Dark mode contrast framing so Butter-Cream GIFs look crisp on Warm Charcoal */
+  /* Subtle warm silhouette rim in Dark Mode on true transparent GIFs (zero box) */
   [data-theme="dark"] .desk-pal-gif,
   [data-theme="dark"] .focus-pal-gif {
-    mix-blend-mode: normal;
-    border-radius: 16px 16px 6px 6px;
-    border: 1px solid rgba(255, 248, 240, 0.16);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+    filter: drop-shadow(0 0 1.25px rgba(255, 248, 240, 0.85)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.36));
+  }
+
+  /* Gently fade left pal slot while + popover is open so menu never visually clashes */
+  .capsule-wrap:has(.plus-popover.open) .desk-pal-slot-left {
+    opacity: 0.12;
+    pointer-events: none;
+  }
+  .capsule-wrap:has(.plus-popover.open) .desk-pal-slot-left .pal-speech-pop {
+    opacity: 0 !important;
+    visibility: hidden !important;
+  }
+
+  .pal-bubble-cta {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--accent, #F06449);
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .pal-bubble-cta:hover {
+    color: var(--accent-hover, #DC543A);
+  }
+
+  .focus-recall-card {
+    margin-top: 14px;
+    padding: 13px 15px;
+    border-radius: 14px;
+    border: 1px solid var(--hairline, #EAE2D8);
+    background: var(--surface, #FFFFFF);
+    max-width: 560px;
+  }
+  .focus-recall-opt {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin-top: 6px;
+    padding: 8px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--hairline, #EAE2D8);
+    background: transparent;
+    color: var(--ink, #292524);
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+  .focus-recall-opt.ok {
+    border-color: #3B7D6D;
+    background: rgba(59, 125, 109, 0.12);
+  }
+  .focus-recall-opt.miss {
+    border-color: #F06449;
+    background: rgba(240, 100, 73, 0.10);
   }
 
   /* Tuck characters to 54px and fade bubbles when chat thread has messages */
@@ -36334,17 +36388,22 @@ window.__zenoIsTrustedMessage = function(ev) {
         milo: { en: 'Heads down. Reading right beside you.', de: 'Voller Fokus. Ich lese neben dir mit.' },
         sora: { en: 'Quietly reading along. Take your time.', de: 'Ich lese leise mit. Lass dir Zeit.' }
       },
+      halfway: {
+        milo: { en: 'Halfway through. Steady rhythm.', de: 'Halbzeit. Ruhiger Rhythmus.' },
+        sora: { en: 'Halfway there. Keep that calm pace.', de: 'Halbzeit geschafft. Bleib entspannt dran.' }
+      },
       paused: {
         milo: { en: 'Paused. Grab water, then jump back in.', de: 'Pausiert. Kurz trinken, dann geht es weiter.' },
         sora: { en: 'Quick breather. Your spot is saved.', de: 'Kurze Pause. Dein Platz bleibt frei.' }
       },
       complete: {
         milo: { en: 'Block done. Clean focus session.', de: 'Block geschafft. Saubere Fokus-Einheit.' },
-        sora: { en: 'Nice work. Stretch for a minute.', de: 'Gut gemacht. Streck dich kurz.' }
+        sora: { en: 'Nice work. Ready for a quick recall check?', de: 'Gut gemacht. Lust auf einen kurzen Check?' }
       }
     };
 
     var lineIndex = { milo: 0, sora: 0 };
+    var hasTapped = { milo: false, sora: false };
 
     function getLang() {
       var l = (document.documentElement.lang || '').toLowerCase();
@@ -36389,13 +36448,178 @@ window.__zenoIsTrustedMessage = function(ev) {
       try { localStorage.setItem(SPEAKER_KEY, clean); } catch (_) {}
     }
 
+    function safeJsonArray(key) {
+      try {
+        var raw = localStorage.getItem(key);
+        if (!raw) return [];
+        var parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function getDeskContext(who, lang) {
+      // Only show live context on initial state before user cycles manual lines
+      if (hasTapped[who]) {
+        var lines = DESK_LINES[who][lang];
+        return { text: lines[lineIndex[who] % lines.length], cta: null };
+      }
+      // 1. Check upcoming test
+      var today = new Date();
+      today.setHours(0, 0, 0, 0);
+      var upcoming = null;
+      var plans = safeJsonArray('zeno-plan-events-v1').concat(safeJsonArray('zeno-plan-events-signedin-v1'));
+      for (var i = 0; i < plans.length; i++) {
+        var item = plans[i];
+        if (!item || item.type !== 'test' || !item.title || !item.date) continue;
+        var d = new Date(item.date + 'T00:00:00');
+        if (isNaN(d.getTime())) continue;
+        var diff = Math.round((d.getTime() - today.getTime()) / 86400000);
+        if (diff >= 0 && (!upcoming || diff < upcoming.days)) {
+          upcoming = { title: String(item.title).trim(), days: diff };
+        }
+      }
+      if (upcoming && upcoming.title) {
+        var dayText = upcoming.days === 0
+          ? (lang === 'de' ? upcoming.title + ' heute.' : upcoming.title + ' today.')
+          : upcoming.days === 1
+            ? (lang === 'de' ? upcoming.title + ' morgen.' : upcoming.title + ' tomorrow.')
+            : (lang === 'de' ? upcoming.title + ' in ' + upcoming.days + ' Tagen.' : upcoming.title + ' in ' + upcoming.days + ' days.');
+        return {
+          text: dayText,
+          cta: { action: 'focus15', label: lang === 'de' ? '15 Min Fokus starten →' : 'Start 15m focus →' }
+        };
+      }
+      // 2. Check due cards/quizzes
+      var dueCount = safeJsonArray('zeno-user-quizzes-v1').length;
+      if (dueCount > 0) {
+        var dueText = lang === 'de'
+          ? (dueCount === 1 ? '1 Quiz-Karte fällig.' : dueCount + ' Quiz-Karten fällig.')
+          : (dueCount === 1 ? '1 quiz card due.' : dueCount + ' quiz cards due.');
+        return {
+          text: dueText,
+          cta: { action: 'openQuiz', label: lang === 'de' ? 'Quiz öffnen →' : 'Open quiz →' }
+        };
+      }
+      // 3. Baseline calm line with subtle 15m focus launcher on initial load
+      var base = DESK_LINES[who][lang][0];
+      return {
+        text: base,
+        cta: { action: 'focus15', label: lang === 'de' ? '15 Min Fokus →' : 'Start 15m focus →' }
+      };
+    }
+
     function getTimerPhase() {
       var el = document.getElementById('timerStatus');
       var txt = (el ? el.textContent : '').trim().toLowerCase();
-      if (txt.indexOf('focus') !== -1 || txt.indexOf('fokus') !== -1) return 'focusing';
-      if (txt.indexOf('paus') !== -1) return 'paused';
       if (txt.indexOf('complete') !== -1 || txt.indexOf('beendet') !== -1) return 'complete';
+      if (txt.indexOf('paus') !== -1) return 'paused';
+      if (txt.indexOf('focus') !== -1 || txt.indexOf('fokus') !== -1) {
+        var bar = document.getElementById('timerBarFill');
+        var w = bar && bar.style && bar.style.width ? parseFloat(bar.style.width) : 100;
+        if (!isNaN(w) && w > 0 && w <= 50) return 'halfway';
+        return 'focusing';
+      }
       return 'ready';
+    }
+
+    function setBubbleContent(msgEl, text, cta) {
+      if (!msgEl) return;
+      var parent = msgEl.parentElement;
+      msgEl.textContent = text;
+      if (!parent) return;
+      var existingCta = parent.querySelector('.pal-bubble-cta');
+      if (cta && cta.label) {
+        if (!existingCta) {
+          existingCta = document.createElement('button');
+          existingCta.type = 'button';
+          existingCta.className = 'pal-bubble-cta';
+          parent.appendChild(existingCta);
+        }
+        existingCta.setAttribute('data-pal-cta', cta.action);
+        existingCta.textContent = cta.label;
+      } else if (existingCta) {
+        existingCta.remove();
+      }
+    }
+
+    function openFocusRecallCheck(lang) {
+      var focusView = document.getElementById('view-focus');
+      if (!focusView) return;
+      var existing = document.getElementById('focusRecallCard');
+      if (existing) {
+        existing.remove();
+        return;
+      }
+      var questions = [
+        {
+          q: lang === 'de' ? 'Was war das wichtigste Kernprinzip aus deiner Fokus-Einheit?' : 'What was the single most important concept from your focus block?',
+          opts: lang === 'de'
+            ? ['Ich kann es in 1 Satz ohne Notizen erklären', 'Ich erkenne es wieder, aber brauche noch ein Beispiel', 'Ich sollte es direkt nochmal nachschlagen']
+            : ['I can explain it in 1 sentence without notes', 'I recognize it, but need one more example', 'I should review it once more right now'],
+          ok: 0
+        },
+        {
+          q: lang === 'de' ? 'Welche Falle oder typische Verwechslung willst du vermeiden?' : 'Which common trap or mix-up do you want to watch out for?',
+          opts: lang === 'de'
+            ? ['Vorzeichen, Einheiten oder Fachbegriff sauber prüfen', 'Keine Falle bemerkt, alles klar', 'Ich frage Milo oder Sora nach einer Beispielaufgabe']
+            : ['Check signs, units, or key terminology carefully', 'No traps noticed, all clear', 'Ask Milo or Sora for a quick practice problem'],
+          ok: 0
+        },
+        {
+          q: lang === 'de' ? 'Bester nächster Schritt nach diesem Block:' : 'Best next step right after this block:',
+          opts: lang === 'de'
+            ? ['2 Min Pause, dann 1 kurze Übungsaufgabe testen', 'Direkt ohne Pause weiterpauken', 'Alles weglegen und erst vor der Arbeit öffnen']
+            : ['Take a 2m breather, then test 1 quick practice question', 'Keep cramming nonstop with zero break', 'Close everything until exam morning'],
+          ok: 0
+        }
+      ];
+      var idx = 0;
+      var card = document.createElement('div');
+      card.id = 'focusRecallCard';
+      card.className = 'focus-recall-card';
+
+      function renderStep() {
+        var cur = questions[idx];
+        card.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+          '<strong style="font-size:0.75rem;color:#F06449;font-family:var(--font-mono,monospace)">' +
+          (lang === 'de' ? '3-FRAGEN-RECALL-CHECK' : '3-Q RECALL CHECK') + ' · ' + (idx + 1) + ' / 3</strong>' +
+          '<button type="button" data-fr-close style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.78rem">' +
+          (lang === 'de' ? 'Schließen' : 'Close') + '</button></div>' +
+          '<p style="margin:0 0 6px;font-size:0.86rem;font-weight:600">' + cur.q + '</p>' +
+          cur.opts.map(function (o, i) {
+            return '<button type="button" class="focus-recall-opt" data-fr-opt="' + i + '">' + o + '</button>';
+          }).join('') +
+          '<div data-fr-fb style="margin-top:8px;font-size:0.8rem;color:var(--muted)"></div>';
+
+        card.querySelector('[data-fr-close]').addEventListener('click', function () { card.remove(); });
+        card.querySelectorAll('[data-fr-opt]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var pick = parseInt(b.getAttribute('data-fr-opt'), 10);
+            card.querySelectorAll('[data-fr-opt]').forEach(function (other, oi) {
+              other.disabled = true;
+              if (oi === cur.ok) other.classList.add('ok');
+              else if (oi === pick) other.classList.add('miss');
+            });
+            var fb = card.querySelector('[data-fr-fb]');
+            fb.innerHTML =
+              '<span>' + (pick === cur.ok
+                ? (lang === 'de' ? 'Stark. Aktiv abgerufen.' : 'Solid. Active recall locked in.')
+                : (lang === 'de' ? 'Guter Hinweis. Kurz gezielt wiederholen.' : 'Good catch. Worth a quick targeted check.')) + '</span> ' +
+              '<button type="button" class="btn btn-primary" style="margin-left:8px;min-height:28px;padding:3px 10px;font-size:0.76rem" data-fr-next>' +
+              (idx >= 2 ? (lang === 'de' ? 'Fertig' : 'Done') : (lang === 'de' ? 'Weiter' : 'Next')) + '</button>';
+            fb.querySelector('[data-fr-next]').addEventListener('click', function () {
+              if (idx >= 2) card.remove();
+              else { idx += 1; renderStep(); }
+            });
+          });
+        });
+      }
+
+      renderStep();
+      focusView.appendChild(card);
     }
 
     function syncUI() {
@@ -36415,12 +36639,13 @@ window.__zenoIsTrustedMessage = function(ev) {
       });
 
       ['milo', 'sora'].forEach(function (who) {
-        var deskLines = DESK_LINES[who][lang];
-        var deskEl = document.querySelector('[data-pal-line="' + who + '"]');
-        if (deskEl) deskEl.textContent = deskLines[lineIndex[who] % deskLines.length];
+        var deskCtx = getDeskContext(who, lang);
+        setBubbleContent(document.querySelector('[data-pal-line="' + who + '"]'), deskCtx.text, deskCtx.cta);
 
-        var focusEl = document.querySelector('[data-focus-line="' + who + '"]');
-        if (focusEl) focusEl.textContent = FOCUS_LINES[phase][who][lang];
+        var focusCta = phase === 'complete'
+          ? { action: 'focusRecall', label: lang === 'de' ? '3-Fragen-Check →' : '3-Q Recall Check →' }
+          : null;
+        setBubbleContent(document.querySelector('[data-focus-line="' + who + '"]'), FOCUS_LINES[phase][who][lang], focusCta);
       });
 
       document.querySelectorAll('.pal-switcher-inline .pal-sw-btn').forEach(function (btn) {
@@ -36435,12 +36660,38 @@ window.__zenoIsTrustedMessage = function(ev) {
     }
 
     document.addEventListener('click', function (ev) {
+      var ctaBtn = ev.target && ev.target.closest ? ev.target.closest('[data-pal-cta]') : null;
+      if (ctaBtn) {
+        var action = ctaBtn.getAttribute('data-pal-cta');
+        if (action === 'focus15') {
+          var focusNav = document.querySelector('[data-view="focus"]');
+          if (focusNav) focusNav.click();
+          else window.location.hash = '#focus';
+          window.setTimeout(function () {
+            var btn15 = document.querySelector('#view-focus [data-timer="15"]');
+            if (btn15) btn15.click();
+          }, 60);
+          return;
+        }
+        if (action === 'openQuiz') {
+          var quizNav = document.querySelector('[data-view="quiz"]');
+          if (quizNav) quizNav.click();
+          else window.location.hash = '#quiz';
+          return;
+        }
+        if (action === 'focusRecall') {
+          openFocusRecallCheck(getLang());
+          return;
+        }
+      }
+
       var tapBtn = ev.target && ev.target.closest ? ev.target.closest('[data-pal-tap]') : null;
       if (tapBtn) {
         var who = tapBtn.getAttribute('data-pal-tap');
         var prevSpeaker = getSpeaker();
         setSpeaker(who);
         if (prevSpeaker === who) {
+          hasTapped[who] = true;
           lineIndex[who] = (lineIndex[who] + 1) % DESK_LINES[who].en.length;
         }
         syncUI();
@@ -36461,6 +36712,13 @@ window.__zenoIsTrustedMessage = function(ev) {
         subtree: true
       });
     }
+    var timerBarFillEl = document.getElementById('timerBarFill');
+    if (timerBarFillEl) {
+      new MutationObserver(syncUI).observe(timerBarFillEl, {
+        attributes: true,
+        attributeFilter: ['style']
+      });
+    }
 
     new MutationObserver(syncUI).observe(document.documentElement, {
       attributes: true,
@@ -36469,7 +36727,7 @@ window.__zenoIsTrustedMessage = function(ev) {
 
     window.addEventListener('zeno:studyPalChange', syncUI);
     window.addEventListener('storage', function (ev) {
-      if (ev.key === PAL_KEY || ev.key === SPEAKER_KEY || ev.key === 'zeno-lang') syncUI();
+      if (ev.key === PAL_KEY || ev.key === SPEAKER_KEY || ev.key === 'zeno-lang' || ev.key === 'zeno-plan-events-v1' || ev.key === 'zeno-user-quizzes-v1') syncUI();
     });
 
     syncUI();

@@ -512,10 +512,21 @@ async function callLiveTutor(question, ctx, externalSignal) {
       }))
     : [];
 
+  const activePal = (function () {
+    try {
+      const m = localStorage.getItem('zeno.studyPal');
+      if (m === 'milo' || m === 'sora') return m;
+      return localStorage.getItem('zeno.studyPalSpeaker') === 'milo' ? 'milo' : 'sora';
+    } catch (_) {
+      return 'sora';
+    }
+  })();
+
   const payload = {
     question,
     languageMode,
     mode: ctx?.settings?.replyStyle === 'Quick' ? 'quick_answer' : 'guide_me',
+    studyPal: activePal,
     subjectName: ctx?.subjectName || 'General',
     subjectCode: ctx?.subjectCode || 'GENERAL',
     subjectId: encyclopedia?.subjectId || ctx?.subjectCode || '',
