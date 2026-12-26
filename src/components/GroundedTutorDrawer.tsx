@@ -528,7 +528,7 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
                             picked
                               ? isCorrect
                                 ? 'border-[#3A5F4C] bg-[#3A5F4C]/15 text-[#3A5F4C] dark:text-[#86C79C]'
-                                : 'border-[#C62828] bg-[#C62828]/10 text-[#C62828] dark:text-[#E05252]'
+                                : 'border-[#B4432E] bg-[#B4432E]/10 text-[#B4432E] dark:text-[#E05252]'
                               : 'border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFFFFF] dark:bg-[#332F2D]'
                           }`}
                         >
@@ -563,9 +563,9 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
       <div className="p-3 border-t border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFFFFF] dark:bg-[#332F2D] space-y-2">
         <input ref={fileRef} type="file" accept="image/*,.pdf" onChange={handleFilePick} className="hidden" />
         {quotedContext && (
-          <div className="flex items-center justify-between gap-2 rounded-[6px] border border-[#C62828]/35 bg-[#FFF8F7] dark:bg-[#2A1D1B] px-2.5 py-1.5 text-[11px] text-[#292524] dark:text-[#FFF8F0]">
+          <div className="flex items-center justify-between gap-2 rounded-[6px] border border-[#B4432E]/35 bg-[#FFF8F7] dark:bg-[#2A1D1B] px-2.5 py-1.5 text-[11px] text-[#292524] dark:text-[#FFF8F0]">
             <span className="truncate">
-              <strong className="font-mono text-[#C62828] dark:text-[#E05252]">Quote:</strong> “{quotedContext}”
+              <strong className="font-mono text-[#B4432E] dark:text-[#E05252]">Quote:</strong> “{quotedContext}”
             </span>
             <button
               type="button"
@@ -606,7 +606,7 @@ export const GroundedTutorDrawer: React.FC<GroundedTutorDrawerProps> = ({
             onClick={handleVoiceToggle}
             className={`p-1.5 rounded-[6px] ${
               listening
-                ? 'text-[#C62828] dark:text-[#E05252]'
+                ? 'text-[#B4432E] dark:text-[#E05252]'
                 : 'text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]'
             }`}
             title="Voice input"

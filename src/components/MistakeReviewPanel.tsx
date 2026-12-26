@@ -68,7 +68,7 @@ export const MistakeReviewPanel: React.FC<MistakeReviewPanelProps> = ({
     <section className="rounded-[8px] border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFFFFF] dark:bg-[#332F2D] p-4 sm:p-5 space-y-4 no-print">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#C62828] dark:text-[#E05252]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B4432E] dark:text-[#E05252]">
             {isDe ? 'Fehler-Auswertung · Whiteboard & Mindmap' : 'Upgraded Mistake Review · Whiteboard & Mind Map'}
           </p>
           <h3 className="font-serif text-base font-semibold text-[#292524] dark:text-[#FFF8F0]">
@@ -148,13 +148,13 @@ export const MistakeReviewPanel: React.FC<MistakeReviewPanelProps> = ({
                 onClick={() => setSelectedId(node.id)}
                 className={`w-full text-left rounded-lg border p-2.5 text-xs transition-colors ${
                   activeNode.id === node.id
-                    ? 'border-[#C62828] dark:border-[#E05252] bg-[#C62828]/5 dark:bg-[#E05252]/10'
+                    ? 'border-[#B4432E] dark:border-[#E05252] bg-[#B4432E]/5 dark:bg-[#E05252]/10'
                     : 'border-[#EAE2D8] dark:border-[#443E3A] hover:bg-[#FFF8F0] dark:hover:bg-[#3D3835]'
                 }`}
               >
                 <div className="flex items-center justify-between font-semibold">
                   <span className="text-[#292524] dark:text-[#FFF8F0]">Aufgabe {node.aufgabeId}</span>
-                  <span className="font-mono text-[#C62828] dark:text-[#E05252]">
+                  <span className="font-mono text-[#B4432E] dark:text-[#E05252]">
                     {node.code} ({node.penalty.toFixed(1).replace('.', ',')} P.)
                   </span>
                 </div>
@@ -174,8 +174,8 @@ export const MistakeReviewPanel: React.FC<MistakeReviewPanelProps> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="rounded-lg border border-[#C62828]/35 dark:border-[#E05252]/40 bg-[#FFFFFF] dark:bg-[#332F2D] p-3">
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-[#C62828] dark:text-[#E05252]">
+              <div className="rounded-lg border border-[#B4432E]/35 dark:border-[#E05252]/40 bg-[#FFFFFF] dark:bg-[#332F2D] p-3">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-[#B4432E] dark:text-[#E05252]">
                   1. What cost points
                 </div>
                 <p className="mt-1 text-xs font-mono text-[#292524] dark:text-[#FFF8F0]">{activeNode.snippet}</p>
@@ -237,7 +237,7 @@ export const MistakeReviewPanel: React.FC<MistakeReviewPanelProps> = ({
                     <path
                       d={`M 188 105 C 245 105, 245 ${yCenter}, 290 ${yCenter}`}
                       fill="none"
-                      stroke={isSelected ? '#C62828' : '#C8BFB5'}
+                      stroke={isSelected ? '#B4432E' : '#C8BFB5'}
                       strokeWidth={isSelected ? 2 : 1.25}
                     />
                     <rect
@@ -247,10 +247,10 @@ export const MistakeReviewPanel: React.FC<MistakeReviewPanelProps> = ({
                       height="40"
                       rx="8"
                       className="fill-[#FFFFFF] dark:fill-[#332F2D]"
-                      stroke={isSelected ? '#C62828' : '#EAE2D8'}
+                      stroke={isSelected ? '#B4432E' : '#EAE2D8'}
                       strokeWidth={isSelected ? 1.8 : 1.2}
                     />
-                    <text x="302" y={yCenter - 3} fontSize="10" fontWeight="700" fill="#C62828">
+                    <text x="302" y={yCenter - 3} fontSize="10" fontWeight="700" fill="#B4432E">
                       A{node.aufgabeId} · {node.code} ({node.penalty.toFixed(1).replace('.', ',')} P.)
                     </text>
                     <text x="302" y={yCenter + 11} fontSize="8.5" className="fill-[#6B655F] dark:fill-[#C8BFB5]">
@@ -278,7 +278,7 @@ export const MistakeReviewPanel: React.FC<MistakeReviewPanelProps> = ({
             </svg>
           </div>
           <div className="rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#292524] px-3.5 py-2.5 text-xs">
-            <span className="font-semibold text-[#C62828] dark:text-[#E05252]">
+            <span className="font-semibold text-[#B4432E] dark:text-[#E05252]">
               Aufgabe {activeNode.aufgabeId} ({activeNode.code}):
             </span>{' '}
             <span className="text-[#292524] dark:text-[#FFF8F0]">{activeNode.fullPointExample}</span>

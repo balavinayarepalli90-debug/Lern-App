@@ -319,8 +319,8 @@ function renderAnswerWithInlineRedPen(
             ? getMarkTitle(span.mark)
             : `${span.mark.korrekturzeichen} (${formatGermanNumber(span.mark.penalty)} P.)`
         }
-        className={`red-pen-wavy inline font-semibold text-[#C62828] px-0.5 rounded-sm transition-colors cursor-pointer ${
-          isSelected ? 'bg-[#C62828]/15' : 'hover:bg-[#C62828]/10'
+        className={`red-pen-wavy inline font-semibold text-[#B4432E] px-0.5 rounded-sm transition-colors cursor-pointer ${
+          isSelected ? 'bg-[#B4432E]/15' : 'hover:bg-[#B4432E]/10'
         }`}
       >
         {answer.slice(span.start, span.end)}
@@ -920,7 +920,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
 
       {busyMessage && (
         <div className="no-print rounded-md border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] px-4 py-2.5 text-xs text-[#292524] dark:text-[#FFF8F0] flex items-center gap-2">
-          <FilePlus2 className="w-3.5 h-3.5 text-[#C62828] dark:text-[#E05252]" />
+          <FilePlus2 className="w-3.5 h-3.5 text-[#B4432E] dark:text-[#E05252]" />
           <span>{busyMessage}</span>
         </div>
       )}
@@ -1184,7 +1184,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                             ? `0.0 / ${baseSummary.totalMax.toFixed(1)} P.`
                             : `${baseSummary.totalAwarded.toFixed(1)} / ${baseSummary.totalMax.toFixed(1)} P.`}
                         </span>
-                        <div className="text-right font-mono tabular-nums text-[11px] font-semibold text-[#C62828]">
+                        <div className="text-right font-mono tabular-nums text-[11px] font-semibold text-[#B4432E]">
                           {isAllUnanswered
                             ? t.blankGuard
                             : isQualitativeSheet && activeCountry === 'DE'
@@ -1249,7 +1249,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                         ))}
                       </div>
 
-                      <div className="absolute top-0 right-0 bottom-0 w-24 border-l-2 border-[#C62828]/40 bg-[#FFFDFC]/90">
+                      <div className="absolute top-0 right-0 bottom-0 w-24 border-l-2 border-[#B4432E]/40 bg-[#FFFDFC]/90">
                         {exam.tasks.flatMap((task, tIdx) =>
                           task.marks.map((mark, mIdx) => {
                             const topPct = mark.photoPin?.yPct ?? 12 + tIdx * 20 + mIdx * 7;
@@ -1263,8 +1263,8 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                                 className={`absolute left-2 right-2 -translate-y-1/2 px-1.5 py-0.5 rounded font-mono text-[10px] font-bold border text-center transition-colors ${
                                   mark.penalty < 0
                                     ? isSelected
-                                      ? 'bg-[#C62828] text-white border-[#C62828]'
-                                      : 'bg-white text-[#C62828] border-[#C62828]'
+                                      ? 'bg-[#B4432E] text-white border-[#B4432E]'
+                                      : 'bg-white text-[#B4432E] border-[#B4432E]'
                                     : mark.folgefehler
                                     ? 'bg-white text-[#3B5B7A] border-[#3B5B7A]'
                                     : 'bg-white text-[#3A5F4C] border-[#3A5F4C]'
@@ -1344,7 +1344,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                                 <div
                                   className={`text-xs font-bold px-2 py-1 rounded border ${
                                     taskUnanswered || taskScore < task.maxPoints
-                                      ? 'text-[#C62828] border-[#C62828]/40 bg-[#FFFFFF]'
+                                      ? 'text-[#B4432E] border-[#B4432E]/40 bg-[#FFFFFF]'
                                       : 'text-[#3A5F4C] border-[#3A5F4C]/40 bg-[#FDFCF9]'
                                   }`}
                                 >
@@ -1389,7 +1389,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
 
                                 <div className="flex flex-wrap sm:flex-col items-end gap-1.5 shrink-0">
                                   {taskUnanswered ? (
-                                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded font-mono text-[11px] font-bold border border-[#C62828]/50 bg-white text-[#C62828]">
+                                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded font-mono text-[11px] font-bold border border-[#B4432E]/50 bg-white text-[#B4432E]">
                                       Keine Antwort · 0 P.
                                     </span>
                                   ) : (
@@ -1410,8 +1410,8 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                                               ? 'border-[#3A5F4C] text-[#3A5F4C] bg-[#FDFCF9] line-through'
                                               : isDeduction
                                               ? isSelected
-                                                ? 'bg-[#C62828] text-white border-[#C62828]'
-                                                : 'bg-white text-[#C62828] border-[#C62828]/60 hover:bg-[#FFF5F5]'
+                                                ? 'bg-[#B4432E] text-white border-[#B4432E]'
+                                                : 'bg-white text-[#B4432E] border-[#B4432E]/60 hover:bg-[#FFF5F5]'
                                               : mark.folgefehler
                                               ? isSelected
                                                 ? 'bg-[#3B5B7A] text-white border-[#3B5B7A]'
@@ -1476,7 +1476,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                             <div className="no-print mt-2">
                               <PencilCanvas
                                 height={130}
-                                defaultColor="#C62828"
+                                defaultColor="#B4432E"
                                 backgroundStyle={task.answerStyle === 'grid' ? 'grid' : 'lined'}
                                 placeholderLabel={t.rewriteAufgabe(task.aufgabeId)}
                                 inkLabel={t.inkPen}
@@ -1531,7 +1531,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                         type="checkbox"
                         checked={allowFolgefehler}
                         onChange={(e) => setAllowFolgefehler(e.target.checked)}
-                        className="accent-[#C62828] mt-0.5 shrink-0"
+                        className="accent-[#B4432E] mt-0.5 shrink-0"
                       />
                       <span>{t.allowFolgefehler}</span>
                     </label>
@@ -1558,17 +1558,17 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
               </article>
 
               {selectedMark && !cleanShareMode && (
-                <div className="no-print rounded-lg border border-[#C62828]/40 dark:border-[#E05252]/40 bg-white dark:bg-[#332F2D] p-4 space-y-2.5 animate-ink-reveal">
+                <div className="no-print rounded-lg border border-[#B4432E]/40 dark:border-[#E05252]/40 bg-white dark:bg-[#332F2D] p-4 space-y-2.5 animate-ink-reveal">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[#C62828] dark:bg-[#E05252] text-white">
+                      <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[#B4432E] dark:bg-[#E05252] text-white">
                         {selectedMark.mark.korrekturzeichen}
                       </span>
                       <span className="text-xs font-semibold text-[#292524] dark:text-[#FFF8F0]">
                         {t.redPenNote(selectedMark.taskId)}
                       </span>
                     </div>
-                    <span className="font-mono text-xs tabular-nums font-semibold text-[#C62828] dark:text-[#E05252]">
+                    <span className="font-mono text-xs tabular-nums font-semibold text-[#B4432E] dark:text-[#E05252]">
                       {selectedMark.mark.penalty < 0
                         ? `${formatGermanNumber(selectedMark.mark.penalty)} P.`
                         : selectedMark.mark.folgefehler
@@ -1681,7 +1681,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                   ) : (
                     <span className="text-[#292524] dark:text-[#FFF8F0]">
                       {t.gapToNextGrade}{' '}
-                      <strong className="font-mono text-[#C62828] dark:text-[#E05252] tabular-nums">
+                      <strong className="font-mono text-[#B4432E] dark:text-[#E05252] tabular-nums">
                         +{formatGermanNumber(baseCountryGrade.gapToNext)} P.
                       </strong>
                     </span>
@@ -1708,7 +1708,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                           <span
                             className={`font-mono font-semibold ${
                               r.highlightRed
-                                ? 'text-[#C62828] dark:text-[#E05252]'
+                                ? 'text-[#B4432E] dark:text-[#E05252]'
                                 : 'text-[#292524] dark:text-[#FFF8F0]'
                             }`}
                           >
@@ -1758,7 +1758,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                     <div className="text-[10px] font-mono uppercase text-[#6B655F] dark:text-[#C8BFB5]">
                       {t.sillyMistakeGuard}
                     </div>
-                    <div className="font-mono font-bold text-[#C62828] dark:text-[#E05252] mt-0.5 tabular-nums">
+                    <div className="font-mono font-bold text-[#B4432E] dark:text-[#E05252] mt-0.5 tabular-nums">
                       {Math.abs(baseSummary.sillyPointsLost) < 0.05
                         ? '0,0 P.'
                         : `−${formatGermanNumber(Math.abs(baseSummary.sillyPointsLost))} P.`}
@@ -1924,7 +1924,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                         ))}
                       </ol>
                     ) : (
-                      <p className="text-xs text-[#C62828] dark:text-[#E05252] font-medium">
+                      <p className="text-xs text-[#B4432E] dark:text-[#E05252] font-medium">
                         {topHabitReminder}
                       </p>
                     )}
@@ -1968,7 +1968,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                   <button
                     type="button"
                     onClick={handleStartStrictExam}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#C62828] dark:bg-[#E05252] text-white text-xs font-semibold hover:bg-[#A61E1E]"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#B4432E] dark:bg-[#E05252] text-white text-xs font-semibold hover:bg-[#963522]"
                   >
                     <Lock className="w-3.5 h-3.5" />
                     <span>{t.lockPaperStart}</span>
@@ -2103,9 +2103,9 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
           )}
 
           {strictExamLocked && (
-            <div className="rounded-lg border border-[#C62828]/40 dark:border-[#E05252]/50 bg-white dark:bg-[#332F2D] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="rounded-lg border border-[#B4432E]/40 dark:border-[#E05252]/50 bg-white dark:bg-[#332F2D] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <Lock className="w-4 h-4 text-[#C62828] dark:text-[#E05252]" />
+                <Lock className="w-4 h-4 text-[#B4432E] dark:text-[#E05252]" />
                 <span className="text-xs font-semibold text-[#292524] dark:text-[#FFF8F0]">
                   {t.paperLockActive}
                 </span>
@@ -2127,7 +2127,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
                 <button
                   type="button"
                   onClick={handleSubmitAndGradeExam}
-                  className="px-4 py-1.5 rounded bg-[#C62828] dark:bg-[#E05252] text-white text-xs font-semibold hover:bg-[#A61E1E]"
+                  className="px-4 py-1.5 rounded bg-[#B4432E] dark:bg-[#E05252] text-white text-xs font-semibold hover:bg-[#963522]"
                 >
                   {t.submitRedPenGrade}
                 </button>
@@ -2235,7 +2235,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
               <button
                 type="button"
                 onClick={handleSubmitAndGradeExam}
-                className="px-4 py-2 rounded-[6px] bg-[#C62828] text-white text-xs font-semibold hover:bg-[#A61E1E]"
+                className="px-4 py-2 rounded-[6px] bg-[#B4432E] text-white text-xs font-semibold hover:bg-[#963522]"
               >
                 {t.finishRedPenGrader}
               </button>
@@ -2351,7 +2351,7 @@ export const ProbeLekView: React.FC<ProbeLekViewProps> = ({
             <button
               type="button"
               onClick={handleMapStitchedToExam}
-              className="px-4 py-2 rounded-md bg-[#C62828] dark:bg-[#E05252] text-white text-xs font-semibold hover:bg-[#A61E1E]"
+              className="px-4 py-2 rounded-md bg-[#B4432E] dark:bg-[#E05252] text-white text-xs font-semibold hover:bg-[#963522]"
             >
               {t.mapAndGrade}
             </button>

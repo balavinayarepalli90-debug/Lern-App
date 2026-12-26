@@ -149,7 +149,7 @@ export const SourcesDrawer: React.FC<SourcesDrawerProps> = ({
                     {src.teacherDnaLinked && (
                       <>
                         <span aria-hidden="true">·</span>
-                        <span className="text-[#C62828] dark:text-[#E05252] font-medium">Teacher DNA</span>
+                        <span className="text-[#B4432E] dark:text-[#E05252] font-medium">Teacher DNA</span>
                       </>
                     )}
                   </button>
@@ -176,7 +176,7 @@ export const SourcesDrawer: React.FC<SourcesDrawerProps> = ({
                   <button
                     type="button"
                     onClick={() => onMarkHomeworkStruggle(src.id, src.homeworkTopicId!)}
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#C62828] dark:text-[#E05252] hover:underline shrink-0"
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#B4432E] dark:text-[#E05252] hover:underline shrink-0"
                   >
                     <Flag className="w-3 h-3" />
                     <span>+ Struggled</span>
@@ -199,8 +199,8 @@ export const SourcesDrawer: React.FC<SourcesDrawerProps> = ({
 
         {/* Textbook vs. Notes Checker Alerts (F11) */}
         {openDiffAlerts.length > 0 && (
-          <div className="rounded-md border border-[#C62828]/30 dark:border-[#E05252]/35 bg-white dark:bg-[#332F2D] p-3 space-y-2">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#C62828] dark:text-[#E05252]">
+          <div className="rounded-md border border-[#B4432E]/30 dark:border-[#E05252]/35 bg-white dark:bg-[#332F2D] p-3 space-y-2">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#B4432E] dark:text-[#E05252]">
               <FileWarning className="w-3.5 h-3.5" />
               <span>Textbook vs. Notes Check ({openDiffAlerts.length})</span>
             </div>
@@ -209,7 +209,7 @@ export const SourcesDrawer: React.FC<SourcesDrawerProps> = ({
                 key={alert.id}
                 className="text-[11px] space-y-1 pt-1.5 border-t border-[#EAE2D8] dark:border-[#443E3A]"
               >
-                <div className="font-mono text-[#C62828] dark:text-[#E05252]">
+                <div className="font-mono text-[#B4432E] dark:text-[#E05252]">
                   Notes: “{alert.handwrittenSnippet}”
                 </div>
                 <div className="text-[#6B655F] dark:text-[#C8BFB5]">
@@ -264,13 +264,13 @@ export const SourcesDrawer: React.FC<SourcesDrawerProps> = ({
                 </div>
                 {missingTopics.length > 0 && (
                   <div>
-                    <div className="text-[11px] font-medium text-[#C62828] dark:text-[#E05252] mb-1">
+                    <div className="text-[11px] font-medium text-[#B4432E] dark:text-[#E05252] mb-1">
                       Missing from notes ({missingTopics.length})
                     </div>
                     <ul className="space-y-1 text-[11px] text-[#6B655F] dark:text-[#C8BFB5]">
                       {missingTopics.map((t) => (
                         <li key={t} className="flex items-start gap-1.5">
-                          <span className="font-mono text-[#C62828] dark:text-[#E05252] shrink-0">!</span>
+                          <span className="font-mono text-[#B4432E] dark:text-[#E05252] shrink-0">!</span>
                           <span>{t}</span>
                         </li>
                       ))}

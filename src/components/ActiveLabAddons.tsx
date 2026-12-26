@@ -366,8 +366,8 @@ export const ActiveLabAddons: React.FC<ActiveLabAddonsProps> = ({ subject, langu
                 {/* Line y = mx + n */}
                 <line x1="48" y1="136" x2="320" y2="34" className="stroke-[#3A5F4C] dark:stroke-[#86C79C]" strokeWidth="2.5" />
                 {/* Start point (0|n) */}
-                <circle cx="80" cy="124" r="4.5" className="fill-[#C62828] dark:fill-[#E05252]" />
-                <text x="90" y="136" fontSize="10" fontFamily="IBM Plex Mono, monospace" className="fill-[#C62828] dark:fill-[#E05252]">Start (0 | n)</text>
+                <circle cx="80" cy="124" r="4.5" className="fill-[#B4432E] dark:fill-[#E05252]" />
+                <text x="90" y="136" fontSize="10" fontFamily="IBM Plex Mono, monospace" className="fill-[#B4432E] dark:fill-[#E05252]">Start (0 | n)</text>
                 {/* Slope triangle */}
                 <line x1="160" y1="94" x2="240" y2="94" className="stroke-[#292524] dark:stroke-[#FFF8F0]" strokeDasharray="4 3" strokeWidth="1.8" />
                 <line x1="240" y1="94" x2="240" y2="64" className="stroke-[#292524] dark:stroke-[#FFF8F0]" strokeDasharray="4 3" strokeWidth="1.8" />
@@ -466,7 +466,7 @@ export const ActiveLabAddons: React.FC<ActiveLabAddonsProps> = ({ subject, langu
                       : isCorrect
                       ? 'border-[#3A5F4C] bg-white dark:bg-[#332F2D] text-[#3A5F4C] dark:text-[#86C79C] font-semibold'
                       : chosen
-                      ? 'border-[#C62828] bg-white dark:bg-[#332F2D] text-[#C62828] dark:text-[#E05252] font-semibold'
+                      ? 'border-[#B4432E] bg-white dark:bg-[#332F2D] text-[#B4432E] dark:text-[#E05252] font-semibold'
                       : 'border-[#EAE2D8] dark:border-[#443E3A] bg-white/60 dark:bg-[#332F2D]/50 text-[#6B655F] dark:text-[#C8BFB5]'
                   }`}
                 >
@@ -481,7 +481,7 @@ export const ActiveLabAddons: React.FC<ActiveLabAddonsProps> = ({ subject, langu
                 className={
                   rqChoice === activeQuiz.correctIndex
                     ? 'text-[#3A5F4C] dark:text-[#86C79C] font-medium'
-                    : 'text-[#C62828] dark:text-[#E05252] font-medium'
+                    : 'text-[#B4432E] dark:text-[#E05252] font-medium'
                 }
               >
                 {activeQuiz.explanation}
@@ -527,7 +527,7 @@ export const ActiveLabAddons: React.FC<ActiveLabAddonsProps> = ({ subject, langu
                 className={`flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded border text-xs ${
                   res.status === 'ok'
                     ? 'border-[#3A5F4C]/40 bg-white dark:bg-[#332F2D] text-[#3A5F4C] dark:text-[#86C79C]'
-                    : 'border-[#C62828]/45 bg-white dark:bg-[#332F2D] text-[#C62828] dark:text-[#E05252]'
+                    : 'border-[#B4432E]/45 bg-white dark:bg-[#332F2D] text-[#B4432E] dark:text-[#E05252]'
                 }`}
               >
                 <span className="font-mono text-[#292524] dark:text-[#FFF8F0]">
@@ -571,7 +571,7 @@ export const ActiveLabAddons: React.FC<ActiveLabAddonsProps> = ({ subject, langu
                       timelineChecked
                         ? isRightPos
                           ? 'border-[#3A5F4C] bg-white dark:bg-[#332F2D] text-[#3A5F4C] dark:text-[#86C79C]'
-                          : 'border-[#C62828] bg-white dark:bg-[#332F2D] text-[#C62828] dark:text-[#E05252]'
+                          : 'border-[#B4432E] bg-white dark:bg-[#332F2D] text-[#B4432E] dark:text-[#E05252]'
                         : 'border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] text-[#292524] dark:text-[#FFF8F0]'
                     }`}
                   >
@@ -613,7 +613,7 @@ export const ActiveLabAddons: React.FC<ActiveLabAddonsProps> = ({ subject, langu
                   className={`text-xs font-semibold inline-flex items-center gap-1 ${
                     timelineAllRight
                       ? 'text-[#3A5F4C] dark:text-[#86C79C]'
-                      : 'text-[#C62828] dark:text-[#E05252]'
+                      : 'text-[#B4432E] dark:text-[#E05252]'
                   }`}
                 >
                   {timelineAllRight ? (
@@ -693,7 +693,7 @@ export const ActiveLabAddons: React.FC<ActiveLabAddonsProps> = ({ subject, langu
                     essayEvidence.trim().length >= 8 &&
                     essayExplanation.trim().length >= 8
                       ? 'text-[#3A5F4C] dark:text-[#86C79C]'
-                      : 'text-[#C62828] dark:text-[#E05252]'
+                      : 'text-[#B4432E] dark:text-[#E05252]'
                   }`}
                 >
                   {essayClaim.trim().length >= 8 &&

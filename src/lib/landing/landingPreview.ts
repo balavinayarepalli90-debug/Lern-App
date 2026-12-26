@@ -90,7 +90,7 @@ export const TOPICS: Record<
 > = {
   bio: {
     subject: { en: 'Biology · Auto-detected', de: 'Biologie · Auto-erkannt' },
-    book: { en: 'Biology Encyclopedia p. 42', de: 'Biologie-Lexikon S. 42' },
+    book: { en: 'Biology preview (illustrative)', de: 'Biologie-Vorschau (Beispiel)' },
     pose: 'hint',
     poseBadge: { en: 'Hint Pose', de: 'Hinweis-Pose' },
     poseNote: {
@@ -108,7 +108,7 @@ export const TOPICS: Record<
   },
   physics: {
     subject: { en: 'Physics · Auto-detected', de: 'Physik · Auto-erkannt' },
-    book: { en: 'Physics Encyclopedia p. 88', de: 'Physik-Lexikon S. 88' },
+    book: { en: 'Physics preview (illustrative)', de: 'Physik-Vorschau (Beispiel)' },
     pose: 'thinking',
     poseBadge: { en: 'Thinking Pose', de: 'Denk-Pose' },
     poseNote: {
@@ -126,7 +126,7 @@ export const TOPICS: Record<
   },
   french: {
     subject: { en: 'French · Auto-detected', de: 'Französisch · Auto-erkannt' },
-    book: { en: 'French Grammar Guide p. 19', de: 'Französisch-Grammatik S. 19' },
+    book: { en: 'French preview (illustrative)', de: 'Französisch-Vorschau (Beispiel)' },
     pose: 'nailed',
     poseBadge: { en: 'Nailed It Pose', de: 'Geschafft-Pose' },
     poseNote: {

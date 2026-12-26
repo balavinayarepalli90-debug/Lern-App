@@ -112,7 +112,7 @@ export const QuickJumpModal: React.FC<QuickJumpModalProps> = ({
         group: 'Exam Tools',
         label: 'Probe-LEK & Red-Pen Grader',
         meta: 'A4 exam sheet, blank guard & scratch pad',
-        icon: <FileCheck2 className="w-3.5 h-3.5 text-[#C62828] dark:text-[#E05252]" />,
+        icon: <FileCheck2 className="w-3.5 h-3.5 text-[#B4432E] dark:text-[#E05252]" />,
         run: () => onSelectView('probe_lek'),
       },
       {
@@ -200,7 +200,7 @@ export const QuickJumpModal: React.FC<QuickJumpModalProps> = ({
         group: 'Active Learning',
         label: 'Mistake Boss Loop (Weak Spots)',
         meta: `${safeArray(activeSubject?.weakSpots).filter((w) => !w.cleared).length} open`,
-        icon: <Layers className="w-3.5 h-3.5 text-[#C62828] dark:text-[#E05252]" />,
+        icon: <Layers className="w-3.5 h-3.5 text-[#B4432E] dark:text-[#E05252]" />,
         run: () => onJumpToActiveMode('weak_spots'),
       },
       {

@@ -26,11 +26,14 @@
     <script>
       (function () {
         try {
+          var canonical = localStorage.getItem('zeno-theme');
           var pref = localStorage.getItem('zeno-theme-pref');
           var saved = localStorage.getItem('lernheft_theme');
           var isDark;
           if (pref === 'dark' || pref === 'light') {
             isDark = pref === 'dark';
+          } else if (canonical === 'dark' || canonical === 'light') {
+            isDark = canonical === 'dark';
           } else if (saved === 'dark' || saved === 'light') {
             isDark = saved === 'dark';
           } else {

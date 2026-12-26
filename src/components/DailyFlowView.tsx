@@ -485,7 +485,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
             <section className="lg:col-span-5 rounded-lg border border-[#EAE2D8] dark:border-[#443E3A] bg-white dark:bg-[#332F2D] p-5 space-y-4">
               <div>
                 <h2 className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0] flex items-center gap-1.5">
-                  <AlertTriangle className="w-4 h-4 text-[#C62828] dark:text-[#E05252]" />
+                  <AlertTriangle className="w-4 h-4 text-[#B4432E] dark:text-[#E05252]" />
                   <span>Night-Before Survival Mode</span>
                 </h2>
                 <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5] mt-0.5">
@@ -523,7 +523,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                   onClick={onToggleSurvivalMode}
                   className={`w-full py-2 px-3 rounded text-xs font-semibold transition-colors ${
                     survivalModeActive
-                      ? 'bg-[#C62828] dark:bg-[#E05252] text-white'
+                      ? 'bg-[#B4432E] dark:bg-[#E05252] text-white'
                       : 'border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-[#292524] dark:text-[#FFF8F0] hover:border-[#292524] dark:hover:border-[#FFF8F0]'
                   }`}
                 >
@@ -707,7 +707,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                                   onClick={() =>
                                     setRefreshRevealed((prev) => ({ ...prev, [qIdx]: true }))
                                   }
-                                  className="text-[11px] font-semibold text-[#C62828] dark:text-[#E05252] hover:underline"
+                                  className="text-[11px] font-semibold text-[#B4432E] dark:text-[#E05252] hover:underline"
                                 >
                                   Reveal Answer
                                 </button>
@@ -742,7 +742,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                 >
                   <div className="flex items-center justify-between text-[11px] font-mono text-[#6B655F] dark:text-[#C8BFB5]">
                     <span>Habit #{idx + 1}</span>
-                    <span className="text-[#C62828] dark:text-[#E05252] font-semibold">
+                    <span className="text-[#B4432E] dark:text-[#E05252] font-semibold">
                       {habit.occurrences}× logged
                     </span>
                   </div>
@@ -777,8 +777,8 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                   </div>
                 ))}
               </div>
-              <div className="rounded border border-[#C62828]/30 dark:border-[#E05252]/35 bg-[#FDFCF9] dark:bg-[#3D3835] p-3.5 space-y-1.5">
-                <div className="font-semibold text-[#C62828] dark:text-[#E05252]">
+              <div className="rounded border border-[#B4432E]/30 dark:border-[#E05252]/35 bg-[#FDFCF9] dark:bg-[#3D3835] p-3.5 space-y-1.5">
+                <div className="font-semibold text-[#B4432E] dark:text-[#E05252]">
                   Missing vs. Gymnasium Curriculum ({sourceDiff.missing.length})
                 </div>
                 {sourceDiff.missing.length === 0 ? (
@@ -788,7 +788,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                 ) : (
                   sourceDiff.missing.map((item) => (
                     <div key={item} className="flex items-start gap-1.5 text-[#292524] dark:text-[#FFF8F0]">
-                      <AlertTriangle className="w-3.5 h-3.5 text-[#C62828] dark:text-[#E05252] mt-0.5 shrink-0" />
+                      <AlertTriangle className="w-3.5 h-3.5 text-[#B4432E] dark:text-[#E05252] mt-0.5 shrink-0" />
                       <span>{item} - ask a classmate or upload the missing handout!</span>
                     </div>
                   ))
@@ -860,7 +860,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                 onClick={() => setSpickzettelViewMode('night_before_9')}
                 className={`px-3 py-1.5 rounded font-medium transition-colors ${
                   spickzettelViewMode === 'night_before_9'
-                    ? 'bg-[#C62828] dark:bg-[#E05252] text-white'
+                    ? 'bg-[#B4432E] dark:bg-[#E05252] text-white'
                     : 'text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#292524] dark:hover:text-[#FFF8F0]'
                 }`}
               >
@@ -901,7 +901,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
               >
                 <header className="border-b-2 border-[#292524] pb-2.5 flex flex-wrap items-baseline justify-between gap-2">
                   <div>
-                    <div className="font-mono text-[10px] uppercase tracking-wider text-[#C62828] font-semibold">
+                    <div className="font-mono text-[10px] uppercase tracking-wider text-[#B4432E] font-semibold">
                       {TEACHER_DNA_METADATA.school} · {TEACHER_DNA_METADATA.klasse} · 1 Seite A4
                     </div>
                     <h2 className="font-serif text-xl font-bold text-[#292524]">
@@ -913,8 +913,8 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                   </span>
                 </header>
 
-                <div className="border-l-[3px] border-[#C62828] bg-[#FFFFFF] px-3.5 py-2 text-xs text-[#292524]">
-                  <span className="font-semibold text-[#C62828]">Goldene Regel über jedem Fach: </span>
+                <div className="border-l-[3px] border-[#B4432E] bg-[#FFFFFF] px-3.5 py-2 text-xs text-[#292524]">
+                  <span className="font-semibold text-[#B4432E]">Goldene Regel über jedem Fach: </span>
                   {TEACHER_DNA_METADATA.globalPredictorBanner}
                 </div>
 
@@ -1017,11 +1017,11 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                       Fachbegriffe, Fallen & Operatoren-Check
                     </h2>
                   </div>
-                  <span className="font-mono text-[11px] text-[#C62828]">Gratis-Punkte sichern</span>
+                  <span className="font-mono text-[11px] text-[#B4432E]">Gratis-Punkte sichern</span>
                 </header>
 
                 <div className="space-y-2.5">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#C62828]">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#B4432E]">
                     Classic Trap Alerts
                   </h3>
                   {safeArray(subject.trapAlerts).map((trap) => (
@@ -1035,9 +1035,9 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                 {!cleanSpickzettelShare && (
                   <div
                     data-testid="spickzettel-dna-checklist"
-                    className="rounded-[6px] border border-[#C62828]/30 bg-[#FFFFFF] p-3 space-y-1 text-xs"
+                    className="rounded-[6px] border border-[#B4432E]/30 bg-[#FFFFFF] p-3 space-y-1 text-xs"
                   >
-                    <div className="font-semibold text-[#C62828]">
+                    <div className="font-semibold text-[#B4432E]">
                       Persönliche Checkliste vor Abgabe ({subject.teacherDna.teacherName})
                     </div>
                     <ul className="list-disc pl-4 text-[#6B655F] space-y-0.5">
@@ -1355,7 +1355,7 @@ export const DailyFlowView: React.FC<DailyFlowViewProps> = ({
                           <button
                             type="button"
                             onClick={() => setRevealedCheck((r) => ({ ...r, [key]: true }))}
-                            className="text-[11px] font-semibold text-[#C62828] dark:text-[#E05252] hover:underline"
+                            className="text-[11px] font-semibold text-[#B4432E] dark:text-[#E05252] hover:underline"
                           >
                             Check Answer
                           </button>

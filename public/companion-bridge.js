@@ -60,7 +60,7 @@ function sanitizePossibleJsonReply(raw) {
     if (Array.isArray(parsed.answer_parts)) {
       return parsed.answer_parts.map((p) => String(p?.content || '').trim()).filter(Boolean).join(' ');
     }
-  } catch {}
+  } catch (err) { console.warn('[zeno-bridge] Failed to parse structured JSON reply:', err); }
   const out = [];
   const re = /"content"\s*:\s*"((?:[^"\\]|\\.)*)(?:"|$)/g;
   let m;
@@ -126,7 +126,8 @@ window.__zenoGetAuthToken = async function () {
   if (!currentUser) return '';
   try {
     return await currentUser.getIdToken();
-  } catch {
+  } catch (err) {
+    console.warn('[zeno-bridge] Failed to retrieve Firebase ID token:', err);
     return '';
   }
 };
@@ -151,7 +152,8 @@ async function loadFirebase() {
         syncAuthChrome();
       });
       return auth;
-    } catch {
+    } catch (err) {
+      console.warn('[zeno-bridge] Firebase config probe failed for', url, err);
       continue;
     }
   }
@@ -465,7 +467,7 @@ function getTeacherDnaForSubject(subjectCode, subjectName) {
         }
       }
     }
-  } catch {}
+  } catch (err) { console.warn('[zeno-bridge] Failed to read Teacher DNA from localStorage:', err); }
   return null;
 }
 
@@ -577,18 +579,34 @@ function groundEncyclopediaReply(question, reply, structured, encyclopedia, ctx,
 }
 
 function encyclopediaFallback(question, encyclopedia, ctx, de, error, status) {
-  if (!encyclopedia || !encyclopedia.excerpt) {
-    return { ok: false, status: status || 0, error: error || (de ? 'KI-Antwort fehlgeschlagen.' : 'AI reply failed.') };
-  }
+  const defaultMsg = de
+    ? 'Live-KI-Server ist gerade nicht erreichbar. Bitte versuche es später erneut.'
+    : 'Live AI backend is currently unavailable. Please try again later.';
+  const message = error || defaultMsg;
+  const hasExcerpt = Boolean(encyclopedia && encyclopedia.excerpt);
   const languageMode = de ? 'de_only' : 'en_de';
-  let reply = encyclopedia.excerpt;
-  if (window.ZenoEncyclopedia && window.ZenoEncyclopedia.isNotesCheck(question)) {
-    reply += '\n\n' + window.ZenoEncyclopedia.crossCheckNotes(notesForCheck(question, ctx), encyclopedia.hits, languageMode).summary;
+  let offlineExcerpt = '';
+  if (hasExcerpt) {
+    offlineExcerpt = encyclopedia.excerpt;
+    if (window.ZenoEncyclopedia && window.ZenoEncyclopedia.isNotesCheck(question)) {
+      offlineExcerpt += '\n\n' + window.ZenoEncyclopedia.crossCheckNotes(notesForCheck(question, ctx), encyclopedia.hits, languageMode).summary;
+    }
   }
+  // Never fabricate ok: true / grounded: true when the live AI endpoint fails or returns HTML.
   return {
-    ok: true,
-    reply,
-    structured: { source: { label: encyclopedia.citation, anchor: encyclopedia.citation, grounded: true } },
+    ok: false,
+    grounded: false,
+    offlineFallback: true,
+    status: status || 0,
+    error: hasExcerpt
+      ? (de
+          ? message + ' (Hinweis: Offline-Auszug ohne KI-Prüfung verfügbar.)'
+          : message + ' (Note: unverified offline excerpt available below.)')
+      : message,
+    offlineExcerpt: offlineExcerpt || null,
+    structured: hasExcerpt && encyclopedia.citation
+      ? { source: { label: encyclopedia.citation, anchor: encyclopedia.citation, grounded: false, offlineFallback: true } }
+      : null,
     isGreeting: false,
   };
 }

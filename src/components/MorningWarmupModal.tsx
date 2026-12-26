@@ -95,7 +95,7 @@ export const MorningWarmupModal: React.FC<MorningWarmupModalProps> = ({
               onClick={handleAudioRecap}
               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-xs font-medium text-[#292524] dark:text-[#FFF8F0]"
             >
-              {speaking ? <Square className="w-3 h-3 text-[#C62828] dark:text-[#E05252]" /> : <Volume2 className="w-3 h-3" />}
+              {speaking ? <Square className="w-3 h-3 text-[#B4432E] dark:text-[#E05252]" /> : <Volume2 className="w-3 h-3" />}
               <span>{speaking ? 'Stop 2-Min Audio Recap' : 'Play 2-Min Audio Recap'}</span>
             </button>
           </div>
@@ -139,7 +139,7 @@ export const MorningWarmupModal: React.FC<MorningWarmupModalProps> = ({
                   setRevealed(false);
                   setIdx((i) => i + 1);
                 }}
-                className="inline-flex items-center gap-1 px-4 py-2 rounded bg-[#C62828] hover:bg-[#A61E1E] text-white text-xs font-semibold"
+                className="inline-flex items-center gap-1 px-4 py-2 rounded bg-[#B4432E] hover:bg-[#963522] text-white text-xs font-semibold"
               >
                 <span>{idx + 1 < cards.length ? 'Next Card' : 'Finish Warm-Up'}</span>
                 <ChevronRight className="w-3.5 h-3.5" />

@@ -503,7 +503,7 @@ export const TimetableTab: React.FC<TimetableTabProps> = ({
                     type="button"
                     onClick={() => deleteTask(task.id)}
                     aria-label="Remove task"
-                    className="p-1 rounded-[4px] text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#C62828] dark:hover:text-[#E05252]"
+                    className="p-1 rounded-[4px] text-[#6B655F] dark:text-[#C8BFB5] hover:text-[#B4432E] dark:hover:text-[#E05252]"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

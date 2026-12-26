@@ -21,7 +21,7 @@ export const EncyclopediaCrossCheckCard: React.FC<EncyclopediaCrossCheckCardProp
   const isVerified = !hasDiscrepancy && report.verdict === 'verified';
 
   const borderCls = hasDiscrepancy
-    ? 'border-[#C62828]/40 dark:border-[#E05252]/45'
+    ? 'border-[#B4432E]/40 dark:border-[#E05252]/45'
     : isVerified
       ? 'border-[#2E6F4E]/35 dark:border-[#86C79C]/35'
       : 'border-[#EAE2D8] dark:border-[#443E3A]';
@@ -39,7 +39,7 @@ export const EncyclopediaCrossCheckCard: React.FC<EncyclopediaCrossCheckCardProp
         : 'Notes + Encyclopedia';
 
   const statusColorCls = hasDiscrepancy
-    ? 'text-[#C62828] dark:text-[#E05252]'
+    ? 'text-[#B4432E] dark:text-[#E05252]'
     : isVerified
       ? 'text-[#2E6F4E] dark:text-[#86C79C]'
       : 'text-[#8B6D38] dark:text-[#E2B866]';
@@ -115,9 +115,9 @@ export const EncyclopediaCrossCheckCard: React.FC<EncyclopediaCrossCheckCardProp
           {report.discrepancies.map((item) => (
             <div
               key={item.id}
-              className="rounded-[6px] border border-[#C62828]/30 dark:border-[#E05252]/35 bg-[#FDF6F6] dark:bg-[#241818] p-2 text-[11px] space-y-1"
+              className="rounded-[6px] border border-[#B4432E]/30 dark:border-[#E05252]/35 bg-[#FDF6F6] dark:bg-[#241818] p-2 text-[11px] space-y-1"
             >
-              <div className="font-mono text-[#C62828] dark:text-[#E05252]">
+              <div className="font-mono text-[#B4432E] dark:text-[#E05252]">
                 {isDe ? 'Notiz' : 'Your note'} ({item.noteCitation}): “{item.noteSnippet}”
               </div>
               <div className="text-[#292524] dark:text-[#FFF8F0]">

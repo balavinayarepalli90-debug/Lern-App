@@ -13,7 +13,7 @@ interface SubjectsHubViewProps {
   onToast: (message: string) => void;
 }
 
-const ACCENT_CYCLE = ['#3B5B7A', '#2E6F4E', '#A15A07', '#C62828'];
+const ACCENT_CYCLE = ['#3B5B7A', '#2E6F4E', '#A15A07', '#B4432E'];
 
 export const SubjectsHubView: React.FC<SubjectsHubViewProps> = ({
   subjects,

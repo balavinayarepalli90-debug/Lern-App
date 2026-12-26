@@ -110,10 +110,10 @@ export const FormulaPlayground: React.FC = () => {
                 {hookeForce} N
               </text>
               {/* Extension s indicator */}
-              <line x1="228" y1="95" x2="228" y2={spring.endY} className="stroke-[#C62828] dark:stroke-[#F06A6A]" strokeWidth="2" />
-              <line x1="222" y1="95" x2="234" y2="95" className="stroke-[#C62828] dark:stroke-[#F06A6A]" strokeWidth="1.5" />
-              <line x1="222" y1={spring.endY} x2="234" y2={spring.endY} className="stroke-[#C62828] dark:stroke-[#F06A6A]" strokeWidth="1.5" />
-              <text x="242" y={(95 + spring.endY) / 2 + 4} fontSize="11" fontFamily="IBM Plex Mono, monospace" className="fill-[#C62828] dark:fill-[#F06A6A]" fontWeight="600">
+              <line x1="228" y1="95" x2="228" y2={spring.endY} className="stroke-[#B4432E] dark:stroke-[#F06A6A]" strokeWidth="2" />
+              <line x1="222" y1="95" x2="234" y2="95" className="stroke-[#B4432E] dark:stroke-[#F06A6A]" strokeWidth="1.5" />
+              <line x1="222" y1={spring.endY} x2="234" y2={spring.endY} className="stroke-[#B4432E] dark:stroke-[#F06A6A]" strokeWidth="1.5" />
+              <text x="242" y={(95 + spring.endY) / 2 + 4} fontSize="11" fontFamily="IBM Plex Mono, monospace" className="fill-[#B4432E] dark:fill-[#F06A6A]" fontWeight="600">
                 s = {springS} cm
               </text>
               {/* Formula readout */}
@@ -159,14 +159,14 @@ export const FormulaPlayground: React.FC = () => {
                 y1="142"
                 x2={190 + l2 * 1.8}
                 y2="202"
-                className="stroke-[#C62828] dark:stroke-[#F06A6A]"
+                className="stroke-[#B4432E] dark:stroke-[#F06A6A]"
                 strokeWidth="3"
               />
               <polygon
                 points={`${190 + l2 * 1.8},210 ${190 + l2 * 1.8 - 6},198 ${190 + l2 * 1.8 + 6},198`}
-                className="fill-[#C62828] dark:fill-[#F06A6A]"
+                className="fill-[#B4432E] dark:fill-[#F06A6A]"
               />
-              <text x={190 + l2 * 1.8} y="128" textAnchor="middle" fontSize="11" fontFamily="IBM Plex Mono, monospace" className="fill-[#C62828] dark:fill-[#F06A6A]" fontWeight="600">
+              <text x={190 + l2 * 1.8} y="128" textAnchor="middle" fontSize="11" fontFamily="IBM Plex Mono, monospace" className="fill-[#B4432E] dark:fill-[#F06A6A]" fontWeight="600">
                 F₂ = {formatGermanNumber(f2Equilibrium)} N
               </text>
               {/* Arm lengths */}
@@ -206,8 +206,8 @@ export const FormulaPlayground: React.FC = () => {
                 );
               })}
               {/* Pulling rope */}
-              <line x1="194" y1="64" x2="265" y2="150" className="stroke-[#C62828] dark:stroke-[#F06A6A]" strokeWidth="2.5" />
-              <text x="272" y="138" fontSize="11" fontFamily="IBM Plex Mono, monospace" className="fill-[#C62828] dark:fill-[#F06A6A]" fontWeight="600">
+              <line x1="194" y1="64" x2="265" y2="150" className="stroke-[#B4432E] dark:stroke-[#F06A6A]" strokeWidth="2.5" />
+              <text x="272" y="138" fontSize="11" fontFamily="IBM Plex Mono, monospace" className="fill-[#B4432E] dark:fill-[#F06A6A]" fontWeight="600">
                 F_Zug = {formatGermanNumber(pullForce)} N
               </text>
               <text x="272" y="155" fontSize="10" fontFamily="IBM Plex Mono, monospace" className="fill-[#6B655F] dark:fill-[#B0AA9F]">
@@ -248,7 +248,7 @@ export const FormulaPlayground: React.FC = () => {
               <div>
                 <div className="flex justify-between text-xs mb-1">
                   <span className="font-medium text-[#292524] dark:text-[#F2EFE9]">Extension (s)</span>
-                  <span className="font-mono tabular-nums text-[#C62828] dark:text-[#F06A6A] font-semibold">{springS} cm</span>
+                  <span className="font-mono tabular-nums text-[#B4432E] dark:text-[#F06A6A] font-semibold">{springS} cm</span>
                 </div>
                 <input
                   type="range"

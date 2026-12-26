@@ -894,7 +894,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                     }}
                     className={`w-full text-left px-3 py-2 rounded font-mono text-xs transition-colors flex items-center justify-between gap-3 ${
                       isCircled
-                        ? 'border-2 border-[#C62828] dark:border-[#E05252] bg-[#FDFCF9] dark:bg-[#3D3835] text-[#C62828] dark:text-[#E05252] font-semibold'
+                        ? 'border-2 border-[#B4432E] dark:border-[#E05252] bg-[#FDFCF9] dark:bg-[#3D3835] text-[#B4432E] dark:text-[#E05252] font-semibold'
                         : 'border border-transparent bg-white/85 dark:bg-[#332F2D]/90 text-[#292524] dark:text-[#FFF8F0] hover:border-[#EAE2D8] dark:hover:border-[#443E3A]'
                     }`}
                   >
@@ -907,7 +907,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
 
             <PencilCanvas
               height={110}
-              defaultColor="#C62828"
+              defaultColor="#B4432E"
               backgroundStyle="grid"
               placeholderLabel="Optional Stylus / Mouse red-pen correction scratchpad"
             />
@@ -924,7 +924,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
               <button
                 type="button"
                 onClick={() => setTeacherChecked(true)}
-                className="px-4 py-2 rounded bg-[#C62828] dark:bg-[#E05252] text-white text-xs font-semibold hover:bg-[#A61E1E]"
+                className="px-4 py-2 rounded bg-[#B4432E] dark:bg-[#E05252] text-white text-xs font-semibold hover:bg-[#963522]"
               >
                 Check My Red-Pen Markings
               </button>
@@ -942,7 +942,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                           className={
                             caught
                               ? 'text-[#3A5F4C] dark:text-[#86C79C] font-semibold'
-                              : 'text-[#C62828] dark:text-[#E05252] font-semibold'
+                              : 'text-[#B4432E] dark:text-[#E05252] font-semibold'
                           }
                         >
                           {caught ? 'Caught!' : 'Missed error:'} [{errLine.errorType}] {errLine.text}
@@ -1002,7 +1002,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                   <button
                     type="button"
                     onClick={handleStopPodcast}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-[#C62828] dark:bg-[#E05252] text-white text-xs font-semibold"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-[#B4432E] dark:bg-[#E05252] text-white text-xs font-semibold"
                   >
                     <Square className="w-3.5 h-3.5" />
                     <span>Stop Playback</span>
@@ -1113,7 +1113,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                     </div>
                   </div>
                   <div>
-                    <div className="font-semibold text-[#C62828] dark:text-[#E05252] mb-1">
+                    <div className="font-semibold text-[#B4432E] dark:text-[#E05252] mb-1">
                       Teacher Keywords Skipped ({feynmanResult.skippedKeywords.length})
                     </div>
                     <div className="text-[#6B655F] dark:text-[#C8BFB5] font-mono text-[11px]">
@@ -1204,7 +1204,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
             </div>
 
             {blindSpotAlert && (
-              <div className="rounded-md border border-[#C62828]/50 dark:border-[#E05252]/50 bg-[#FDFCF9] dark:bg-[#3D3835] px-3.5 py-2 text-xs text-[#C62828] dark:text-[#E05252] font-medium">
+              <div className="rounded-md border border-[#B4432E]/50 dark:border-[#E05252]/50 bg-[#FDFCF9] dark:bg-[#3D3835] px-3.5 py-2 text-xs text-[#B4432E] dark:text-[#E05252] font-medium">
                 {blindSpotAlert}
               </div>
             )}
@@ -1331,7 +1331,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                     {/* Ropes */}
                     <line x1="226" y1="70" x2="226" y2="176" stroke="#3B5B7A" strokeWidth="2" />
                     <line x1="274" y1="70" x2="274" y2="176" stroke="#3B5B7A" strokeWidth="2" />
-                    <line x1="274" y1="70" x2="365" y2="155" stroke="#C62828" strokeWidth="2.5" />
+                    <line x1="274" y1="70" x2="365" y2="155" stroke="#B4432E" strokeWidth="2.5" />
                     {/* Load Block */}
                     <rect x="220" y="216" width="60" height="36" rx="3" fill="#FFFFFF" stroke="#292524" strokeWidth="2" />
                     <line x1="250" y1="200" x2="250" y2="216" stroke="currentColor" strokeWidth="2" className="text-[#292524] dark:text-[#FFF8F0]" />
@@ -1395,7 +1395,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                           diagramChecked
                             ? isCorrect
                               ? '#3A5F4C'
-                              : '#C62828'
+                              : '#B4432E'
                             : placed
                             ? '#292524'
                             : '#8B6D38'
@@ -1413,7 +1413,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                           diagramChecked
                             ? isCorrect
                               ? '#3A5F4C'
-                              : '#C62828'
+                              : '#B4432E'
                             : '#292524'
                         }
                       >
@@ -1448,7 +1448,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
 
             <PencilCanvas
               height={130}
-              defaultColor="#C62828"
+              defaultColor="#B4432E"
               backgroundStyle="grid"
               placeholderLabel={
                 subject.id === 'physics'
@@ -1483,7 +1483,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold text-[#C62828] dark:text-[#E05252] px-1.5 py-0.5 rounded border border-[#C62828]/40 dark:border-[#E05252]/40 bg-[#FDFCF9] dark:bg-[#292524]">
+                      <span className="font-mono font-bold text-[#B4432E] dark:text-[#E05252] px-1.5 py-0.5 rounded border border-[#B4432E]/40 dark:border-[#E05252]/40 bg-[#FDFCF9] dark:bg-[#292524]">
                         {ws.korrekturzeichen}
                       </span>
                       <span className="text-[#6B655F] dark:text-[#C8BFB5]">
@@ -1529,7 +1529,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                       <button
                         type="button"
                         onClick={() => handleCheckBossAnswer(ws.id, ws.expectedAnswerKey)}
-                        className="px-3.5 py-1.5 rounded bg-[#C62828] dark:bg-[#E05252] text-white text-xs font-semibold hover:bg-[#A61E1E]"
+                        className="px-3.5 py-1.5 rounded bg-[#B4432E] dark:bg-[#E05252] text-white text-xs font-semibold hover:bg-[#963522]"
                       >
                         Defeat Boss
                       </button>
@@ -1542,7 +1542,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                         bossFeedback[ws.id].startsWith('Boss defeated') ||
                         bossFeedback[ws.id].startsWith('Boss cleared')
                           ? 'text-[#3A5F4C] dark:text-[#86C79C]'
-                          : 'text-[#C62828] dark:text-[#E05252]'
+                          : 'text-[#B4432E] dark:text-[#E05252]'
                       }`}
                     >
                       {bossFeedback[ws.id]}
@@ -1669,7 +1669,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                 />
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded bg-[#C62828] dark:bg-[#E05252] text-white text-xs font-semibold"
+                  className="px-4 py-2 rounded bg-[#B4432E] dark:bg-[#E05252] text-white text-xs font-semibold"
                 >
                   Check
                 </button>
@@ -1679,7 +1679,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                   className={`text-xs font-mono ${
                     bootcampStatus.startsWith('Correct')
                       ? 'text-[#3A5F4C] dark:text-[#86C79C]'
-                      : 'text-[#C62828] dark:text-[#E05252]'
+                      : 'text-[#B4432E] dark:text-[#E05252]'
                   }`}
                 >
                   {bootcampStatus}
@@ -1729,7 +1729,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                 }}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-xs font-medium text-[#292524] dark:text-[#FFF8F0]"
               >
-                <Mic className="w-3.5 h-3.5 text-[#C62828] dark:text-[#E05252]" />
+                <Mic className="w-3.5 h-3.5 text-[#B4432E] dark:text-[#E05252]" />
                 <span>{recordingDump ? 'Recording & Transcribing…' : 'Record Voice Note'}</span>
               </button>
 
@@ -1877,7 +1877,7 @@ export const ActiveLearningView: React.FC<ActiveLearningViewProps> = ({
                   Used Fachbegriffe: {oralFeedback.nailed.join(', ') || 'None yet'}
                 </div>
                 {oralFeedback.missing.length > 0 && (
-                  <div className="text-[#C62828] dark:text-[#E05252]">
+                  <div className="text-[#B4432E] dark:text-[#E05252]">
                     Mention next time for top oral grade: {oralFeedback.missing.join(', ')}
                   </div>
                 )}

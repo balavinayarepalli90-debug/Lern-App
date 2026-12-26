@@ -1,20 +1,23 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Zeno | Datenschutz</title>
   <style>
-    :root { --bg:#FFF8F0; --ink:#292524; --muted:#6B655F; --hairline:#EAE2D8; --surface:#fff; }
-    [data-theme="dark"] { --bg:#292524; --ink:#FFF8F0; --muted:#C8BFB5; --hairline:#443E3A; --surface:#332F2D; }
+    :root { --bg:#FFF8F0; --ink:#292524; --muted:#6B655F; --hairline:#EAE2D8; --surface:#fff; --accent:#B4432E; }
+    [data-theme="dark"] { --bg:#292524; --ink:#FFF8F0; --muted:#C8BFB5; --hairline:#443E3A; --surface:#332F2D; --accent:#F06449; }
     body { margin:0; font-family:Georgia,serif; background:var(--bg); color:var(--ink); }
     main { max-width:680px; margin:0 auto; padding:24px 16px 48px; }
     a { color:inherit; }
-    .card { background:var(--surface); border:1px solid var(--hairline); border-radius:10px; padding:24px; }
+    .card { background:var(--surface); border:1px solid var(--hairline); border-radius:8px; padding:24px; }
     .kicker { font-family:ui-monospace,monospace; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
     h1 { font-size:1.75rem; margin:8px 0 16px; }
     h2 { font-size:1.05rem; margin:20px 0 8px; }
-    p { line-height:1.55; color:var(--muted); }
+    p, li { line-height:1.55; color:var(--muted); }
+    ul { padding-left:20px; margin:8px 0; }
+    .box { background:var(--bg); border:1px solid var(--hairline); border-left:3px solid var(--accent); border-radius:6px; padding:14px; }
+    .todo { font-family:ui-monospace,monospace; font-size:0.88em; color:var(--accent); font-weight:600; }
     .tabs { display:inline-flex; gap:4px; border:1px solid var(--hairline); border-radius:6px; padding:2px; margin-bottom:16px; }
     .tabs a { text-decoration:none; padding:10px 12px; border-radius:4px; font-family:system-ui,sans-serif; font-size:12px; }
     .tabs a.on { background:var(--ink); color:var(--bg); }
@@ -30,32 +33,48 @@
     <article class="card" id="en">
       <div class="kicker">GDPR Art. 8, 13 &amp; 14</div>
       <h1>Privacy Policy</h1>
-      <h2>1. Controller</h2>
-      <p>Operator details for the legal notice are not published yet. They will appear here once the service operator has been configured.</p>
+      <p class="box"><span class="todo">[TO FILL BEFORE LAUNCH: Replace all bracketed placeholders with real controller details, hosting/AI processors, retention periods, and legal review before launch.]</span></p>
+      <h2>1. Controller (Art. 13 (1)(a) GDPR)</h2>
+      <p><span class="todo">[TO FILL BEFORE LAUNCH: Full name / Legal entity, Street &amp; number, Postal code City, Country, Privacy contact email]</span></p>
       <h2>2. Local guest mode</h2>
-      <p>Zeno starts in anonymous guest mode. Notes, schedules, study plans, and upload previews stay in your browser (localStorage / IndexedDB). No tracking cookies or ad networks.</p>
+      <p>Zeno starts in anonymous guest mode. Notes, schedules, test dates, and upload previews remain in your browser (localStorage / IndexedDB). No tracking cookies or ad networks are used by default.</p>
       <h2>3. Youth protection (Art. 8 GDPR)</h2>
-      <p>For users under 16 in Germany, optional cloud AI needs guardian consent. Without it, local guest mode stays fully usable.</p>
-      <h2>4. Optional cloud AI</h2>
-      <p>After age or guardian consent, subject questions may be sent to the AI endpoint. Sign-in for cross-device sync is optional. Do not enter real names of students, teachers, or schools.</p>
+      <p>For users under 16 in Germany, optional cloud AI and cloud account features require guardian consent. Without it, local guest mode remains usable.</p>
+      <h2>4. Hosting, authentication &amp; optional cloud AI</h2>
+      <ul>
+        <li>Hosting provider: <span class="todo">[TO FILL BEFORE LAUNCH: Confirm Google Firebase Hosting region, DPA &amp; log retention]</span></li>
+        <li>Optional sign-in: <span class="todo">[TO FILL BEFORE LAUNCH: Confirm Firebase Authentication data fields, legal basis Art. 6 (1)(b) GDPR &amp; account deletion process]</span></li>
+        <li>Optional AI backend: <span class="todo">[TO FILL BEFORE LAUNCH: Confirm live AI API provider, region, EU transfer safeguards (SCC/DPF), and zero-training terms]</span></li>
+      </ul>
+      <p>Do not enter real names of students, teachers, or schools into AI prompts.</p>
+      <h2>5. Your rights &amp; supervisory authority</h2>
+      <p>You have the right to access, rectification, erasure, restriction, portability, and objection (Art. 15 to 21 GDPR), plus the right to lodge a complaint with a supervisory authority (<span class="todo">[TO FILL BEFORE LAUNCH: Competent German state data protection authority (Landesdatenschutzbeauftragte/r)]</span>).</p>
     </article>
     <article class="card" id="de" hidden>
       <div class="kicker">DSGVO Art. 8, 13 &amp; 14</div>
       <h1>Datenschutzerklärung</h1>
-      <h2>1. Verantwortlicher</h2>
-      <p>Betreiberangaben für das Impressum sind noch nicht veröffentlicht. Sie erscheinen hier, sobald der Diensteanbieter konfiguriert wurde.</p>
+      <p class="box"><span class="todo">[TO FILL BEFORE LAUNCH: Alle Platzhalter in eckigen Klammern vor dem Start durch echte Angaben zu Verantwortlichem, Hosting-/KI-Auftragsverarbeitern, Speicherfristen und rechtlicher Prüfung ersetzen.]</span></p>
+      <h2>1. Verantwortlicher (Art. 13 Abs. 1 lit. a DSGVO)</h2>
+      <p><span class="todo">[TO FILL BEFORE LAUNCH: Vor- und Nachname / Rechtsform, Straße &amp; Hausnummer, PLZ Ort, Land, Datenschutz-E-Mail-Adresse]</span></p>
       <h2>2. Lokaler Gast-Modus</h2>
-      <p>Zeno startet im anonymen Gast-Modus. Notizen, Stundenpläne, Lernpläne und Upload-Vorschauen bleiben im Browser (localStorage / IndexedDB). Keine Tracking-Cookies oder Werbenetzwerke.</p>
+      <p>Zeno startet im anonymen Gast-Modus. Notizen, Stundenpläne, Testtermine und Upload-Vorschauen bleiben lokal im Browser (localStorage / IndexedDB). Standardmäßig werden keine Tracking-Cookies oder Werbenetzwerke eingesetzt.</p>
       <h2>3. Jugendschutz (Art. 8 DSGVO)</h2>
-      <p>Für Jugendliche unter 16 Jahren in Deutschland braucht optionale Cloud-KI die Einwilligung der Erziehungsberechtigten. Ohne sie bleibt der lokale Gast-Modus voll nutzbar.</p>
-      <h2>4. Optionale Cloud-KI</h2>
-      <p>Nach Alters- bzw. Elterneinwilligung können fachliche Fragen an den KI-Endpunkt gehen. Anmeldung zur geräteübergreifenden Sicherung ist freiwillig. Bitte keine Klarnamen von Schülerinnen, Schülern, Lehrkräften oder Schulen eingeben.</p>
+      <p>Für Jugendliche unter 16 Jahren in Deutschland erfordert die optionale Nutzung von Cloud-KI und Cloud-Konten die Einwilligung der Erziehungsberechtigten. Ohne sie bleibt der lokale Gast-Modus nutzbar.</p>
+      <h2>4. Hosting, Anmeldung &amp; optionale Cloud-KI</h2>
+      <ul>
+        <li>Hosting-Anbieter: <span class="todo">[TO FILL BEFORE LAUNCH: Google Firebase Hosting Region, AV-Vertrag &amp; Log-Speicherdauer bestätigen]</span></li>
+        <li>Optionale Anmeldung: <span class="todo">[TO FILL BEFORE LAUNCH: Firebase Authentication Datenfelder, Rechtsgrundlage Art. 6 Abs. 1 lit. b DSGVO &amp; Kontolöschung bestätigen]</span></li>
+        <li>Optionales KI-Backend: <span class="todo">[TO FILL BEFORE LAUNCH: Live-KI-Anbieter, Serverregion, Drittlandtransfer-Garantien (SCC/DPF) und Ausschluss von Modelltraining bestätigen]</span></li>
+      </ul>
+      <p>Bitte keine Klarnamen von Schülerinnen, Schülern, Lehrkräften oder Schulen in KI-Anfragen eingeben.</p>
+      <h2>5. Betroffenenrechte &amp; Aufsichtsbehörde</h2>
+      <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch (Art. 15 bis 21 DSGVO) sowie ein Beschwerderecht bei einer Aufsichtsbehörde (<span class="todo">[TO FILL BEFORE LAUNCH: Zuständige Landesbeauftragte / zuständiger Landesbeauftragter für Datenschutz]</span>).</p>
     </article>
   </main>
   <script>
     try {
       const lang = localStorage.getItem('zeno-lang') || 'en';
-      const theme = localStorage.getItem('zeno-theme');
+      const theme = localStorage.getItem('zeno-theme') || localStorage.getItem('zeno_landing_theme') || localStorage.getItem('lernheft_theme');
       if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
       if (lang === 'de') {
         document.documentElement.lang = 'de';

@@ -53,9 +53,9 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
           className="mx-auto my-8 max-w-xl rounded-[8px] border border-[#EAE2D8] bg-[#FFFFFF] p-6 text-[#292524] dark:border-[#443E3A] dark:bg-[#332F2D] dark:text-[#FFF8F0]"
         >
           <div className="flex items-start gap-3">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#C62828] dark:text-[#E05252]" />
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#B4432E] dark:text-[#E05252]" />
             <div className="min-w-0 flex-1 space-y-2">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#C62828] dark:text-[#E05252]">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B4432E] dark:text-[#E05252]">
                 View Recovery
               </p>
               <h2 className="font-serif text-base font-semibold tracking-tight">

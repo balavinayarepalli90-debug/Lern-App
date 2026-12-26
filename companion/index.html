@@ -11,7 +11,8 @@
   <script>
     (function () {
       try {
-        var t = localStorage.getItem('zeno-theme');
+        var t = localStorage.getItem('zeno-theme') || localStorage.getItem('zeno_landing_theme') || localStorage.getItem('lernheft_theme');
+        if (!localStorage.getItem('zeno-theme') && (t === 'dark' || t === 'light')) localStorage.setItem('zeno-theme', t);
         if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
         var l = localStorage.getItem('zeno-lang');
         if (l === 'de' || l === 'en') document.documentElement.lang = l;
@@ -5319,7 +5320,7 @@
                       <span class="pal-speech-msg" data-pal-line="milo">Ready when you are.</span>
                     </div>
                     <button type="button" class="desk-pal-btn" data-pal-tap="milo" aria-label="Milo study pal">
-                      <img src="/assets/study-pals/milo/milo_peeking.gif?v=2" alt="Milo peeking" class="desk-pal-gif desk-pal-milo" decoding="async">
+                      <img src="/assets/study-pals/milo/milo_peeking.gif?v=2" alt="Milo peeking" class="desk-pal-gif desk-pal-milo" decoding="async" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23FFF8F0' stroke='%23EAE2D8' stroke-width='2'/%3E%3Ccircle cx='32' cy='34' r='16' fill='%23FFFFFF' stroke='%23292524' stroke-width='2'/%3E%3Cpath d='M20 22 L44 18 L42 28 L22 30 Z' fill='%23F06449' stroke='%23292524' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='27' cy='35' r='2.5' fill='%23292524'/%3E%3Ccircle cx='37' cy='35' r='2.5' fill='%23292524'/%3E%3C/svg%3E';">
                     </button>
                   </div>
                   <div class="desk-pal-slot desk-pal-slot-right" data-pal-slot="sora" data-speaking="true">
@@ -5328,7 +5329,7 @@
                       <span class="pal-speech-msg" data-pal-line="sora">Good to see you. Start small?</span>
                     </div>
                     <button type="button" class="desk-pal-btn" data-pal-tap="sora" aria-label="Sora study pal">
-                      <img src="/assets/study-pals/sora/sora_peeking.gif?v=2" alt="Sora peeking" class="desk-pal-gif desk-pal-sora" decoding="async">
+                      <img src="/assets/study-pals/sora/sora_peeking.gif?v=2" alt="Sora peeking" class="desk-pal-gif desk-pal-sora" decoding="async" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23FFF8F0' stroke='%23EAE2D8' stroke-width='2'/%3E%3Ccircle cx='32' cy='34' r='16' fill='%23FFFFFF' stroke='%23292524' stroke-width='2'/%3E%3Cpath d='M22 18 L32 24 L42 18 L38 26 L26 26 Z' fill='%23F06449' stroke='%23292524' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='27' cy='35' r='2.5' fill='%23292524'/%3E%3Ccircle cx='37' cy='35' r='2.5' fill='%23292524'/%3E%3C/svg%3E';">
                     </button>
                   </div>
                 </div>
@@ -5573,7 +5574,7 @@
                   <span class="pal-speech-msg" data-focus-line="milo">Quiet block ready. Pick one thing.</span>
                 </div>
                 <button type="button" class="focus-pal-btn" data-pal-tap="milo" aria-label="Milo reading">
-                  <img src="/assets/study-pals/milo/milo_reading.gif?v=2" alt="Milo reading" class="focus-pal-gif focus-pal-milo" decoding="async">
+                  <img src="/assets/study-pals/milo/milo_reading.gif?v=2" alt="Milo reading" class="focus-pal-gif focus-pal-milo" decoding="async" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23FFF8F0' stroke='%23EAE2D8' stroke-width='2'/%3E%3Ccircle cx='32' cy='34' r='16' fill='%23FFFFFF' stroke='%23292524' stroke-width='2'/%3E%3Cpath d='M20 22 L44 18 L42 28 L22 30 Z' fill='%23F06449' stroke='%23292524' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='27' cy='35' r='2.5' fill='%23292524'/%3E%3Ccircle cx='37' cy='35' r='2.5' fill='%23292524'/%3E%3C/svg%3E';">
                 </button>
               </div>
               <div class="focus-pal-slot" data-pal-slot="sora" data-speaking="true">
@@ -5582,7 +5583,7 @@
                   <span class="pal-speech-msg" data-focus-line="sora">Ready for a calm block whenever you are.</span>
                 </div>
                 <button type="button" class="focus-pal-btn" data-pal-tap="sora" aria-label="Sora reading">
-                  <img src="/assets/study-pals/sora/sora_reading.gif?v=2" alt="Sora reading" class="focus-pal-gif focus-pal-sora" decoding="async">
+                  <img src="/assets/study-pals/sora/sora_reading.gif?v=2" alt="Sora reading" class="focus-pal-gif focus-pal-sora" decoding="async" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23FFF8F0' stroke='%23EAE2D8' stroke-width='2'/%3E%3Ccircle cx='32' cy='34' r='16' fill='%23FFFFFF' stroke='%23292524' stroke-width='2'/%3E%3Cpath d='M22 18 L32 24 L42 18 L38 26 L26 26 Z' fill='%23F06449' stroke='%23292524' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='27' cy='35' r='2.5' fill='%23292524'/%3E%3Ccircle cx='37' cy='35' r='2.5' fill='%23292524'/%3E%3C/svg%3E';">
                 </button>
               </div>
             </div>
@@ -6817,9 +6818,9 @@
         testsUpcoming: "Bevorstehend",
         testsPast: "Vergangen",
         quizModePractice: "Üben",
-        quizModePrep: "Test-Lernplan",
+        quizModePrep: "Test-Checkliste",
         prepKicker: "PRÜFUNGSVORBEREITUNG",
-        prepTitle: "Test-Lernplan",
+        prepTitle: "Test-Checkliste",
         prepDesc: "Vier ruhige Schritte für einen klaren Kopf vor dem nächsten Test.",
         prepNextPreview: "Nächster Test · Vorschau",
         prepStepsReady: "{n} / 4 Schritte bereit",
@@ -8019,13 +8020,13 @@
       const lower = q.toLowerCase();
       const activeGlobal = (window.__zenoBooted && typeof getActiveGlobalSubject === "function") ? getActiveGlobalSubject() : null;
       let subj = activeGlobal ? activeGlobal.code : "BIO";
-      let src = activeGlobal ? `${activeGlobal.name} Notes & Encyclopedia` : (l === "de" ? "Biologie Enzyklopädie S. 42" : "Biology Encyclopedia p. 42");
+      let src = activeGlobal ? `${activeGlobal.name} (Offline demo, unverified)` : (l === "de" ? "Offline-Demo · Biologie (nicht belegt)" : "Offline demo · Biology (unverified)");
       let pose = "hint";
       let text;
 
       if (lower.includes("ohm") || lower.includes("circuit") || lower.includes("volt") || lower.includes("strom") || lower.includes("widerstand")) {
         subj = "PHYS";
-        src = l === "de" ? "Physik Enzyklopädie S. 88" : "Physics Encyclopedia p. 88";
+        src = l === "de" ? "Offline-Demo · Physik (nicht belegt)" : "Offline demo · Physics (unverified)";
         pose = "thinking";
         text = l === "de"
           ? (homeMode === "Quick"
@@ -8036,7 +8037,7 @@
               : "Write down {{formula:U = R · I}} first for {{def:Ohm's Law}}. {{tip:Common trap: convert mA to A before calculating.}} Which quantity are you given: {{def:voltage (U)}}, {{def:resistance (R)}}, or {{def:current (I)}}?");
       } else if (lower.includes("pass") || lower.includes("être") || lower.includes("avoir") || lower.includes("franz")) {
         subj = "FRZ";
-        src = l === "de" ? "Französisch Grammatik S. 19" : "French Grammar Guide p. 19";
+        src = l === "de" ? "Offline-Demo · Französisch (nicht belegt)" : "Offline demo · French (unverified)";
         pose = "nailed";
         text = l === "de"
           ? (homeMode === "Quick"
@@ -8047,7 +8048,7 @@
               : "First check whether the verb describes movement or a change of state. If yes, choose {{def:être}} in {{def:Passé composé}} and apply {{formula:subject + être + agreed past participle}}. {{tip:Exam check: feminine or plural subjects add -e / -s / -es.}}");
       } else if (lower.includes("linear") || lower.includes("equation") || lower.includes("gleichung") || lower.includes("bruch") || lower.includes("nenner")) {
         subj = "MATH";
-        src = l === "de" ? "Mathe Enzyklopädie S. 104" : "Math Encyclopedia p. 104";
+        src = l === "de" ? "Offline-Demo · Mathe (nicht belegt)" : "Offline demo · Math (unverified)";
         pose = "hint";
         text = l === "de"
           ? (homeMode === "Quick"
@@ -8058,7 +8059,7 @@
               : "Spot the denominators first. Which single {{def:least common denominator (LCD)}} clears every fraction in one move? Then follow {{formula:combine like terms → isolate x → verify}}. {{tip:Plug your final x back in to catch sign errors.}}");
       } else if (lower.includes("photo") || lower.includes("foto") || lower.includes("chloro") || lower.includes("plant") || lower.includes("pflanz")) {
         subj = "BIO";
-        src = l === "de" ? "Biologie Enzyklopädie S. 42" : "Biology Encyclopedia p. 42";
+        src = l === "de" ? "Offline-Demo · Biologie (nicht belegt)" : "Offline demo · Biology (unverified)";
         pose = "hint";
         text = l === "de"
           ? (homeMode === "Quick"
@@ -14414,7 +14415,7 @@
         document.getElementById('themeSun').style.display = dark ? 'none' : 'block';
         document.getElementById('themeMoon').style.display = dark ? 'block' : 'none';
         updateSvgInks();
-        try { localStorage.setItem('zeno_landing_theme', next); } catch (e) {}
+        try { localStorage.setItem('zeno-theme', next); } catch (e) {}
       }
 
       // Debounced GPU Line-Wipe Transition Helper
@@ -15119,7 +15120,7 @@
 
       // Boot sequence with snappy <=0.8s curtain intro
       try {
-        const saved = localStorage.getItem('zeno_landing_theme');
+        const saved = localStorage.getItem('zeno-theme') || localStorage.getItem('zeno_landing_theme') || localStorage.getItem('lernheft_theme');
         if (saved === 'dark' || saved === 'light') theme = saved;
       } catch (e) {}
       applyTheme(theme);
@@ -17439,7 +17440,7 @@
   <\/script>
   <script id="zeno-calendar-redesign-js">
 (function() {
-  var DOT_COLORS = ['#F06449', '#3B7D6D', '#C98A1A', '#3B5B7A', '#8B5E3C', '#2563EB', '#0F766E', '#9333EA'];
+  var DOT_COLORS = ['#F06449', '#3B7D6D', '#C98A1A', '#3B5B7A', '#8B5E3C', '#2563EB', '#0F766E', '#B4432E'];
 
   function enhanceEventModal() {
     var form = document.getElementById('event-form');
@@ -19044,15 +19045,15 @@
           examToday: "Heute Prüfung",
           todayTasks: "Heutige Aufgaben",
           btnStart: "Start",
-          modalTitle: "Lernplan anpassen",
+          modalTitle: "Testkalender anpassen",
           lblExamTitle: "Prüfungsname",
           lblSubject: "Fach",
           lblExamDate: "Prüfungsdatum",
           btnCancel: "Abbrechen",
           btnSavePlan: "Speichern",
-          toastSaved: "Zum Lernplan hinzugefügt.",
+          toastSaved: "Zum Kalender hinzugefügt.",
           toastDone: "Als erledigt markiert.",
-          toastPlan: "Lernplan aktualisiert.",
+          toastPlan: "Kalender aktualisiert.",
           toastPreviewOnly: "Vorschau für /app/quiz im Zeno-Arbeitsbereich."
         }
       };
@@ -22722,7 +22723,7 @@ document.addEventListener('click', function(e) {
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Zeno Whiteboard</title>
   <script src="/vendor/rough.js"><\/script>
   <script src="/vendor/vivus.min.js"><\/script>

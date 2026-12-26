@@ -84,7 +84,7 @@ export const FocusedQuizRunner: React.FC<FocusedQuizRunnerProps> = ({
                     {state.phase === 'replay' ? 'Replay · ' : ''}Question {state.cursor + 1} of{' '}
                     {state.queue.length}
                   </span>
-                  <span className="lh-badge sage">Streak: {streak}</span>
+                  <span className="lh-badge sage">{streak > 0 ? `In a row: ${streak}` : 'Steady pace'}</span>
                 </div>
 
                 <h2

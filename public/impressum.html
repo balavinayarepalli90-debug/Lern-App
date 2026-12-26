@@ -1,21 +1,23 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Zeno | Impressum</title>
   <style>
-    :root { --bg:#FFF8F0; --ink:#292524; --muted:#6B655F; --hairline:#EAE2D8; --surface:#fff; }
-    [data-theme="dark"] { --bg:#292524; --ink:#FFF8F0; --muted:#C8BFB5; --hairline:#443E3A; --surface:#332F2D; }
+    :root { --bg:#FFF8F0; --ink:#292524; --muted:#6B655F; --hairline:#EAE2D8; --surface:#fff; --accent:#B4432E; }
+    [data-theme="dark"] { --bg:#292524; --ink:#FFF8F0; --muted:#C8BFB5; --hairline:#443E3A; --surface:#332F2D; --accent:#F06449; }
     body { margin:0; font-family:Georgia,serif; background:var(--bg); color:var(--ink); }
     main { max-width:680px; margin:0 auto; padding:24px 16px 48px; }
     a { color:inherit; }
-    .card { background:var(--surface); border:1px solid var(--hairline); border-radius:10px; padding:24px; }
+    .card { background:var(--surface); border:1px solid var(--hairline); border-radius:8px; padding:24px; }
     .kicker { font-family:ui-monospace,monospace; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
     h1 { font-size:1.75rem; margin:8px 0 16px; }
     h2 { font-size:1.05rem; margin:20px 0 8px; }
-    p { line-height:1.55; color:var(--muted); }
-    .box { background:var(--bg); border:1px solid var(--hairline); border-radius:6px; padding:14px; }
+    p, li { line-height:1.55; color:var(--muted); }
+    ul { padding-left:20px; margin:8px 0; }
+    .box { background:var(--bg); border:1px solid var(--hairline); border-left:3px solid var(--accent); border-radius:6px; padding:14px; }
+    .todo { font-family:ui-monospace,monospace; font-size:0.88em; color:var(--accent); font-weight:600; }
     .tabs { display:inline-flex; gap:4px; border:1px solid var(--hairline); border-radius:6px; padding:2px; margin-bottom:16px; }
     .tabs a { text-decoration:none; padding:10px 12px; border-radius:4px; font-family:system-ui,sans-serif; font-size:12px; }
     .tabs a.on { background:var(--ink); color:var(--bg); }
@@ -25,41 +27,61 @@
   <main>
     <p><a href="/" id="back">← Back</a></p>
     <div class="tabs">
-      <a class="on" href="/impressum">Legal Notice (§ 5 DDG)</a>
-      <a href="/datenschutz">Privacy Policy</a>
+      <a class="on" href="/impressum" id="tabImp">Legal Notice (§ 5 DDG)</a>
+      <a href="/datenschutz" id="tabPriv">Privacy Policy</a>
     </div>
     <article class="card" id="en">
       <div class="kicker">Information pursuant to § 5 DDG</div>
       <h1>Legal Notice</h1>
-      <h2>Responsible service provider</h2>
-      <p class="box">Operator details (§ 5 DDG) are not published yet. They will appear here once the service operator has been configured.</p>
-      <h2>Responsible for content under § 18 (2) MStV</h2>
-      <p>Not configured yet (see operator notice above).</p>
+      <p class="box"><span class="todo">[TO FILL BEFORE LAUNCH: Review and replace every bracketed placeholder below with real operator details before public launch.]</span></p>
+      <h2>Service provider (§ 5 DDG)</h2>
+      <ul>
+        <li>Full legal name or company name: <span class="todo">[TO FILL BEFORE LAUNCH: Full name / Legal entity]</span></li>
+        <li>Summonable street address (no P.O. box): <span class="todo">[TO FILL BEFORE LAUNCH: Street &amp; number, Postal code City, Country]</span></li>
+        <li>Electronic contact: <span class="todo">[TO FILL BEFORE LAUNCH: Contact email address]</span></li>
+        <li>Additional rapid contact (phone or web form): <span class="todo">[TO FILL BEFORE LAUNCH: Phone number or contact URL]</span></li>
+        <li>Commercial register / VAT ID (if applicable): <span class="todo">[TO FILL BEFORE LAUNCH: Register court &amp; number / USt-IdNr., or remove if not applicable]</span></li>
+      </ul>
+      <h2>Responsible for content (§ 18 (2) MStV)</h2>
+      <p><span class="todo">[TO FILL BEFORE LAUNCH: Name and full postal address of the natural person responsible for editorial content]</span></p>
+      <h2>Dispute resolution notice</h2>
+      <p>We are neither obliged nor willing to participate in dispute resolution proceedings before a consumer arbitration board (§ 36 VSBG).</p>
       <h2>Disclaimer &amp; educational notice</h2>
-      <p><em>Where German law applies, the German wording of this legal notice is authoritative; the summary below is for convenience only.</em></p>
-      <p>Zeno is a private learning and practice tool for students. Correction suggestions, mock LEK assessments, and study plans do not replace official school grading or assessment.</p>
+      <p><em>Where German law applies, the German wording of this legal notice is authoritative; the English summary is for convenience only.</em></p>
+      <p>Zeno is a private learning and practice tool for students. Correction suggestions, mock LEK assessments, and study checklists do not replace official school grading or assessment.</p>
     </article>
     <article class="card" id="de" hidden>
       <div class="kicker">Angaben gemäß § 5 DDG</div>
       <h1>Impressum</h1>
-      <h2>Verantwortlicher Anbieter</h2>
-      <p class="box">Betreiberangaben (§ 5 DDG) sind noch nicht veröffentlicht. Sie erscheinen hier, sobald der Diensteanbieter konfiguriert wurde.</p>
+      <p class="box"><span class="todo">[TO FILL BEFORE LAUNCH: Alle Platzhalter in eckigen Klammern vor dem öffentlichen Start durch echte Betreiberangaben ersetzen.]</span></p>
+      <h2>Diensteanbieter (§ 5 DDG)</h2>
+      <ul>
+        <li>Vollständiger Name bzw. Unternehmensname: <span class="todo">[TO FILL BEFORE LAUNCH: Vor- und Nachname / Rechtsform]</span></li>
+        <li>Ladungsfähige Anschrift (kein Postfach): <span class="todo">[TO FILL BEFORE LAUNCH: Straße &amp; Hausnummer, PLZ Ort, Land]</span></li>
+        <li>Elektronischer Kontakt: <span class="todo">[TO FILL BEFORE LAUNCH: Kontakt-E-Mail-Adresse]</span></li>
+        <li>Weitere schnelle Kontaktmöglichkeit (Telefon oder Kontaktformular): <span class="todo">[TO FILL BEFORE LAUNCH: Telefonnummer oder Kontakt-URL]</span></li>
+        <li>Handelsregister / USt-IdNr. (falls vorhanden): <span class="todo">[TO FILL BEFORE LAUNCH: Registergericht &amp; -nummer / USt-IdNr., sonst entfernen]</span></li>
+      </ul>
       <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
-      <p>Noch nicht konfiguriert (siehe Betreiberangaben oben).</p>
+      <p><span class="todo">[TO FILL BEFORE LAUNCH: Name und vollständige Anschrift der inhaltlich verantwortlichen natürlichen Person]</span></p>
+      <h2>Verbraucherstreitbeilegung (§ 36 VSBG)</h2>
+      <p>Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
       <h2>Haftungsausschluss &amp; Bildungshinweis</h2>
-      <p>Zeno ist ein privates Lern- und Übungswerkzeug für Schülerinnen und Schüler. Korrekturvorschläge, Probe-LEK-Bewertungen und Lernpläne ersetzen keine amtliche schulische Leistungsbewertung.</p>
+      <p>Zeno ist ein privates Lern- und Übungswerkzeug für Schülerinnen und Schüler. Korrekturvorschläge, Probe-LEK-Bewertungen und Checklisten ersetzen keine amtliche schulische Leistungsbewertung.</p>
     </article>
   </main>
   <script>
     try {
       const lang = localStorage.getItem('zeno-lang') || 'en';
-      const theme = localStorage.getItem('zeno-theme');
+      const theme = localStorage.getItem('zeno-theme') || localStorage.getItem('zeno_landing_theme') || localStorage.getItem('lernheft_theme');
       if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
       if (lang === 'de') {
         document.documentElement.lang = 'de';
         document.getElementById('en').hidden = true;
         document.getElementById('de').hidden = false;
         document.getElementById('back').textContent = '← Zurück';
+        document.getElementById('tabImp').textContent = 'Impressum (§ 5 DDG)';
+        document.getElementById('tabPriv').textContent = 'Datenschutz';
       }
     } catch (e) {}
   </script>

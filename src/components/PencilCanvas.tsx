@@ -27,7 +27,7 @@ interface PencilCanvasProps {
 export const PencilCanvas: React.FC<PencilCanvasProps> = ({
   width = 620,
   height = 170,
-  defaultColor = '#C62828',
+  defaultColor = '#B4432E',
   placeholderLabel = 'Stylus / Mouse drawing layer',
   inkLabel = 'Ink',
   redPenLabel = 'Red Pen',
@@ -64,7 +64,7 @@ export const PencilCanvas: React.FC<PencilCanvasProps> = ({
   const resolveStrokeColor = (rawColor: string, darkMode: boolean) => {
     if (!darkMode) return rawColor;
     if (rawColor.toUpperCase() === '#292524') return '#F2EFE9';
-    if (rawColor.toUpperCase() === '#C62828') return '#F06A6A';
+    if (rawColor.toUpperCase() === '#B4432E') return '#F06A6A';
     return rawColor;
   };
 
@@ -161,12 +161,12 @@ export const PencilCanvas: React.FC<PencilCanvasProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => setPenColor('#C62828')}
+            onClick={() => setPenColor('#B4432E')}
             aria-label={redPenLabel}
             className={`min-h-[44px] px-2 rounded border text-[10px] font-medium transition-colors ${
-              penColor === '#C62828'
-                ? 'border-[#C62828] bg-[#C62828] text-white dark:border-[#D84040] dark:bg-[#D84040]'
-                : 'border-[#EAE2D8] dark:border-[#322F29] bg-white dark:bg-[#1D1C19] text-[#C62828] dark:text-[#F06A6A]'
+              penColor === '#B4432E'
+                ? 'border-[#B4432E] bg-[#B4432E] text-white dark:border-[#D84040] dark:bg-[#D84040]'
+                : 'border-[#EAE2D8] dark:border-[#322F29] bg-white dark:bg-[#1D1C19] text-[#B4432E] dark:text-[#F06A6A]'
             }`}
           >
             {redPenLabel}

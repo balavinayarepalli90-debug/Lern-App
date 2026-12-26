@@ -117,7 +117,7 @@ export const BoardScannerModal: React.FC<BoardScannerModalProps> = ({
     ctx.restore();
 
     // Auto-crop boundary guides
-    ctx.strokeStyle = '#C62828';
+    ctx.strokeStyle = '#B4432E';
     ctx.lineWidth = 1;
     ctx.setLineDash([5, 4]);
     ctx.strokeRect(14, 14, w - 28, h - 28);
@@ -410,7 +410,7 @@ export const BoardScannerModal: React.FC<BoardScannerModalProps> = ({
           <button
             type="button"
             onClick={handleFileIntoHub}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#C62828] text-white text-xs font-semibold hover:bg-[#A61E1E]"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#B4432E] text-white text-xs font-semibold hover:bg-[#963522]"
           >
             <Check className="w-3.5 h-3.5" />
             <span>File into Grounded Sources</span>

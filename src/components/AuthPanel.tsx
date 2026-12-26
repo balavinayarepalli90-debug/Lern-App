@@ -118,7 +118,7 @@ export const AuthPanel: React.FC<AuthPanelProps> = ({
         {cloudError && (
           <div
             role="alert"
-            className="rounded-[8px] border border-[#C62828]/35 bg-[#FDF2F2] dark:bg-[#2A1B1B] px-3 py-2 text-xs text-[#7F1D1D] dark:text-[#F5B5B5]"
+            className="rounded-[8px] border border-[#B4432E]/35 bg-[#FDF2F2] dark:bg-[#2A1B1B] px-3 py-2 text-xs text-[#7F1D1D] dark:text-[#F5B5B5]"
           >
             {cloudError}
           </div>
@@ -233,7 +233,7 @@ export const AuthPanel: React.FC<AuthPanelProps> = ({
       {cloudError && (
         <div
           role="alert"
-          className="rounded-[8px] border border-[#C62828]/35 bg-[#FDF2F2] dark:bg-[#2A1B1B] px-3 py-2.5 text-xs leading-relaxed text-[#7F1D1D] dark:text-[#F5B5B5]"
+          className="rounded-[8px] border border-[#B4432E]/35 bg-[#FDF2F2] dark:bg-[#2A1B1B] px-3 py-2.5 text-xs leading-relaxed text-[#7F1D1D] dark:text-[#F5B5B5]"
         >
           {cloudError}
         </div>

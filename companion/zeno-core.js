@@ -308,10 +308,25 @@
         return { ok: false, status: res.status, data: null, error: mapApiError(res.status, null, lang) };
       }
 
+      var contentType = (res.headers && res.headers.get ? (res.headers.get('content-type') || '') : '').toLowerCase();
+      if (!contentType.includes('json')) {
+        console.warn('[zeno-core] Expected JSON from AI endpoint, received:', contentType || 'unknown');
+        return {
+          ok: false,
+          status: 503,
+          backendUnavailable: true,
+          data: null,
+          error: lang === 'de'
+            ? 'Live-KI-Backend ist noch nicht verbunden (HTML statt JSON erhalten).'
+            : 'Live AI backend is not connected yet (received HTML instead of JSON).'
+        };
+      }
+
       var json = null;
       try {
         json = rawText ? JSON.parse(rawText) : null;
-      } catch (_) {
+      } catch (parseErr) {
+        console.warn('[zeno-core] JSON parse failed for AI endpoint:', parseErr);
         return {
           ok: false,
           status: 502,

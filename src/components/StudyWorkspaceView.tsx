@@ -430,9 +430,9 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
 
       {/* Night-Before Survival Mode Banner (auto-triggers <= 3 days before LEK) */}
       {daysUntilLek >= 0 && daysUntilLek <= 3 && (
-        <div className="rounded-md border border-[#C62828]/40 dark:border-[#E05252]/40 bg-white dark:bg-[#332F2D] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="rounded-md border border-[#B4432E]/40 dark:border-[#E05252]/40 bg-white dark:bg-[#332F2D] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
-            <AlertTriangle className="w-4 h-4 text-[#C62828] dark:text-[#E05252] mt-0.5 shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-[#B4432E] dark:text-[#E05252] mt-0.5 shrink-0" />
             <div>
               <div className="text-xs font-semibold text-[#292524] dark:text-[#FFF8F0]">
                 {languageMode === 'de_only'
@@ -451,7 +451,7 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
             onClick={onToggleSurvivalMode}
             className={`px-3 py-1.5 rounded text-xs font-semibold whitespace-nowrap transition-colors ${
               survivalModeActive
-                ? 'bg-[#C62828] dark:bg-[#E05252] text-white'
+                ? 'bg-[#B4432E] dark:bg-[#E05252] text-white'
                 : 'border border-[#EAE2D8] dark:border-[#443E3A] bg-[#FFF8F0] dark:bg-[#3D3835] text-[#292524] dark:text-[#FFF8F0] hover:border-[#292524] dark:hover:border-[#FFF8F0]'
             }`}
           >
@@ -468,7 +468,7 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
             <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1 text-[#292524] dark:text-[#FFF8F0] font-mono tabular-nums">
               <Flame className="w-3.5 h-3.5 text-[#8C5638] dark:text-[#D99B66]" />
-              Streak {pluralize(streakDays, 'day')}
+              {streakDays > 0 ? `${pluralize(streakDays, 'day')} studied` : 'Ready at your pace'}
             </span>
           </div>
           <button
@@ -700,7 +700,7 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
 
                   {/* Blind Spot Warning (Sure + Shaky) */}
                   {blindSpotAlert && (
-                    <div className="rounded border border-[#C62828]/40 dark:border-[#E05252]/40 bg-white dark:bg-[#332F2D] px-3 py-2 text-xs text-[#C62828] dark:text-[#E05252] font-medium flex items-center gap-2">
+                    <div className="rounded border border-[#B4432E]/40 dark:border-[#E05252]/40 bg-white dark:bg-[#332F2D] px-3 py-2 text-xs text-[#B4432E] dark:text-[#E05252] font-medium flex items-center gap-2">
                       <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                       <span>Blind Spot Alert: Marked Sure but rated Shaky - flagged for extra review.</span>
                     </div>
@@ -774,7 +774,7 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
         >
           <div className="flex items-center justify-between mb-1.5">
             <span className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0]">Play the Teacher</span>
-            <PenTool className="w-4 h-4 text-[#C62828] dark:text-[#E05252]" />
+            <PenTool className="w-4 h-4 text-[#B4432E] dark:text-[#E05252]" />
           </div>
           <p className="text-xs text-[#6B655F] dark:text-[#C8BFB5]">Spot 2 hidden red-pen errors</p>
         </button>
@@ -786,9 +786,9 @@ export const StudyWorkspaceView: React.FC<StudyWorkspaceViewProps> = ({
         >
           <div className="flex items-center justify-between mb-1.5">
             <span className="text-sm font-semibold text-[#292524] dark:text-[#FFF8F0]">Weak Spots</span>
-            <ShieldAlert className="w-4 h-4 text-[#C62828] dark:text-[#E05252]" />
+            <ShieldAlert className="w-4 h-4 text-[#B4432E] dark:text-[#E05252]" />
           </div>
-          <p className="text-xs text-[#C62828] dark:text-[#E05252] font-medium tabular-nums">
+          <p className="text-xs text-[#B4432E] dark:text-[#E05252] font-medium tabular-nums">
             {formatOpenBossCards(openWeakSpots)}
           </p>
         </button>
