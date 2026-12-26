@@ -5319,7 +5319,7 @@
                       <span class="pal-speech-msg" data-pal-line="milo">Ready when you are.</span>
                     </div>
                     <button type="button" class="desk-pal-btn" data-pal-tap="milo" aria-label="Milo study pal">
-                      <img src="/assets/study-pals/milo/milo_peeking.gif" alt="Milo peeking" class="desk-pal-gif desk-pal-milo" decoding="async">
+                      <img src="/assets/study-pals/milo/milo_peeking.gif?v=2" alt="Milo peeking" class="desk-pal-gif desk-pal-milo" decoding="async">
                     </button>
                   </div>
                   <div class="desk-pal-slot desk-pal-slot-right" data-pal-slot="sora" data-speaking="true">
@@ -5328,7 +5328,7 @@
                       <span class="pal-speech-msg" data-pal-line="sora">Good to see you. Start small?</span>
                     </div>
                     <button type="button" class="desk-pal-btn" data-pal-tap="sora" aria-label="Sora study pal">
-                      <img src="/assets/study-pals/sora/sora_peeking.gif" alt="Sora peeking" class="desk-pal-gif desk-pal-sora" decoding="async">
+                      <img src="/assets/study-pals/sora/sora_peeking.gif?v=2" alt="Sora peeking" class="desk-pal-gif desk-pal-sora" decoding="async">
                     </button>
                   </div>
                 </div>
@@ -5573,7 +5573,7 @@
                   <span class="pal-speech-msg" data-focus-line="milo">Quiet block ready. Pick one thing.</span>
                 </div>
                 <button type="button" class="focus-pal-btn" data-pal-tap="milo" aria-label="Milo reading">
-                  <img src="/assets/study-pals/milo/milo_reading.gif" alt="Milo reading" class="focus-pal-gif focus-pal-milo" decoding="async">
+                  <img src="/assets/study-pals/milo/milo_reading.gif?v=2" alt="Milo reading" class="focus-pal-gif focus-pal-milo" decoding="async">
                 </button>
               </div>
               <div class="focus-pal-slot" data-pal-slot="sora" data-speaking="true">
@@ -5582,7 +5582,7 @@
                   <span class="pal-speech-msg" data-focus-line="sora">Ready for a calm block whenever you are.</span>
                 </div>
                 <button type="button" class="focus-pal-btn" data-pal-tap="sora" aria-label="Sora reading">
-                  <img src="/assets/study-pals/sora/sora_reading.gif" alt="Sora reading" class="focus-pal-gif focus-pal-sora" decoding="async">
+                  <img src="/assets/study-pals/sora/sora_reading.gif?v=2" alt="Sora reading" class="focus-pal-gif focus-pal-sora" decoding="async">
                 </button>
               </div>
             </div>
@@ -36664,7 +36664,7 @@ window.__zenoIsTrustedMessage = function(ev) {
       if (ctaBtn) {
         var action = ctaBtn.getAttribute('data-pal-cta');
         if (action === 'focus15') {
-          var focusNav = document.querySelector('[data-view="focus"]');
+          var focusNav = document.querySelector('.nav-item[data-nav="focus"], [data-nav="focus"]');
           if (focusNav) focusNav.click();
           else window.location.hash = '#focus';
           window.setTimeout(function () {
@@ -36674,7 +36674,7 @@ window.__zenoIsTrustedMessage = function(ev) {
           return;
         }
         if (action === 'openQuiz') {
-          var quizNav = document.querySelector('[data-view="quiz"]');
+          var quizNav = document.querySelector('.nav-item[data-nav="quiz"], [data-nav="quiz"]');
           if (quizNav) quizNav.click();
           else window.location.hash = '#quiz';
           return;

@@ -741,7 +741,7 @@
         var askBtn = pBar.querySelector('[data-probe-ask-pal]');
         if (askBtn) {
           askBtn.addEventListener('click', function () {
-            var homeNav = document.querySelector('[data-view="home"]');
+            var homeNav = document.querySelector('.nav-item[data-nav="home"], [data-nav="home"]');
             if (homeNav) homeNav.click();
             else window.location.hash = '#home';
             window.setTimeout(function () {
@@ -902,9 +902,9 @@
     var viewId = getActiveViewId();
     var dock = document.getElementById('zenoFloatingPalDock');
 
-    // Hide on Landing Page, Study Desk (home), and Calm Focus Timer (focus) which have dedicated pals,
+    // Hide on Landing Page, Study Desk (home), Calm Focus Timer (focus), and Settings (which already has full cards),
     // and on Quiz/Probe-LEK when Calm Mode is ON
-    var hideOnDedicatedView = viewId === 'landing' || viewId === 'home' || viewId === 'focus';
+    var hideOnDedicatedView = viewId === 'landing' || viewId === 'home' || viewId === 'focus' || viewId === 'settings';
     var hideForCalm = calm && (viewId === 'quiz' || viewId === 'probelek');
     if (hideOnDedicatedView || hideForCalm) {
       if (dock) dock.style.display = 'none';

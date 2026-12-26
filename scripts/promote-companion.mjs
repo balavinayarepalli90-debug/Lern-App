@@ -37,7 +37,7 @@ if (bodyClose === -1) {
 html =
   html.slice(0, bodyClose) +
   '  <script type="module" src="/companion-bridge.js"></script>\n' +
-  '  <script src="/study-pals.js?v=6"></script>\n' +
+  '  <script src="/study-pals.js?v=7"></script>\n' +
   html.slice(bodyClose);
 
 const targets = [path.join(root, 'public'), path.join(root, 'dist')];
