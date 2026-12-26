@@ -162,8 +162,8 @@
   }
 
   var PAL_CSS = [
-    ':root { --pal-body:#292524; --pal-eye:#FFF8F0; --pal-lashes:#FFF8F0; --pal-coral:#F06449; --pal-crease:#D84D33; --pal-spark:#F4B942; --pal-sage:#3B7D6D; --pal-card:#FFFFFF; --pal-hairline:#EAE2D8; --pal-shadow:rgba(234,226,216,0.75); --pal-ease:cubic-bezier(0.22,1,0.36,1); --pal-hand:"Caveat","Bradley Hand","Segoe Print",cursive; }',
-    ':root.dark, [data-theme="dark"] { --pal-body:#F5EDE4; --pal-eye:#292524; --pal-lashes:#292524; --pal-coral:#F06449; --pal-crease:#D84D33; --pal-spark:#F4B942; --pal-sage:#3B7D6D; --pal-card:#332F2D; --pal-hairline:#443E3A; --pal-shadow:rgba(12,10,9,0.45); }',
+    ':root { --pal-body:#252220; --pal-outline:#1C1917; --pal-eye-white:#FFF8F0; --pal-pupil:#252220; --pal-eye:#FFF8F0; --pal-lashes:#FFF8F0; --pal-coral:#F06449; --pal-crease:#C8442C; --pal-spark:#F4B942; --pal-sage:#3B7D6D; --pal-card:#FFFFFF; --pal-hairline:#EAE2D8; --pal-shadow:rgba(234,226,216,0.78); --pal-ease:cubic-bezier(0.22,1,0.36,1); --pal-hand:"Caveat","Bradley Hand","Segoe Print",cursive; }',
+    ':root.dark, [data-theme="dark"] { --pal-body:#252220; --pal-outline:#F5EDE4; --pal-eye-white:#FFF8F0; --pal-pupil:#1C1917; --pal-eye:#FFF8F0; --pal-lashes:#FFF8F0; --pal-coral:#F06449; --pal-crease:#C8442C; --pal-spark:#F4B942; --pal-sage:#3B7D6D; --pal-card:#332F2D; --pal-hairline:#443E3A; --pal-shadow:rgba(12,10,9,0.55); }',
     '.study-pal-root { position:relative; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; user-select:none; transform:translate3d(0,0,0); transition:transform 280ms var(--pal-ease), opacity 160ms ease-out; background:transparent; }',
     '.study-pal-root.is-interactive { cursor:pointer; background:transparent; border:none; padding:0; pointer-events:auto; }',
     '.study-pal-root.is-interactive:focus-visible { outline:2px solid var(--pal-coral); outline-offset:4px; border-radius:14px; }',
@@ -211,8 +211,15 @@
     '.pal-miniquiz-opt.miss { border-color:#F06449; background:rgba(240,100,73,0.10); }',
     '.pal-whiteboard-tray { position:absolute; left:14px; bottom:14px; z-index:5; display:inline-flex; align-items:center; gap:8px; padding:6px 12px 6px 8px; border-radius:999px; border:1px solid var(--hairline,#EAE2D8); background:var(--surface,#FFFFFF); pointer-events:none; opacity:0.94; }',
     '.pal-wb-cursor-badge { position:absolute; top:0; left:0; z-index:20; pointer-events:none; display:none; align-items:center; gap:5px; padding:3px 9px 3px 5px; border-radius:999px; border:1px solid var(--hairline,#EAE2D8); background:var(--surface,#FFFFFF); color:var(--ink,#292524); font-size:0.72rem; font-weight:600; box-shadow:0 2px 8px rgba(41,37,36,0.08); }',
-    '.pal-notes-quiet-rail { position:fixed; right:18px; bottom:calc(18px + env(safe-area-inset-bottom,0px)); z-index:5; display:inline-flex; align-items:center; gap:8px; padding:6px 10px 6px 8px; border-radius:999px; border:1px solid var(--hairline,#EAE2D8); background:var(--surface,#FFFFFF); opacity:0.55; transition:opacity 180ms ease-out; }',
-    '.pal-notes-quiet-rail:hover { opacity:1; }',
+    '.pal-notes-quiet-rail { display:none !important; }',
+    '.pal-floating-dock { position:fixed; right:20px; bottom:calc(18px + env(safe-area-inset-bottom,0px)); z-index:45; display:flex; flex-direction:column; align-items:flex-end; gap:8px; pointer-events:none; }',
+    '.pal-speech-bubble { position:relative; pointer-events:auto; max-width:252px; padding:10px 30px 10px 14px; border-radius:16px; border:1.5px solid var(--hairline,#EAE2D8); background:var(--surface,#FFFFFF); color:var(--ink,#292524); box-shadow:0 8px 24px rgba(41,37,36,0.10), 0 2px 6px rgba(41,37,36,0.05); font-size:0.84rem; line-height:1.38; }',
+    '.pal-speech-bubble::after { content:""; position:absolute; right:30px; bottom:-7px; width:12px; height:12px; background:var(--surface,#FFFFFF); border-right:1.5px solid var(--hairline,#EAE2D8); border-bottom:1.5px solid var(--hairline,#EAE2D8); transform:rotate(45deg); }',
+    '.pal-speech-name { display:block; font-size:0.72rem; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:#F06449; margin-bottom:2px; font-family:var(--font-mono,monospace); }',
+    '.pal-speech-text { margin:0; color:var(--ink,#292524); }',
+    '.pal-speech-close { position:absolute; top:6px; right:8px; width:20px; height:20px; border:none; background:transparent; color:var(--muted,#5C5650); font-size:0.95rem; line-height:1; cursor:pointer; border-radius:999px; }',
+    '.pal-speech-close:hover { color:var(--ink,#292524); background:var(--subtle,#F7EFE4); }',
+    '.pal-floating-char-btn { pointer-events:auto; display:inline-flex; align-items:center; justify-content:center; background:transparent; border:none; padding:0; cursor:pointer; border-radius:20px; filter:drop-shadow(0 6px 14px rgba(41,37,36,0.14)); }',
     '.pal-sidebar-peek { display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:10px; background:transparent; border:1px solid transparent; width:100%; text-align:left; cursor:pointer; color:var(--muted,#5C5650); font-size:0.82rem; }',
     '.pal-sidebar-peek:hover { background:var(--subtle,#F7EFE4); border-color:var(--hairline,#EAE2D8); }',
     '.pal-landing-peek { display:inline-flex; flex-direction:column; align-items:center; gap:2px; pointer-events:none; z-index:5; }',
@@ -221,9 +228,10 @@
     '.pal-landing-hero-peek { position:absolute; bottom:78px; right:10px; }',
     '.pal-landing-sora-peek { display:flex; width:fit-content; margin:-6px 0 8px auto; }',
     '@media (max-width: 720px) {',
-    '  .pal-notes-quiet-rail { display:none !important; }',
     '  .pal-picker-grid { gap:10px; }',
     '  .pal-picker-card { min-height:120px; padding:12px 10px; }',
+    '  .pal-floating-dock { right:12px; bottom:calc(12px + env(safe-area-inset-bottom,0px)); }',
+    '  .pal-speech-bubble { max-width:208px; font-size:0.78rem; padding:8px 26px 8px 11px; }',
     '  .pal-landing-hero-peek { position:static; margin-top:8px; align-self:flex-end; }',
     '  .pal-landing-sora-peek { position:static; margin:0 0 8px auto; }',
     '  .pal-landing-peek-arrow { width:26px; height:18px; }',
@@ -246,111 +254,118 @@
     var isWhiteboard = pose === 'whiteboard';
     var isCelebrating = pose === 'celebrating';
     var isGrading = pose === 'grading';
-    var headCy = isPeeking ? 65 : 61;
-    var eyeY = isPeeking ? 57 : 53;
-    var glintY = isPeeking ? 61.5 : 57.5;
-    var cheekY = isPeeking ? 72 : 68;
-    var mouthY = isPeeking ? 74 : 70;
+    var eyeCy = isPeeking ? 72 : 57;
+    var pupilCy = isPeeking ? 73 : 58;
+    var glintCy = isPeeking ? 70.5 : 55.5;
 
     var accessory =
       pal === 'milo'
-        ? '<g transform="translate(60,' + (isPeeking ? 39 : 35) + ') rotate(-11)">' +
-          '<polygon points="-24,6 -16,-14 14,-15 24,6" fill="var(--pal-coral)" stroke="var(--pal-body)" stroke-width="1.5" stroke-linejoin="round"/>' +
-          '<polygon points="-16,-14 2,-2 14,-15" fill="var(--pal-crease)" opacity="0.55"/>' +
-          '<line x1="-15" y1="-13" x2="2" y2="-2" stroke="var(--pal-crease)" stroke-width="1.3" stroke-linecap="round"/>' +
-          '<line x1="13" y1="-14" x2="2" y2="-2" stroke="var(--pal-crease)" stroke-width="1.3" stroke-linecap="round"/>' +
-          '<rect x="-26" y="2" width="52" height="10" rx="5" fill="var(--pal-coral)" stroke="var(--pal-body)" stroke-width="1.5"/>' +
-          '<line x1="-18" y1="7" x2="14" y2="7" stroke="var(--pal-crease)" stroke-width="1.2" stroke-linecap="round"/>' +
-          '<circle cx="15" cy="7" r="2.2" fill="var(--pal-spark)"/>' +
+        ? '<g transform="translate(74,' + (isPeeking ? 41 : 31) + ') rotate(24)">' +
+          '<polygon points="-18,4 -11,-12 11,-12 18,4" fill="var(--pal-coral)" stroke="var(--pal-crease)" stroke-width="1.4" stroke-linejoin="round"/>' +
+          '<polygon points="-4,-12 3,-12 1,4 -6,4" fill="var(--pal-crease)" opacity="0.45"/>' +
+          '<line x1="0" y1="-12" x2="0" y2="4" stroke="var(--pal-crease)" stroke-width="1.3"/>' +
+          '<rect x="-20" y="1" width="40" height="8.5" rx="3.5" fill="var(--pal-coral)" stroke="var(--pal-crease)" stroke-width="1.4"/>' +
+          '<circle cx="11" cy="5.2" r="1.9" fill="var(--pal-spark)"/>' +
           '</g>'
-        : '<g transform="translate(65,' + (isPeeking ? 38 : 34) + ') rotate(9)">' +
-          '<polygon points="-2,0 -20,-10 -18,8" fill="var(--pal-coral)" stroke="var(--pal-body)" stroke-width="1.5" stroke-linejoin="round"/>' +
-          '<polygon points="2,0 20,-10 18,8" fill="var(--pal-coral)" stroke="var(--pal-body)" stroke-width="1.5" stroke-linejoin="round"/>' +
-          '<line x1="-15" y1="-2" x2="-4" y2="0" stroke="var(--pal-crease)" stroke-width="1.2" stroke-linecap="round"/>' +
-          '<line x1="15" y1="-2" x2="4" y2="0" stroke="var(--pal-crease)" stroke-width="1.2" stroke-linecap="round"/>' +
-          '<circle cx="0" cy="0" r="4.2" fill="var(--pal-coral)" stroke="var(--pal-body)" stroke-width="1.4"/>' +
-          '<circle cx="0" cy="0" r="1.5" fill="var(--pal-spark)"/>' +
+        : '<g transform="translate(60,' + (isPeeking ? 35 : 26) + ')">' +
+          '<path d="M-4 0 C-14 -12, -26 -10, -25 2 C-24 12, -12 10, -4 3 Z" fill="var(--pal-coral)" stroke="var(--pal-crease)" stroke-width="1.6" stroke-linejoin="round"/>' +
+          '<path d="M4 0 C14 -12, 26 -10, 25 2 C24 12, 12 10, 4 3 Z" fill="var(--pal-coral)" stroke="var(--pal-crease)" stroke-width="1.6" stroke-linejoin="round"/>' +
+          '<path d="M-19 -2 L-7 1 M-18 4 L-7 2" stroke="var(--pal-crease)" stroke-width="1.3" stroke-linecap="round"/>' +
+          '<path d="M19 -2 L7 1 M18 4 L7 2" stroke="var(--pal-crease)" stroke-width="1.3" stroke-linecap="round"/>' +
+          '<rect x="-5.5" y="-4.5" width="11" height="10" rx="3.8" fill="var(--pal-coral)" stroke="var(--pal-crease)" stroke-width="1.5"/>' +
           '</g>';
 
     var lashes =
       pal === 'sora'
-        ? '<g stroke="var(--pal-lashes)" stroke-width="2" stroke-linecap="round">' +
-          '<line x1="43" y1="' + (eyeY + 1.5) + '" x2="39.5" y2="' + (eyeY - 1) + '"/>' +
-          '<line x1="42.5" y1="' + (eyeY + 5.5) + '" x2="39" y2="' + (eyeY + 4.5) + '"/>' +
-          '<line x1="77" y1="' + (eyeY + 1.5) + '" x2="80.5" y2="' + (eyeY - 1) + '"/>' +
-          '<line x1="77.5" y1="' + (eyeY + 5.5) + '" x2="81" y2="' + (eyeY + 4.5) + '"/>' +
+        ? '<g stroke="var(--pal-eye-white)" stroke-width="2.2" stroke-linecap="round">' +
+          '<line x1="39.5" y1="' + (eyeCy - 7) + '" x2="35.5" y2="' + (eyeCy - 10.5) + '"/>' +
+          '<line x1="38.5" y1="' + (eyeCy - 3) + '" x2="34.5" y2="' + (eyeCy - 4.5) + '"/>' +
+          '<line x1="80.5" y1="' + (eyeCy - 7) + '" x2="84.5" y2="' + (eyeCy - 10.5) + '"/>' +
+          '<line x1="81.5" y1="' + (eyeCy - 3) + '" x2="85.5" y2="' + (eyeCy - 4.5) + '"/>' +
           '</g>'
         : '';
 
-    var torso = isPeeking
-      ? '<path d="M36 96 C36 82, 84 82, 84 96 L84 106 L36 106 Z" fill="var(--pal-body)"/>' +
-        '<ellipse cx="42" cy="104" rx="7.5" ry="4.5" fill="var(--pal-body)"/>' +
-        '<ellipse cx="78" cy="104" rx="7.5" ry="4.5" fill="var(--pal-body)"/>' +
-        '<line x1="22" y1="108" x2="98" y2="108" stroke="var(--pal-hairline)" stroke-width="2" stroke-linecap="round"/>'
-      : '<ellipse cx="60" cy="109" rx="28" ry="4.5" fill="var(--pal-shadow)"/>' +
-        '<path d="M36 88 C36 74, 84 74, 84 88 L84 102 C84 106, 80 108, 75 108 L45 108 C40 108, 36 106, 36 102 Z" fill="var(--pal-body)"/>';
+    var body = '';
+    if (isPeeking) {
+      body =
+        '<path d="M24 103 C24 58, 38 38, 60 38 C82 38, 96 58, 96 103 Z" fill="var(--pal-body)" stroke="var(--pal-outline)" stroke-width="1.8"/>' +
+        '<ellipse cx="32" cy="102" rx="10" ry="6.5" fill="var(--pal-body)" stroke="var(--pal-outline)" stroke-width="1.6"/>' +
+        '<ellipse cx="88" cy="102" rx="10" ry="6.5" fill="var(--pal-body)" stroke="var(--pal-outline)" stroke-width="1.6"/>' +
+        '<line x1="12" y1="104" x2="108" y2="104" stroke="var(--pal-hairline)" stroke-width="2.4" stroke-linecap="round"/>';
+    } else {
+      var rightArm = isWaving
+        ? '<g class="study-pal-wave-arm">' +
+          '<path d="M84 68 C94 64, 102 54, 100 45 C98 40, 91 42, 89 48 C87 54, 83 58, 80 61" fill="var(--pal-body)" stroke="var(--pal-outline)" stroke-width="1.6" stroke-linejoin="round"/>' +
+          '<path d="M105 42 C108 46, 108 51, 105 55" stroke="var(--pal-coral)" stroke-width="2.1" stroke-linecap="round"/>' +
+          '<path d="M109 44 C112 47, 112 50, 109 53" stroke="var(--pal-spark)" stroke-width="1.8" stroke-linecap="round"/>' +
+          '</g>'
+        : isCelebrating
+          ? '<path d="M85 66 C96 58, 102 48, 98 41 C95 37, 89 41, 86 48" fill="var(--pal-body)" stroke="var(--pal-outline)" stroke-width="1.6"/>'
+          : isWhiteboard
+            ? '<path d="M84 68 C93 66, 98 60, 99 54" stroke="var(--pal-body)" stroke-width="9" stroke-linecap="round"/>' +
+              '<line x1="94" y1="60" x2="110" y2="44" stroke="var(--pal-coral)" stroke-width="4.4" stroke-linecap="round"/>' +
+              '<polygon points="109,42 115,40 112,46" fill="var(--pal-spark)"/>'
+            : isThinking
+              ? '<path d="M84 68 C91 66, 92 58, 84 56 C79 55, 76 58, 78 62" fill="var(--pal-body)" stroke="var(--pal-outline)" stroke-width="1.6"/>'
+              : '<path d="M86 65 C98 72, 102 82, 97 88 C93 92, 87 88, 84 81" fill="var(--pal-body)" stroke="var(--pal-outline)" stroke-width="1.6" stroke-linejoin="round"/>';
+      body =
+        '<ellipse cx="60" cy="111" rx="28" ry="4.5" fill="var(--pal-shadow)"/>' +
+        '<path d="M34 65 C22 72, 18 82, 23 88 C27 92, 33 88, 36 81" fill="var(--pal-body)" stroke="var(--pal-outline)" stroke-width="1.6" stroke-linejoin="round"/>' +
+        rightArm +
+        '<path d="M32 72 C31 44, 42 28, 60 28 C78 28, 89 44, 88 72 C88 89, 81 97, 74 99 L74 106 C74 109, 64 109, 64 106 L64 100 L56 100 L56 106 C56 109, 46 109, 46 106 L46 99 C39 97, 32 89, 32 72 Z" fill="var(--pal-body)" stroke="var(--pal-outline)" stroke-width="1.8" stroke-linejoin="round"/>';
+    }
 
     var extras = '';
-    if (isWaving) {
-      extras +=
-        '<g class="study-pal-wave-arm">' +
-        '<path d="M84 86 C93 81, 98 71, 96 62 C95 57, 89 57, 87 62 C85 68, 82 75, 78 80" fill="var(--pal-body)"/>' +
-        '<path d="M102 58 C105 62, 105 67, 102 71" stroke="var(--pal-coral)" stroke-width="2" stroke-linecap="round"/>' +
-        '<path d="M106 60 C108.5 63, 108.5 66, 106 69" stroke="var(--pal-spark)" stroke-width="1.8" stroke-linecap="round"/>' +
-        '</g>';
-    }
     if (isThinking) {
       extras +=
-        '<circle cx="94" cy="34" r="2.4" fill="var(--pal-spark)"/>' +
-        '<circle cx="101" cy="27" r="3.2" fill="var(--pal-coral)" opacity="0.85"/>' +
-        '<circle cx="108" cy="21" r="2.2" fill="var(--pal-spark)" opacity="0.7"/>';
-    }
-    if (isWhiteboard) {
-      extras +=
-        '<path d="M82 88 C91 86, 97 80, 98 73" stroke="var(--pal-body)" stroke-width="7" stroke-linecap="round"/>' +
-        '<line x1="93" y1="78" x2="108" y2="63" stroke="var(--pal-coral)" stroke-width="4.2" stroke-linecap="round"/>' +
-        '<polygon points="107,61 112,59 110,64" fill="var(--pal-spark)"/>';
+        '<circle cx="95" cy="30" r="2.5" fill="var(--pal-spark)"/>' +
+        '<circle cx="103" cy="22" r="3.4" fill="var(--pal-coral)" opacity="0.9"/>' +
+        '<circle cx="110" cy="15" r="2.3" fill="var(--pal-spark)" opacity="0.75"/>';
     }
     if (isGrading) {
       extras +=
-        '<rect x="81" y="73" width="24" height="29" rx="5" fill="var(--pal-card)" stroke="var(--pal-hairline)" stroke-width="1.6"/>' +
-        '<path d="M87 84 L91 88 L99 80" stroke="var(--pal-sage)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<line x1="87" y1="94" x2="99" y2="94" stroke="var(--pal-hairline)" stroke-width="2" stroke-linecap="round"/>';
+        '<rect x="82" y="66" width="25" height="31" rx="5" fill="var(--pal-card)" stroke="var(--pal-hairline)" stroke-width="1.8"/>' +
+        '<path d="M88 78 L92 82 L101 73" stroke="var(--pal-sage)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<line x1="88" y1="89" x2="101" y2="89" stroke="var(--pal-hairline)" stroke-width="2.1" stroke-linecap="round"/>';
     }
     if (isCelebrating) {
       extras +=
-        '<circle cx="60" cy="60" r="49" stroke="var(--pal-spark)" stroke-width="2" stroke-dasharray="6 7" stroke-linecap="round"/>' +
-        '<circle cx="19" cy="36" r="3.2" fill="var(--pal-spark)"/>' +
-        '<circle cx="101" cy="34" r="2.8" fill="var(--pal-sage)"/>';
+        '<circle cx="17" cy="34" r="3.4" fill="var(--pal-spark)"/>' +
+        '<circle cx="104" cy="30" r="3" fill="var(--pal-sage)"/>' +
+        '<circle cx="101" cy="78" r="2.5" fill="var(--pal-coral)"/>';
     }
 
     var book = isReading
-      ? '<path d="M34 86 L60 91 L86 86 L84 106 L60 110 L36 106 Z" fill="var(--pal-card)" stroke="var(--pal-hairline)" stroke-width="1.6" stroke-linejoin="round"/>' +
-        '<line x1="60" y1="91" x2="60" y2="110" stroke="var(--pal-hairline)" stroke-width="1.5"/>' +
-        '<line x1="41" y1="94" x2="54" y2="96" stroke="var(--pal-coral)" stroke-width="1.4" stroke-linecap="round" opacity="0.65"/>' +
-        '<line x1="66" y1="96" x2="79" y2="94" stroke="var(--pal-sage)" stroke-width="1.4" stroke-linecap="round" opacity="0.65"/>'
+      ? '<path d="M34 78 L60 83 L86 78 L84 99 L60 103 L36 99 Z" fill="var(--pal-card)" stroke="var(--pal-hairline)" stroke-width="1.8" stroke-linejoin="round"/>' +
+        '<line x1="60" y1="83" x2="60" y2="103" stroke="var(--pal-hairline)" stroke-width="1.5"/>' +
+        '<line x1="41" y1="87" x2="54" y2="89" stroke="var(--pal-coral)" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>' +
+        '<line x1="66" y1="89" x2="79" y2="87" stroke="var(--pal-sage)" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>'
       : '';
 
-    var mouth = isCelebrating
-      ? '<path d="M54 ' + mouthY + ' Q60 ' + (mouthY + 7) + ' 66 ' + mouthY + ' Z" fill="var(--pal-eye)"/>'
-      : '<path d="M55 ' + mouthY + ' Q60 ' + (mouthY + 4) + ' 65 ' + mouthY + '" stroke="var(--pal-eye)" stroke-width="2.2" stroke-linecap="round"/>';
+    var mouth = isPeeking
+      ? ''
+      : isCelebrating
+        ? '<path d="M54 66 Q60 73 66 66 Z" fill="var(--pal-eye-white)"/>'
+        : '<path d="M55 66 Q60 70.5 65 66" stroke="var(--pal-eye-white)" stroke-width="2.4" stroke-linecap="round"/>';
 
-    var eyeTransform = isReading ? ' style="transform:translate3d(0,2.5px,0)"' : '';
+    var eyeShift = isReading ? ' style="transform:translate3d(0,2.4px,0)"' : '';
 
     return (
       '<svg class="study-pal-svg" width="' + size + '" height="' + size + '" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
       '<g class="study-pal-figure">' +
-      torso +
+      body +
       extras +
-      '<ellipse cx="60" cy="' + headCy + '" rx="30" ry="27" fill="var(--pal-body)"/>' +
       accessory +
-      '<g class="study-pal-eyes"' + eyeTransform + '>' +
-      '<g class="study-pal-eye-lid"><rect x="44.5" y="' + eyeY + '" width="9.5" height="15.5" rx="4.75" fill="var(--pal-eye)"/><circle cx="50.5" cy="' + glintY + '" r="1.6" fill="var(--pal-coral)"/></g>' +
-      '<g class="study-pal-eye-lid"><rect x="66" y="' + eyeY + '" width="9.5" height="15.5" rx="4.75" fill="var(--pal-eye)"/><circle cx="72" cy="' + glintY + '" r="1.6" fill="var(--pal-coral)"/></g>' +
+      '<g class="study-pal-eye-lid">' +
+      '<ellipse cx="47" cy="' + eyeCy + '" rx="8.2" ry="10.2" fill="var(--pal-eye-white)"/>' +
+      '<ellipse cx="73" cy="' + eyeCy + '" rx="8.2" ry="10.2" fill="var(--pal-eye-white)"/>' +
       lashes +
-      '</g>' +
-      '<ellipse cx="41" cy="' + cheekY + '" rx="3.4" ry="2" fill="var(--pal-coral)" opacity="0.32"/>' +
-      '<ellipse cx="79" cy="' + cheekY + '" rx="3.4" ry="2" fill="var(--pal-coral)" opacity="0.32"/>' +
+      '<g class="study-pal-eyes"' + eyeShift + '>' +
+      '<ellipse cx="48" cy="' + pupilCy + '" rx="4.2" ry="5.6" fill="var(--pal-pupil)"/>' +
+      '<ellipse cx="72" cy="' + pupilCy + '" rx="4.2" ry="5.6" fill="var(--pal-pupil)"/>' +
+      '<circle cx="49.6" cy="' + glintCy + '" r="1.3" fill="#FFFFFF"/>' +
+      '<circle cx="73.6" cy="' + glintCy + '" r="1.3" fill="#FFFFFF"/>' +
+      '</g></g>' +
       mouth +
       book +
       '</g></svg>'
@@ -863,6 +878,100 @@
     injectIntoFrame();
   }
 
+  var dockBubbleOpen = true;
+  var dockTipIndex = 0;
+
+  function getActiveViewId() {
+    var active = document.querySelector('section.view.active');
+    if (active && active.id) return active.id.replace(/^view-/, '');
+    var hash = (window.location.hash || '').replace(/^#/, '');
+    return hash || 'home';
+  }
+
+  function renderFloatingDock(pal, lang, calm) {
+    var viewId = getActiveViewId();
+    var dock = document.getElementById('zenoFloatingPalDock');
+
+    // Hide on Landing Page (which has its own organic corner peeks) and on Quiz/Probe-LEK when Calm Mode is ON
+    var hideOnLanding = viewId === 'landing';
+    var hideForCalm = calm && (viewId === 'quiz' || viewId === 'probelek');
+    if (hideOnLanding || hideForCalm) {
+      if (dock) dock.style.display = 'none';
+      return;
+    }
+
+    if (!dock) {
+      dock = document.createElement('div');
+      dock.id = 'zenoFloatingPalDock';
+      dock.className = 'pal-floating-dock';
+      dock.setAttribute('data-testid', 'study-pal-floating-dock');
+      document.body.appendChild(dock);
+    }
+    dock.style.display = 'flex';
+
+    var pose =
+      viewId === 'whiteboard'
+        ? 'whiteboard'
+        : viewId === 'quiz'
+          ? 'thinking'
+          : viewId === 'probelek'
+            ? 'grading'
+            : viewId === 'notes' || viewId === 'focus'
+              ? 'reading'
+              : 'waving';
+
+    var lines = [
+      viewId === 'home'
+        ? computeHomeNudge(pal, lang)
+        : viewId === 'whiteboard'
+          ? COPY[pal].whiteboard[lang]
+          : viewId === 'notes' || viewId === 'focus'
+            ? COPY[pal].reading[lang]
+            : viewId === 'probelek'
+              ? COPY[pal].gradeDeveloping[lang]
+              : viewId === 'plan'
+                ? COPY[pal].emptyState[lang]
+                : COPY[pal].greeting[lang],
+      COPY[pal].encouragement[lang],
+      COPY[pal].hint[lang],
+      COPY[pal].breakLine[lang],
+    ];
+    var currentLine = lines[dockTipIndex % lines.length];
+    var name = META[pal].name;
+
+    var bubbleHtml = dockBubbleOpen
+      ? '<div class="pal-speech-bubble" role="status" aria-live="polite" data-testid="study-pal-speech-bubble">' +
+        '<span class="pal-speech-name">' + name + '</span>' +
+        '<p class="pal-speech-text">' + currentLine + '</p>' +
+        '<button type="button" class="pal-speech-close" data-dock-close aria-label="' +
+        (lang === 'de' ? 'Sprechblase schließen' : 'Close speech bubble') + '">×</button>' +
+        '</div>'
+      : '';
+
+    dock.innerHTML =
+      bubbleHtml +
+      '<button type="button" class="pal-floating-char-btn" data-dock-char aria-label="' +
+      (lang === 'de' ? name + ': Tipp anzeigen oder winken' : name + ': show nudge or wave') + '">' +
+      palMarkup(pal, pose, 92) +
+      '</button>';
+
+    var closeBtn = dock.querySelector('[data-dock-close]');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', function () {
+        dockBubbleOpen = false;
+        renderFloatingDock(getPal(), getLang(), getCalmMode());
+      });
+    }
+    var charBtn = dock.querySelector('[data-dock-char]');
+    if (charBtn) {
+      charBtn.addEventListener('click', function () {
+        dockBubbleOpen = true;
+        dockTipIndex = (dockTipIndex + 1) % 4;
+        renderFloatingDock(getPal(), getLang(), getCalmMode());
+      });
+    }
+  }
+
   function renderAll() {
     var pal = getPal();
     var lang = getLang();
@@ -872,6 +981,7 @@
     renderSettingsPicker(pal, lang, calm);
     renderHome(pal, lang);
     renderAmbientViews(pal, lang, calm);
+    renderFloatingDock(pal, lang, calm);
     enhanceLandingIframe();
   }
 
@@ -884,6 +994,19 @@
     rootObs.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['lang', 'data-theme', 'data-motion'],
+    });
+
+    // Update floating character pose & speech bubble when switching active view
+    var mainEl = document.querySelector('main') || document.body;
+    if (mainEl) {
+      var viewObs = new MutationObserver(function () {
+        renderFloatingDock(getPal(), getLang(), getCalmMode());
+      });
+      viewObs.observe(mainEl, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    }
+    window.addEventListener('hashchange', function () {
+      dockTipIndex = 0;
+      renderFloatingDock(getPal(), getLang(), getCalmMode());
     });
 
     var landingMount = document.getElementById('zeno-mount-landing');

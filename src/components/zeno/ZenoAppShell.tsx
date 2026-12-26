@@ -30,6 +30,7 @@ import { ZenoSidebar, type SidebarMode, type ZenoChatThread } from './ZenoSideba
 import { ZenoStudyPlan } from './ZenoStudyPlan';
 import { ZenoWhiteboard } from './ZenoWhiteboard';
 import { sanitizeFoldersFromStorage, type ZenoFolder, type ZenoView } from './zenoAppShellUtils';
+import { StudyPalFloatingDock } from '../study-pal/StudyPal';
 
 export type { ZenoView, ZenoFolder };
 
@@ -369,6 +370,7 @@ export function ZenoAppShell({
             </div>
           )}
         </main>
+        <StudyPalFloatingDock lang={resolvedLang} view={view} />
       </div>
     </div>
   );
