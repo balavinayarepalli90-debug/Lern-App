@@ -66,14 +66,19 @@
 
   function getPal() {
     try {
-      return localStorage.getItem(STORAGE_KEY) === 'sora' ? 'sora' : 'milo';
+      var val = localStorage.getItem(STORAGE_KEY);
+      if (val === 'sora' || val === 'milo') return val;
+      if (val === 'both') {
+        return localStorage.getItem('zeno.studyPalSpeaker') === 'milo' ? 'milo' : 'sora';
+      }
+      return 'milo';
     } catch (_) {
       return 'milo';
     }
   }
 
   function setPal(next) {
-    var clean = next === 'sora' ? 'sora' : 'milo';
+    var clean = next === 'sora' ? 'sora' : next === 'both' ? 'both' : 'milo';
     try {
       localStorage.setItem(STORAGE_KEY, clean);
     } catch (_) {}
@@ -508,39 +513,9 @@
   }
 
   function renderHome(pal, lang) {
-    var hero = document.getElementById('homeHeroCenter');
-    if (!hero) return;
-    var nudge = computeHomeNudge(pal, lang);
-    var avatar = hero.querySelector('.zeno-inline-avatar');
-    if (avatar) {
-      avatar.style.width = '64px';
-      avatar.style.height = '64px';
-      avatar.style.background = 'transparent';
-      avatar.style.padding = '0';
-      avatar.innerHTML = palMarkup(pal, 'waving', 60, {
-        interactive: true,
-        ariaLabel: META[pal].name + ', ' + nudge,
-      });
-      window.setTimeout(function () {
-        var btn = avatar.querySelector('[data-pal-wave]');
-        if (btn && btn.getAttribute('data-pal-wave') === pal) {
-          btn.classList.remove('pose-waving');
-          btn.classList.add('pose-peeking');
-          btn.innerHTML = buildPalSvg(pal, 'peeking', 60);
-        }
-      }, 1250);
-    }
-
-    var bubble = document.getElementById('zenoHomePalBubble');
-    if (!bubble) {
-      bubble = document.createElement('p');
-      bubble.id = 'zenoHomePalBubble';
-      bubble.className = 'pal-micro-bubble';
-      hero.appendChild(bubble);
-    }
-    bubble.innerHTML =
-      '<strong style="color:var(--ink,#292524)">' + META[pal].name + ':</strong> ' +
-      '<span>' + nudge + '</span>';
+    // Legacy home hero bubble is superseded by the perched Study Desk pals rail in companion/index.html
+    var oldBubble = document.getElementById('zenoHomePalBubble');
+    if (oldBubble) oldBubble.remove();
 
     // Replace any legacy fox avatars inside AI Tutor thread replies
     var thread = document.getElementById('homeThread');
@@ -771,21 +746,12 @@
         '<div><strong>' + META[pal].name + '</strong><p>' + COPY[pal].emptyState[lang] + '</p></div></div>';
     }
 
-    // Focus quiet reading vignette (completely still)
+    // Focus view now uses the dedicated .focus-timer-stage reading GIFs in companion/index.html
     var focus = document.getElementById('view-focus');
     if (focus) {
       var fBar = document.getElementById('zenoFocusPalBar');
-      if (!fBar) {
-        fBar = document.createElement('div');
-        fBar.id = 'zenoFocusPalBar';
-        fBar.className = 'pal-ambient-bar';
-        fBar.style.margin = '16px auto 0';
-        focus.appendChild(fBar);
-      }
-      fBar.innerHTML =
-        '<div class="pal-ambient-left">' +
-        palMarkup(pal, 'reading', 48) +
-        '<div><strong>' + META[pal].name + '</strong><p>' + COPY[pal].reading[lang] + '</p></div></div>';
+      if (fBar) fBar.remove();
+      focus.querySelectorAll('.focus-pals-card').forEach(function (el) { el.remove(); });
     }
 
     // Sidebar subtle Study Pal chip
@@ -892,10 +858,11 @@
     var viewId = getActiveViewId();
     var dock = document.getElementById('zenoFloatingPalDock');
 
-    // Hide on Landing Page (which has its own organic corner peeks) and on Quiz/Probe-LEK when Calm Mode is ON
-    var hideOnLanding = viewId === 'landing';
+    // Hide on Landing Page, Study Desk (home), and Calm Focus Timer (focus) which have dedicated pals,
+    // and on Quiz/Probe-LEK when Calm Mode is ON
+    var hideOnDedicatedView = viewId === 'landing' || viewId === 'home' || viewId === 'focus';
     var hideForCalm = calm && (viewId === 'quiz' || viewId === 'probelek');
-    if (hideOnLanding || hideForCalm) {
+    if (hideOnDedicatedView || hideForCalm) {
       if (dock) dock.style.display = 'none';
       return;
     }
