@@ -20,7 +20,7 @@ fs.mkdirSync(publicDir, { recursive: true });
 const pubAssets = path.join(publicDir, 'assets');
 if (fs.existsSync(pubAssets)) {
   for (const entry of fs.readdirSync(pubAssets)) {
-    if (entry === 'zeno') continue;
+    if (entry === 'zeno' || entry === 'study-pals') continue;
     fs.rmSync(path.join(pubAssets, entry), { recursive: true, force: true });
   }
 }

@@ -14932,12 +14932,24 @@
         tab.addEventListener('click', () => setAuthTab(tab.dataset.tab));
       });
 
+      function zenoSameParentOrigin() {
+        try {
+          var origin = (window.parent && window.parent !== window) ? window.parent.location.origin : window.location.origin;
+          if (!origin || origin === 'null') return '';
+          return origin;
+        } catch (_) {
+          return '';
+        }
+      }
+
       const googleAuthBtn = document.getElementById('googleAuthBtn');
       if (googleAuthBtn) {
         googleAuthBtn.addEventListener('click', () => {
           if (window.parent && window.parent !== window) {
+            const target = zenoSameParentOrigin();
+            if (!target) return;
             closeModal();
-            try { window.parent.postMessage({ type: 'zeno:open-auth', mode: authMode === 'signup' ? 'up' : 'in' }, '*'); return; } catch (_) {}
+            try { window.parent.postMessage({ type: 'zeno:open-auth', mode: authMode === 'signup' ? 'up' : 'in' }, target); return; } catch (_) {}
           }
           const msg = i18n[lang].toastGoogleAuth;
           modalFb.textContent = msg;
@@ -14951,6 +14963,8 @@
         const emailVal = (document.getElementById('emailInput') || {}).value || '';
         const pwVal = (document.getElementById('pwInput') || {}).value || '';
         if (window.parent && window.parent !== window && emailVal.trim() && pwVal) {
+          const target = zenoSameParentOrigin();
+          if (!target) return;
           closeModal();
           try {
             window.parent.postMessage({
@@ -14958,7 +14972,7 @@
               mode: authMode === 'signup' ? 'up' : 'in',
               email: emailVal.trim(),
               password: pwVal
-            }, '*');
+            }, target);
             return;
           } catch (_) {}
         }
@@ -33620,11 +33634,16 @@ document.addEventListener('click', function(e) {
 <script id="zeno-unified-bridge">
 window.__zenoIsTrustedMessage = function(ev) {
   if (!ev) return false;
-  if (ev.source === window) return true;
-  if (ev.origin && ev.origin === window.location.origin && ev.origin !== 'null') return true;
+  var origin = ev.origin || '';
+  if (!origin || origin === 'null' || origin !== window.location.origin) return false;
+  if (ev.source === window || ev.source === window.parent) return true;
   var iframes = document.querySelectorAll('iframe');
   for (var i = 0; i < iframes.length; i++) {
-    if (iframes[i].contentWindow && ev.source === iframes[i].contentWindow) return true;
+    if (!iframes[i].contentWindow || ev.source !== iframes[i].contentWindow) continue;
+    try {
+      var frameHref = iframes[i].contentWindow.location.href;
+      if (frameHref) return true;
+    } catch (_) {}
   }
   return false;
 };

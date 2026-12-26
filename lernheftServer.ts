@@ -542,8 +542,8 @@ function createApp() {
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com";
     const fontSrc = "font-src 'self' data: https://fonts.gstatic.com";
     const connectSrc = isProd
-      ? "connect-src 'self' https://zeno-helium-api.vercel.app https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.gstatic.com"
-      : "connect-src 'self' ws: wss: https://zeno-helium-api.vercel.app https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.gstatic.com";
+      ? "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.gstatic.com"
+      : "connect-src 'self' ws: wss: https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.gstatic.com";
     res.setHeader(
       'Content-Security-Policy',
       `default-src 'self'; ${scriptSrc}; ${styleSrc}; ${fontSrc}; img-src 'self' data: blob: https://*.googleusercontent.com; media-src 'self' blob:; frame-src 'self' blob: data: https://*.firebaseapp.com https://accounts.google.com; worker-src 'self' blob:; ${connectSrc}; object-src 'none'; base-uri 'self'; ${frameAncestors}; form-action 'self'`

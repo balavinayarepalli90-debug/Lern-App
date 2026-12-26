@@ -72,4 +72,18 @@ describe('Deploy smoke (BUG-01 asset MIME, BUG-03 SPA routes)', () => {
     expect(serverSrc).toContain('const signedInForLiveAi = Boolean((req as GeminiAuthedRequest).geminiUid)');
     expect(serverSrc).toContain('if (signedInForLiveAi && getGeminiClient() && liveEncyclopediaEntries.length > 0)');
   });
+
+  it('keeps sign-in and tutor traffic on this app', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'companion', 'index.html'), 'utf8');
+    const core = fs.readFileSync(path.join(ROOT, 'companion', 'zeno-core.js'), 'utf8');
+    expect(html).toContain("type: 'zeno:auth-email'");
+    expect(html).not.toMatch(/type:\s*'zeno:auth-email'[\s\S]{0,200}\}, '\*'\)/);
+    expect(html).not.toMatch(/type:\s*'zeno:open-auth'[\s\S]{0,120}\}, '\*'\)/);
+    expect(html).toContain("window.parent.location.origin");
+    expect(html).toContain("origin !== window.location.origin");
+    expect(core).toContain("var API_ENDPOINT = '/api/gemini/tutor'");
+    expect(core).not.toContain('zeno-helium-api.vercel.app');
+    const serverSrc = fs.readFileSync(path.join(ROOT, 'lernheftServer.ts'), 'utf8');
+    expect(serverSrc).not.toContain('zeno-helium-api.vercel.app');
+  });
 });
